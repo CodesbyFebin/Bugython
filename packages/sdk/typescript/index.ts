@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46).
+ * Generated from docs/openapi.json (spec sha256: 572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46";
+export const SPEC_SHA256 = "572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc";
 
 export class ApiError extends Error {
   status: number;
@@ -584,6 +584,31 @@ export class BugythonClient {
   /** Set a new password with a reset token (POST /password-reset/confirm) */
   async postPasswordResetConfirm(token, password): Promise<any> {
     const out = await this.request("POST", "/password-reset/confirm", { token, password });
+    return out;
+  }
+  /** Tenant educational catalog and approval records (preflight only) (GET /execution-authorization) */
+  async getExecutionAuthorization(): Promise<any> {
+    const out = await this.request("GET", "/execution-authorization");
+    return out;
+  }
+  /** Sponsor requests exact catalog approval with fresh MFA (POST /execution-authorization/request) */
+  async postExecutionAuthorizationRequest(challenge_id, catalog_sha256, mfa_code): Promise<any> {
+    const out = await this.request("POST", "/execution-authorization/request", { challenge_id, catalog_sha256, mfa_code });
+    return out;
+  }
+  /** Independent judge signs exact request with fresh MFA (POST /execution-authorization/approve) */
+  async postExecutionAuthorizationApprove(id, request_sha256, mfa_code): Promise<any> {
+    const out = await this.request("POST", "/execution-authorization/approve", { id, request_sha256, mfa_code });
+    return out;
+  }
+  /** Check current preflight approval, never submit workload (POST /execution-authorization/validate) */
+  async postExecutionAuthorizationValidate(id, receipt_sha256): Promise<any> {
+    const out = await this.request("POST", "/execution-authorization/validate", { id, receipt_sha256 });
+    return out;
+  }
+  /** Revoke local preflight approval (POST /execution-authorization/revoke) */
+  async postExecutionAuthorizationRevoke(id): Promise<any> {
+    const out = await this.request("POST", "/execution-authorization/revoke", { id });
     return out;
   }
   /** Tenant-scoped status and independently verified evidence bytes (GET /execution-center) */

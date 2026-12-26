@@ -9,7 +9,7 @@ class Boundary(base.Sec):
         with patch.dict("os.environ", {"BUGYTHON_HSX_TOKEN": "o"*40,
                                       "BUGYTHON_HSX_URL": "http://127.0.0.1:1"}):
             for path in ("/exec/jobs", "/exec/jobs/1/cancel", "/exec/jobs/1/approve",
-                         "/exec/jobs/1/export"):
+                         "/exec/jobs/1/export", "/exec/jobs/1/anything", "/exec/submit"):
                 for token in (self.sp, self.j):
                     status, result = self.q(path, {"challenge_id": "A", "repository": "fixture/education",
                                                   "commit": "a"*40}, token)

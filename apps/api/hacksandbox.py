@@ -72,32 +72,49 @@ def _verify(store, user, jid):
                  "job_id": jid}
 
 
-def dispatch(method, path, user, data=None):
-    """Retain historical routes and reject all remote mutations, even with an operator token."""
+def historical_get(path, user):
+    """Read local historical records only, with strict tenant staff checks."""
     if user["role"] not in ("sponsor", "judge", "admin") or not user["tenant"]:
         return 403, {"error": "tenant staff role required"}
-    parts = path.strip("/").split("/")
-    if method == "POST" and (path == "/exec/jobs" or
-            (len(parts) == 4 and parts[:2] == ["exec", "jobs"] and
-             parts[3] in ("cancel", "approve", "export"))):
-        return 403, {"error": "Execution disabled pending signed workload approval and independent isolation qualification",
-                     "executionEnabled": False}
     store = app.STORE
     try:
-        if method == "GET" and path == "/exec/runtime":
-            return sandbox_bridge.get(store, user, "/execution-center")
         _ready(store)
-        if method == "GET":
-            if path == "/exec/jobs":
-                return 200, {"jobs": _list(store, user), "executionEnabled": False}
-            if path == "/exec/evidence":
-                return 200, {"receipts": _list(store, user, True)}
-            if len(parts) == 3 and parts[:2] == ["exec", "jobs"]:
-                return 200, _view(_job(store, user, int(parts[2])))
-        if method == "POST" and len(parts) == 4 and parts[:2] == ["exec", "jobs"] and parts[3] == "verify":
-            return _verify(store, user, int(parts[2]))
+        if path == "/exec/jobs":
+            return 200, {"jobs": _list(store, user), "executionEnabled": False}
+        if path == "/exec/evidence":
+            return 200, {"receipts": _list(store, user, True)}
+        parts = path.strip("/").split("/")
+        if len(parts) == 3 and parts[:2] == ["exec", "jobs"]:
+            return 200, _view(_job(store, user, int(parts[2])))
         return 404, {"error": "not found"}
-    except PermissionError as e:
-        return 403, {"error": str(e)}
     except ValueError as e:
         return 400, {"error": str(e)}
+
+
+def verify_historical(user, jid):
+    """Check a local historical signature and its binding; no remote calls."""
+    if user["role"] not in ("sponsor", "judge", "admin") or not user["tenant"]:
+        return 403, {"error": "tenant staff role required"}
+    try:
+        _ready(app.STORE)
+        return _verify(app.STORE, user, jid)
+    except ValueError as e:
+        return 400, {"error": str(e)}
+
+
+def dispatch(method, path, user, data=None):
+    """Compatibility function; all remote mutations are denied."""
+    if method == "GET":
+        if path == "/exec/runtime":
+            return sandbox_bridge.get(app.STORE, user, "/execution-center")
+        return historical_get(path, user)
+    if method == "POST":
+        parts = path.strip("/").split("/")
+        if len(parts) == 4 and parts[:2] == ["exec", "jobs"] and parts[3] == "verify":
+            try:
+                return verify_historical(user, int(parts[2]))
+            except ValueError:
+                return 400, {"error": "invalid job ID"}
+        return 403, {"error": "Execution disabled pending signed workload approval and independent isolation qualification",
+                     "executionEnabled": False}
+    return 404, {"error": "not found"}

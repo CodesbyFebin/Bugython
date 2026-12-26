@@ -302,6 +302,59 @@ def main():
         page.get_by_role("button", name="Verify second factor").click()
         expect(page.locator(".topbar")).to_be_visible()
 
+        # RC23: real UI -> API -> DB -> signed local preflight, never a runtime submission.
+        signout()
+        import execution_authorization as ea, extensions4
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        pin = os.path.join(d, "preflight.pem")
+        with open(pin, "wb") as f:
+            f.write(Ed25519PrivateKey.generate().public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+        os.environ.update(BUGYTHON_SANDBOX_TENANT="preflight@x.io",
+                          BUGYTHON_SANDBOX_PROJECT="bugython-preflight", BUGYTHON_SANDBOX_PUBLIC_KEY=pin)
+        sponsor_id = s.create_user("preflight@x.io", PW, "sponsor")
+        judge_id = s.create_user("review@x.io", PW, "judge", "preflight@x.io")
+        sp = s.user_for_token(s.login("preflight@x.io", PW))
+        admin = s.user_for_token(s.login("a@x.io", PW))
+        s.create_challenge(sp, "RC23", "Educational fixture", "Web", ea.SCOPE, 0)
+        extensions4._ready(s)
+        extensions4.post_scopeguard_policy(s, sp, {"challenge_id":"RC23","scope":ea.SCOPE})
+        extensions4.post_scopeguard_approve(s, admin, {"challenge_id":"RC23"})
+        with s.db:
+            for uid in (sponsor_id, judge_id):
+                s.db.execute("INSERT INTO mfa(user_id,secret,active,last_step,created) VALUES(?,?,1,0,?)",
+                             (uid, secret, app.time.time()))
+        # A controlled test-only TOTP clock avoids sleeping for successive 30-second steps.
+        from unittest.mock import patch
+        clock = [int(app.time.time() // 30) * 30]
+        def preflight_login(email):
+            page.goto(base + "/")
+            page.get_by_label("Email").fill(email)
+            page.get_by_label("Password").fill(PW)
+            page.get_by_role("button", name="Sign in").click()
+            expect(page.get_by_role("heading", name="Two-factor verification")).to_be_visible()
+            page.get_by_label("Authenticator code").fill(authx.totp_at(secret, int(clock[0] // 30)))
+            page.get_by_role("button", name="Verify second factor").click()
+            expect(page.locator(".topbar")).to_be_visible()
+            clock[0] += 30
+            go("execution")
+        with patch.object(authx, "_now", lambda: clock[0]):
+            preflight_login("preflight@x.io")
+            page.get_by_label("Approved educational challenge").select_option("RC23")
+            page.get_by_label("Fresh authenticator code").fill(authx.totp_at(secret, int(clock[0] // 30)))
+            page.get_by_role("button", name="Request signed preflight approval").click()
+            expect(page.get_by_text("Signed request recorded; awaiting a judge.", exact=True)).to_be_visible()
+            signout()
+            preflight_login("review@x.io")
+            expect(page.get_by_label("Pending tenant request").locator("option")).to_have_count(2)
+            page.get_by_label("Pending tenant request").select_option(index=1)
+            page.get_by_label("Fresh authenticator code").fill(authx.totp_at(secret, int(clock[0] // 30)))
+            page.get_by_role("button", name="Approve reviewed request").click()
+            expect(page.get_by_text("Signed authorization recorded. Execution remains disabled.", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Verify current approval").click()
+            expect(page.get_by_text("Current authorization verified; no execution authorized.", exact=True)).to_be_visible()
+            page.get_by_role("button", name="Revoke preflight approval").click()
+            expect(page.get_by_text("Local approval revoked.", exact=True)).to_be_visible()
         b.close()
     srv.shutdown()
     print(json.dumps({"browser": BROWSER, "page_errors": errors, "sideways_scroll_375": wide,

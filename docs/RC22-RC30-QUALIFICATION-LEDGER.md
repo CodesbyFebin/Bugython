@@ -68,3 +68,12 @@ restored. Historical jobs and receipts are retained with explicit assurance limi
 J01 remains **blocked safely, not closed**: signed workload approval and containment have not been qualified.
 J02/J04/J05/J06/J07/J08/J09/J10 remain open. J03 still requires independent OSRP linkage. J12 requires
 fresh matrix results. See [RC23 reconciliation](RC23-RECONCILIATION.md).
+
+## RC23 workload authorization milestone 1
+
+Signed, short-lived educational **preflight** is implemented with immutable fixture,
+approved scope/tenant/project, independently configured runtime key/source pin,
+distinct sponsor and judge, fresh TOTP, durable revocation and exact request/digest checks.
+See [RC23 workload authorization](RC23-WORKLOAD-AUTHORIZATION.md). No actual execution
+admission, runner, containment claim or single-use execution consumption is enabled.
+J01 remains blocked safely pending RC24 runtime verification/admission and containment.

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { api } from "./api";
+import { api, type Me } from "./api";
+import {ExecutionAuthorization} from "./ExecutionAuthorization";
 type Job = {id:string;state:string;commit:string;receiptStatus:string;outcome:string|null};
 type HistoricalJob = {id:number; challenge_id:string; state:string; commit_ref:string; historical_verified:boolean; assurance:string};
 type Status = {status:string;executionEnabled:false;tasks:Job[];assurance?:string};
-export function ExecutionCenter() {
+export function ExecutionCenter({me}:{me:Me}) {
   const [data,setData]=useState<Status|null>(null);
   const [history,setHistory]=useState<HistoricalJob[]>([]);
   const [historyError,setHistoryError]=useState("");
@@ -27,6 +28,7 @@ export function ExecutionCenter() {
     <p className="notice">Execution disabled pending authorization and isolation qualification.</p>
     {data?.assurance&&<p>{data.assurance}</p>}
     {data?.status==="connected"&&<><h2>Tenant jobs</h2>{data.tasks.length===0?<p>No jobs recorded.</p>:<ul>{data.tasks.map(t=><li key={t.id}><code>{t.id}</code> · {t.state} · {t.receiptStatus} · {t.outcome?`Worker-reported: ${t.outcome}`:"No verified artifact evidence"}</li>)}</ul>}</>}
+    <ExecutionAuthorization me={me}/>
     <h2>Historical execution records</h2>
     {historyError&&<p role="alert">{historyError}</p>}
     {!history.length&&!historyError&&<p>No historical jobs recorded.</p>}

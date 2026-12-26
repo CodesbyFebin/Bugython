@@ -162,3 +162,9 @@ CREATE TABLE IF NOT EXISTS hsx_jobs(id INTEGER PRIMARY KEY, task_id TEXT, tenant
     budget_seconds INTEGER, execution TEXT, state TEXT, created DOUBLE PRECISION, created_by INTEGER, policy_digest TEXT,
     authorization_sha256 TEXT, manifest_digest TEXT, outcome TEXT, artifacts TEXT, osrp_receipt TEXT,
     verified INTEGER, updated DOUBLE PRECISION);
+
+-- RC23 preflight approvals: no execution or runtime mutations.
+CREATE TABLE IF NOT EXISTS execution_approvals(
+    id TEXT PRIMARY KEY, tenant TEXT NOT NULL, request_json TEXT NOT NULL,
+    state TEXT NOT NULL, receipt TEXT, revoked_at INTEGER);
+CREATE INDEX IF NOT EXISTS execution_approvals_tenant ON execution_approvals(tenant, id);

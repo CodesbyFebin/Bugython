@@ -4808,6 +4808,250 @@
     }
    }
   },
+  "/execution-authorization": {
+   "get": {
+    "summary": "Tenant educational catalog and approval records (preflight only)",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_execution_authorization",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/execution-authorization/request": {
+   "post": {
+    "summary": "Sponsor requests exact catalog approval with fresh MFA",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_authorization_request",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         },
+         "catalog_sha256": {
+          "type": "string"
+         },
+         "mfa_code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id",
+         "catalog_sha256",
+         "mfa_code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-authorization/approve": {
+   "post": {
+    "summary": "Independent judge signs exact request with fresh MFA",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_authorization_approve",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "request_sha256": {
+          "type": "string"
+         },
+         "mfa_code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "request_sha256",
+         "mfa_code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-authorization/validate": {
+   "post": {
+    "summary": "Check current preflight approval, never submit workload",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_authorization_validate",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         },
+         "receipt_sha256": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "receipt_sha256"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-authorization/revoke": {
+   "post": {
+    "summary": "Revoke local preflight approval",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_authorization_revoke",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
   "/execution-center": {
    "get": {
     "summary": "Tenant-scoped status and independently verified evidence bytes",

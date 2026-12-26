@@ -235,7 +235,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   let page: React.ReactNode;
   switch (route) {
     case "dashboard": page = <Dashboard me={me} />; break;
-    case "execution": page = <ExecutionCenter />; break;
+    case "execution": page = <ExecutionCenter me={me} />; break;
     case "arena": page = <Arena me={me} />; break;
     case "challengehub": page = <ChallengeHub me={me} />; break;
     case "bugsubmit": page = <BugSubmit me={me} />; break;

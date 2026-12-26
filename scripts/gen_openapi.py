@@ -210,6 +210,16 @@ op("post", "/password-reset/request", "auth", "Request a password reset token by
 op("post", "/password-reset/confirm", "auth", "Set a new password with a reset token", None,
    {"token": (S, True), "password": (S, True)})
 
+# RC23 preflight approval, not runtime admission
+op("get", "/execution-authorization", "execution", "Tenant educational catalog and approval records (preflight only)", "auth")
+op("post", "/execution-authorization/request", "execution", "Sponsor requests exact catalog approval with fresh MFA", "sponsor",
+   {"challenge_id": (S, True), "catalog_sha256": (S, True), "mfa_code": (S, True)})
+op("post", "/execution-authorization/approve", "execution", "Independent judge signs exact request with fresh MFA", "judge",
+   {"id": (S, True), "request_sha256": (S, True), "mfa_code": (S, True)})
+op("post", "/execution-authorization/validate", "execution", "Check current preflight approval, never submit workload", "auth",
+   {"id": (S, True), "receipt_sha256": (S, True)})
+op("post", "/execution-authorization/revoke", "execution", "Revoke local preflight approval", "auth", {"id": (S, True)})
+
 # ---------------------------------------------------------------- HackaSandbox read-only and legacy compatibility
 op("get", "/execution-center", "execution", "Tenant-scoped status and independently verified evidence bytes", "sponsor")
 op("get", "/exec/runtime", "execution", "Read-only tenant-bound runtime status", "auth")

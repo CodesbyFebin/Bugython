@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46).
+Generated from docs/openapi.json (spec sha256: 572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46"
+SPEC_SHA256 = "572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc"
 
 
 class ApiError(Exception):
@@ -601,6 +601,31 @@ class BugythonClient:
     def post_password_reset_confirm(self, token, password):
         """Set a new password with a reset token (POST /password-reset/confirm)"""
         out = self._request("POST", "/password-reset/confirm", {"token": token, "password": password})
+        return out
+
+    def get_execution_authorization(self):
+        """Tenant educational catalog and approval records (preflight only) (GET /execution-authorization)"""
+        out = self._request("GET", "/execution-authorization")
+        return out
+
+    def post_execution_authorization_request(self, challenge_id, catalog_sha256, mfa_code):
+        """Sponsor requests exact catalog approval with fresh MFA (POST /execution-authorization/request)"""
+        out = self._request("POST", "/execution-authorization/request", {"challenge_id": challenge_id, "catalog_sha256": catalog_sha256, "mfa_code": mfa_code})
+        return out
+
+    def post_execution_authorization_approve(self, id, request_sha256, mfa_code):
+        """Independent judge signs exact request with fresh MFA (POST /execution-authorization/approve)"""
+        out = self._request("POST", "/execution-authorization/approve", {"id": id, "request_sha256": request_sha256, "mfa_code": mfa_code})
+        return out
+
+    def post_execution_authorization_validate(self, id, receipt_sha256):
+        """Check current preflight approval, never submit workload (POST /execution-authorization/validate)"""
+        out = self._request("POST", "/execution-authorization/validate", {"id": id, "receipt_sha256": receipt_sha256})
+        return out
+
+    def post_execution_authorization_revoke(self, id):
+        """Revoke local preflight approval (POST /execution-authorization/revoke)"""
+        out = self._request("POST", "/execution-authorization/revoke", {"id": id})
         return out
 
     def get_execution_center(self):
