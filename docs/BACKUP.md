@@ -80,7 +80,10 @@ again`, and re-running the restore completes it. Decrypted snapshots live in a
 ## PostgreSQL
 
 `backup_postgres(url, key_base, out_dir, pw)` → encrypted `db.dump.enc` (piped
-`pg_dump -Fc`) + `keyring.ring` + HMAC-signed manifest.
+`pg_dump -Fc`) + independently encrypted `keyring.enc` + HMAC-authenticated manifest (v3).
+Historical v2 backups can still be restored, but their separate plaintext keyring
+was not protected by the backup passphrase. Protect those archives, migrate to
+v3, and assess signing-key rotation if previous access is uncertain.
 
 `restore_postgres(url, backup_dir, new_db, pw, expect, key_base=...)` → creates a
 fresh database, streams the decrypted dump into `pg_restore`, verifies the

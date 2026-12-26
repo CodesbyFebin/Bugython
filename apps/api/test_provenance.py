@@ -65,6 +65,31 @@ class Provenance(base.Sec):
         with open(a + ".sha256") as fh:
             self.assertIn(d1, fh.read())
 
+    def test_checkout_excludes_untracked_secrets_and_archive_outputs(self):
+        import build_release, pathlib, subprocess, zipfile
+        root = pathlib.Path(self.tree())
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        subprocess.run(["git", "-C", str(root), "add", "a.txt", "docs/b.md"], check=True)
+        (root / ".env").write_text("TEST_ONLY_SECRET=do-not-package")
+        (root / "live.key.ring").write_text("TEST_ONLY_KEY=do-not-package")
+        out = root / "release"
+        path, d1, _ = build_release.build(str(root), "preview.zip", str(out))
+        _, d2, _ = build_release.build(str(root), "preview.zip", str(out))
+        self.assertEqual(d1, d2)
+        with zipfile.ZipFile(path) as archive:
+            self.assertEqual(set(archive.namelist()), {"preview/a.txt", "preview/docs/b.md", "preview/SHA256SUMS"})
+        self.assertEqual([f["path"] for f in provenance.tree_files(str(root))], ["a.txt", "docs/b.md"])
+
+    def test_extracted_tree_archive_does_not_include_itself_or_checksum(self):
+        import build_release, pathlib, zipfile
+        root = pathlib.Path(self.tree())
+        (root / "SHA256SUMS").write_text("previous package metadata")
+        path, d1, _ = build_release.build(str(root), "preview.zip", str(root / "release"))
+        _, d2, _ = build_release.build(str(root), "preview.zip", str(root / "release"))
+        self.assertEqual(d1, d2)
+        with zipfile.ZipFile(path) as archive:
+            self.assertEqual(set(archive.namelist()), {"preview/a.txt", "preview/docs/b.md", "preview/SHA256SUMS"})
+
 
 for _n in [n for n in dir(base.Sec) if n.startswith("test_")]:
     setattr(Provenance, _n, None)

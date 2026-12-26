@@ -17,7 +17,7 @@ Findings closed here (G-series from the backup review):
   G04 any number of tenant checkpoints can be supplied
   G05 files are streamed in 1 MiB chunks, never read whole into memory
 """
-import glob, hashlib, hmac, json, os, re, shutil, sqlite3, subprocess, sys, tempfile, time
+import glob, hashlib, hmac, io, json, os, re, shutil, sqlite3, subprocess, sys, tempfile, time
 from urllib.parse import urlsplit, urlunsplit
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -28,6 +28,8 @@ import app, keys
 MAGIC = b"BBBK2"        # chunked stream (current)
 MAGIC_V1 = b"BBBK1"     # original single-blob backup (still restorable)
 CHUNK = 1 << 20         # 1 MiB
+MAX_FRAME = (1 << 20) + 16  # authenticated frame, including the GCM tag
+MAX_KEYRING = 16 << 20
 
 
 def _cipher(pw, salt):
@@ -69,7 +71,7 @@ def _encrypt_stream(fin, fout, pw):
 def _decrypt_stream(fin, fout, pw):
     magic = fin.read(5)
     salt = fin.read(16)
-    if len(salt) < 16:
+    if magic != MAGIC or len(salt) < 16:
         raise ValueError("damaged backup")
     aead = _cipher(pw, salt)
     i = 0
@@ -79,6 +81,8 @@ def _decrypt_stream(fin, fout, pw):
         if len(nonce) < 12 or len(ln_b) < 4:
             raise ValueError("damaged backup")
         ln = int.from_bytes(ln_b, "big")
+        if not 16 <= ln <= MAX_FRAME:
+            raise ValueError("invalid encrypted frame size")
         ct = fin.read(ln)
         if len(ct) != ln:
             raise ValueError("damaged backup")
@@ -87,6 +91,8 @@ def _decrypt_stream(fin, fout, pw):
         except Exception:
             raise ValueError("wrong passphrase or damaged backup")
         if not pt:
+            if fin.read(1):
+                raise ValueError("trailing bytes after authenticated backup terminator")
             break
         fout.write(pt)
         i += 1
@@ -141,6 +147,52 @@ def _verify(db, ring, expect=None, allow_unverified=False, every=False):
             "revoked_keys": sum(k["revoked"] for k in ring["keys"].values())}
 
 
+def _verify_and_quarantine_preflights(db, ring, *, postgres=False):
+    """Historical evidence is preserved; restored preflight authority is never live.
+
+    This does not depend on the optional historical-receipt override. A previous
+    snapshot cannot establish that an authorization is still unused or unrevoked.
+    """
+    table = ("SELECT 1 FROM information_schema.tables WHERE table_schema=current_schema() "
+             "AND table_name='execution_approvals'" if postgres else
+             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='execution_approvals'")
+    if not db.execute(table).fetchone():
+        return {"preflight_records_verified": 0, "preflight_recovery_revoked": 0}
+    trusted = ",".join(key["pub"] for key in ring["keys"].values())
+    checked = 0
+    for rid, tenant, request_json, state, receipt_json, revoked_at in db.execute(
+            "SELECT id,tenant,request_json,state,receipt,revoked_at FROM execution_approvals"):
+        try:
+            req = json.loads(request_json)
+            p = req["payload"]
+            version = p["schema"].rsplit(".", 1)[-1]
+            if (p["schema"] not in ("bugython.workload-request.v1", "bugython.workload-request.v2")
+                    or req.get("signing") != "Ed25519" or not app.verify_receipt(req, trusted)
+                    or p["id"] != rid or p["tenant"] != tenant
+                    or state not in ("pending", "approved", "revoked")
+                    or (state == "revoked") != (revoked_at is not None)
+                    or (state == "pending" and receipt_json is not None)
+                    or (state == "approved" and receipt_json is None)):
+                raise ValueError("invalid preflight record")
+            if receipt_json is not None:
+                receipt = json.loads(receipt_json)
+                a = receipt["payload"]
+                if (receipt.get("signing") != "Ed25519" or not app.verify_receipt(receipt, trusted)
+                        or a["schema"] != "bugython.workload-approval." + version
+                        or a["type"] != "workload_authorization"
+                        or a["purpose"] != "authorization_preflight_only" or a["executionEnabled"] is not False
+                        or a["id"] != rid or a["tenant"] != tenant or a["request_sha256"] != req["sha256"]
+                        or a["binding"] != p["binding"] or a["requester_id"] != p["requester_id"]
+                        or a["approver_id"] == p["requester_id"]):
+                    raise ValueError("invalid preflight receipt linkage")
+            checked += 1
+        except (TypeError, KeyError, ValueError, AttributeError) as exc:
+            raise ValueError("preflight evidence verification failed; restore refused") from exc
+    revoked = db.execute("UPDATE execution_approvals SET state='revoked',revoked_at=? "
+                         "WHERE state IN ('pending','approved')", (int(time.time()),)).rowcount
+    return {"preflight_records_verified": checked, "preflight_recovery_revoked": revoked}
+
+
 def check(db_path, ring, expect=None, allow_unverified=False, every=False):
     """Integrity of a restored SQLite database. Raises ValueError; returns a report."""
     db = sqlite3.connect(db_path)
@@ -148,7 +200,8 @@ def check(db_path, ring, expect=None, allow_unverified=False, every=False):
         if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or db.execute("PRAGMA foreign_key_check").fetchall():
             raise ValueError("database integrity check failed")
         report = _verify(db, ring, expect, allow_unverified, every)
-        with db:                                          # old logins must not come back
+        with db:                                          # old logins and approvals must not come back
+            report.update(_verify_and_quarantine_preflights(db, ring))
             db.execute("DELETE FROM sessions")
         return report
     finally:
@@ -255,8 +308,14 @@ def _restore_sqlite(src, db_path, key_base, pw, expect, require_checkpoint, allo
             else:
                 raise ValueError("not a backup file")
         with open(plain, "rb") as fin:
-            n = int.from_bytes(fin.read(4), "big")
-            ring = json.loads(fin.read(n))
+            size = fin.read(4)
+            n = int.from_bytes(size, "big")
+            if len(size) != 4 or not 0 < n <= MAX_KEYRING:
+                raise ValueError("invalid backup keyring size")
+            raw_ring = fin.read(n)
+            if len(raw_ring) != n:
+                raise ValueError("truncated backup keyring")
+            ring = json.loads(raw_ring)
             db_tmp = os.path.join(d, "s")
             with open(db_tmp, "wb") as fout:              # stream the rest (the database)
                 shutil.copyfileobj(fin, fout, CHUNK)
@@ -298,14 +357,17 @@ def verify_backup(backup_dir, pw):
     """Authenticate the manifest (HMAC), then re-hash every file it names."""
     with open(os.path.join(backup_dir, MANIFEST), encoding="utf-8") as fh:
         m = json.load(fh)
-    if m.get("format") != "bb-backup-v2":
+    formats = {"bb-backup-v2": "keyring.ring", "bb-backup-v3": "keyring.enc"}
+    if m.get("format") not in formats or m.get("kind") != "postgres":
         raise ValueError("unknown backup format")
+    if set(m.get("files", {})) != {"db.dump.enc", formats[m["format"]]}:
+        raise ValueError("invalid backup file inventory")
     _, mac_key = _keys(pw, bytes.fromhex(m["salt"]))
     if not hmac.compare_digest(_mac(mac_key, m), str(m.get("mac"))):
         raise ValueError("manifest authentication failed (wrong passphrase or altered manifest)")
     for name, meta in m["files"].items():
         path = os.path.join(backup_dir, name)
-        if not os.path.exists(path) or _sha256(path) != meta["sha256"]:
+        if not os.path.isfile(path) or os.path.islink(path) or os.path.getsize(path) != meta["bytes"] or _sha256(path) != meta["sha256"]:
             raise ValueError("backup file changed or missing: " + name)
     return m
 
@@ -330,11 +392,17 @@ def backup_postgres(url, key_base, out_dir, pw):
         finally:
             proc.stdout.close(); proc.wait()
     with keys.locked(key_base):
-        shutil.copy2(key_base + ".ring", os.path.join(out_dir, "keyring.ring"))
+        with open(key_base + ".ring", "rb") as source:
+            raw_ring = source.read(MAX_KEYRING + 1)
+        if not 0 < len(raw_ring) <= MAX_KEYRING:
+            raise ValueError("invalid backup keyring size")
+        with os.fdopen(os.open(os.path.join(out_dir, "keyring.enc"),
+                              os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as fout:
+            _encrypt_stream(io.BytesIO(raw_ring), fout, pw)
     salt = os.urandom(16)
     _, mac_key = _keys(pw, salt)
-    m = {"format": "bb-backup-v2", "kind": "postgres", "created": time.time(), "salt": salt.hex(), "files": {}}
-    for f in ("db.dump.enc", "keyring.ring"):
+    m = {"format": "bb-backup-v3", "kind": "postgres", "created": time.time(), "salt": salt.hex(), "files": {}}
+    for f in ("db.dump.enc", "keyring.enc"):
         p = os.path.join(out_dir, f)
         m["files"][f] = {"sha256": _sha256(p), "bytes": os.path.getsize(p)}
     m["mac"] = _mac(mac_key, m)
@@ -343,11 +411,31 @@ def backup_postgres(url, key_base, out_dir, pw):
     return m
 
 
+def _read_pg_keyring(directory, manifest, pw):
+    # Legacy v2 backups are historical: restore remains supported, but no
+    # confidentiality is claimed for their separately stored plaintext ring.
+    encrypted = manifest["format"] == "bb-backup-v3"
+    path = os.path.join(directory, "keyring.enc" if encrypted else "keyring.ring")
+    with open(path, "rb") as fh:
+        data = fh.read(MAX_KEYRING + 4097)
+    if len(data) > MAX_KEYRING + 4096:
+        raise ValueError("backup keyring exceeds size limit")
+    if encrypted:
+        output = io.BytesIO()
+        _decrypt_stream(io.BytesIO(data), output, pw)
+        data = output.getvalue()
+    if not 0 < len(data) <= MAX_KEYRING:
+        raise ValueError("invalid backup keyring size")
+    return data
+
+
 def _check_pg(url, ring, expect=None, allow_unverified=False, every=False):
     store = app.Store(url)
     try:
         report = _verify(store.db, ring, expect, allow_unverified, every)
-        store.db.execute("DELETE FROM sessions"); store.db.commit()
+        with store.db:
+            report.update(_verify_and_quarantine_preflights(store.db, ring, postgres=True))
+            store.db.execute("DELETE FROM sessions")
         return report
     finally:
         store.db.close()
@@ -362,9 +450,8 @@ def restore_postgres(url, backup_dir, new_db, pw, expect=None, allow_unverified=
         raise ValueError("an independent checkpoint is required")
     if not key_base or os.path.exists(key_base + ".ring"):
         raise ValueError("key_base must name a keyring that does not exist yet")   # I02
-    verify_backup(backup_dir, pw)
-    with open(os.path.join(backup_dir, "keyring.ring"), "rb") as fh:
-        raw = fh.read()
+    manifest = verify_backup(backup_dir, pw)
+    raw = _read_pg_keyring(backup_dir, manifest, pw)
     ring = json.loads(raw)
 
     def psql(sql):
@@ -387,6 +474,7 @@ def restore_postgres(url, backup_dir, new_db, pw, expect=None, allow_unverified=
                 if proc.poll() is None:
                     proc.kill(); proc.wait()
         report = _check_pg(target, ring, expect, allow_unverified, require_checkpoint)
+        report["legacy_plaintext_keyring"] = manifest["format"] == "bb-backup-v2"
         os.makedirs(os.path.dirname(os.path.abspath(key_base)), mode=0o700, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(key_base)), suffix=".ring.tmp")
         with os.fdopen(fd, "wb") as f:

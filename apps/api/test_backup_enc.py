@@ -58,6 +58,18 @@ class Encrypted(unittest.TestCase):
         with self.assertRaises(ValueError):
             backup.restore_sqlite(self.out + ".bad", self.d + "/u.db", self.d + "/u.key", PW, expect=self.expect)
 
+    def test_trailing_data_and_oversized_frame_rejected(self):
+        raw = pathlib.Path(self.out).read_bytes()
+        trailing = self.d + "/trailing.bbk"
+        pathlib.Path(trailing).write_bytes(raw + b"not authenticated")
+        oversized = self.d + "/oversized.bbk"
+        # magic + salt + nonce, then unauthenticated 4-byte frame length
+        pathlib.Path(oversized).write_bytes(raw[:33] + (backup.MAX_FRAME + 1).to_bytes(4, "big") + raw[37:])
+        for name, path in (("trailing", trailing), ("oversized", oversized)):
+            with self.assertRaises(ValueError):
+                backup.restore_sqlite(path, self.d + "/" + name + ".db", self.d + "/" + name + ".key",
+                                      PW, expect=self.expect)
+
     def test_stale_checkpoint_and_bad_passphrase(self):
         with self.assertRaisesRegex(ValueError, "checkpoint"):
             self.restore("r", expect=("sp@x.io", 2, "0" * 64))
@@ -68,3 +80,35 @@ class Encrypted(unittest.TestCase):
     def test_database_name_is_validated(self):
         with self.assertRaises(ValueError):
             backup.restore_postgres("postgresql://x/y", self.d, "a; DROP DATABASE y", PW)
+
+
+class PostgresKeyringFormat(unittest.TestCase):
+    def test_v3_encrypted_ring_and_v2_historical_compatibility(self):
+        import io
+        raw = b'{"synthetic_test_keyring":"historical evidence"}'
+        with tempfile.TemporaryDirectory() as directory:
+            folder = pathlib.Path(directory)
+            (folder / "db.dump.enc").write_bytes(b"test-only encrypted-dump placeholder")
+            for fmt, name in (("bb-backup-v2", "keyring.ring"), ("bb-backup-v3", "keyring.enc")):
+                with open(folder / name, "wb") as out:
+                    if fmt.endswith("v3"):
+                        backup._encrypt_stream(io.BytesIO(raw), out, PW)
+                    else:
+                        out.write(raw)
+                m = {"format": fmt, "kind": "postgres", "salt": os.urandom(16).hex(), "files": {}}
+                for filename in ("db.dump.enc", name):
+                    path = folder / filename
+                    m["files"][filename] = {"sha256": backup._sha256(path), "bytes": path.stat().st_size}
+                _, key = backup._keys(PW, bytes.fromhex(m["salt"]))
+                m["mac"] = backup._mac(key, m)
+                (folder / "manifest.json").write_text(json.dumps(m))
+                verified = backup.verify_backup(directory, PW)
+                self.assertEqual(backup._read_pg_keyring(directory, verified, PW), raw)
+                if fmt.endswith("v3"):
+                    self.assertNotIn(raw, (folder / name).read_bytes())
+                    with self.assertRaises(ValueError):
+                        backup._read_pg_keyring(directory, verified, "incorrect passphrase")
+                with open(folder / name, "ab") as fh:
+                    fh.write(b"tampered")
+                with self.assertRaises(ValueError):
+                    backup.verify_backup(directory, PW)

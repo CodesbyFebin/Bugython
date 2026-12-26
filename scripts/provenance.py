@@ -35,20 +35,15 @@ def _sha_bytes(b):
 
 
 def tree_files(root):
+    # Use the source archive inventory, excluding generated release evidence.
+    from build_release import files
     out = []
-    for base, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS)
-        for n in sorted(names):
-            if n.endswith(EXCLUDE_SUFFIX):
-                continue
-            full = os.path.join(base, n)
-            if os.path.islink(full) or not os.path.isfile(full):
-                continue
-            rel = os.path.relpath(full, root).replace(os.sep, "/")
-            with open(full, "rb") as fh:
-                b = fh.read()
-            out.append({"path": rel, "sha256": _sha_bytes(b), "bytes": len(b)})
-    out.sort(key=lambda x: x["path"])
+    for rel in files(root):
+        if rel.startswith("release/"):
+            continue
+        with open(os.path.join(root, rel), "rb") as fh:
+            b = fh.read()
+        out.append({"path": rel, "sha256": _sha_bytes(b), "bytes": len(b)})
     return out
 
 

@@ -129,3 +129,67 @@ qualification-only commits. The generic runtime checks do not establish integrat
 single-use approval, isolation at signed limits, rollback resistance, governed AI
 quality, independently retained OSRP checkpoints, comprehensive UI/engine coverage,
 combined runtime SBOM or signed release provenance. No FINAL ZIP or 100/100 claim.
+
+## RC24.1 / RC25 / RC27 continued qualification — 2026-12-26
+
+Independent baseline review: Bugython draft PR #3
+`2fbd38c54fc937351aaae2e8e01042007f96711b203a2a759206affda8823a8c`,
+[CI 51943211294](https://github.com/CodesbyFebin/Bugython/actions/runs/51943211294)
+passed all seven jobs, including the browser matrix. HackaSandbox draft PR #17
+`66c344f998c47349c3ed8dc19086af736d5d72a4`,
+[CI 51943080592](https://github.com/CodesbyFebin/HackAsandboX/actions/runs/51943080592)
+passed rootless, recovery and GGUF jobs; provenance skipped. These tests do not
+qualify Bugython job admission. Both source histories are preserved.
+
+- Independent Node evidence verifier pinned at HackaSandbox
+  `1fcaeb444082cc33632b7782e1eb10d827ba4f89` (qualification code, not an
+  authoritative runtime upgrade). It independently verifies actual Bugython-issued
+  request and approval Ed25519 signatures, source/catalog bytes, policy ceilings,
+  tenant, distinct actors and configured runtime SHA-1 and key fingerprint.
+  The Node suite passed 17/17; the real loopback Python-to-Node test passed 11/11.
+  Offline evidence status explicitly denies current authorization, admission and
+  execution. It cannot see live revocation, independently attest a host or
+  consume approvals. J01/J02/J04/J05/J06/J07 remain open for integrated execution.
+- SQLite and PostgreSQL restore now cryptographically verify historical v1/v2
+  preflight records and recovery-revoke all pending/approved records before
+  installing/restoring fresh state; original signed evidence remains intact.
+  This defends against stale preflight restoration via supported recovery tools,
+  not arbitrary database snapshots or a future execution admission ledger.
+- PostgreSQL backup v3 encrypts the separately stored keyring with the backup
+  passphrase and authenticates exact file names, sizes and hashes. Historical v2
+  restores remain readable and explicitly report their legacy keyring limitation.
+  Strict frame-length and authenticated-terminator checks reject malformed backups.
+- Fresh local targeted backup tests: 6/6; real SQLite backup/restore checks:
+  33/33 including altered signed preflight rejection even with the historical
+  receipt override. PostgreSQL server package unavailable locally; actual
+  PostgreSQL recovery and fresh three-browser CI require exact-head runner results.
+- Machine-readable `docs/feature-inventory.json` reconciles all 40 declared routes,
+  four pillars, eight suites, documented API and tests with the actual App switch
+  and OpenAPI path declarations. It is a static inventory, not qualification of
+  each control, 12 engines or functional preservation. Historical status reports
+  are retained; earlier scores and “wired” labels are not new acceptance points.
+
+Open external and integrated gates: atomic online consumption, independently
+attested real rootless runtime at the exact approved limits, integrated crash and
+fencing, real governed defensive-model quality, independently held OSRP checkpoints
+and timestamps, complete functional coverage and localization, independent security
+and accessibility assessment, performance qualification, combined validated SBOM,
+signed reproducible provenance and verified complete distribution.
+
+NO execution enabled, no merge, deployment or release, no hosting purchases.
+No FINAL distribution and no 100/100 claim.
+
+Concurrent successor `ceae3232af581714b15c40f360dbd47bf85778e29833003608f5cdb20ed97037`
+was independently reconstructed (exact Git tree
+`907005450542e04e880709626e79796593776be7270af8b18724bf6fee02b4e0`)
+before applying these changes. Its provenance scripts, tests and signed historical
+manifest are preserved. The embedded-key manifest is not independent signer custody,
+and specifically does not attest this newer source tree. Re-signing and release
+packaging are not performed or represented as completed.
+
+Packaging input was further hardened to use indexed files for Git checkouts,
+excluding untracked secrets/runtime state and previous generated archive
+outputs. Actual repeated-build, fixture extraction and provenance tests passed
+7/7 locally, including self-inclusion and untracked-secret regression cases.
+This is source-archive tooling, not a signed release or proof of clean build
+environment, complete combined SBOM, signer custody or runtime qualification.

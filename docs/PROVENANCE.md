@@ -41,3 +41,15 @@ provenance in `release/`.
 - `release/` is generated output and is covered by the archive's `SHA256SUMS`, not by
   the signed manifest.
 - The manifest pins the tree, not the build machine.
+
+### RC24.1 continuation: package input boundary
+
+In a Git checkout, archive and manifest input is restricted to indexed files;
+untracked local databases, keys, environment files, build caches and earlier
+generated archives do not enter the package. Use a clean reviewed checkout for
+a commit-bound release. Extracted trees use the explicit source directory
+instead: use only a verified extraction, never a working runtime data directory.
+Previous ZIPs, ZIP checksums under release/, and archive-generated SHA256SUMS
+are excluded from the input inventory. The source archive can be built twice in
+the same output directory without self-inclusion. The signed provenance file
+from the preceding commit is historical; it cannot attest a later tree.

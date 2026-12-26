@@ -42,6 +42,8 @@ jobs:
         run: python3 -m unittest discover -s apps/api -v
       - name: OpenAPI spec is in sync with the routes
         run: python3 scripts/gen_openapi.py && git diff --exit-code docs/openapi.json
+      - name: Static module inventory is in sync
+        run: python3 scripts/gen_feature_inventory.py && git diff --exit-code docs/feature-inventory.json
       - name: generated SDK is in sync with the spec
         run: python3 scripts/gen_sdk.py && git diff --exit-code packages/sdk
       - name: osrp protocol tests
@@ -193,3 +195,12 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: HACKASANDBOX_CHECKOUT="$PWD/hackasandbox-contract" python tests/sandbox_cross_repo.py
+      # Independent evidence verifier only: the authoritative runtime pin above is unchanged.
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesbyFebin/HackAsandboX
+          ref: 1fcaeb444082cc33632b7782e1eb10d827ba4f89
+          path: hackasandbox-preflight-verifier
+          persist-credentials: false
+      - run: test "$(git -C hackasandbox-preflight-verifier rev-parse HEAD)" = "1fcaeb444082cc33632b7782e1eb10d827ba4f89"
+      - run: HACKASANDBOX_PREFLIGHT_CHECKOUT="$PWD/hackasandbox-preflight-verifier" python tests/preflight_cross_repo.py

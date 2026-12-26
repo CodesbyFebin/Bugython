@@ -1,0 +1,893 @@
+{
+  "schema": "bugython.feature-inventory.v1",
+  "assurance": "static declarations and documented mappings only; no functional gate awarded",
+  "counts": {
+    "modules": 40,
+    "suites": 8,
+    "pillars": 4,
+    "engines_qualified": 0,
+    "openapi_paths": 118
+  },
+  "modules": [
+    {
+      "id": "arena",
+      "name": "Arena",
+      "suite": "Bugython Arena",
+      "pillar": "ATTACK",
+      "route": "#/arena",
+      "component": "Arena",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /challenges, POST /join",
+      "documented_api_paths": [
+        "/challenges",
+        "/join"
+      ],
+      "exact_openapi_path_matches": [
+        "/challenges",
+        "/join"
+      ],
+      "documented_tables": "challenges, joins, authorizations, events",
+      "documented_access": "hunter (live, in-window, authorized)",
+      "documented_test_refs": "test_read_api, e2e",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "challengehub",
+      "name": "ChallengeHub",
+      "suite": "Bugython Arena",
+      "pillar": "ATTACK",
+      "route": "#/challengehub",
+      "component": "ChallengeHub",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /challenges",
+      "documented_api_paths": [
+        "/challenges"
+      ],
+      "exact_openapi_path_matches": [
+        "/challenges"
+      ],
+      "documented_tables": "challenges, audit",
+      "documented_access": "sponsor, admin",
+      "documented_test_refs": "test_security",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "bugsubmit",
+      "name": "BugSubmit",
+      "suite": "Bugython Arena",
+      "pillar": "ATTACK",
+      "route": "#/bugsubmit",
+      "component": "BugSubmit",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /submit",
+      "documented_api_paths": [
+        "/submit"
+      ],
+      "exact_openapi_path_matches": [
+        "/submit"
+      ],
+      "documented_tables": "submissions, events, audit",
+      "documented_access": "hunter, joined, in scope",
+      "documented_test_refs": "test_app, test_workflow",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "leaderboard",
+      "name": "Leaderboard",
+      "suite": "Bugython Arena",
+      "pillar": "ATTACK",
+      "route": "#/leaderboard",
+      "component": "Leaderboard",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /leaderboard",
+      "documented_api_paths": [
+        "/leaderboard"
+      ],
+      "exact_openapi_path_matches": [
+        "/leaderboard"
+      ],
+      "documented_tables": "ledger, users",
+      "documented_access": "public",
+      "documented_test_refs": "test_app",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "teamspace",
+      "name": "TeamSpace",
+      "suite": "Bugython Arena",
+      "pillar": "ATTACK",
+      "route": "#/teamspace",
+      "component": "TeamSpace",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /teams, POST /teams, POST /teams/invite, POST /teams/accept",
+      "documented_api_paths": [
+        "/teams",
+        "/teams/accept",
+        "/teams/invite"
+      ],
+      "exact_openapi_path_matches": [
+        "/teams",
+        "/teams/accept",
+        "/teams/invite"
+      ],
+      "documented_tables": "teams, team_members, team_invites",
+      "documented_access": "owner invites, invitee accepts",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "scopeguard",
+      "name": "ScopeGuard",
+      "suite": "Bugython Guard",
+      "pillar": "DEFEND",
+      "route": "#/scopeguard",
+      "component": "ScopeGuard",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /scopeguard, POST /scopeguard/policy, /scopeguard/approve, /scopeguard/revoke",
+      "documented_api_paths": [
+        "/scopeguard",
+        "/scopeguard/approve",
+        "/scopeguard/policy",
+        "/scopeguard/revoke"
+      ],
+      "exact_openapi_path_matches": [
+        "/scopeguard",
+        "/scopeguard/approve",
+        "/scopeguard/policy",
+        "/scopeguard/revoke"
+      ],
+      "documented_tables": "challenges, authorizations, scope_policies",
+      "documented_access": "propose: sponsor/admin; approve/revoke: admin",
+      "documented_test_refs": "test_extensions4",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "compliancecenter",
+      "name": "ComplianceCenter",
+      "suite": "Bugython Guard",
+      "pillar": "DEFEND",
+      "route": "#/compliancecenter",
+      "component": "ComplianceCenter",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /compliance",
+      "documented_api_paths": [
+        "/compliance"
+      ],
+      "exact_openapi_path_matches": [
+        "/compliance"
+      ],
+      "documented_tables": "challenges, decisions, ledger, audit, keyring",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "admincontrol",
+      "name": "AdminControl",
+      "suite": "Bugython Guard",
+      "pillar": "DEFEND",
+      "route": "#/admincontrol",
+      "component": "AdminControl",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /admin/users, POST /admin/role, /admin/disable, GET /audit",
+      "documented_api_paths": [
+        "/admin/disable",
+        "/admin/role",
+        "/admin/users",
+        "/audit"
+      ],
+      "exact_openapi_path_matches": [
+        "/admin/disable",
+        "/admin/role",
+        "/admin/users",
+        "/audit"
+      ],
+      "documented_tables": "users, user_flags, audit",
+      "documented_access": "admin only (aliases, never emails)",
+      "documented_test_refs": "test_extensions4",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "disclosurecenter",
+      "name": "DisclosureCenter",
+      "suite": "Bugython Guard",
+      "pillar": "DEFEND",
+      "route": "#/disclosurecenter",
+      "component": "DisclosureCenter",
+      "declared_ui_status": "wired",
+      "documented_api": "GET/POST /disclosures, POST /disclosures/advance",
+      "documented_api_paths": [
+        "/disclosures",
+        "/disclosures/advance"
+      ],
+      "exact_openapi_path_matches": [
+        "/disclosures",
+        "/disclosures/advance"
+      ],
+      "documented_tables": "disclosures, submissions",
+      "documented_access": "sponsor/admin create; tenant read",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "disputecourt",
+      "name": "DisputeCourt",
+      "suite": "Bugython Guard",
+      "pillar": "DEFEND",
+      "route": "#/disputecourt",
+      "component": "DisputeCourt",
+      "declared_ui_status": "wired",
+      "documented_api": "GET/POST /disputes, POST /disputes/decide",
+      "documented_api_paths": [
+        "/disputes",
+        "/disputes/decide"
+      ],
+      "exact_openapi_path_matches": [
+        "/disputes",
+        "/disputes/decide"
+      ],
+      "documented_tables": "disputes, decisions",
+      "documented_access": "hunter files own; judge who did not decide",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "proofvault",
+      "name": "ProofVault",
+      "suite": "Bugython Proof",
+      "pillar": "SECURE",
+      "route": "#/proofvault",
+      "component": "ProofVault",
+      "declared_ui_status": "wired",
+      "documented_api": "GET/POST /vault, POST /vault/reveal",
+      "documented_api_paths": [
+        "/vault",
+        "/vault/reveal"
+      ],
+      "exact_openapi_path_matches": [
+        "/vault",
+        "/vault/reveal"
+      ],
+      "documented_tables": "vault",
+      "documented_access": "owner or tenant staff",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "proofverify",
+      "name": "ProofVerify",
+      "suite": "Bugython Proof",
+      "pillar": "SECURE",
+      "route": "#/proofverify",
+      "component": "ProofVerify",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /verify",
+      "documented_api_paths": [
+        "/verify"
+      ],
+      "exact_openapi_path_matches": [
+        "/verify"
+      ],
+      "documented_tables": "keyring",
+      "documented_access": "any signed-in user",
+      "documented_test_refs": "test_read_api, e2e",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "replaylab",
+      "name": "ReplayLab",
+      "suite": "Bugython Proof",
+      "pillar": "SECURE",
+      "route": "#/replaylab",
+      "component": "ReplayLab",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /replay, POST /replay/package, POST /replay/verify",
+      "documented_api_paths": [
+        "/replay",
+        "/replay/package",
+        "/replay/verify"
+      ],
+      "exact_openapi_path_matches": [
+        "/replay",
+        "/replay/package",
+        "/replay/verify"
+      ],
+      "documented_tables": "replay_packages",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "receiptregistry",
+      "name": "ReceiptRegistry",
+      "suite": "Bugython Proof",
+      "pillar": "SECURE",
+      "route": "#/receipts",
+      "component": "Receipts",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /events",
+      "documented_api_paths": [
+        "/events"
+      ],
+      "exact_openapi_path_matches": [
+        "/events"
+      ],
+      "documented_tables": "events",
+      "documented_access": "sponsor, judge, admin (tenant)",
+      "documented_test_refs": "test_read_api",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "trustgraph",
+      "name": "TrustGraph",
+      "suite": "Bugython Proof",
+      "pillar": "SECURE",
+      "route": "#/trustgraph",
+      "component": "TrustGraph",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /trust, POST /trust/revoke",
+      "documented_api_paths": [
+        "/trust",
+        "/trust/revoke"
+      ],
+      "exact_openapi_path_matches": [
+        "/trust",
+        "/trust/revoke"
+      ],
+      "documented_tables": "keyring, events",
+      "documented_access": "read: any; revoke: admin",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "hackbot",
+      "name": "Hackbot AI",
+      "suite": "Bugython AI",
+      "pillar": "AGENT",
+      "route": "#/hackbot",
+      "component": "Hackbot",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /hackbot/assess, GET /hackbot",
+      "documented_api_paths": [
+        "/hackbot",
+        "/hackbot/assess"
+      ],
+      "exact_openapi_path_matches": [
+        "/hackbot",
+        "/hackbot/assess"
+      ],
+      "documented_tables": "hackbot_assessments",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "duplicateiq",
+      "name": "DuplicateIQ",
+      "suite": "Bugython AI",
+      "pillar": "AGENT",
+      "route": "#/duplicateiq",
+      "component": "DuplicateIQ",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /duplicateiq/assess, GET /duplicateiq",
+      "documented_api_paths": [
+        "/duplicateiq",
+        "/duplicateiq/assess"
+      ],
+      "exact_openapi_path_matches": [
+        "/duplicateiq",
+        "/duplicateiq/assess"
+      ],
+      "documented_tables": "duplicate_assessments, submissions",
+      "documented_access": "sponsor/judge/admin",
+      "documented_test_refs": "test_extensions4",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "aisecurityarena",
+      "name": "AI Security Arena",
+      "suite": "Bugython AI",
+      "pillar": "AGENT",
+      "route": "#/aisecurityarena",
+      "component": "Arena2",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /arena, POST /arena/run",
+      "documented_api_paths": [
+        "/arena",
+        "/arena/run"
+      ],
+      "exact_openapi_path_matches": [
+        "/arena",
+        "/arena/run"
+      ],
+      "documented_tables": "bench_runs",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "modelbench",
+      "name": "ModelBench",
+      "suite": "Bugython AI",
+      "pillar": "AGENT",
+      "route": "#/modelbench",
+      "component": "ModelBench",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /bench, POST /bench/run",
+      "documented_api_paths": [
+        "/bench",
+        "/bench/run"
+      ],
+      "exact_openapi_path_matches": [
+        "/bench",
+        "/bench/run"
+      ],
+      "documented_tables": "bench_runs",
+      "documented_access": "any signed-in user",
+      "documented_test_refs": "test_extensions",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "agentgovernance",
+      "name": "AgentGovernance",
+      "suite": "Bugython AI",
+      "pillar": "AGENT",
+      "route": "#/agentgovernance",
+      "component": "AgentGovernance",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /agents, POST /agents/request, POST /agents/decide",
+      "documented_api_paths": [
+        "/agents",
+        "/agents/decide",
+        "/agents/request"
+      ],
+      "exact_openapi_path_matches": [
+        "/agents",
+        "/agents/decide",
+        "/agents/request"
+      ],
+      "documented_tables": "agent_actions",
+      "documented_access": "request: any; decide: judge, admin",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "cyberacademy",
+      "name": "CyberAcademy",
+      "suite": "Bugython Academy",
+      "pillar": "ATTACK",
+      "route": "#/cyberacademy",
+      "component": "CyberAcademy",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /academy, POST /academy/complete",
+      "documented_api_paths": [
+        "/academy",
+        "/academy/complete"
+      ],
+      "exact_openapi_path_matches": [
+        "/academy",
+        "/academy/complete"
+      ],
+      "documented_tables": "academy_courses, academy_lessons, academy_progress",
+      "documented_access": "any signed-in user",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "skillpassport",
+      "name": "SkillPassport",
+      "suite": "Bugython Academy",
+      "pillar": "ATTACK",
+      "route": "#/passport",
+      "component": "Passport",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /credential",
+      "documented_api_paths": [
+        "/credential"
+      ],
+      "exact_openapi_path_matches": [
+        "/credential"
+      ],
+      "documented_tables": "events, submissions",
+      "documented_access": "hunter (own validated report)",
+      "documented_test_refs": "test_workflow, e2e",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "cyberlab",
+      "name": "CyberLab",
+      "suite": "Bugython Academy",
+      "pillar": "ATTACK",
+      "route": "#/cyberlab",
+      "component": "CyberLab",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /labs, POST /labs/start, POST /labs/end",
+      "documented_api_paths": [
+        "/labs",
+        "/labs/end",
+        "/labs/start"
+      ],
+      "exact_openapi_path_matches": [
+        "/labs",
+        "/labs/end",
+        "/labs/start"
+      ],
+      "documented_tables": "labs, lab_sessions",
+      "documented_access": "hunter with a joined, authorized challenge",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "campusleague",
+      "name": "CampusLeague",
+      "suite": "Bugython Academy",
+      "pillar": "ATTACK",
+      "route": "#/campusleague",
+      "component": "CampusLeague",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /campus, POST /campus/institution, POST /campus/join",
+      "documented_api_paths": [
+        "/campus",
+        "/campus/institution",
+        "/campus/join"
+      ],
+      "exact_openapi_path_matches": [
+        "/campus",
+        "/campus/institution",
+        "/campus/join"
+      ],
+      "documented_tables": "institutions, institution_members",
+      "documented_access": "any signed-in user",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "talenthub",
+      "name": "TalentHub",
+      "suite": "Bugython Academy",
+      "pillar": "ATTACK",
+      "route": "#/talenthub",
+      "component": "TalentHub",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /talent, POST /talent/profile",
+      "documented_api_paths": [
+        "/talent",
+        "/talent/profile"
+      ],
+      "exact_openapi_path_matches": [
+        "/talent",
+        "/talent/profile"
+      ],
+      "documented_tables": "talent_profiles",
+      "documented_access": "any; listed only with consent",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "sponsorhub",
+      "name": "SponsorHub",
+      "suite": "Bugython Rewards",
+      "pillar": "SECURE",
+      "route": "#/sponsorhub",
+      "component": "SponsorHub",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /sponsorhub, POST /sponsorhub/profile, POST /sponsorhub/verify",
+      "documented_api_paths": [
+        "/sponsorhub",
+        "/sponsorhub/profile",
+        "/sponsorhub/verify"
+      ],
+      "exact_openapi_path_matches": [
+        "/sponsorhub",
+        "/sponsorhub/profile",
+        "/sponsorhub/verify"
+      ],
+      "documented_tables": "sponsor_profiles",
+      "documented_access": "sponsor edits; admin verifies",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "rewardledger",
+      "name": "RewardLedger",
+      "suite": "Bugython Rewards",
+      "pillar": "SECURE",
+      "route": "#/rewardledger",
+      "component": "RewardLedger",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /ledger",
+      "documented_api_paths": [
+        "/ledger"
+      ],
+      "exact_openapi_path_matches": [
+        "/ledger"
+      ],
+      "documented_tables": "ledger",
+      "documented_access": "tenant-scoped; hunter own",
+      "documented_test_refs": "test_read_api",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "programmarketplace",
+      "name": "ProgramMarketplace",
+      "suite": "Bugython Rewards",
+      "pillar": "SECURE",
+      "route": "#/programmarketplace",
+      "component": "ProgramMarketplace",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /marketplace, POST /join",
+      "documented_api_paths": [
+        "/join",
+        "/marketplace"
+      ],
+      "exact_openapi_path_matches": [
+        "/join",
+        "/marketplace"
+      ],
+      "documented_tables": "challenges, authorizations, sponsor_profiles",
+      "documented_access": "any signed-in user",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "researchercontracts",
+      "name": "ResearcherContracts",
+      "suite": "Bugython Rewards",
+      "pillar": "SECURE",
+      "route": "#/researchercontracts",
+      "component": "ResearcherContracts",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /contracts, POST /contracts, POST /contracts/accept",
+      "documented_api_paths": [
+        "/contracts",
+        "/contracts/accept"
+      ],
+      "exact_openapi_path_matches": [
+        "/contracts",
+        "/contracts/accept"
+      ],
+      "documented_tables": "contracts, contract_acceptances",
+      "documented_access": "sponsor/admin publish; hunter accepts",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "fundingcenter",
+      "name": "FundingCenter",
+      "suite": "Bugython Rewards",
+      "pillar": "SECURE",
+      "route": "#/fundingcenter",
+      "component": "FundingCenter",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /funding, POST /funding/allocate",
+      "documented_api_paths": [
+        "/funding",
+        "/funding/allocate"
+      ],
+      "exact_openapi_path_matches": [
+        "/funding",
+        "/funding/allocate"
+      ],
+      "documented_tables": "funding_allocations, ledger, challenges",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "triagecenter",
+      "name": "TriageCenter",
+      "suite": "Bugython Remediate",
+      "pillar": "DEFEND",
+      "route": "#/triage",
+      "component": "Triage",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /triage",
+      "documented_api_paths": [
+        "/triage"
+      ],
+      "exact_openapi_path_matches": [
+        "/triage"
+      ],
+      "documented_tables": "submissions, decisions, ledger, events",
+      "documented_access": "judge, admin",
+      "documented_test_refs": "test_security, test_workflow",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "cvssstudio",
+      "name": "CVSS Studio",
+      "suite": "Bugython Remediate",
+      "pillar": "DEFEND",
+      "route": "#/cvssstudio",
+      "component": "CvssStudio",
+      "declared_ui_status": "wired",
+      "documented_api": "client builder; score recomputed by POST /submit",
+      "documented_api_paths": [
+        "/submit"
+      ],
+      "exact_openapi_path_matches": [
+        "/submit"
+      ],
+      "documented_tables": "—",
+      "documented_access": "any signed-in user",
+      "documented_test_refs": "test_app (official CVSS vectors)",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "remediationhub",
+      "name": "RemediationHub",
+      "suite": "Bugython Remediate",
+      "pillar": "DEFEND",
+      "route": "#/remediation",
+      "component": "Remediation",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /fix, POST /retest",
+      "documented_api_paths": [
+        "/fix",
+        "/retest"
+      ],
+      "exact_openapi_path_matches": [
+        "/fix",
+        "/retest"
+      ],
+      "documented_tables": "events",
+      "documented_access": "sponsor records fix; judge attests retest",
+      "documented_test_refs": "test_workflow, e2e",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "devsecopsconnect",
+      "name": "DevSecOps Connect",
+      "suite": "Bugython Remediate",
+      "pillar": "DEFEND",
+      "route": "#/devsecopsconnect",
+      "component": "DevSecOps",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /devsecops, POST /devsecops/link",
+      "documented_api_paths": [
+        "/devsecops",
+        "/devsecops/link"
+      ],
+      "exact_openapi_path_matches": [
+        "/devsecops",
+        "/devsecops/link"
+      ],
+      "documented_tables": "repo_links",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions2",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "regressionguard",
+      "name": "RegressionGuard",
+      "suite": "Bugython Remediate",
+      "pillar": "DEFEND",
+      "route": "#/regressionguard",
+      "component": "RegressionGuard",
+      "declared_ui_status": "wired",
+      "documented_api": "POST /regressionguard/record, GET /regressionguard",
+      "documented_api_paths": [
+        "/regressionguard",
+        "/regressionguard/record"
+      ],
+      "exact_openapi_path_matches": [
+        "/regressionguard",
+        "/regressionguard/record"
+      ],
+      "documented_tables": "regression_records, submissions",
+      "documented_access": "judge/admin",
+      "documented_test_refs": "test_extensions4",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "securityanalytics",
+      "name": "SecurityAnalytics",
+      "suite": "Bugython Intel",
+      "pillar": "AGENT",
+      "route": "#/analytics",
+      "component": "Analytics",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /stats",
+      "documented_api_paths": [
+        "/stats"
+      ],
+      "exact_openapi_path_matches": [
+        "/stats"
+      ],
+      "documented_tables": "submissions, ledger, challenges",
+      "documented_access": "role-scoped",
+      "documented_test_refs": "test_read_api",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "securityknowledgegraph",
+      "name": "SecurityKnowledgeGraph",
+      "suite": "Bugython Intel",
+      "pillar": "AGENT",
+      "route": "#/knowledgegraph",
+      "component": "KnowledgeGraph",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /graph, POST /graph/query",
+      "documented_api_paths": [
+        "/graph",
+        "/graph/query"
+      ],
+      "exact_openapi_path_matches": [
+        "/graph",
+        "/graph/query"
+      ],
+      "documented_tables": "submissions, challenges, ledger",
+      "documented_access": "staff: tenant; hunter: own reports",
+      "documented_test_refs": "test_extensions3",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "threatintelligence",
+      "name": "ThreatIntelligence",
+      "suite": "Bugython Intel",
+      "pillar": "AGENT",
+      "route": "#/threatintelligence",
+      "component": "ThreatIntel",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /threatintel, POST /threatintel",
+      "documented_api_paths": [
+        "/threatintel"
+      ],
+      "exact_openapi_path_matches": [
+        "/threatintel"
+      ],
+      "documented_tables": "indicators, challenges, submissions",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions3",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "benchmarkhub",
+      "name": "BenchmarkHub",
+      "suite": "Bugython Intel",
+      "pillar": "AGENT",
+      "route": "#/benchmarkhub",
+      "component": "BenchmarkHub",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /benchmarkhub, POST /benchmarkhub, POST /benchmarkhub/verify",
+      "documented_api_paths": [
+        "/benchmarkhub",
+        "/benchmarkhub/verify"
+      ],
+      "exact_openapi_path_matches": [
+        "/benchmarkhub",
+        "/benchmarkhub/verify"
+      ],
+      "documented_tables": "benchmark_reports, bench_runs",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions3",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "federationhub",
+      "name": "FederationHub",
+      "suite": "Bugython Intel",
+      "pillar": "AGENT",
+      "route": "#/federationhub",
+      "component": "FederationHub",
+      "declared_ui_status": "wired",
+      "documented_api": "GET /federation, POST /federation/peer, POST /federation/verify, POST /federation/export",
+      "documented_api_paths": [
+        "/federation",
+        "/federation/export",
+        "/federation/peer",
+        "/federation/verify"
+      ],
+      "exact_openapi_path_matches": [
+        "/federation",
+        "/federation/export",
+        "/federation/peer",
+        "/federation/verify"
+      ],
+      "documented_tables": "federation_peers, federation_imports, events",
+      "documented_access": "sponsor, judge, admin",
+      "documented_test_refs": "test_extensions3",
+      "end_to_end_qualified": false
+    }
+  ]
+}

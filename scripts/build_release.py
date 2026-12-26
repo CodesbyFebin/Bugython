@@ -12,7 +12,7 @@ Writes:  <name>            the archive (in --out, default ./release)
          <name>.sha256     its checksum
          <archive>/SHA256SUMS   per-file checksums inside the archive
 """
-import hashlib, os, sys, zipfile
+import hashlib, os, subprocess, sys, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXCLUDE_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
@@ -21,18 +21,34 @@ FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 
 
 def files(root):
+    """Source checkout: select indexed files, never local databases or secrets.
+
+    Extracted source and tiny test trees use a conservative walk. Generated ZIP
+    artifacts and their checksum files must never be inputs to themselves.
+    """
+    if os.path.exists(os.path.join(root, ".git")):
+        paths = subprocess.run(["git", "-C", root, "ls-files", "-z"], check=True,
+                               capture_output=True).stdout.split(b"\0")
+        candidates = [os.fsdecode(p) for p in paths if p]
+    else:
+        candidates = []
+        for base, dirs, names in os.walk(root):
+            dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS)
+            for name in names:
+                candidates.append(os.path.relpath(os.path.join(base, name), root))
     out = []
-    for base, dirs, names in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS)
-        for n in sorted(names):
-            if n.endswith(EXCLUDE_SUFFIX):
-                continue
-            full = os.path.join(base, n)
-            if os.path.islink(full) or not os.path.isfile(full):
-                continue
-            out.append(os.path.relpath(full, root).replace(os.sep, "/"))
-    out.sort()
-    return out
+    for candidate in candidates:
+        rel = candidate.replace(os.sep, "/")
+        full = os.path.join(root, candidate)
+        if (rel == "SHA256SUMS" or rel.endswith(EXCLUDE_SUFFIX)
+                or (rel.startswith("release/") and rel.endswith((".zip", ".zip.sha256")))):
+            continue
+        if os.path.islink(full) or not os.path.isfile(full):
+            if os.path.exists(os.path.join(root, ".git")):
+                raise ValueError("missing or non-regular tracked source: " + rel)
+            continue
+        out.append(rel)
+    return sorted(out)
 
 
 def _mode(full):
@@ -44,8 +60,12 @@ def _mode(full):
 
 
 def build(root, name, out_dir):
-    top = os.path.splitext(os.path.basename(name))[0]
-    rels = files(root)
+    if not name.endswith(".zip") or os.path.basename(name) != name or name in (".zip", "..zip"):
+        raise ValueError("a plain ZIP filename is required")
+    top = os.path.splitext(name)[0]
+    archive = os.path.realpath(os.path.join(out_dir, name))
+    rels = [rel for rel in files(root) if os.path.realpath(os.path.join(root, rel)) not in
+            (archive, archive + ".sha256")]
     sums = []
     for rel in rels:
         with open(os.path.join(root, rel), "rb") as fh:

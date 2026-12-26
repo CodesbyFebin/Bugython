@@ -10,13 +10,15 @@ Covers the G-series findings from the backup review:
 
 Usage: python3 tests/backup_restore.py
 """
-import json, os, shutil, sqlite3, sys, tempfile
+import json, os, shutil, sqlite3, sys, tempfile, time
+from pathlib import Path
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "apps", "api"))
 os.environ.setdefault("BUGYTHON_KEY_PASS", "backup-test-pass")
 
-import app, backup  # noqa: E402
+import app, backup, authx, extensions4, execution_authorization as ea, workloads  # noqa: E402
 
 PW = "pw123456"
 BAK = "a long backup passphrase"
@@ -51,6 +53,59 @@ def build_state(s):
     cred = s.stage(h, "credential", 1)
     return {"submission": out["receipt"], "credential": cred,
             "decision": json.loads(s.db.execute("SELECT receipt FROM decisions WHERE submission_id=1").fetchone()[0])}
+
+
+def create_preflight(s, directory):
+    """Issue actual signed approvals through production governance functions."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    pin = Path(directory) / "runtime-test.pem"
+    pin.write_bytes(Ed25519PrivateKey.generate().public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+    sp = s.user_for_token(s.login("sp@x.io", PW))
+    j = s.user_for_token(s.login("j@x.io", PW))
+    s.create_user("admin@x.io", PW, "admin")
+    admin = s.user_for_token(s.login("admin@x.io", PW))
+    s.create_challenge(sp, "EDU-DR", "Educational fixture", "Web", ea.SCOPE, 0)
+    ea._ready(s)
+    extensions4.post_scopeguard_policy(s, sp, {"challenge_id": "EDU-DR", "scope": ea.SCOPE})
+    extensions4.post_scopeguard_approve(s, admin, {"challenge_id": "EDU-DR"})
+    clock = [int(time.time() // 30) * 30]
+    env = {"BUGYTHON_SANDBOX_TENANT": sp["tenant"], "BUGYTHON_SANDBOX_PROJECT": "bugython-dr",
+           "BUGYTHON_SANDBOX_PUBLIC_KEY": str(pin)}
+    with patch.dict(os.environ, env), patch.object(authx, "_now", lambda: clock[0]):
+        secrets = {}
+        for user in (sp, j):
+            status, enrolled = authx.post_mfa_enroll(s, user, {})
+            assert status == 201
+            secrets[user["id"]] = enrolled["secret"]
+            assert authx.post_mfa_activate(s, user, {"code": authx.totp_at(enrolled["secret"], clock[0] // 30)})[0] == 200
+        clock[0] += 30
+        chosen = workloads.workload("idor-invoice")
+        def request():
+            return ea.request(s, sp, {"challenge_id": "EDU-DR", "workload_id": chosen["id"],
+                "catalog_sha256": workloads.CATALOG_DIGEST, "source_digest": chosen["source_digest"],
+                "execution_policy_sha256": ea._sha(ea._policy(chosen)),
+                "mfa_code": authx.totp_at(secrets[sp["id"]], clock[0] // 30)})
+        status, r = request(); assert status == 201
+        status, a = ea.approve(s, j, {"id": r["id"], "request_sha256": r["request_sha256"],
+                                      "mfa_code": authx.totp_at(secrets[j["id"]], clock[0] // 30)})
+        assert status == 200
+        clock[0] += 30
+        status, pending = request(); assert status == 201
+        return {"approved": a, "pending": pending, "sponsor": sp, "env": env}
+
+
+def verify_quarantined(store, preflight, report, label):
+    rows = {r["id"]: r for r in store.db.execute("SELECT * FROM execution_approvals")}
+    a, p = preflight["approved"], preflight["pending"]
+    check(label + ": restored preflight records verified and recovery-revoked",
+          report["preflight_records_verified"] == 2 and report["preflight_recovery_revoked"] == 2
+          and rows[a["id"]]["state"] == rows[p["id"]]["state"] == "revoked")
+    check(label + ": exact historical signed approval retained",
+          json.loads(rows[a["id"]]["receipt"]) == a["receipt"] and app.verify_receipt(a["receipt"]))
+    check(label + ": stale snapshot cannot validate restored approval",
+          _expect_raises(lambda: ea.validate(store, preflight["sponsor"],
+                         {"id": a["id"], "receipt_sha256": a["receipt"]["sha256"]}), PermissionError))
 
 
 def second_tenant(s):
@@ -90,7 +145,19 @@ def verify_restored(s, evidence, label):
     ch = s.db.execute("SELECT * FROM challenges WHERE id='B1'").fetchone()
     check(label + ": authorization receipt still valid", bool(s.authorized(ch)))
     check(label + ": signing key restored (same active kid)", app.keys.active(app.KEY_PATH)[0] == evidence["kid"])
-    sp = s.user_for_token(s.login("sp@x.io", PW))
+    token = s.login("sp@x.io", PW)
+    if isinstance(token, dict):
+        # The new recovery fixture enrolled sponsor MFA. Exercise fresh MFA on
+        # the restored database rather than disable it to continue the chain.
+        m = s.db.execute("SELECT secret,last_step FROM mfa WHERE user_id=(SELECT id FROM users WHERE email=?)",
+                         ("sp@x.io",)).fetchone()
+        step = max(int(time.time() // 30), m["last_step"] + 1)
+        with patch.object(authx, "_now", lambda: step * 30):
+            status, result = authx.post_login_mfa(s, None, {"mfa_token": token["mfa_token"],
+                                                "code": authx.totp_at(m["secret"], step)})
+        assert status == 200
+        token = result["token"]
+    sp = s.user_for_token(token)
     s.create_challenge(sp, "B2", "After restore", "Web", "lab.test", 100)
     s.approve("B2")
     ev2 = s.export("sp@x.io")["events"]
@@ -113,7 +180,9 @@ def sqlite_scenario():
     db = os.path.join(d, "db.sqlite")
     app.KEY_PATH = os.path.join(d, "k")
     s = app.Store(db)
-    ev = record(s, build_state(s))
+    evidence = build_state(s)
+    preflight = create_preflight(s, d)
+    ev = record(s, evidence)
     old_token = s.login("h@x.io", PW)                       # a live session before the backup
 
     # G05: make the database larger than one 1 MiB chunk
@@ -135,6 +204,8 @@ def sqlite_scenario():
           _expect_raises(lambda: backup.restore_sqlite(bak, d + "/nochk.db", d + "/nochk.key", BAK))
           and not os.path.exists(d + "/nochk.db"))
 
+    # Revocation after the snapshot: restoring older bytes must not resurrect it.
+    ea.revoke(s, preflight["sponsor"], {"id": preflight["approved"]["id"]})
     # simulated loss of the originals
     os.remove(db); os.remove(app.KEY_PATH + ".ring")
     check("sqlite: originals gone before restore", not os.path.exists(db))
@@ -144,6 +215,26 @@ def sqlite_scenario():
     app.KEY_PATH = d + "/r.key"
     s2 = app.Store(d + "/r.db")
     check("sqlite: old session token is not valid after restore", s2.user_for_token(old_token) is None)
+    verify_quarantined(s2, preflight, rep, "sqlite")
+    # Even the explicit historical-receipt override must not bypass preflight integrity.
+    damaged = d + "/damaged-preflight.db"
+    with sqlite3.connect(d + "/r.db") as original, sqlite3.connect(damaged) as copy:
+        original.backup(copy)
+        receipt = json.loads(copy.execute("SELECT receipt FROM execution_approvals WHERE id=?",
+                                         (preflight["approved"]["id"],)).fetchone()[0])
+        receipt["payload"]["executionEnabled"] = True
+        copy.execute("UPDATE execution_approvals SET receipt=? WHERE id=?",
+                     (json.dumps(receipt), preflight["approved"]["id"]))
+    damaged_bak = d + "/damaged-preflight.bbk"
+    backup.backup_sqlite(damaged, app.KEY_PATH, damaged_bak, BAK)
+    refused = False
+    try:
+        backup.restore_sqlite(damaged_bak, d + "/damaged-out.db", d + "/damaged-out.key", BAK,
+                              expect=("sp@x.io", ev["count"], ev["head"]), allow_unverified=True)
+    except ValueError as exc:
+        refused = "preflight evidence verification failed" in str(exc)
+    check("sqlite: altered preflight refuses restore even with historical override",
+          refused and not os.path.exists(d + "/damaged-out.db"))
     verify_restored(s2, ev, "sqlite")
 
     # a checkpoint that is ahead of the backup (stale backup) is refused
@@ -253,15 +344,24 @@ def postgres_scenario():
     d = tempfile.mkdtemp()
     app.KEY_PATH = os.path.join(d, "k")
     s = app.Store(url)
-    ev = record(s, build_state(s))
+    evidence = build_state(s)
+    preflight = create_preflight(s, d)
+    ev = record(s, evidence)
 
     out = os.path.join(d, "backup")
     manifest = backup.backup_postgres(url, app.KEY_PATH, out, BAK)
     check("postgres: backup manifest covers encrypted dump + keyring",
-          set(manifest["files"]) == {"db.dump.enc", "keyring.ring"} and manifest["kind"] == "postgres")
+          set(manifest["files"]) == {"db.dump.enc", "keyring.enc"} and manifest["kind"] == "postgres"
+          and manifest["format"] == "bb-backup-v3")
     check("postgres: the dump is encrypted, not a plain pg_dump archive",
           b"submissions" not in open(os.path.join(out, "db.dump.enc"), "rb").read())
     check("postgres: manifest carries an HMAC", bool(manifest.get("mac")))
+    raw_ring = open(app.KEY_PATH + ".ring", "rb").read()
+    sealed_ring = open(os.path.join(out, "keyring.enc"), "rb").read()
+    check("postgres: signing keyring encrypted and exact round trip",
+          sealed_ring.startswith(backup.MAGIC) and raw_ring not in sealed_ring
+          and not os.path.exists(os.path.join(out, "keyring.ring"))
+          and backup._read_pg_keyring(out, manifest, BAK) == raw_ring)
 
     # an altered manifest is caught by the HMAC
     man = os.path.join(out, "manifest.json")
@@ -280,12 +380,15 @@ def postgres_scenario():
           _expect_raises(lambda: backup.restore_postgres(url, out, "bb_nokey", BAK,
                                                          expect=("sp@x.io", ev["count"], ev["head"]))))
 
+    ea.revoke(s, preflight["sponsor"], {"id": preflight["approved"]["id"]})
     rkey = os.path.join(d, "rkey")
     rep = backup.restore_postgres(url, out, "bb_restore", BAK,
                                   expect=("sp@x.io", ev["count"], ev["head"]), key_base=rkey)
     check("postgres: restore report is clean", rep["unverified_receipts"] == 0 and rep["rewards_inr"] == 50)
     check("I02: the archived signing keyring is installed by the restore", os.path.exists(rkey + ".ring"))
     s2 = app.Store(backup._with_db(url, "bb_restore"))
+    app.KEY_PATH = rkey
+    verify_quarantined(s2, preflight, rep, "postgres")
     verify_restored(s2, ev, "postgres")
 
     # a failed restore drops the database it created (no half-restored database left behind)
@@ -299,7 +402,7 @@ def postgres_scenario():
 
     s3 = app.Store(url)
     check("postgres: restore went into a separate database (original intact)",
-          s3.db.execute("SELECT COUNT(*) FROM challenges").fetchone()[0] == 1)
+          s3.db.execute("SELECT COUNT(*) FROM challenges").fetchone()[0] == 2)
 
 
 def main():
