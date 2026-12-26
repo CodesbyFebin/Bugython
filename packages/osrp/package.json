@@ -1,0 +1,13 @@
+{
+  "name": "bugython",
+  "version": "3.0.0-max",
+  "private": true,
+  "description": "Verifiable Cybersecurity OS, OSRP reference core has zero runtime dependencies",
+  "scripts": {
+    "test:osrp": "python3 -m unittest discover -s osrp -v",
+    "osrp:demo": "python3 -m osrp.cli demo"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

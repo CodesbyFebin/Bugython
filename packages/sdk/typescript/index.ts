@@ -1,0 +1,579 @@
+/* Bugython Ultimate 3.1 MAX PRO - TypeScript client.
+ * Generated from docs/openapi.json (spec sha256: 8c90e795a237fc9ba398f510e64251cf92aee179e2f819662e877c9a99955aa1).
+ * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
+ */
+export const SPEC_SHA256 = "8c90e795a237fc9ba398f510e64251cf92aee179e2f819662e877c9a99955aa1";
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(`${status}: ${message}`);
+    this.status = status;
+  }
+}
+
+export class BugythonClient {
+  constructor(public baseUrl: string = "http://127.0.0.1:8787", public token?: string) {}
+
+  private async request(method: string, path: string, body?: unknown): Promise<any> {
+    const headers: Record<string, string> = {};
+    if (this.token) headers["Authorization"] = "Bearer " + this.token;
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const res = await fetch(this.baseUrl + path, {
+      method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await res.text();
+    let data: any = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+    if (!res.ok) throw new ApiError(res.status, (data && data.error) || res.statusText);
+    return data;
+  }
+
+  /** Service health (GET /health) */
+  async getHealth(): Promise<any> {
+    const out = await this.request("GET", "/health");
+    return out;
+  }
+  /** Trusted signing keys (GET /pubkey) */
+  async getPubkey(): Promise<any> {
+    const out = await this.request("GET", "/pubkey");
+    return out;
+  }
+  /** Verified rankings (GET /leaderboard) */
+  async getLeaderboard(): Promise<any> {
+    const out = await this.request("GET", "/leaderboard");
+    return out;
+  }
+  /** The built single-page app (GET /) */
+  async getRoot(): Promise<any> {
+    const out = await this.request("GET", "/");
+    return out;
+  }
+  /** Register a hunter account (POST /register) */
+  async postRegister(email, password, role?: any): Promise<any> {
+    const out = await this.request("POST", "/register", { email, password, role });
+    return out;
+  }
+  /** Sign in (POST /login) */
+  async postLogin(email, password): Promise<any> {
+    const out = await this.request("POST", "/login", { email, password });
+    if (out && out.token) this.token = out.token;
+    return out;
+  }
+  /** Verify a receipt (POST /verify) */
+  async postVerify(receipt): Promise<any> {
+    const out = await this.request("POST", "/verify", { receipt });
+    return out;
+  }
+  /** Current user (GET /me) */
+  async getMe(): Promise<any> {
+    const out = await this.request("GET", "/me");
+    return out;
+  }
+  /** Sign out (POST /logout) */
+  async postLogout(): Promise<any> {
+    const out = await this.request("POST", "/logout", {});
+    this.token = undefined;
+    return out;
+  }
+  /** List challenges (GET /challenges) */
+  async getChallenges(): Promise<any> {
+    const out = await this.request("GET", "/challenges");
+    return out;
+  }
+  /** Create a challenge (POST /challenges) */
+  async postChallenges(cid, title, track, scope, pool_inr, hours?: any): Promise<any> {
+    const out = await this.request("POST", "/challenges", { cid, title, track, scope, pool_inr, hours });
+    return out;
+  }
+  /** Join a challenge (POST /join) */
+  async postJoin(challenge_id): Promise<any> {
+    const out = await this.request("POST", "/join", { challenge_id });
+    return out;
+  }
+  /** List reports (GET /submissions) */
+  async getSubmissions(): Promise<any> {
+    const out = await this.request("GET", "/submissions");
+    return out;
+  }
+  /** Submit a report (POST /submit) */
+  async postSubmit(cid, title, vtype, endpoint, target, metrics): Promise<any> {
+    const out = await this.request("POST", "/submit", { cid, title, vtype, endpoint, target, metrics });
+    return out;
+  }
+  /** Record a judge decision (POST /triage) */
+  async postTriage(submission_id, decision, amount_inr?: any): Promise<any> {
+    const out = await this.request("POST", "/triage", { submission_id, decision, amount_inr });
+    return out;
+  }
+  /** Record a remediation commit (POST /fix) */
+  async postFix(submission_id, commit): Promise<any> {
+    const out = await this.request("POST", "/fix", { submission_id, commit });
+    return out;
+  }
+  /** Attest a retest (POST /retest) */
+  async postRetest(submission_id, passed): Promise<any> {
+    const out = await this.request("POST", "/retest", { submission_id, passed });
+    return out;
+  }
+  /** Issue an achievement credential (POST /credential) */
+  async postCredential(submission_id): Promise<any> {
+    const out = await this.request("POST", "/credential", { submission_id });
+    return out;
+  }
+  /** Operational counts (GET /stats) */
+  async getStats(): Promise<any> {
+    const out = await this.request("GET", "/stats");
+    return out;
+  }
+  /** Reward ledger (GET /ledger) */
+  async getLedger(): Promise<any> {
+    const out = await this.request("GET", "/ledger");
+    return out;
+  }
+  /** Audit log (GET /audit) */
+  async getAudit(): Promise<any> {
+    const out = await this.request("GET", "/audit");
+    return out;
+  }
+  /** Tenant event log (GET /events) */
+  async getEvents(): Promise<any> {
+    const out = await this.request("GET", "/events");
+    return out;
+  }
+  /** Teams and pending invites (GET /teams) */
+  async getTeams(): Promise<any> {
+    const out = await this.request("GET", "/teams");
+    return out;
+  }
+  /** Create a team (POST /teams) */
+  async postTeams(name): Promise<any> {
+    const out = await this.request("POST", "/teams", { name });
+    return out;
+  }
+  /** Invite to a team (POST /teams/invite) */
+  async postTeamsInvite(team_id, email): Promise<any> {
+    const out = await this.request("POST", "/teams/invite", { team_id, email });
+    return out;
+  }
+  /** Accept a team invite (POST /teams/accept) */
+  async postTeamsAccept(code): Promise<any> {
+    const out = await this.request("POST", "/teams/accept", { code });
+    return out;
+  }
+  /** Compliance controls (GET /compliance) */
+  async getCompliance(): Promise<any> {
+    const out = await this.request("GET", "/compliance");
+    return out;
+  }
+  /** Disclosures (GET /disclosures) */
+  async getDisclosures(): Promise<any> {
+    const out = await this.request("GET", "/disclosures");
+    return out;
+  }
+  /** Start a disclosure (POST /disclosures) */
+  async postDisclosures(submission_id, advisory?: any): Promise<any> {
+    const out = await this.request("POST", "/disclosures", { submission_id, advisory });
+    return out;
+  }
+  /** Advance a disclosure state (POST /disclosures/advance) */
+  async postDisclosuresAdvance(id): Promise<any> {
+    const out = await this.request("POST", "/disclosures/advance", { id });
+    return out;
+  }
+  /** Appeals (GET /disputes) */
+  async getDisputes(): Promise<any> {
+    const out = await this.request("GET", "/disputes");
+    return out;
+  }
+  /** File an appeal (POST /disputes) */
+  async postDisputes(submission_id, reason): Promise<any> {
+    const out = await this.request("POST", "/disputes", { submission_id, reason });
+    return out;
+  }
+  /** Decide an appeal (POST /disputes/decide) */
+  async postDisputesDecide(id, outcome): Promise<any> {
+    const out = await this.request("POST", "/disputes/decide", { id, outcome });
+    return out;
+  }
+  /** Vault metadata (GET /vault) */
+  async getVault(): Promise<any> {
+    const out = await this.request("GET", "/vault");
+    return out;
+  }
+  /** Store encrypted evidence (POST /vault) */
+  async postVault(submission_id, content, name?: any): Promise<any> {
+    const out = await this.request("POST", "/vault", { submission_id, content, name });
+    return out;
+  }
+  /** Decrypt evidence (POST /vault/reveal) */
+  async postVaultReveal(id): Promise<any> {
+    const out = await this.request("POST", "/vault/reveal", { id });
+    return out;
+  }
+  /** Replay packages (GET /replay) */
+  async getReplay(): Promise<any> {
+    const out = await this.request("GET", "/replay");
+    return out;
+  }
+  /** Build a replay package (POST /replay/package) */
+  async postReplayPackage(submission_id): Promise<any> {
+    const out = await this.request("POST", "/replay/package", { submission_id });
+    return out;
+  }
+  /** Verify a replay package (POST /replay/verify) */
+  async postReplayVerify(package): Promise<any> {
+    const out = await this.request("POST", "/replay/verify", { package });
+    return out;
+  }
+  /** Issuer keys and revocation state (GET /trust) */
+  async getTrust(): Promise<any> {
+    const out = await this.request("GET", "/trust");
+    return out;
+  }
+  /** Revoke a key (POST /trust/revoke) */
+  async postTrustRevoke(kid): Promise<any> {
+    const out = await this.request("POST", "/trust/revoke", { kid });
+    return out;
+  }
+  /** Recent report assessments (GET /hackbot) */
+  async getHackbot(): Promise<any> {
+    const out = await this.request("GET", "/hackbot");
+    return out;
+  }
+  /** Assess a report (rule baseline) (POST /hackbot/assess) */
+  async postHackbotAssess(submission_id): Promise<any> {
+    const out = await this.request("POST", "/hackbot/assess", { submission_id });
+    return out;
+  }
+  /** Arena runs (GET /arena) */
+  async getArena(): Promise<any> {
+    const out = await this.request("GET", "/arena");
+    return out;
+  }
+  /** Evaluate the baseline against human decisions (POST /arena/run) */
+  async postArenaRun(): Promise<any> {
+    const out = await this.request("POST", "/arena/run", {});
+    return out;
+  }
+  /** Benchmark runs and dataset info (GET /bench) */
+  async getBench(): Promise<any> {
+    const out = await this.request("GET", "/bench");
+    return out;
+  }
+  /** Run the frozen 200-case benchmark (POST /bench/run) */
+  async postBenchRun(): Promise<any> {
+    const out = await this.request("POST", "/bench/run", {});
+    return out;
+  }
+  /** Agent action approvals (GET /agents) */
+  async getAgents(): Promise<any> {
+    const out = await this.request("GET", "/agents");
+    return out;
+  }
+  /** Request an agent action approval (POST /agents/request) */
+  async postAgentsRequest(action, agent?: any, subject?: any, note?: any): Promise<any> {
+    const out = await this.request("POST", "/agents/request", { action, agent, subject, note });
+    return out;
+  }
+  /** Approve or reject an agent action (POST /agents/decide) */
+  async postAgentsDecide(id, decision): Promise<any> {
+    const out = await this.request("POST", "/agents/decide", { id, decision });
+    return out;
+  }
+  /** Courses, lessons and progress (GET /academy) */
+  async getAcademy(): Promise<any> {
+    const out = await this.request("GET", "/academy");
+    return out;
+  }
+  /** Mark a lesson complete (POST /academy/complete) */
+  async postAcademyComplete(lesson_id): Promise<any> {
+    const out = await this.request("POST", "/academy/complete", { lesson_id });
+    return out;
+  }
+  /** Lab catalog and sessions (GET /labs) */
+  async getLabs(): Promise<any> {
+    const out = await this.request("GET", "/labs");
+    return out;
+  }
+  /** Start an authorized lab session (POST /labs/start) */
+  async postLabsStart(lab_id, challenge_id): Promise<any> {
+    const out = await this.request("POST", "/labs/start", { lab_id, challenge_id });
+    return out;
+  }
+  /** End a lab session (POST /labs/end) */
+  async postLabsEnd(session_id): Promise<any> {
+    const out = await this.request("POST", "/labs/end", { session_id });
+    return out;
+  }
+  /** Institutions and standings (GET /campus) */
+  async getCampus(): Promise<any> {
+    const out = await this.request("GET", "/campus");
+    return out;
+  }
+  /** Create an institution (POST /campus/institution) */
+  async postCampusInstitution(name, code): Promise<any> {
+    const out = await this.request("POST", "/campus/institution", { name, code });
+    return out;
+  }
+  /** Join an institution (POST /campus/join) */
+  async postCampusJoin(code): Promise<any> {
+    const out = await this.request("POST", "/campus/join", { code });
+    return out;
+  }
+  /** Researcher profiles (GET /talent) */
+  async getTalent(): Promise<any> {
+    const out = await this.request("GET", "/talent");
+    return out;
+  }
+  /** Save my profile (POST /talent/profile) */
+  async postTalentProfile(headline?: any, skills?: any, consent?: any): Promise<any> {
+    const out = await this.request("POST", "/talent/profile", { headline, skills, consent });
+    return out;
+  }
+  /** Sponsor organisation profile (GET /sponsorhub) */
+  async getSponsorhub(): Promise<any> {
+    const out = await this.request("GET", "/sponsorhub");
+    return out;
+  }
+  /** Save the organisation profile (POST /sponsorhub/profile) */
+  async postSponsorhubProfile(org_name, contact?: any): Promise<any> {
+    const out = await this.request("POST", "/sponsorhub/profile", { org_name, contact });
+    return out;
+  }
+  /** Verify a sponsor organisation (POST /sponsorhub/verify) */
+  async postSponsorhubVerify(tenant): Promise<any> {
+    const out = await this.request("POST", "/sponsorhub/verify", { tenant });
+    return out;
+  }
+  /** Authorized live programs (GET /marketplace) */
+  async getMarketplace(): Promise<any> {
+    const out = await this.request("GET", "/marketplace");
+    return out;
+  }
+  /** Contracts and acceptance state (GET /contracts) */
+  async getContracts(): Promise<any> {
+    const out = await this.request("GET", "/contracts");
+    return out;
+  }
+  /** Publish a contract version (POST /contracts) */
+  async postContracts(title, body): Promise<any> {
+    const out = await this.request("POST", "/contracts", { title, body });
+    return out;
+  }
+  /** Accept a contract (POST /contracts/accept) */
+  async postContractsAccept(contract_id): Promise<any> {
+    const out = await this.request("POST", "/contracts/accept", { contract_id });
+    return out;
+  }
+  /** Budgets and allocations (GET /funding) */
+  async getFunding(): Promise<any> {
+    const out = await this.request("GET", "/funding");
+    return out;
+  }
+  /** Record an allocation (POST /funding/allocate) */
+  async postFundingAllocate(challenge_id, amount_inr, note?: any): Promise<any> {
+    const out = await this.request("POST", "/funding/allocate", { challenge_id, amount_inr, note });
+    return out;
+  }
+  /** Repository links (GET /devsecops) */
+  async getDevsecops(): Promise<any> {
+    const out = await this.request("GET", "/devsecops");
+    return out;
+  }
+  /** Link a repository to a challenge (POST /devsecops/link) */
+  async postDevsecopsLink(challenge_id, repo, branch?: any): Promise<any> {
+    const out = await this.request("POST", "/devsecops/link", { challenge_id, repo, branch });
+    return out;
+  }
+  /** Knowledge graph (GET /graph) */
+  async getGraph(): Promise<any> {
+    const out = await this.request("GET", "/graph");
+    return out;
+  }
+  /** Search the graph (POST /graph/query) */
+  async postGraphQuery(q): Promise<any> {
+    const out = await this.request("POST", "/graph/query", { q });
+    return out;
+  }
+  /** Indicators and matches (GET /threatintel) */
+  async getThreatintel(): Promise<any> {
+    const out = await this.request("GET", "/threatintel");
+    return out;
+  }
+  /** Record an indicator (POST /threatintel) */
+  async postThreatintel(kind, value, confidence?: any, source?: any, license?: any): Promise<any> {
+    const out = await this.request("POST", "/threatintel", { kind, value, confidence, source, license });
+    return out;
+  }
+  /** Benchmark reports and runs (GET /benchmarkhub) */
+  async getBenchmarkhub(): Promise<any> {
+    const out = await this.request("GET", "/benchmarkhub");
+    return out;
+  }
+  /** Publish a benchmark report (POST /benchmarkhub) */
+  async postBenchmarkhub(title, run_id): Promise<any> {
+    const out = await this.request("POST", "/benchmarkhub", { title, run_id });
+    return out;
+  }
+  /** Reproduce a benchmark report (POST /benchmarkhub/verify) */
+  async postBenchmarkhubVerify(id): Promise<any> {
+    const out = await this.request("POST", "/benchmarkhub/verify", { id });
+    return out;
+  }
+  /** Peers and imports (GET /federation) */
+  async getFederation(): Promise<any> {
+    const out = await this.request("GET", "/federation");
+    return out;
+  }
+  /** Add a federation peer (POST /federation/peer) */
+  async postFederationPeer(name, endpoint, pubkey): Promise<any> {
+    const out = await this.request("POST", "/federation/peer", { name, endpoint, pubkey });
+    return out;
+  }
+  /** Verify an imported receipt (POST /federation/verify) */
+  async postFederationVerify(peer_id, receipt): Promise<any> {
+    const out = await this.request("POST", "/federation/verify", { peer_id, receipt });
+    return out;
+  }
+  /** Export a portable tenant bundle (POST /federation/export) */
+  async postFederationExport(): Promise<any> {
+    const out = await this.request("POST", "/federation/export", {});
+    return out;
+  }
+  /** Scope policies and authorization state (GET /scopeguard) */
+  async getScopeguard(): Promise<any> {
+    const out = await this.request("GET", "/scopeguard");
+    return out;
+  }
+  /** Propose a scope policy (POST /scopeguard/policy) */
+  async postScopeguardPolicy(challenge_id, scope, note?: any): Promise<any> {
+    const out = await this.request("POST", "/scopeguard/policy", { challenge_id, scope, note });
+    return out;
+  }
+  /** Approve a scope policy (signs the authorization) (POST /scopeguard/approve) */
+  async postScopeguardApprove(challenge_id): Promise<any> {
+    const out = await this.request("POST", "/scopeguard/approve", { challenge_id });
+    return out;
+  }
+  /** Revoke a scope policy (POST /scopeguard/revoke) */
+  async postScopeguardRevoke(challenge_id): Promise<any> {
+    const out = await this.request("POST", "/scopeguard/revoke", { challenge_id });
+    return out;
+  }
+  /** Users (aliases only) (GET /admin/users) */
+  async getAdminUsers(): Promise<any> {
+    const out = await this.request("GET", "/admin/users");
+    return out;
+  }
+  /** Change a user's role (POST /admin/role) */
+  async postAdminRole(user_id, role): Promise<any> {
+    const out = await this.request("POST", "/admin/role", { user_id, role });
+    return out;
+  }
+  /** Disable or enable a user (POST /admin/disable) */
+  async postAdminDisable(user_id, disabled): Promise<any> {
+    const out = await this.request("POST", "/admin/disable", { user_id, disabled });
+    return out;
+  }
+  /** Recent duplicate assessments (GET /duplicateiq) */
+  async getDuplicateiq(): Promise<any> {
+    const out = await this.request("GET", "/duplicateiq");
+    return out;
+  }
+  /** Assess duplicates for a report (POST /duplicateiq/assess) */
+  async postDuplicateiqAssess(submission_id): Promise<any> {
+    const out = await this.request("POST", "/duplicateiq/assess", { submission_id });
+    return out;
+  }
+  /** Regression evidence records (GET /regressionguard) */
+  async getRegressionguard(): Promise<any> {
+    const out = await this.request("GET", "/regressionguard");
+    return out;
+  }
+  /** Record regression evidence (human-attested) (POST /regressionguard/record) */
+  async postRegressionguardRecord(submission_id, commit, test_id, result): Promise<any> {
+    const out = await this.request("POST", "/regressionguard/record", { submission_id, commit, test_id, result });
+    return out;
+  }
+  /** MFA status (GET /mfa) */
+  async getMfa(): Promise<any> {
+    const out = await this.request("GET", "/mfa");
+    return out;
+  }
+  /** Start TOTP enrolment (POST /mfa/enroll) */
+  async postMfaEnroll(): Promise<any> {
+    const out = await this.request("POST", "/mfa/enroll", {});
+    return out;
+  }
+  /** Activate TOTP with a code (POST /mfa/activate) */
+  async postMfaActivate(code): Promise<any> {
+    const out = await this.request("POST", "/mfa/activate", { code });
+    return out;
+  }
+  /** Disable MFA (POST /mfa/disable) */
+  async postMfaDisable(code): Promise<any> {
+    const out = await this.request("POST", "/mfa/disable", { code });
+    return out;
+  }
+  /** Exchange an mfa_token + TOTP code for a session (POST /login/mfa) */
+  async postLoginMfa(mfa_token, code): Promise<any> {
+    const out = await this.request("POST", "/login/mfa", { mfa_token, code });
+    return out;
+  }
+  /** Exchange an mfa_token + recovery code for a session (POST /mfa/recovery) */
+  async postMfaRecovery(mfa_token, code): Promise<any> {
+    const out = await this.request("POST", "/mfa/recovery", { mfa_token, code });
+    return out;
+  }
+  /** My sessions (GET /sessions) */
+  async getSessions(): Promise<any> {
+    const out = await this.request("GET", "/sessions");
+    return out;
+  }
+  /** Revoke all my sessions (POST /sessions/revoke-all) */
+  async postSessionsRevokeAll(): Promise<any> {
+    const out = await this.request("POST", "/sessions/revoke-all", {});
+    return out;
+  }
+  /** Rotate my session token (POST /sessions/rotate) */
+  async postSessionsRotate(): Promise<any> {
+    const out = await this.request("POST", "/sessions/rotate", {});
+    return out;
+  }
+  /** Is my email verified (GET /email/status) */
+  async getEmailStatus(): Promise<any> {
+    const out = await this.request("GET", "/email/status");
+    return out;
+  }
+  /** Dev outbox (admin only) (GET /email/outbox) */
+  async getEmailOutbox(): Promise<any> {
+    const out = await this.request("GET", "/email/outbox");
+    return out;
+  }
+  /** Verify an email with a token (POST /verify-email) */
+  async postVerifyEmail(token): Promise<any> {
+    const out = await this.request("POST", "/verify-email", { token });
+    return out;
+  }
+  /** Resend the verification token (POST /verify-email/resend) */
+  async postVerifyEmailResend(email): Promise<any> {
+    const out = await this.request("POST", "/verify-email/resend", { email });
+    return out;
+  }
+  /** Is OIDC configured (GET /oidc/status) */
+  async getOidcStatus(): Promise<any> {
+    const out = await this.request("GET", "/oidc/status");
+    return out;
+  }
+  /** Start OIDC login (returns the authorize URL) (GET /oidc/login) */
+  async getOidcLogin(): Promise<any> {
+    const out = await this.request("GET", "/oidc/login");
+    return out;
+  }
+  /** Finish OIDC login with code + state (POST /oidc/callback) */
+  async postOidcCallback(code, state): Promise<any> {
+    const out = await this.request("POST", "/oidc/callback", { code, state });
+    return out;
+  }
+}

@@ -1,0 +1,4784 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Bugython Ultimate 3.1 MAX PRO API",
+  "version": "3.1.0-maxpro",
+  "description": "The Verifiable Cybersecurity OS \u2014 authenticated JSON API for the 40 module workflows. Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`."
+ },
+ "servers": [
+  {
+   "url": "http://127.0.0.1:8787",
+   "description": "local server"
+  }
+ ],
+ "security": [
+  {
+   "bearerAuth": []
+  }
+ ],
+ "tags": [
+  {
+   "name": "ai"
+  },
+  {
+   "name": "auth"
+  },
+  {
+   "name": "commerce"
+  },
+  {
+   "name": "competition"
+  },
+  {
+   "name": "evidence"
+  },
+  {
+   "name": "governance"
+  },
+  {
+   "name": "intelligence"
+  },
+  {
+   "name": "remediation"
+  },
+  {
+   "name": "system"
+  },
+  {
+   "name": "talent"
+  }
+ ],
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Service health",
+    "tags": [
+     "system"
+    ],
+    "operationId": "get_health",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Returns {ok, version}.",
+    "security": []
+   }
+  },
+  "/pubkey": {
+   "get": {
+    "summary": "Trusted signing keys",
+    "tags": [
+     "system"
+    ],
+    "operationId": "get_pubkey",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Active key and every key in the keyring with its revoked flag.",
+    "security": []
+   }
+  },
+  "/leaderboard": {
+   "get": {
+    "summary": "Verified rankings",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "get_leaderboard",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Aliased researcher rankings derived from the reward ledger.",
+    "security": []
+   }
+  },
+  "/": {
+   "get": {
+    "summary": "The built single-page app",
+    "tags": [
+     "system"
+    ],
+    "operationId": "get_root",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Serves apps/web/dist/index.html.",
+    "security": []
+   }
+  },
+  "/register": {
+   "post": {
+    "summary": "Register a hunter account",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_register",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    },
+    "description": "Only role=hunter can self-register; sponsor/judge/admin are provisioned by the operator CLI.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/login": {
+   "post": {
+    "summary": "Sign in",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_login",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "201": {
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     }
+    },
+    "description": "Returns a bearer token. Rate-limited.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/verify": {
+   "post": {
+    "summary": "Verify a receipt",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Checks the Ed25519 signature and the canonical hash against the keyring.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "receipt": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "receipt"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/me": {
+   "get": {
+    "summary": "Current user",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "get_me",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/logout": {
+   "post": {
+    "summary": "Sign out",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_logout",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Revokes the current session token.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/challenges": {
+   "get": {
+    "summary": "List challenges",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "get_challenges",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Hunters: live, in-window challenges. Staff: their tenant's challenges. Includes authorized/joined flags."
+   },
+   "post": {
+    "summary": "Create a challenge",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "post_challenges",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Created in status pending; the operator approves it (server.py approve ID). Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "cid": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "track": {
+          "type": "string"
+         },
+         "scope": {
+          "type": "string"
+         },
+         "pool_inr": {
+          "type": "integer"
+         },
+         "hours": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "cid",
+         "title",
+         "track",
+         "scope",
+         "pool_inr"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/join": {
+   "post": {
+    "summary": "Join a challenge",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "post_join",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Requires a live challenge with a valid authorization receipt.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/submissions": {
+   "get": {
+    "summary": "List reports",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "get_submissions",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Hunter: own reports. Staff: tenant reports. Judge/admin see duplicate candidates."
+   }
+  },
+  "/submit": {
+   "post": {
+    "summary": "Submit a report",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "post_submit",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "metrics = {av, ac, pr, ui, s, c, i, a} (CVSS 3.1 base metrics). Scope, deadline and join are enforced. Required role: hunter.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "cid": {
+          "type": "string"
+         },
+         "title": {
+          "type": "string"
+         },
+         "vtype": {
+          "type": "string"
+         },
+         "endpoint": {
+          "type": "string"
+         },
+         "target": {
+          "type": "string"
+         },
+         "metrics": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "cid",
+         "title",
+         "vtype",
+         "endpoint",
+         "target",
+         "metrics"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/triage": {
+   "post": {
+    "summary": "Record a judge decision",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "post_triage",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "decision: validated | duplicate | rejected | informative. A judge cannot decide their own report. Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         },
+         "decision": {
+          "type": "string"
+         },
+         "amount_inr": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "submission_id",
+         "decision"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/fix": {
+   "post": {
+    "summary": "Record a remediation commit",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "post_fix",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         },
+         "commit": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "submission_id",
+         "commit"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/retest": {
+   "post": {
+    "summary": "Attest a retest",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "post_retest",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         },
+         "passed": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "submission_id",
+         "passed"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/credential": {
+   "post": {
+    "summary": "Issue an achievement credential",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "post_credential",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: hunter.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "submission_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/stats": {
+   "get": {
+    "summary": "Operational counts",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "get_stats",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Counts by submission status, challenge count, ledger totals \u2014 scoped to the caller."
+   }
+  },
+  "/ledger": {
+   "get": {
+    "summary": "Reward ledger",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "get_ledger",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/audit": {
+   "get": {
+    "summary": "Audit log",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_audit",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin."
+   }
+  },
+  "/events": {
+   "get": {
+    "summary": "Tenant event log",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_events",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Signed, hash-chained events with count and head for independent verification. Required role: sponsor."
+   }
+  },
+  "/teams": {
+   "get": {
+    "summary": "Teams and pending invites",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "get_teams",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "Create a team",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "post_teams",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/teams/invite": {
+   "post": {
+    "summary": "Invite to a team",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "post_teams_invite",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "team_id": {
+          "type": "integer"
+         },
+         "email": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "team_id",
+         "email"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/teams/accept": {
+   "post": {
+    "summary": "Accept a team invite",
+    "tags": [
+     "competition"
+    ],
+    "operationId": "post_teams_accept",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/compliance": {
+   "get": {
+    "summary": "Compliance controls",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_compliance",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Six controls computed from live database and keyring state. Required role: sponsor."
+   }
+  },
+  "/disclosures": {
+   "get": {
+    "summary": "Disclosures",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_disclosures",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "Start a disclosure",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_disclosures",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         },
+         "advisory": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "submission_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/disclosures/advance": {
+   "post": {
+    "summary": "Advance a disclosure state",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_disclosures_advance",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/disputes": {
+   "get": {
+    "summary": "Appeals",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_disputes",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "File an appeal",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_disputes",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: hunter.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         },
+         "reason": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "submission_id",
+         "reason"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/disputes/decide": {
+   "post": {
+    "summary": "Decide an appeal",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_disputes_decide",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         },
+         "outcome": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "outcome"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/vault": {
+   "get": {
+    "summary": "Vault metadata",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_vault",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "Store encrypted evidence",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_vault",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         },
+         "name": {
+          "type": "string"
+         },
+         "content": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "submission_id",
+         "content"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/vault/reveal": {
+   "post": {
+    "summary": "Decrypt evidence",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_vault_reveal",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/replay": {
+   "get": {
+    "summary": "Replay packages",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_replay",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/replay/package": {
+   "post": {
+    "summary": "Build a replay package",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_replay_package",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "submission_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/replay/verify": {
+   "post": {
+    "summary": "Verify a replay package",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_replay_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "package": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "package"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/trust": {
+   "get": {
+    "summary": "Issuer keys and revocation state",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_trust",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/trust/revoke": {
+   "post": {
+    "summary": "Revoke a key",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_trust_revoke",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kid": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "kid"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/hackbot": {
+   "get": {
+    "summary": "Recent report assessments",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_hackbot",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/hackbot/assess": {
+   "post": {
+    "summary": "Assess a report (rule baseline)",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_hackbot_assess",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Deterministic non-LLM baseline; the response carries llm: false. Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "submission_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/arena": {
+   "get": {
+    "summary": "Arena runs",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_arena",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/arena/run": {
+   "post": {
+    "summary": "Evaluate the baseline against human decisions",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_arena_run",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/bench": {
+   "get": {
+    "summary": "Benchmark runs and dataset info",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_bench",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/bench/run": {
+   "post": {
+    "summary": "Run the frozen 200-case benchmark",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_bench_run",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/agents": {
+   "get": {
+    "summary": "Agent action approvals",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_agents",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/agents/request": {
+   "post": {
+    "summary": "Request an agent action approval",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_agents_request",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "agent": {
+          "type": "string"
+         },
+         "action": {
+          "type": "string"
+         },
+         "subject": {
+          "type": "string"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "action"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/agents/decide": {
+   "post": {
+    "summary": "Approve or reject an agent action",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_agents_decide",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         },
+         "decision": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "id",
+         "decision"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/academy": {
+   "get": {
+    "summary": "Courses, lessons and progress",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "get_academy",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/academy/complete": {
+   "post": {
+    "summary": "Mark a lesson complete",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "post_academy_complete",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "lesson_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "lesson_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/labs": {
+   "get": {
+    "summary": "Lab catalog and sessions",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "get_labs",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/labs/start": {
+   "post": {
+    "summary": "Start an authorized lab session",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "post_labs_start",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Execution is disabled in this build.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "lab_id": {
+          "type": "integer"
+         },
+         "challenge_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "lab_id",
+         "challenge_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/labs/end": {
+   "post": {
+    "summary": "End a lab session",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "post_labs_end",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "session_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "session_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campus": {
+   "get": {
+    "summary": "Institutions and standings",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "get_campus",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/campus/institution": {
+   "post": {
+    "summary": "Create an institution",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "post_campus_institution",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/campus/join": {
+   "post": {
+    "summary": "Join an institution",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "post_campus_join",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/talent": {
+   "get": {
+    "summary": "Researcher profiles",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "get_talent",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/talent/profile": {
+   "post": {
+    "summary": "Save my profile",
+    "tags": [
+     "talent"
+    ],
+    "operationId": "post_talent_profile",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "headline": {
+          "type": "string"
+         },
+         "skills": {
+          "type": "string"
+         },
+         "consent": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sponsorhub": {
+   "get": {
+    "summary": "Sponsor organisation profile",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "get_sponsorhub",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/sponsorhub/profile": {
+   "post": {
+    "summary": "Save the organisation profile",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "post_sponsorhub_profile",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "org_name": {
+          "type": "string"
+         },
+         "contact": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "org_name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sponsorhub/verify": {
+   "post": {
+    "summary": "Verify a sponsor organisation",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "post_sponsorhub_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "tenant": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "tenant"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/marketplace": {
+   "get": {
+    "summary": "Authorized live programs",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "get_marketplace",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/contracts": {
+   "get": {
+    "summary": "Contracts and acceptance state",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "get_contracts",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "Publish a contract version",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "post_contracts",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "body": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "title",
+         "body"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/contracts/accept": {
+   "post": {
+    "summary": "Accept a contract",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "post_contracts_accept",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "contract_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "contract_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/funding": {
+   "get": {
+    "summary": "Budgets and allocations",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "get_funding",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/funding/allocate": {
+   "post": {
+    "summary": "Record an allocation",
+    "tags": [
+     "commerce"
+    ],
+    "operationId": "post_funding_allocate",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         },
+         "amount_inr": {
+          "type": "integer"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id",
+         "amount_inr"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/devsecops": {
+   "get": {
+    "summary": "Repository links",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "get_devsecops",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/devsecops/link": {
+   "post": {
+    "summary": "Link a repository to a challenge",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "post_devsecops_link",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         },
+         "repo": {
+          "type": "string"
+         },
+         "branch": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id",
+         "repo"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/graph": {
+   "get": {
+    "summary": "Knowledge graph",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "get_graph",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Nodes and edges derived from challenges, submissions, vulnerability types and aliases."
+   }
+  },
+  "/graph/query": {
+   "post": {
+    "summary": "Search the graph",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_graph_query",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "q": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "q"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/threatintel": {
+   "get": {
+    "summary": "Indicators and matches",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "get_threatintel",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   },
+   "post": {
+    "summary": "Record an indicator",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_threatintel",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string"
+         },
+         "value": {
+          "type": "string"
+         },
+         "confidence": {
+          "type": "integer"
+         },
+         "source": {
+          "type": "string"
+         },
+         "license": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "kind",
+         "value"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/benchmarkhub": {
+   "get": {
+    "summary": "Benchmark reports and runs",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "get_benchmarkhub",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   },
+   "post": {
+    "summary": "Publish a benchmark report",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_benchmarkhub",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "run_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "title",
+         "run_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/benchmarkhub/verify": {
+   "post": {
+    "summary": "Reproduce a benchmark report",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_benchmarkhub_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/federation": {
+   "get": {
+    "summary": "Peers and imports",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "get_federation",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/federation/peer": {
+   "post": {
+    "summary": "Add a federation peer",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_federation_peer",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "endpoint": {
+          "type": "string"
+         },
+         "pubkey": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "endpoint",
+         "pubkey"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/federation/verify": {
+   "post": {
+    "summary": "Verify an imported receipt",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_federation_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "peer_id": {
+          "type": "integer"
+         },
+         "receipt": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "peer_id",
+         "receipt"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/federation/export": {
+   "post": {
+    "summary": "Export a portable tenant bundle",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_federation_export",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/scopeguard": {
+   "get": {
+    "summary": "Scope policies and authorization state",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_scopeguard",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/scopeguard/policy": {
+   "post": {
+    "summary": "Propose a scope policy",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_scopeguard_policy",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         },
+         "scope": {
+          "type": "string"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id",
+         "scope"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/scopeguard/approve": {
+   "post": {
+    "summary": "Approve a scope policy (signs the authorization)",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_scopeguard_approve",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/scopeguard/revoke": {
+   "post": {
+    "summary": "Revoke a scope policy",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_scopeguard_revoke",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/users": {
+   "get": {
+    "summary": "Users (aliases only)",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_admin_users",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin."
+   }
+  },
+  "/admin/role": {
+   "post": {
+    "summary": "Change a user's role",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_admin_role",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "user_id": {
+          "type": "integer"
+         },
+         "role": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "user_id",
+         "role"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/admin/disable": {
+   "post": {
+    "summary": "Disable or enable a user",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_admin_disable",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "user_id": {
+          "type": "integer"
+         },
+         "disabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "user_id",
+         "disabled"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/duplicateiq": {
+   "get": {
+    "summary": "Recent duplicate assessments",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_duplicateiq",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/duplicateiq/assess": {
+   "post": {
+    "summary": "Assess duplicates for a report",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_duplicateiq_assess",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "submission_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/regressionguard": {
+   "get": {
+    "summary": "Regression evidence records",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "get_regressionguard",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/regressionguard/record": {
+   "post": {
+    "summary": "Record regression evidence (human-attested)",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "post_regressionguard_record",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "submission_id": {
+          "type": "integer"
+         },
+         "commit": {
+          "type": "string"
+         },
+         "test_id": {
+          "type": "string"
+         },
+         "result": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "submission_id",
+         "commit",
+         "test_id",
+         "result"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mfa": {
+   "get": {
+    "summary": "MFA status",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "get_mfa",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/mfa/enroll": {
+   "post": {
+    "summary": "Start TOTP enrolment",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_mfa_enroll",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mfa/activate": {
+   "post": {
+    "summary": "Activate TOTP with a code",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_mfa_activate",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mfa/disable": {
+   "post": {
+    "summary": "Disable MFA",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_mfa_disable",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/login/mfa": {
+   "post": {
+    "summary": "Exchange an mfa_token + TOTP code for a session",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_login_mfa",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mfa_token": {
+          "type": "string"
+         },
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "mfa_token",
+         "code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mfa/recovery": {
+   "post": {
+    "summary": "Exchange an mfa_token + recovery code for a session",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_mfa_recovery",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mfa_token": {
+          "type": "string"
+         },
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "mfa_token",
+         "code"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sessions": {
+   "get": {
+    "summary": "My sessions",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "get_sessions",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/sessions/revoke-all": {
+   "post": {
+    "summary": "Revoke all my sessions",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_sessions_revoke_all",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sessions/rotate": {
+   "post": {
+    "summary": "Rotate my session token",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_sessions_rotate",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/email/status": {
+   "get": {
+    "summary": "Is my email verified",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "get_email_status",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/email/outbox": {
+   "get": {
+    "summary": "Dev outbox (admin only)",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "get_email_outbox",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: admin."
+   }
+  },
+  "/verify-email": {
+   "post": {
+    "summary": "Verify an email with a token",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_verify_email",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "token"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/verify-email/resend": {
+   "post": {
+    "summary": "Resend the verification token",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_verify_email_resend",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/oidc/status": {
+   "get": {
+    "summary": "Is OIDC configured",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "get_oidc_status",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": []
+   }
+  },
+  "/oidc/login": {
+   "get": {
+    "summary": "Start OIDC login (returns the authorize URL)",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "get_oidc_login",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": []
+   }
+  },
+  "/oidc/callback": {
+   "post": {
+    "summary": "Finish OIDC login with code + state",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_oidc_callback",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         },
+         "state": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code",
+         "state"
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "error"
+    ]
+   },
+   "Receipt": {
+    "type": "object",
+    "properties": {
+     "payload": {
+      "type": "object"
+     },
+     "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "signature": {
+      "type": "string"
+     },
+     "signing": {
+      "type": "string",
+      "const": "Ed25519"
+     }
+    },
+    "required": [
+     "payload",
+     "sha256",
+     "signature"
+    ]
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "Invalid request",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "Authentication required",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Forbidden": {
+    "description": "Not permitted for this role/tenant",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   }
+  }
+ }
+}

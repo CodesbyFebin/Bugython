@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""Chromium browser test of the built SPA against the real API server.
+
+Usage: python3 tests/e2e_spa.py
+Needs: pip install playwright, and a Chromium binary (CHROMIUM env var or PATH).
+"""
+import json, os, sys, tempfile, threading
+from http.server import ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "apps", "api"))
+os.environ.setdefault("BUGYTHON_KEY_PASS", "e2e-test-pass")
+
+import app, server, emailverify  # noqa: E402
+from playwright.sync_api import sync_playwright, expect  # noqa: E402
+
+PW = "pw123456"
+CHROMIUM = os.environ.get("CHROMIUM", "/usr/local/bin/chromium")
+BROWSER = os.environ.get("BROWSER", "chromium")        # chromium | firefox | webkit
+
+
+def main():
+    d = tempfile.mkdtemp()
+    app.KEY_PATH = os.path.join(d, "k")
+    app.RATE.clear()
+    app.STORE = s = app.Store(os.path.join(d, "db.sqlite"))
+    s.create_user("sp@x.io", PW, "sponsor")
+    s.create_user("j@x.io", PW, "judge", "sp@x.io")
+    s.create_user("a@x.io", PW, "admin")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), server.Web)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_port}"
+    pubkey = app.public_hex()
+
+    with sync_playwright() as p:
+        launch = {"executable_path": CHROMIUM} if (BROWSER == "chromium" and os.path.exists(CHROMIUM)) else {}
+        b = getattr(p, BROWSER).launch(args=["--no-sandbox"] if BROWSER == "chromium" else [], **launch)
+        page = b.new_page(viewport={"width": 1280, "height": 900})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+
+        def go(hash_route):
+            page.evaluate(f"location.hash = '#/{hash_route}'")
+
+        def login(email, register=False):
+            page.goto(base + "/")
+            if register:
+                page.get_by_role("button", name="Need an account?").click()
+            page.locator('input[type="email"]').fill(email)
+            page.locator('input[type="password"]').fill(PW)
+            page.get_by_role("button", name="Create hunter account" if register else "Sign in").click()
+            expect(page.locator(".topbar")).to_be_visible()
+
+        def signout():
+            page.get_by_role("button", name="Sign out").click()
+            expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+
+        # --- sponsor creates a challenge
+        login("sp@x.io")
+        go("challengehub")
+        page.get_by_label("Challenge id").fill("E1")
+        page.get_by_label("Title").fill("E2E Sprint")
+        page.get_by_label("Scope (domain suffix)").fill("lab.test")
+        page.get_by_label("Pool (INR)").fill("1000")
+        page.get_by_role("button", name="Publish challenge (pending approval)").click()
+        expect(page.locator(".notice")).to_contain_text("pending")
+        signout()
+
+        # --- operator approves (CLI-equivalent)
+        s.approve("E1")
+
+        # --- hunter registers (unverified), verifies the email, joins, submits
+        login("h@x.io", register=True)
+        vtok = emailverify.latest_token(s, "h@x.io")
+        vstat = page.evaluate("""async (t) => (await fetch('/verify-email', {method:'POST',
+            headers:{'content-type':'application/json'}, body: JSON.stringify({token: t})})).status""", vtok)
+        assert vstat == 200, vstat
+        go("arena")
+        page.get_by_role("button", name="Join challenge").click()
+        expect(page.locator(".notice")).to_contain_text("Joined E1")
+        go("bugsubmit")
+        page.get_by_label("Challenge").select_option("E1")
+        page.get_by_label("Title").fill("Reflected input")
+        page.get_by_label("Vulnerability type").fill("XSS")
+        page.get_by_label("Endpoint").fill("/q")
+        page.get_by_label("Target (inside scope)").fill("lab.test")
+        page.get_by_role("button", name="Submit report").click()
+        expect(page.locator(".notice")).to_contain_text("submitted")
+        expect(page.locator(".item h3").first).to_contain_text("Report #1")
+        signout()
+
+        # --- judge decides
+        login("j@x.io")
+        go("triage")
+        page.locator(".item select").first.select_option("validated")
+        page.locator('.item input[type="number"]').first.fill("50")
+        page.get_by_role("button", name="Record decision").click()
+        expect(page.locator(".notice")).to_contain_text("Decision recorded")
+        signout()
+
+        # --- sponsor records fix
+        login("sp@x.io")
+        go("remediation")
+        page.get_by_label("fix commit").fill("abc1234")
+        page.get_by_role("button", name="Record fix").click()
+        expect(page.locator(".notice")).to_contain_text("Fix recorded")
+
+        go("agentgovernance")
+        page.get_by_label("Action").fill("close duplicate")
+        page.get_by_role("button", name="Request approval").click()
+        expect(page.locator(".notice")).to_contain_text("Action requested")
+
+        go("researchercontracts")
+        page.get_by_label("Title").fill("Researcher terms")
+        page.get_by_label("Body").fill("v1 text")
+        page.get_by_role("button", name="Publish version").click()
+        expect(page.locator(".notice")).to_contain_text("Contract version created")
+
+        go("fundingcenter")
+        page.get_by_label("challenge").select_option(index=1)
+        page.get_by_label("amount").fill("500")
+        page.get_by_role("button", name="Allocate").click()
+        expect(page.locator(".notice")).to_contain_text("Allocation recorded")
+
+        go("devsecopsconnect")
+        page.get_by_label("challenge").select_option(index=1)
+        page.get_by_label("repo").fill("acme/shop")
+        page.get_by_role("button", name="Link").click()
+        expect(page.locator(".notice")).to_contain_text("Repository linked")
+
+        go("sponsorhub")
+        page.get_by_label("Organisation name").fill("Acme")
+        page.get_by_role("button", name="Save").click()
+        expect(page.locator(".notice")).to_contain_text("Organisation saved")
+
+        go("threatintelligence")
+        page.get_by_label("Value").fill("lab.test")
+        page.get_by_role("button", name="Record indicator").click()
+        expect(page.locator(".notice")).to_contain_text("Indicator recorded")
+        signout()
+
+        # --- judge attests retest
+        login("j@x.io")
+        go("remediation")
+        page.get_by_role("button", name="Retest passed").click()
+        expect(page.locator(".notice")).to_contain_text("Retest recorded")
+        signout()
+
+        # --- hunter gets credential, verifies it
+        login("h@x.io")
+        go("passport")
+        page.get_by_role("button", name="Get credential").click()
+        expect(page.locator(".notice")).to_contain_text("Credential issued")
+        cred = page.locator(".item pre").first.inner_text()
+        go("proofverify")
+        page.locator("textarea").fill(cred)
+        page.get_by_role("button", name="Verify receipt").click()
+        expect(page.locator(".notice")).to_contain_text("Signature valid")
+
+        # --- every module is wired or partial now: no not-implemented dots in the sidebar
+        expect(page.locator(".dot.not-implemented")).to_have_count(0)
+
+        # --- next 10 modules: team, vault, bench, trust
+        go("teamspace")
+        page.get_by_label("team name").fill("Browser Crew")
+        page.get_by_role("button", name="Create team").click()
+        expect(page.locator(".notice")).to_contain_text("Team created")
+
+        go("proofvault")
+        page.get_by_label("Report").select_option("1")
+        page.get_by_label("Evidence text").fill("poc body")
+        page.get_by_role("button", name="Encrypt and store").click()
+        expect(page.locator(".notice")).to_contain_text("Stored (encrypted)")
+        page.get_by_role("button", name="Reveal").first.click()
+        expect(page.locator(".item pre").first).to_contain_text("poc body")
+
+        go("modelbench")
+        page.get_by_role("button", name="Run benchmark").click()
+        expect(page.locator(".notice")).to_contain_text("Benchmark run")
+
+        go("trustgraph")
+        expect(page.locator("table.table")).to_contain_text("active")
+
+        # --- module pack 2 (hunter side)
+        go("cyberacademy")
+        page.get_by_role("button", name="Mark complete").first.click()
+        expect(page.locator(".notice")).to_contain_text("Lesson completed")
+
+        go("campusleague")
+        page.get_by_label("institution name").fill("Browser College")
+        page.get_by_label("institution code").fill("BRW1")
+        page.get_by_role("button", name="Create", exact=True).click()
+        expect(page.locator(".notice")).to_contain_text("Institution created")
+
+        go("talenthub")
+        page.get_by_label("Headline").fill("API hunter")
+        page.get_by_role("button", name="Save profile").click()
+        expect(page.locator(".notice")).to_contain_text("Profile saved")
+
+        go("programmarketplace")
+        expect(page.locator(".item").first).to_contain_text("E2E Sprint")
+
+        go("cyberlab")
+        page.get_by_label("lab").select_option(index=1)
+        page.get_by_label("challenge").select_option("E1")
+        page.get_by_role("button", name="Start session").click()
+        expect(page.locator(".notice")).to_contain_text("Lab session authorized")
+
+        go("researchercontracts")
+        page.get_by_role("button", name="Accept").first.click()
+        expect(page.locator(".notice")).to_contain_text("Contract accepted")
+
+        # --- responsive check at 375px on every new module page
+        page.set_viewport_size({"width": 375, "height": 800})
+        wide_pages = []
+        for r in ["teamspace", "proofvault", "modelbench", "trustgraph", "disclosurecenter",
+                  "disputecourt", "replaylab", "compliancecenter", "hackbot", "aisecurityarena",
+                  "agentgovernance", "cyberacademy", "cyberlab", "campusleague", "talenthub",
+                  "sponsorhub", "programmarketplace", "researchercontracts", "fundingcenter",
+                  "devsecopsconnect", "knowledgegraph", "threatintelligence", "benchmarkhub",
+                  "federationhub"]:
+            go(r)
+            page.wait_for_timeout(150)
+            if page.evaluate("document.documentElement.scrollWidth > window.innerWidth"):
+                wide_pages.append(r)
+        wide = bool(wide_pages)
+        page.set_viewport_size({"width": 1280, "height": 900})
+
+        # --- keyboard: tab to the first control
+        page.goto(base + "/")
+        page.keyboard.press("Tab")
+        focused = page.evaluate("document.activeElement && document.activeElement.tagName")
+
+        # --- judge: hackbot baseline and the arena
+        signout()
+        login("j@x.io")
+        go("hackbot")
+        page.get_by_label("report").select_option("1")
+        page.get_by_role("button", name="Assess report").click()
+        expect(page.locator(".item").first).to_contain_text("deterministic-rule-baseline-v1")
+        go("aisecurityarena")
+        page.get_by_role("button", name="Run evaluation").click()
+        expect(page.locator(".notice")).to_contain_text("agreement")
+        go("compliancecenter")
+        expect(page.locator("table.table")).to_contain_text("C-01")
+
+        go("agentgovernance")
+        page.get_by_role("button", name="Approve").first.click()
+        expect(page.locator(".notice")).to_contain_text("Approved")
+
+        go("knowledgegraph")
+        expect(page.locator(".item").first).to_contain_text("challenge")
+
+        go("benchmarkhub")
+        page.get_by_label("report title").fill("Baseline report")
+        run_value = page.evaluate("""() => { const s = document.querySelector('select[aria-label="run"]');
+            for (const o of s.options) if (o.textContent.includes('frozen-200')) return o.value; return null; }""")
+        assert run_value, "no frozen-200 benchmark run in the list"
+        page.get_by_label("run").select_option(run_value)
+        page.get_by_role("button", name="Publish report").click()
+        expect(page.locator(".notice")).to_contain_text("Report published")
+        page.get_by_role("button", name="Reproduce").first.click()
+        expect(page.locator(".notice")).to_contain_text("Reproduction checked")
+
+        go("federationhub")
+        page.get_by_label("Name").fill("Peer One")
+        page.get_by_label("Endpoint").fill("https://peer.example")
+        page.get_by_label("Pinned public key (hex)").fill(pubkey)
+        page.get_by_role("button", name="Add peer").click()
+        expect(page.locator(".notice")).to_contain_text("Peer added")
+        page.get_by_label("peer").select_option(index=1)
+        page.get_by_label("receipt JSON").fill(cred)
+        page.get_by_role("button", name="Verify against pinned key").click()
+        expect(page.locator(".notice")).to_contain_text("Verified against")
+        signout()
+
+        # --- admin: verify the sponsor organisation
+        login("a@x.io")
+        go("sponsorhub")
+        page.get_by_label("tenant to verify").fill("sp@x.io")
+        page.get_by_role("button", name="Verify organisation").click()
+        expect(page.locator(".notice")).to_contain_text("Organisation verified")
+
+        b.close()
+    srv.shutdown()
+    print(json.dumps({"browser": BROWSER, "page_errors": errors, "sideways_scroll_375": wide,
+                      "wide_pages": wide_pages, "first_tab_focus": focused}, indent=2))
+    ok = not errors and not wide
+    print("browser workflow passed" if ok else "browser workflow FAILED")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

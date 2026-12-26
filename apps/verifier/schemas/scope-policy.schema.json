@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScopeGuard Policy",
+  "type": "object",
+  "required": [
+    "policy_id",
+    "allowed_domains",
+    "allowed_methods",
+    "prohibited_actions",
+    "not_before",
+    "not_after"
+  ],
+  "properties": {
+    "allowed_domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_path_prefixes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_methods": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

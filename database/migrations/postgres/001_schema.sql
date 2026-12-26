@@ -1,0 +1,153 @@
+-- Bugython Ultimate 3.1 MAX PRO — PostgreSQL schema
+-- Mirrors the SQLite store exactly (same tables, same column order for the
+-- positional INSERTs). Idempotent: safe to run on every start.
+
+CREATE TABLE IF NOT EXISTS users(
+  id SERIAL PRIMARY KEY, email TEXT UNIQUE, pw TEXT, role TEXT, tenant TEXT);
+
+CREATE TABLE IF NOT EXISTS sessions(
+  token_hash TEXT PRIMARY KEY, user_id INTEGER, expires DOUBLE PRECISION);
+
+CREATE TABLE IF NOT EXISTS challenges(
+  id TEXT PRIMARY KEY, tenant TEXT, sponsor TEXT, title TEXT, track TEXT, scope TEXT,
+  pool_inr INTEGER, deadline DOUBLE PRECISION, status TEXT);
+
+CREATE TABLE IF NOT EXISTS joins(
+  user_id INTEGER, challenge_id TEXT, UNIQUE(user_id, challenge_id));
+
+CREATE TABLE IF NOT EXISTS submissions(
+  id SERIAL PRIMARY KEY, challenge_id TEXT, tenant TEXT, hunter_id INTEGER, title TEXT,
+  vtype TEXT, endpoint TEXT, target TEXT, score DOUBLE PRECISION, vector TEXT,
+  status TEXT, receipt TEXT, created DOUBLE PRECISION);
+
+CREATE TABLE IF NOT EXISTS ledger(
+  id SERIAL PRIMARY KEY,
+  submission_id INTEGER UNIQUE NOT NULL REFERENCES submissions(id),
+  hunter_id INTEGER, points INTEGER, amount_inr INTEGER CHECK(amount_inr>=0),
+  created DOUBLE PRECISION);
+
+CREATE TABLE IF NOT EXISTS audit(
+  id SERIAL PRIMARY KEY, actor TEXT, action TEXT, detail TEXT, created DOUBLE PRECISION);
+
+CREATE TABLE IF NOT EXISTS decisions(
+  submission_id INTEGER PRIMARY KEY REFERENCES submissions(id), receipt TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS rate(k TEXT, t DOUBLE PRECISION);
+
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS authorizations(
+  challenge_id TEXT PRIMARY KEY REFERENCES challenges(id), receipt TEXT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS events(
+  tenant TEXT, seq INTEGER, sha TEXT UNIQUE, receipt TEXT NOT NULL,
+  PRIMARY KEY(tenant, seq));
+
+-- extension pack 1
+CREATE TABLE IF NOT EXISTS teams(
+  id SERIAL PRIMARY KEY, name TEXT NOT NULL, owner_id INTEGER NOT NULL, tenant TEXT,
+  created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS team_members(
+  team_id INTEGER NOT NULL, user_id INTEGER NOT NULL, role TEXT NOT NULL,
+  UNIQUE(team_id, user_id));
+CREATE TABLE IF NOT EXISTS team_invites(
+  code TEXT PRIMARY KEY, team_id INTEGER NOT NULL, email TEXT NOT NULL,
+  created DOUBLE PRECISION, accepted INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS disclosures(
+  id SERIAL PRIMARY KEY, submission_id INTEGER NOT NULL, tenant TEXT, state TEXT NOT NULL,
+  advisory TEXT, created DOUBLE PRECISION, updated DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS disputes(
+  id SERIAL PRIMARY KEY, submission_id INTEGER NOT NULL, tenant TEXT, hunter_id INTEGER NOT NULL,
+  reason TEXT, state TEXT NOT NULL, outcome TEXT, judge_id INTEGER,
+  created DOUBLE PRECISION, decided DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS vault(
+  id SERIAL PRIMARY KEY, tenant TEXT, submission_id INTEGER, owner_id INTEGER, name TEXT,
+  sha256 TEXT, ciphertext BYTEA, created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS replay_packages(
+  id SERIAL PRIMARY KEY, tenant TEXT, submission_id INTEGER, package TEXT,
+  created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS hackbot_assessments(
+  id SERIAL PRIMARY KEY, submission_id INTEGER, tenant TEXT, assessment TEXT,
+  created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS bench_runs(
+  id SERIAL PRIMARY KEY, tenant TEXT, model TEXT, dataset TEXT, metrics TEXT,
+  digest TEXT, created DOUBLE PRECISION);
+
+-- extension pack 2
+CREATE TABLE IF NOT EXISTS agent_actions(
+  id SERIAL PRIMARY KEY, tenant TEXT, agent TEXT, action TEXT, subject TEXT, state TEXT,
+  requested_by INTEGER, decided_by INTEGER, note TEXT, receipt TEXT,
+  created DOUBLE PRECISION, decided DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS academy_courses(
+  id SERIAL PRIMARY KEY, slug TEXT UNIQUE, title TEXT, domain TEXT, level TEXT, summary TEXT);
+CREATE TABLE IF NOT EXISTS academy_lessons(
+  id SERIAL PRIMARY KEY, course_id INTEGER, ord INTEGER, title TEXT, body TEXT);
+CREATE TABLE IF NOT EXISTS academy_progress(
+  user_id INTEGER, lesson_id INTEGER, at DOUBLE PRECISION, UNIQUE(user_id, lesson_id));
+CREATE TABLE IF NOT EXISTS labs(
+  id SERIAL PRIMARY KEY, slug TEXT UNIQUE, title TEXT, domain TEXT, difficulty TEXT, objectives TEXT);
+CREATE TABLE IF NOT EXISTS lab_sessions(
+  id SERIAL PRIMARY KEY, lab_id INTEGER, user_id INTEGER, challenge_id TEXT, state TEXT,
+  created DOUBLE PRECISION, ended DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS institutions(
+  id SERIAL PRIMARY KEY, name TEXT UNIQUE, code TEXT UNIQUE, owner_id INTEGER,
+  created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS institution_members(
+  institution_id INTEGER, user_id INTEGER, role TEXT, UNIQUE(institution_id, user_id));
+CREATE TABLE IF NOT EXISTS talent_profiles(
+  user_id INTEGER PRIMARY KEY, headline TEXT, skills TEXT, consent INTEGER DEFAULT 0,
+  updated DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS sponsor_profiles(
+  tenant TEXT PRIMARY KEY, org_name TEXT, contact TEXT, verified INTEGER DEFAULT 0,
+  verified_by INTEGER, verified_at DOUBLE PRECISION, updated DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS contracts(
+  id SERIAL PRIMARY KEY, tenant TEXT, version INTEGER, title TEXT, body TEXT,
+  created DOUBLE PRECISION, created_by INTEGER);
+CREATE TABLE IF NOT EXISTS contract_acceptances(
+  contract_id INTEGER, user_id INTEGER, accepted_at DOUBLE PRECISION, digest TEXT,
+  UNIQUE(contract_id, user_id));
+CREATE TABLE IF NOT EXISTS funding_allocations(
+  id SERIAL PRIMARY KEY, tenant TEXT, challenge_id TEXT, amount_inr INTEGER, note TEXT,
+  created DOUBLE PRECISION, created_by INTEGER);
+CREATE TABLE IF NOT EXISTS repo_links(
+  id SERIAL PRIMARY KEY, tenant TEXT, challenge_id TEXT, repo TEXT, branch TEXT,
+  created DOUBLE PRECISION, created_by INTEGER);
+
+-- extension pack 3
+CREATE TABLE IF NOT EXISTS indicators(
+  id SERIAL PRIMARY KEY, tenant TEXT, kind TEXT, value TEXT, confidence INTEGER,
+  source TEXT, license TEXT, created DOUBLE PRECISION, created_by INTEGER);
+CREATE TABLE IF NOT EXISTS benchmark_reports(
+  id SERIAL PRIMARY KEY, tenant TEXT, title TEXT, run_id INTEGER, dataset TEXT,
+  metrics TEXT, digest TEXT, created DOUBLE PRECISION, created_by INTEGER);
+CREATE TABLE IF NOT EXISTS federation_peers(
+  id SERIAL PRIMARY KEY, tenant TEXT, name TEXT, endpoint TEXT, pubkey TEXT,
+  created DOUBLE PRECISION, created_by INTEGER);
+CREATE TABLE IF NOT EXISTS federation_imports(
+  id SERIAL PRIMARY KEY, tenant TEXT, peer_id INTEGER, receipt_sha256 TEXT, kind TEXT,
+  verified INTEGER, created DOUBLE PRECISION);
+
+-- indexes on the hot lookups
+CREATE INDEX IF NOT EXISTS idx_submissions_tenant ON submissions(tenant);
+CREATE INDEX IF NOT EXISTS idx_submissions_hunter ON submissions(hunter_id);
+CREATE INDEX IF NOT EXISTS idx_events_tenant_seq ON events(tenant, seq);
+CREATE INDEX IF NOT EXISTS idx_ledger_hunter ON ledger(hunter_id);
+
+-- module pack 4 (ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard) + MFA/sessions
+CREATE TABLE IF NOT EXISTS scope_policies(challenge_id TEXT PRIMARY KEY, tenant TEXT, scope TEXT, note TEXT,
+    state TEXT, proposed_by INTEGER, proposed_at DOUBLE PRECISION, decided_by INTEGER, decided_at DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS user_flags(user_id INTEGER PRIMARY KEY, disabled INTEGER DEFAULT 0, updated DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS duplicate_assessments(id SERIAL PRIMARY KEY, tenant TEXT, submission_id INTEGER,
+    candidates TEXT, created DOUBLE PRECISION, created_by INTEGER);
+CREATE TABLE IF NOT EXISTS regression_records(id SERIAL PRIMARY KEY, tenant TEXT, submission_id INTEGER,
+    commit_ref TEXT, test_id TEXT, result TEXT, evidence_sha256 TEXT, kind TEXT, recorded_by INTEGER, created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS mfa(user_id INTEGER PRIMARY KEY, secret TEXT, active INTEGER DEFAULT 0, last_step INTEGER DEFAULT 0, created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS mfa_recovery(user_id INTEGER, code_hash TEXT, used INTEGER DEFAULT 0, PRIMARY KEY(user_id, code_hash));
+CREATE TABLE IF NOT EXISTS session_meta(token_hash TEXT PRIMARY KEY, created DOUBLE PRECISION, last_used DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS mfa_pending(token_hash TEXT PRIMARY KEY, user_id INTEGER, expires DOUBLE PRECISION);
+
+-- email verification + OIDC state
+CREATE TABLE IF NOT EXISTS email_verified(user_id INTEGER PRIMARY KEY, verified_at DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS email_tokens(user_id INTEGER, token_hash TEXT PRIMARY KEY, expires DOUBLE PRECISION, used INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS outbox(id SERIAL PRIMARY KEY, to_addr TEXT, subject TEXT, body TEXT, created DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS oidc_state(state TEXT PRIMARY KEY, nonce TEXT, created DOUBLE PRECISION, expires DOUBLE PRECISION);
