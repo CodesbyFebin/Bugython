@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: bf54b26c68c6205ccc84d7a47cdea1c78e9428f4a4d6ac684d0cea8d5b26f6ce).
+ * Generated from docs/openapi.json (spec sha256: 3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "bf54b26c68c6205ccc84d7a47cdea1c78e9428f4a4d6ac684d0cea8d5b26f6ce";
+export const SPEC_SHA256 = "3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e";
 
 export class ApiError extends Error {
   status: number;
@@ -709,6 +709,21 @@ export class BugythonClient {
   /** Expire leases past their time (POST /execution-admission/sweep) */
   async postExecutionAdmissionSweep(): Promise<any> {
     const out = await this.request("POST", "/execution-admission/sweep", {});
+    return out;
+  }
+  /** Signed checkpoints of my tenant (GET /checkpoints) */
+  async getCheckpoints(): Promise<any> {
+    const out = await this.request("GET", "/checkpoints");
+    return out;
+  }
+  /** Create and sign a checkpoint for the current chain head (POST /checkpoints) */
+  async postCheckpoints(): Promise<any> {
+    const out = await this.request("POST", "/checkpoints", {});
+    return out;
+  }
+  /** Verify a checkpoint against the live chain (rollback / rewrite detection) (POST /checkpoints/{id}/verify) */
+  async postCheckpointsIdVerify(): Promise<any> {
+    const out = await this.request("POST", "/checkpoints/{id}/verify", {});
     return out;
   }
 }

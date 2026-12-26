@@ -325,3 +325,12 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
 - A stale or expired lease cannot complete; reclaim bumps the epoch and fences the old worker.
 - 6 tests (`apps/api/test_execution_admission.py`) built on the signed-preflight harness.
 - Execution stays disabled: `POST /exec/jobs` is still 403 and `execution_enabled` is false.
+
+## RC25/RC27 slice — signed checkpoints with rollback detection
+
+- `apps/api/checkpoints.py`: `POST /checkpoints` signs the current tenant chain head
+  (count + head) with the Bugython Ed25519 key; `POST /checkpoints/<id>/verify` re-checks
+  the signature, that the live event at that position still has the checkpointed hash
+  (rewrite) and that the live chain is not shorter (rollback).
+- 6 tests (`apps/api/test_checkpoints.py`): valid, rollback, rewritten history, events
+  appended after, tampered checkpoint, tenant isolation.

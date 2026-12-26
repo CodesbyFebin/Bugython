@@ -51,7 +51,7 @@ RC23: MFA/OIDC tenant authorization, recovery, scope-policy binding and independ
 RC24: **pinned educational workload catalog implemented** (fixtures/, apps/api/workloads.py, docs/RC24-WORKLOADS.md, 5 tests); the signed authorization path is execution_authorization.py (RC23). Approved rootless job execution, quota enforcement, network and filesystem isolation still open — execution stays disabled.
 RC25: **durable single-use admission with leases, epoch fencing, cancellation and orphan sweep implemented** (apps/api/execution_admission.py, docs/RC25-ADMISSION.md, 6 tests); durable execution in the integrated runtime path still open.
 RC26: real local model defense benchmarks with pinned model/dataset and negative evidence.
-RC27: OSRP full chain, independent external checkpoints and trusted timestamps.
+RC27: **signed tenant checkpoints with rollback/rewrite detection implemented** (apps/api/checkpoints.py, docs/RC25-CHECKPOINTS.md, 6 tests); OSRP full chain, external checkpoint custody and trusted timestamps still open.
 RC28: verify all 40 modules/12 engines/8 suites against actual authenticated routes.
 RC29: Run and qualify the new Bugython Chromium/Firefox/WebKit matrix, manual WCAG 2.2 AA, host adversity/perf.
 RC30: combined SBOM, complete verified checksums, signed reproducible release bundle.

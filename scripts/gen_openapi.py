@@ -258,6 +258,12 @@ op("post", "/execution-admission/{id}/reclaim", "execution", "Re-lease an expire
 op("post", "/execution-admission/sweep", "execution", "Expire leases past their time", "auth")
 
 
+# ---------------------------------------------------------------- RC25/RC27 signed checkpoints
+op("get", "/checkpoints", "evidence", "Signed checkpoints of my tenant", "auth")
+op("post", "/checkpoints", "evidence", "Create and sign a checkpoint for the current chain head", "sponsor")
+op("post", "/checkpoints/{id}/verify", "evidence", "Verify a checkpoint against the live chain (rollback / rewrite detection)", "auth")
+
+
 def build():
     paths = {}
     for e in E:

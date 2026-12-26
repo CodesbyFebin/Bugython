@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: bf54b26c68c6205ccc84d7a47cdea1c78e9428f4a4d6ac684d0cea8d5b26f6ce).
+Generated from docs/openapi.json (spec sha256: 3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "bf54b26c68c6205ccc84d7a47cdea1c78e9428f4a4d6ac684d0cea8d5b26f6ce"
+SPEC_SHA256 = "3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e"
 
 
 class ApiError(Exception):
@@ -726,6 +726,21 @@ class BugythonClient:
     def post_execution_admission_sweep(self):
         """Expire leases past their time (POST /execution-admission/sweep)"""
         out = self._request("POST", "/execution-admission/sweep", {})
+        return out
+
+    def get_checkpoints(self):
+        """Signed checkpoints of my tenant (GET /checkpoints)"""
+        out = self._request("GET", "/checkpoints")
+        return out
+
+    def post_checkpoints(self):
+        """Create and sign a checkpoint for the current chain head (POST /checkpoints)"""
+        out = self._request("POST", "/checkpoints", {})
+        return out
+
+    def post_checkpoints_id_verify(self):
+        """Verify a checkpoint against the live chain (rollback / rewrite detection) (POST /checkpoints/{id}/verify)"""
+        out = self._request("POST", "/checkpoints/{id}/verify", {})
         return out
 
 

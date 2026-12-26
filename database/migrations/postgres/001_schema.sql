@@ -176,3 +176,8 @@ CREATE TABLE IF NOT EXISTS execution_admissions(
     idempotency_key TEXT UNIQUE, created DOUBLE PRECISION, updated DOUBLE PRECISION, completed_at DOUBLE PRECISION,
     outcome TEXT, cancelled_at DOUBLE PRECISION);
 CREATE INDEX IF NOT EXISTS execution_admissions_tenant ON execution_admissions(tenant, id);
+
+-- RC25/RC27 signed rollback-detection checkpoints
+CREATE TABLE IF NOT EXISTS checkpoints(id SERIAL PRIMARY KEY, tenant TEXT, count INTEGER, head TEXT,
+    created DOUBLE PRECISION, created_by INTEGER, receipt TEXT);
+CREATE INDEX IF NOT EXISTS checkpoints_tenant ON checkpoints(tenant, id);

@@ -7,7 +7,7 @@ Serves the built React SPA (apps/web/dist) and the JSON API on one origin.
 import getpass, os, sys, threading
 from http.server import ThreadingHTTPServer
 import re
-import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission
+import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission, checkpoints
 
 LOCK = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,6 +78,8 @@ class Web(app.Handler):
                 return self.send_json(*workloads.dispatch("GET", p, u))
             if p.startswith("/execution-admission"):        # RC25 single-use leased admission
                 return self.send_json(*execution_admission.dispatch("GET", p, u))
+            if p.startswith("/checkpoints"):                # RC25/RC27 signed rollback-detection checkpoints
+                return self.send_json(*checkpoints.dispatch("GET", p, u))
             if p == "/me":
                 return self.send_json(200, {"id": u["id"], "email": u["email"], "role": u["role"], "tenant": u["tenant"],
                                             "email_verified": emailverify.is_verified(app.STORE, u["id"])})
@@ -169,6 +171,16 @@ class Web(app.Handler):
         if int(self.headers.get("Content-Length") or 0) > 65536:
             return self.send_json(413, {"error": "request too large"})
         p = self.path.split("?")[0]
+        if p.startswith("/checkpoints"):                    # RC25/RC27 signed rollback-detection checkpoints
+            with LOCK:
+                try:
+                    data = self.body()
+                    user = self.auth()
+                    if not user:
+                        return self.send_json(401, {"error": "authentication required"})
+                    return self.send_json(*checkpoints.dispatch("POST", p, user, data))
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
         if p.startswith("/execution-admission"):            # RC25 single-use leased admission
             with LOCK:
                 try:
