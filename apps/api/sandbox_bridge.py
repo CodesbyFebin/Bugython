@@ -57,6 +57,8 @@ def verify_artifacts(manifest, artifacts):
         if (not isinstance(expected, list) or len(expected) > 20
                 or not isinstance(artifacts, list) or len(artifacts) != len(expected)):
             return False
+        if len({e.get("name") for e in expected if isinstance(e, dict) and isinstance(e.get("name"), str)}) != len(expected):
+            return False
         by_name = {}
         total = 0
         for item in artifacts:

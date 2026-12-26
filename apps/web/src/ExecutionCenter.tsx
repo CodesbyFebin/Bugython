@@ -21,6 +21,6 @@ export function ExecutionCenter() {
     {failure&&<p role="alert" className="error">{failure}</p>}
     <p className="notice">Execution disabled pending authorization and isolation qualification.</p>
     {data?.assurance&&<p>{data.assurance}</p>}
-    {data?.status==="connected"&&<><h2>Tenant jobs</h2>{data.tasks.length===0?<p>No jobs recorded.</p>:<ul>{data.tasks.map(t=><li key={t.id}><code>{t.id}</code> · {t.state} · {t.receiptStatus} · {t.outcome??"No outcome"}</li>)}</ul>}</>}
+    {data?.status==="connected"&&<><h2>Tenant jobs</h2>{data.tasks.length===0?<p>No jobs recorded.</p>:<ul>{data.tasks.map(t=><li key={t.id}><code>{t.id}</code> · {t.state} · {t.receiptStatus} · {t.outcome?`Worker-reported: ${t.outcome}`:"No verified artifact evidence"}</li>)}</ul>}</>}
   </section>;
 }
