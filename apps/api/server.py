@@ -7,7 +7,7 @@ Serves the built React SPA (apps/web/dist) and the JSON API on one origin.
 import getpass, os, sys, threading
 from http.server import ThreadingHTTPServer
 import re
-import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization
+import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads
 
 LOCK = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,6 +74,8 @@ class Web(app.Handler):
                     return self.send_json(403, {"error": str(e)})
             if p.startswith("/exec/"):                     # Local historical records only
                 return self.send_json(*hacksandbox.historical_get(p, u))
+            if p.startswith("/workloads"):                 # RC24 pinned educational workload catalog
+                return self.send_json(*workloads.dispatch("GET", p, u))
             if p == "/me":
                 return self.send_json(200, {"id": u["id"], "email": u["email"], "role": u["role"], "tenant": u["tenant"],
                                             "email_verified": emailverify.is_verified(app.STORE, u["id"])})

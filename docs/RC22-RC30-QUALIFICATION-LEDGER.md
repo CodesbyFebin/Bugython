@@ -48,7 +48,7 @@ These entries describe implementation, NOT production certification.
 ## Unfinished phases
 
 RC23: MFA/OIDC tenant authorization, recovery, scope-policy binding and independent review.
-RC24: approved rootless job execution, quota enforcement, network and filesystem isolation.
+RC24: **pinned educational workload catalog implemented** (fixtures/, apps/api/workloads.py, docs/RC24-WORKLOADS.md, 5 tests); the signed authorization path is execution_authorization.py (RC23). Approved rootless job execution, quota enforcement, network and filesystem isolation still open — execution stays disabled.
 RC25: durable queue, fencing, cancellation and recovery in the integrated execution path.
 RC26: real local model defense benchmarks with pinned model/dataset and negative evidence.
 RC27: OSRP full chain, independent external checkpoints and trusted timestamps.

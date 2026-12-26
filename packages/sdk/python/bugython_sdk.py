@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc).
+Generated from docs/openapi.json (spec sha256: 3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc"
+SPEC_SHA256 = "3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921"
 
 
 class ApiError(Exception):
@@ -676,6 +676,11 @@ class BugythonClient:
     def get_exec_evidence(self):
         """OSRP execution receipts of my tenant (GET /exec/evidence)"""
         out = self._request("GET", "/exec/evidence")
+        return out
+
+    def get_workloads(self):
+        """The pinned educational workload catalog (GET /workloads)"""
+        out = self._request("GET", "/workloads")
         return out
 
 

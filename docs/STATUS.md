@@ -286,3 +286,14 @@ Git history were not touched. See `docs/REBRAND.md`. Test count 108 → 113.
   denial, referrer, permissions, COOP/CORP, HSTS on every response; password reset
   by single-use email token that kills all sessions; 6 new tests.
 - Version 3.1 → 4.0. Test count 138 → 144. Scorecard 73 → 80.
+
+## RC24 slice — pinned educational workload catalog
+
+- **Catalog**: `apps/api/workloads_catalog.json` (schema `bugython.workloads.v1`), three
+  harmless fixtures under `fixtures/`, each with a `source_digest`; the catalog digest is
+  pinned in `apps/api/workloads_pin.py` and recomputed on load (an edited catalog or
+  fixture is refused). Regenerate with `scripts/gen_workload_catalog.py`.
+- **`GET /workloads`** lists the catalog for any signed-in user and always reports
+  `execution_enabled: false`. The signed authorization workflow stays in
+  `execution_authorization.py` — one governance path, not two.
+- 5 new tests (`apps/api/test_workloads.py`); API suite 161 → 166 on SQLite and PostgreSQL.

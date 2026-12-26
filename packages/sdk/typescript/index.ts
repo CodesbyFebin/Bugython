@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc).
+ * Generated from docs/openapi.json (spec sha256: 3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "572b1280a7894281fa2f37113b7f43ff4c0696909c7ab9d9245f4f6e8d9897bc";
+export const SPEC_SHA256 = "3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921";
 
 export class ApiError extends Error {
   status: number;
@@ -659,6 +659,11 @@ export class BugythonClient {
   /** OSRP execution receipts of my tenant (GET /exec/evidence) */
   async getExecEvidence(): Promise<any> {
     const out = await this.request("GET", "/exec/evidence");
+    return out;
+  }
+  /** The pinned educational workload catalog (GET /workloads) */
+  async getWorkloads(): Promise<any> {
+    const out = await this.request("GET", "/workloads");
     return out;
   }
 }

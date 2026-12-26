@@ -236,6 +236,12 @@ op("post", "/exec/jobs/{id}/verify", "execution", "Check historical OSRP signatu
 op("get", "/exec/evidence", "execution", "OSRP execution receipts of my tenant", "auth")
 
 
+
+# ---------------------------------------------------------------- RC24 pinned educational workload catalog
+op("get", "/workloads", "execution", "The pinned educational workload catalog", "auth",
+   desc="Immutable fixtures with pinned source digests; execution stays disabled.")
+
+
 def build():
     paths = {}
     for e in E:

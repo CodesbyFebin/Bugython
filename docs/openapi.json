@@ -5449,6 +5449,37 @@
      }
     }
    }
+  },
+  "/workloads": {
+   "get": {
+    "summary": "The pinned educational workload catalog",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_workloads",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Immutable fixtures with pinned source digests; execution stays disabled."
+   }
   }
  },
  "components": {
