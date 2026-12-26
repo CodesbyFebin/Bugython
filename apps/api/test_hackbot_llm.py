@@ -29,15 +29,14 @@ class Stub:
                 stub.seen.append(req)
                 if stub.mode == "sleep":
                     time.sleep(3)
-                content = {"valid": json.dumps({
-                    "quality": 82, "verdict": "accept_for_triage",
-                    "severity_reasoning": "CVSS 9.8 fits: network, no privileges, full impact.",
-                    "remediation": "Escape the output, use a contextual encoder, add CSP.",
-                    "confidence": 0.81, "duplicates": [2]}),
-                    "invalid": "I think this looks fine!",
-                    "out_of_range": json.dumps({"quality": 150, "verdict": "accept_for_triage",
-                                                "severity_reasoning": "x", "remediation": "y", "confidence": 0.5,
-                                                "duplicates": []})}[stub.mode]
+                content = {"invalid": "I think this looks fine!",
+                           "out_of_range": json.dumps({"quality": 150, "verdict": "accept_for_triage",
+                                                       "severity_reasoning": "x", "remediation": "y",
+                                                       "confidence": 0.5, "duplicates": []})}.get(
+                    stub.mode, json.dumps({"quality": 82, "verdict": "accept_for_triage",
+                                           "severity_reasoning": "CVSS 9.8 fits: network, no privileges, full impact.",
+                                           "remediation": "Escape the output, use a contextual encoder, add CSP.",
+                                           "confidence": 0.81, "duplicates": [2]}))
                 body = json.dumps({"id": "chatcmpl-stub-1", "model": "stub-model",
                                    "choices": [{"message": {"role": "assistant", "content": content}}],
                                    "usage": {"prompt_tokens": 120, "completion_tokens": 80, "total_tokens": 200}}).encode()

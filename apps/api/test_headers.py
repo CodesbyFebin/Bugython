@@ -8,6 +8,11 @@ NEEDED = ["Content-Security-Policy", "X-Content-Type-Options", "X-Frame-Options"
 
 
 class Headers(base.Sec):
+    def setUp(self):
+        super().setUp()
+        if not os.path.exists(os.path.join(ROOT, "apps", "web", "dist", "index.html")):
+            self.skipTest("SPA not built (apps/web/dist) — the header checks on / need it")
+
     def raw(self, path):
         import urllib.request as u
         with u.urlopen("http://127.0.0.1:%d%s" % (self.srv.server_port, path)) as r:
