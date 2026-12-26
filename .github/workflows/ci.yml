@@ -1,0 +1,75 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-sqlite:
+    name: api tests (SQLite) + protocol + OpenAPI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: pip install -r requirements.txt cyclonedx-bom==9.0.2
+      - name: api tests (SQLite, includes the OpenAPI, SDK and SBOM tests)
+        run: python3 -m unittest discover -s apps/api -v
+      - name: OpenAPI spec is in sync with the routes
+        run: python3 scripts/gen_openapi.py && git diff --exit-code docs/openapi.json
+      - name: generated SDK is in sync with the spec
+        run: python3 scripts/gen_sdk.py && git diff --exit-code packages/sdk
+      - name: osrp protocol tests
+        run: cd packages/osrp && python3 -m unittest discover -s osrp
+      - name: verifier tests
+        run: cd apps/verifier && python3 -m unittest discover -s osrp
+      - name: integration smoke test
+        run: python3 tests/integration_smoke.py
+      - name: SDK smoke test (generated client)
+        run: python3 tests/sdk_smoke.py
+      - name: crash-recovery drill
+        run: python3 tests/crash_recovery.py
+
+  postgres:
+    name: PostgreSQL 16 + backup/restore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install (bundled PostgreSQL via pgserver)
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: api tests on PostgreSQL 16
+        run: python3 tests/pg_suite.py
+      - name: backup and restore (SQLite + PostgreSQL)
+        run: python3 tests/backup_restore.py
+
+  web:
+    name: build + browser e2e + accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: build the SPA
+        run: cd apps/web && npm ci && npm run build
+      - name: python deps
+        run: pip install -r requirements.txt playwright==1.66.1
+      - name: install Chromium
+        run: python3 -m playwright install --with-deps chromium
+      - name: browser e2e (Chromium)
+        run: python3 tests/e2e_spa.py
+      - name: accessibility audit (axe-core, 207 page audits)
+        run: python3 tests/a11y_audit.py

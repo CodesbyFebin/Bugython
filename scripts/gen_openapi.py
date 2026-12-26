@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Generate docs/openapi.json from the real route table.
+
+Every path here is a route the server actually dispatches (core + the three
+module packs). `apps/api/test_openapi.py` fails if the spec and the code drift.
+
+Usage: python3 scripts/gen_openapi.py
+"""
+import json, os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "docs", "openapi.json")
+
+S = "string"
+I = "integer"
+B = "boolean"
+O = "object"
+N = "number"
+
+# (method, path, tag, summary, auth, body)   body = {field: (type, required)} or None
+# auth: None = public, "auth" = any signed-in user, or a role string
+E = []
+
+
+def op(method, path, tag, summary, auth="auth", body=None, desc=None):
+    E.append({"method": method, "path": path, "tag": tag, "summary": summary,
+              "auth": auth, "body": body or {}, "desc": desc})
+
+
+# ---------------------------------------------------------------- core: public
+op("get", "/health", "system", "Service health", None, desc="Returns {ok, version}.")
+op("get", "/pubkey", "system", "Trusted signing keys", None,
+   desc="Active key and every key in the keyring with its revoked flag.")
+op("get", "/leaderboard", "competition", "Verified rankings", None,
+   desc="Aliased researcher rankings derived from the reward ledger.")
+op("get", "/", "system", "The built single-page app", None, desc="Serves apps/web/dist/index.html.")
+op("post", "/register", "auth", "Register a hunter account", None,
+   {"email": (S, True), "password": (S, True), "role": (S, False)},
+   "Only role=hunter can self-register; sponsor/judge/admin are provisioned by the operator CLI.")
+op("post", "/login", "auth", "Sign in", None, {"email": (S, True), "password": (S, True)},
+   "Returns a bearer token. Rate-limited.")
+op("post", "/verify", "evidence", "Verify a receipt", None, {"receipt": (O, True)},
+   "Checks the Ed25519 signature and the canonical hash against the keyring.")
+
+# ---------------------------------------------------------------- core: signed in
+op("get", "/me", "auth", "Current user", "auth")
+op("post", "/logout", "auth", "Sign out", "auth", desc="Revokes the current session token.")
+op("get", "/challenges", "competition", "List challenges", "auth",
+   desc="Hunters: live, in-window challenges. Staff: their tenant's challenges. Includes authorized/joined flags.")
+op("post", "/challenges", "competition", "Create a challenge", "sponsor",
+   {"cid": (S, True), "title": (S, True), "track": (S, True), "scope": (S, True),
+    "pool_inr": (I, True), "hours": (I, False)},
+   "Created in status pending; the operator approves it (server.py approve ID).")
+op("post", "/join", "competition", "Join a challenge", "auth", {"challenge_id": (S, True)},
+   "Requires a live challenge with a valid authorization receipt.")
+op("get", "/submissions", "competition", "List reports", "auth",
+   desc="Hunter: own reports. Staff: tenant reports. Judge/admin see duplicate candidates.")
+op("post", "/submit", "competition", "Submit a report", "hunter",
+   {"cid": (S, True), "title": (S, True), "vtype": (S, True), "endpoint": (S, True),
+    "target": (S, True), "metrics": (O, True)},
+   "metrics = {av, ac, pr, ui, s, c, i, a} (CVSS 3.1 base metrics). Scope, deadline and join are enforced.")
+op("post", "/triage", "remediation", "Record a judge decision", "judge",
+   {"submission_id": (I, True), "decision": (S, True), "amount_inr": (I, False)},
+   "decision: validated | duplicate | rejected | informative. A judge cannot decide their own report.")
+op("post", "/fix", "remediation", "Record a remediation commit", "sponsor",
+   {"submission_id": (I, True), "commit": (S, True)})
+op("post", "/retest", "remediation", "Attest a retest", "judge",
+   {"submission_id": (I, True), "passed": (B, True)})
+op("post", "/credential", "talent", "Issue an achievement credential", "hunter",
+   {"submission_id": (I, True)})
+op("get", "/stats", "intelligence", "Operational counts", "auth",
+   desc="Counts by submission status, challenge count, ledger totals — scoped to the caller.")
+op("get", "/ledger", "commerce", "Reward ledger", "auth")
+op("get", "/audit", "governance", "Audit log", "admin")
+op("get", "/events", "evidence", "Tenant event log", "sponsor",
+   desc="Signed, hash-chained events with count and head for independent verification.")
+
+# ---------------------------------------------------------------- module pack 1
+op("get", "/teams", "competition", "Teams and pending invites", "auth")
+op("post", "/teams", "competition", "Create a team", "auth", {"name": (S, True)})
+op("post", "/teams/invite", "competition", "Invite to a team", "auth", {"team_id": (I, True), "email": (S, True)})
+op("post", "/teams/accept", "competition", "Accept a team invite", "auth", {"code": (S, True)})
+op("get", "/compliance", "governance", "Compliance controls", "sponsor",
+   desc="Six controls computed from live database and keyring state.")
+op("get", "/disclosures", "governance", "Disclosures", "auth")
+op("post", "/disclosures", "governance", "Start a disclosure", "sponsor",
+   {"submission_id": (I, True), "advisory": (S, False)})
+op("post", "/disclosures/advance", "governance", "Advance a disclosure state", "sponsor", {"id": (I, True)})
+op("get", "/disputes", "governance", "Appeals", "auth")
+op("post", "/disputes", "governance", "File an appeal", "hunter",
+   {"submission_id": (I, True), "reason": (S, True)})
+op("post", "/disputes/decide", "governance", "Decide an appeal", "judge",
+   {"id": (I, True), "outcome": (S, True)})
+op("get", "/vault", "evidence", "Vault metadata", "auth")
+op("post", "/vault", "evidence", "Store encrypted evidence", "auth",
+   {"submission_id": (I, True), "name": (S, False), "content": (S, True)})
+op("post", "/vault/reveal", "evidence", "Decrypt evidence", "auth", {"id": (I, True)})
+op("get", "/replay", "evidence", "Replay packages", "sponsor")
+op("post", "/replay/package", "evidence", "Build a replay package", "sponsor", {"submission_id": (I, True)})
+op("post", "/replay/verify", "evidence", "Verify a replay package", "auth", {"package": (O, True)})
+op("get", "/trust", "evidence", "Issuer keys and revocation state", "auth")
+op("post", "/trust/revoke", "evidence", "Revoke a key", "admin", {"kid": (S, True)})
+op("get", "/hackbot", "ai", "Recent report assessments", "sponsor")
+op("post", "/hackbot/assess", "ai", "Assess a report (rule baseline)", "sponsor",
+   {"submission_id": (I, True)}, "Deterministic non-LLM baseline; the response carries llm: false.")
+op("get", "/arena", "ai", "Arena runs", "sponsor")
+op("post", "/arena/run", "ai", "Evaluate the baseline against human decisions", "sponsor")
+op("get", "/bench", "ai", "Benchmark runs and dataset info", "auth")
+op("post", "/bench/run", "ai", "Run the frozen 200-case benchmark", "auth")
+
+# ---------------------------------------------------------------- module pack 2
+op("get", "/agents", "ai", "Agent action approvals", "auth")
+op("post", "/agents/request", "ai", "Request an agent action approval", "auth",
+   {"agent": (S, False), "action": (S, True), "subject": (S, False), "note": (S, False)})
+op("post", "/agents/decide", "ai", "Approve or reject an agent action", "judge",
+   {"id": (I, True), "decision": (S, True)})
+op("get", "/academy", "talent", "Courses, lessons and progress", "auth")
+op("post", "/academy/complete", "talent", "Mark a lesson complete", "auth", {"lesson_id": (I, True)})
+op("get", "/labs", "talent", "Lab catalog and sessions", "auth")
+op("post", "/labs/start", "talent", "Start an authorized lab session", "auth",
+   {"lab_id": (I, True), "challenge_id": (S, True)}, "Execution is disabled in this build.")
+op("post", "/labs/end", "talent", "End a lab session", "auth", {"session_id": (I, True)})
+op("get", "/campus", "talent", "Institutions and standings", "auth")
+op("post", "/campus/institution", "talent", "Create an institution", "auth", {"name": (S, True), "code": (S, True)})
+op("post", "/campus/join", "talent", "Join an institution", "auth", {"code": (S, True)})
+op("get", "/talent", "talent", "Researcher profiles", "auth")
+op("post", "/talent/profile", "talent", "Save my profile", "auth",
+   {"headline": (S, False), "skills": (S, False), "consent": (B, False)})
+op("get", "/sponsorhub", "commerce", "Sponsor organisation profile", "sponsor")
+op("post", "/sponsorhub/profile", "commerce", "Save the organisation profile", "sponsor",
+   {"org_name": (S, True), "contact": (S, False)})
+op("post", "/sponsorhub/verify", "commerce", "Verify a sponsor organisation", "admin", {"tenant": (S, True)})
+op("get", "/marketplace", "commerce", "Authorized live programs", "auth")
+op("get", "/contracts", "commerce", "Contracts and acceptance state", "auth")
+op("post", "/contracts", "commerce", "Publish a contract version", "sponsor", {"title": (S, True), "body": (S, True)})
+op("post", "/contracts/accept", "commerce", "Accept a contract", "auth", {"contract_id": (I, True)})
+op("get", "/funding", "commerce", "Budgets and allocations", "sponsor")
+op("post", "/funding/allocate", "commerce", "Record an allocation", "sponsor",
+   {"challenge_id": (S, True), "amount_inr": (I, True), "note": (S, False)})
+op("get", "/devsecops", "remediation", "Repository links", "sponsor")
+op("post", "/devsecops/link", "remediation", "Link a repository to a challenge", "sponsor",
+   {"challenge_id": (S, True), "repo": (S, True), "branch": (S, False)})
+
+# ---------------------------------------------------------------- module pack 3
+op("get", "/graph", "intelligence", "Knowledge graph", "auth",
+   desc="Nodes and edges derived from challenges, submissions, vulnerability types and aliases.")
+op("post", "/graph/query", "intelligence", "Search the graph", "auth", {"q": (S, True)})
+op("get", "/threatintel", "intelligence", "Indicators and matches", "sponsor")
+op("post", "/threatintel", "intelligence", "Record an indicator", "sponsor",
+   {"kind": (S, True), "value": (S, True), "confidence": (I, False), "source": (S, False), "license": (S, False)})
+op("get", "/benchmarkhub", "intelligence", "Benchmark reports and runs", "sponsor")
+op("post", "/benchmarkhub", "intelligence", "Publish a benchmark report", "sponsor",
+   {"title": (S, True), "run_id": (I, True)})
+op("post", "/benchmarkhub/verify", "intelligence", "Reproduce a benchmark report", "sponsor", {"id": (I, True)})
+op("get", "/federation", "intelligence", "Peers and imports", "sponsor")
+op("post", "/federation/peer", "intelligence", "Add a federation peer", "sponsor",
+   {"name": (S, True), "endpoint": (S, True), "pubkey": (S, True)})
+op("post", "/federation/verify", "intelligence", "Verify an imported receipt", "sponsor",
+   {"peer_id": (I, True), "receipt": (O, True)})
+op("post", "/federation/export", "intelligence", "Export a portable tenant bundle", "sponsor")
+
+
+
+# ---------------------------------------------------------------- module pack 4 (the last 4 modules)
+op("get", "/scopeguard", "governance", "Scope policies and authorization state", "auth")
+op("post", "/scopeguard/policy", "governance", "Propose a scope policy", "sponsor",
+   {"challenge_id": (S, True), "scope": (S, True), "note": (S, False)})
+op("post", "/scopeguard/approve", "governance", "Approve a scope policy (signs the authorization)", "admin",
+   {"challenge_id": (S, True)})
+op("post", "/scopeguard/revoke", "governance", "Revoke a scope policy", "admin", {"challenge_id": (S, True)})
+op("get", "/admin/users", "governance", "Users (aliases only)", "admin")
+op("post", "/admin/role", "governance", "Change a user's role", "admin", {"user_id": (I, True), "role": (S, True)})
+op("post", "/admin/disable", "governance", "Disable or enable a user", "admin",
+   {"user_id": (I, True), "disabled": (B, True)})
+op("get", "/duplicateiq", "ai", "Recent duplicate assessments", "sponsor")
+op("post", "/duplicateiq/assess", "ai", "Assess duplicates for a report", "sponsor", {"submission_id": (I, True)})
+op("get", "/regressionguard", "remediation", "Regression evidence records", "sponsor")
+op("post", "/regressionguard/record", "remediation", "Record regression evidence (human-attested)", "judge",
+   {"submission_id": (I, True), "commit": (S, True), "test_id": (S, True), "result": (S, True)})
+
+# ---------------------------------------------------------------- MFA + sessions
+op("get", "/mfa", "auth", "MFA status", "auth")
+op("post", "/mfa/enroll", "auth", "Start TOTP enrolment", "auth")
+op("post", "/mfa/activate", "auth", "Activate TOTP with a code", "auth", {"code": (S, True)})
+op("post", "/mfa/disable", "auth", "Disable MFA", "auth", {"code": (S, True)})
+op("post", "/login/mfa", "auth", "Exchange an mfa_token + TOTP code for a session", None,
+   {"mfa_token": (S, True), "code": (S, True)})
+op("post", "/mfa/recovery", "auth", "Exchange an mfa_token + recovery code for a session", None,
+   {"mfa_token": (S, True), "code": (S, True)})
+op("get", "/sessions", "auth", "My sessions", "auth")
+op("post", "/sessions/revoke-all", "auth", "Revoke all my sessions", "auth")
+op("post", "/sessions/rotate", "auth", "Rotate my session token", "auth")
+
+# ---------------------------------------------------------------- email verification
+op("get", "/email/status", "auth", "Is my email verified", "auth")
+op("get", "/email/outbox", "auth", "Dev outbox (admin only)", "admin")
+op("post", "/verify-email", "auth", "Verify an email with a token", None, {"token": (S, True)})
+op("post", "/verify-email/resend", "auth", "Resend the verification token", None, {"email": (S, True)})
+
+# ---------------------------------------------------------------- OIDC
+op("get", "/oidc/status", "auth", "Is OIDC configured", None)
+op("get", "/oidc/login", "auth", "Start OIDC login (returns the authorize URL)", None)
+op("post", "/oidc/callback", "auth", "Finish OIDC login with code + state", None,
+   {"code": (S, True), "state": (S, True)})
+
+
+
+# ---------------------------------------------------------------- password reset
+op("post", "/password-reset/request", "auth", "Request a password reset token by email", None, {"email": (S, True)})
+op("post", "/password-reset/confirm", "auth", "Set a new password with a reset token", None,
+   {"token": (S, True), "password": (S, True)})
+
+# ---------------------------------------------------------------- HackaSandbox execution (schema hackasandbox.sovereign.v1)
+op("get", "/exec/runtime", "execution", "HackaSandbox capability discovery and the pinned runtime identity", "auth")
+op("post", "/exec/jobs", "execution", "Create an execution job on HackaSandbox (needs an authorized challenge)", "sponsor",
+   {"challenge_id": (S, True), "submission_id": (I, False), "repository": (S, True), "commit": (S, True),
+    "module": (S, False), "capabilities": (S, False), "budgetSeconds": (I, False), "execution": (S, False),
+    "prompt": (S, False)})
+op("get", "/exec/jobs", "execution", "Execution jobs of my tenant", "auth")
+op("get", "/exec/jobs/{id}", "execution", "One execution job (state synced from HackaSandbox)", "auth")
+op("post", "/exec/jobs/{id}/cancel", "execution", "Cancel an execution job", "sponsor")
+op("post", "/exec/jobs/{id}/approve", "execution", "Judge approval of execution evidence", "judge", {"decision": (S, True)})
+op("post", "/exec/jobs/{id}/export", "execution", "Export evidence, verify it and issue the OSRP execution receipt", "judge")
+op("post", "/exec/jobs/{id}/verify", "execution", "Re-verify the stored execution evidence", "auth")
+op("get", "/exec/evidence", "execution", "OSRP execution receipts of my tenant", "auth")
+
+
+def build():
+    paths = {}
+    for e in E:
+        item = paths.setdefault(e["path"], {})
+        o = {
+            "summary": e["summary"],
+            "tags": [e["tag"]],
+            "operationId": e["method"] + "_" + (e["path"].strip("/").replace("/", "_").replace("-", "_")
+                                                  .replace("{", "").replace("}", "") or "root"),
+            "responses": {
+                "200": {"description": "OK", "content": {"application/json": {"schema": {"type": "object"}}}},
+                "400": {"$ref": "#/components/responses/BadRequest"},
+                "401": {"$ref": "#/components/responses/Unauthorized"},
+                "403": {"$ref": "#/components/responses/Forbidden"},
+            },
+        }
+        if e["desc"]:
+            o["description"] = e["desc"]
+        if e["auth"] is None:
+            o["security"] = []
+        elif e["auth"] != "auth":
+            o["description"] = (o.get("description", "") + " Required role: " + e["auth"] + ".").strip()
+        if e["method"] == "post":
+            props = {k: {"type": t} for k, (t, _) in e["body"].items()}
+            req = [k for k, (_, r) in e["body"].items() if r]
+            sch = {"type": "object", "properties": props}
+            if req:
+                sch["required"] = req
+            o["requestBody"] = {"required": True, "content": {"application/json": {"schema": sch}}}
+            if e["path"] in ("/register", "/login"):
+                o["responses"]["201"] = {"description": "Created", "content": {"application/json": {"schema": {"type": "object"}}}}
+        item[e["method"]] = o
+
+    return {
+        "openapi": "3.1.0",
+        "info": {
+            "title": "Bugython Ultimate 4.0 MAX PRO API",
+            "version": "4.0.0-maxpro",
+            "description": "The Verifiable Cybersecurity OS — authenticated JSON API for the 40 module workflows. "
+                           "Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`.",
+        },
+        "servers": [{"url": "http://127.0.0.1:8787", "description": "local server"}],
+        "security": [{"bearerAuth": []}],
+        "tags": [{"name": t} for t in sorted({e["tag"] for e in E})],
+        "paths": paths,
+        "components": {
+            "securitySchemes": {"bearerAuth": {"type": "http", "scheme": "bearer"}},
+            "schemas": {
+                "Error": {"type": "object", "properties": {"error": {"type": "string"}}, "required": ["error"]},
+                "Receipt": {
+                    "type": "object",
+                    "properties": {
+                        "payload": {"type": "object"},
+                        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+                        "signature": {"type": "string"},
+                        "signing": {"type": "string", "const": "Ed25519"},
+                    },
+                    "required": ["payload", "sha256", "signature"],
+                },
+            },
+            "responses": {
+                "BadRequest": {"description": "Invalid request", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+                "Unauthorized": {"description": "Authentication required", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+                "Forbidden": {"description": "Not permitted for this role/tenant", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}},
+            },
+        },
+    }
+
+
+def main():
+    spec = build()
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(spec, fh, indent=1)
+        fh.write("\n")
+    print("wrote", OUT, "-", len(spec["paths"]), "paths,", len(E), "operations")
+
+
+if __name__ == "__main__":
+    main()

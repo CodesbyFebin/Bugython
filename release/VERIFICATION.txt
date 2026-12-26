@@ -1,0 +1,59 @@
+Bugython Ultimate 4.0 MAX PRO - verification record
+Built: 2026-12-26 (sandbox session)
+
+Commands run from the extracted ZIP:
+
+  bash scripts/verify_all.sh
+    apps/api             Ran 144 tests  OK
+    packages/osrp        Ran 15 tests  OK
+    apps/verifier        Ran 15 tests  OK
+    integration_smoke    77/77 checks passed
+    e2e_spa (Chromium)   passed, 0 page errors
+
+Frontend build:
+  npm run build  ->  dist/assets/index-*.js  279 kB (76.8 kB gzip)
+                     dist/assets/index-*.css 5.27 kB (1.63 kB gzip)
+
+Archive input SHA-256 (verified):
+  6df9c11098a31215d7d4c41d560121de6c3e0e555fa2c202dcb0c60a9ff7e51e  bugbountython-rc4.5-partial.zip
+
+Second slice (10 modules): TeamSpace, ComplianceCenter, DisclosureCenter,
+DisputeCourt, ProofVault, ReplayLab, TrustGraph, Hackbot AI (non-LLM baseline),
+AI Security Arena, ModelBench.
+ModelBench on its frozen 20-case synthetic set: accuracy 0.95, precision 0.909,
+recall 1.0 (deterministic-rule-baseline-v1).
+
+Third slice (10 modules): AgentGovernance, CyberAcademy, CyberLab, CampusLeague,
+TalentHub, SponsorHub, ProgramMarketplace, ResearcherContracts, FundingCenter,
+DevSecOps Connect.
+Fourth slice (last 4): SecurityKnowledgeGraph, ThreatIntelligence, BenchmarkHub,
+FederationHub. All 40 modules now wired (36) or partial (4).
+
+Ninth slice: SECURITY.md, docs/sbom.cdx.json (CycloneDX 1.6, 124 components),
+  tests/crash_recovery.py 15/15, tests/sdk_smoke.py 19/19,
+  packages/sdk/{python,typescript} generated from docs/openapi.json.
+
+Eighth slice (3.0.1 variant, files.zip): encrypted pg_dump + HMAC manifest,
+  PostgreSQL restore rollback, test_backup_enc.py ported; 90 tests, 48 backup checks.
+
+Seventh slice (backup review reconciliation, archive 06426831…):
+  merged encrypted backup (AES-256-GCM + scrypt, chunked stream, checkpoint-required restore)
+  G01-G05 fixed with regression checks; G06/G07 accepted; G09 open (no firefox/webkit libs here)
+  tests/backup_restore.py  51/51 checks
+  apps/api/test_backup.py  5 tests (the review's four + checkpoint-required)
+
+Sixth slice:
+  tests/backup_restore.py  29/29 checks (SQLite + PostgreSQL)
+  docs/openapi.json        OpenAPI 3.1 — 101 paths, 109 operations (drift-tested)
+  .github/workflows/ci.yml 3 jobs (api-sqlite, postgres, web)
+  git commit               see git log (local repo, branch main)
+
+Fifth slice:
+  tests/pg_suite.py    144/144 on PostgreSQL 16.2 (bundled pip pgserver)
+  tests/a11y_audit.py  207 page audits, 0 violations (axe-core 4.14.1, Chromium)
+  ModelBench           200-case frozen dataset: accuracy 0.85, precision 0.769, recall 1.0
+  docs/POSTGRES.md, docs/ACCESSIBILITY.md, docs/a11y-report.json
+
+Not verified in this environment: Docker, Firefox/WebKit, MFA/OIDC,
+AI inference, labs, RFC 3161 timestamps, independent security assessment.
+See docs/STATUS.md.

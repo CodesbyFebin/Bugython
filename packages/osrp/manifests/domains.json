@@ -1,0 +1,69 @@
+{
+  "count": 16,
+  "domains": [
+    {
+      "name": "Web application",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "API",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Mobile",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Cloud",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Smart contract",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "AI and LLM",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Agent and MCP",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Software supply chain",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Container",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Kubernetes",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Identity and access",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Privacy and data protection",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "WASM",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "IoT",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Secure code review",
+      "testing": "explicitly authorized assets and controlled environments only"
+    },
+    {
+      "name": "Cryptographic assurance",
+      "testing": "explicitly authorized assets and controlled environments only"
+    }
+  ]
+}

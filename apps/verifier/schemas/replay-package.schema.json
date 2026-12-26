@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Replay Package",
+  "type": "object",
+  "required": [
+    "replay_version",
+    "receipt_hash",
+    "environment",
+    "environment_digest",
+    "steps",
+    "expected_result_sha256",
+    "safety",
+    "package_hash"
+  ]
+}

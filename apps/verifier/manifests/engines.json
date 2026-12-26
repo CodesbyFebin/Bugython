@@ -1,0 +1,53 @@
+{
+  "count": 12,
+  "engines": [
+    {
+      "name": "ScopeGuard",
+      "status": "core"
+    },
+    {
+      "name": "Isolation",
+      "status": "disabled-pending-qualified-infra"
+    },
+    {
+      "name": "Hackbot AI",
+      "status": "simulation-only"
+    },
+    {
+      "name": "Proof",
+      "status": "core"
+    },
+    {
+      "name": "Replay",
+      "status": "manifest-only"
+    },
+    {
+      "name": "Triage",
+      "status": "core"
+    },
+    {
+      "name": "Competition",
+      "status": "core-partial"
+    },
+    {
+      "name": "Reward",
+      "status": "core"
+    },
+    {
+      "name": "TrustGraph",
+      "status": "core-partial"
+    },
+    {
+      "name": "ModelBench",
+      "status": "roadmap"
+    },
+    {
+      "name": "Remediation",
+      "status": "core-partial"
+    },
+    {
+      "name": "Federation",
+      "status": "schema-partial"
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+{
+  "count": 40,
+  "suites": [
+    "Competition OS",
+    "Governance OS",
+    "Verifiable Evidence OS",
+    "AI Security OS",
+    "Cyber Talent OS",
+    "Security Commerce OS",
+    "Remediation OS",
+    "Intelligence OS"
+  ],
+  "modules": [
+    {
+      "name": "Arena",
+      "suite": "Competition OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ChallengeHub",
+      "suite": "Competition OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "BugSubmit",
+      "suite": "Competition OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "Leaderboard",
+      "suite": "Competition OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "TeamSpace",
+      "suite": "Competition OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ScopeGuard",
+      "suite": "Governance OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ComplianceCenter",
+      "suite": "Governance OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "AdminControl",
+      "suite": "Governance OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "DisclosureCenter",
+      "suite": "Governance OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "DisputeCourt",
+      "suite": "Governance OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ProofVault",
+      "suite": "Verifiable Evidence OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ProofVerify",
+      "suite": "Verifiable Evidence OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ReplayLab",
+      "suite": "Verifiable Evidence OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ReceiptRegistry",
+      "suite": "Verifiable Evidence OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "TrustGraph",
+      "suite": "Verifiable Evidence OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "Hackbot AI",
+      "suite": "AI Security OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "DuplicateIQ",
+      "suite": "AI Security OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "AI Security Arena",
+      "suite": "AI Security OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ModelBench",
+      "suite": "AI Security OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "AgentGovernance",
+      "suite": "AI Security OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "CyberAcademy",
+      "suite": "Cyber Talent OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "SkillPassport",
+      "suite": "Cyber Talent OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "CyberLab",
+      "suite": "Cyber Talent OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "CampusLeague",
+      "suite": "Cyber Talent OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "TalentHub",
+      "suite": "Cyber Talent OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "SponsorHub",
+      "suite": "Security Commerce OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "RewardLedger",
+      "suite": "Security Commerce OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ProgramMarketplace",
+      "suite": "Security Commerce OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ResearcherContracts",
+      "suite": "Security Commerce OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "FundingCenter",
+      "suite": "Security Commerce OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "TriageCenter",
+      "suite": "Remediation OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "CVSS Studio",
+      "suite": "Remediation OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "RemediationHub",
+      "suite": "Remediation OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "DevSecOps Connect",
+      "suite": "Remediation OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "RegressionGuard",
+      "suite": "Remediation OS",
+      "status": "standalone-core",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "SecurityAnalytics",
+      "suite": "Intelligence OS",
+      "status": "live-prototype",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "SecurityKnowledgeGraph",
+      "suite": "Intelligence OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "ThreatIntelligence",
+      "suite": "Intelligence OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "BenchmarkHub",
+      "suite": "Intelligence OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    },
+    {
+      "name": "FederationHub",
+      "suite": "Intelligence OS",
+      "status": "roadmap",
+      "workflow": "documented in blueprint",
+      "access_policy": "server RBAC required in production",
+      "api_contract": "OpenAPI draft",
+      "tests": "core modules tested, roadmap modules not yet"
+    }
+  ]
+}
