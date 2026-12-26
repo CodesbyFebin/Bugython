@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "apps", "api"))
 SCHEMA = "bugython.provenance.v1"
 EXCLUDE_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache", "release"}   # release/ = generated artifacts
 EXCLUDE_SUFFIX = (".pyc", ".pyo")
+ARCHIVE_META = {"SHA256SUMS"}          # added by build_release.py when the archive is written
 
 
 def canonical(obj):
@@ -122,7 +123,7 @@ def verify(signed, root, pubkey=None):
         elif g["sha256"] != f["sha256"]:
             problems.append("changed file: " + p)
     for p in on_disk:
-        if p not in listed:
+        if p not in listed and p not in ARCHIVE_META:
             problems.append("unlisted file: " + p)
     return (not problems), problems[:50]
 
