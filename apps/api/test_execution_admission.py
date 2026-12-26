@@ -84,6 +84,20 @@ class Admission(preflight.Authorization):
                                 {"lease_token": adm["lease_token"], "outcome": "succeeded"}, self.sp)[0], 400)
         self.assertEqual(self.q("/execution-admission/%d/reclaim" % aid, {}, self.sp)[0], 400)
 
+    def test_staging_binds_the_exact_catalog_bytes(self):
+        import workloads
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        st, s = self.q("/execution-admission/%d/staging" % adm["id"], t=self.sp)
+        self.assertEqual(st, 200)
+        w = workloads.workload("idor-invoice")
+        self.assertEqual(s["workload_id"], "idor-invoice")
+        self.assertEqual(s["source_digest"], w["source_digest"])
+        self.assertEqual(s["files"], w["files"])
+        self.assertEqual(s["network"], "deny")
+        self.assertTrue(s["execution_policy"])
+        self.assertEqual(self.q("/execution-admission/%d/staging" % adm["id"])[0], 401)
+
     def test_tenant_isolation_and_listing(self):
         _, a = self.issued()
         _, adm = self.admit(a)

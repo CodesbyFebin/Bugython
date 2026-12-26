@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: fbca0758d7468028ff00c1e52c9b2bc60632f401a4dd327fed971f4278f0ccb2).
+Generated from docs/openapi.json (spec sha256: bf54b26c68c6205ccc84d7a47cdea1c78e9428f4a4d6ac684d0cea8d5b26f6ce).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "fbca0758d7468028ff00c1e52c9b2bc60632f401a4dd327fed971f4278f0ccb2"
+SPEC_SHA256 = "bf54b26c68c6205ccc84d7a47cdea1c78e9428f4a4d6ac684d0cea8d5b26f6ce"
 
 
 class ApiError(Exception):
@@ -691,6 +691,11 @@ class BugythonClient:
     def get_execution_admission_id(self):
         """One admission (GET /execution-admission/{id})"""
         out = self._request("GET", "/execution-admission/{id}")
+        return out
+
+    def get_execution_admission_id_staging(self):
+        """Exact catalog bytes to stage for this admission (GET /execution-admission/{id}/staging)"""
+        out = self._request("GET", "/execution-admission/{id}/staging")
         return out
 
     def post_execution_admission_admit(self, approval_id, receipt_sha256, idempotency_key):

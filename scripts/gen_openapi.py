@@ -247,6 +247,7 @@ op("get", "/workloads", "execution", "The pinned educational workload catalog", 
 # ---------------------------------------------------------------- RC25 single-use leased admission
 op("get", "/execution-admission", "execution", "Admissions of my tenant", "auth")
 op("get", "/execution-admission/{id}", "execution", "One admission", "auth")
+op("get", "/execution-admission/{id}/staging", "execution", "Exact catalog bytes to stage for this admission", "auth")
 op("post", "/execution-admission/admit", "execution", "Admit a signed approval once and take a lease", "sponsor",
    {"approval_id": (S, True), "receipt_sha256": (S, True), "idempotency_key": (S, True)})
 op("post", "/execution-admission/{id}/renew", "execution", "Renew a live lease", "sponsor", {"lease_token": (S, True)})

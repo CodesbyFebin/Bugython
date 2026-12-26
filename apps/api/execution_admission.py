@@ -26,6 +26,7 @@ import hashlib, json, secrets, time
 
 import app
 import execution_authorization as ea
+import workloads
 
 GET_PATHS = set()          # routed by prefix from server.py
 POST_PATHS = set()
@@ -192,6 +193,23 @@ def reclaim(store, user, aid, d):
     return 200, dict(_view(_row(store, user["tenant"], aid)), lease_token=token)
 
 
+def staging(store, user, aid):
+    """The exact bytes a runtime must stage for this admission — from the pinned catalog."""
+    _ready(store)
+    r = _row(store, user["tenant"], aid)
+    w = workloads.workload(r["workload_id"])
+    if not w:
+        raise ValueError("workload is no longer in the pinned catalog")
+    appr = ea._record(store, user["tenant"], r["approval_id"])
+    binding = json.loads(appr["receipt"])["payload"]["binding"]
+    if binding["source_digest"] != w["source_digest"]:
+        raise ValueError("the catalog source digest changed since the approval was signed")
+    return 200, {"admission_id": aid, "workload_id": w["id"], "source_digest": w["source_digest"],
+                 "files": w["files"], "network": w["network"],
+                 "execution_policy": binding.get("execution_policy"),
+                 "note": "exact bytes a runtime must stage and hash before running; execution stays disabled"}
+
+
 def sweep(store, user, d):
     _ready(store)
     with store.db:
@@ -227,6 +245,8 @@ def dispatch(method, path, user, data=None):
                 return list_admissions(store, user)
             if len(parts) == 2 and parts[0] == "execution-admission":
                 return get_admission(store, user, int(parts[1]))
+            if len(parts) == 3 and parts[0] == "execution-admission" and parts[2] == "staging":
+                return staging(store, user, int(parts[1]))
         if method == "POST":
             if path == "/execution-admission/admit":
                 return admit(store, user, data or {})

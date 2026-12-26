@@ -5553,6 +5553,36 @@
     }
    }
   },
+  "/execution-admission/{id}/staging": {
+   "get": {
+    "summary": "Exact catalog bytes to stage for this admission",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_execution_admission_id_staging",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
   "/execution-admission/admit": {
    "post": {
     "summary": "Admit a signed approval once and take a lease",
