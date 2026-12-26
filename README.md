@@ -1,6 +1,6 @@
 # Bugython Ultimate 3.1 MAX PRO
 
-The Verifiable Cybersecurity OS · Discover. Verify. Defend. · Proof over Promises
+The Verifiable Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE · Proof over Promises
 
 This is an integration build: one backend, one frontend, one command to start.
 Read `docs/STATUS.md` for what works and what does not — it is written to be
@@ -30,6 +30,13 @@ python3 apps/api/server.py approve CHALLENGE_ID        # challenge becomes live
 
 Hunters register from the login screen. Judges and sponsors are provisioned on the
 server CLI on purpose — there is no self-service escalation path.
+
+## HackaSandbox source integration
+
+The tested RC6D source is included at `integrations/hackasandbox/source`, pinned to
+upstream `5719add`. CyberLab displays the actual source integrity check. The imported
+service is independent and not granted Bugython credentials, network access or task
+execution. See [integration boundaries](integrations/hackasandbox/README.md).
 
 ## What is wired
 

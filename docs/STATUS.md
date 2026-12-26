@@ -268,3 +268,13 @@ Git history were not touched. See `docs/REBRAND.md`. Test count 108 → 113.
   `docs/ACCESSIBILITY-MANUAL-REVIEW.md`): 14 scripted manual checks; 3 findings fixed
   (unlabelled `<nav>`, no skip link, no live regions for messages); 14/14 now pass.
 - OpenAPI 101 paths / 109 operations, SDK regenerated (109 methods); test count 124 → 138.
+
+## RC14 source integration (HackaSandbox)
+
+The complete RC6D upstream source snapshot is included and integrity-checked.
+The CyberLab API/UI reports the checked source, but execution remains disabled.
+The original main archive matches the cloned main byte-for-byte; the imported
+descendant was selected using successful upstream CI. See
+`integrations/hackasandbox/README.md` for provenance and qualification boundaries.
+Older status and scorecard entries above describe historical snapshots; no new
+production score is assigned by this integration.

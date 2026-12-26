@@ -116,7 +116,8 @@ op("post", "/agents/decide", "ai", "Approve or reject an agent action", "judge",
    {"id": (I, True), "decision": (S, True)})
 op("get", "/academy", "talent", "Courses, lessons and progress", "auth")
 op("post", "/academy/complete", "talent", "Mark a lesson complete", "auth", {"lesson_id": (I, True)})
-op("get", "/labs", "talent", "Lab catalog and sessions", "auth")
+op("get", "/labs", "talent", "Lab catalog and sessions", "auth",
+   desc="Includes read-only pinned HackaSandbox source provenance; execution remains disabled.")
 op("post", "/labs/start", "talent", "Start an authorized lab session", "auth",
    {"lab_id": (I, True), "challenge_id": (S, True)}, "Execution is disabled in this build.")
 op("post", "/labs/end", "talent", "End a lab session", "auth", {"session_id": (I, True)})

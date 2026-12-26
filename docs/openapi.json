@@ -2287,7 +2287,8 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "description": "Includes read-only pinned HackaSandbox source provenance; execution remains disabled."
    }
   },
   "/labs/start": {

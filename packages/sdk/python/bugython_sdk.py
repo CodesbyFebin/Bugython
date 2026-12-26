@@ -1,13 +1,13 @@
 """Bugython Ultimate 3.1 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 8c90e795a237fc9ba398f510e64251cf92aee179e2f819662e877c9a99955aa1).
+Generated from docs/openapi.json (spec sha256: c5662971869c0a4b47d8c150cc40a8fec0f4e4c762b821646c808ae4c97fc974).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "8c90e795a237fc9ba398f510e64251cf92aee179e2f819662e877c9a99955aa1"
+SPEC_SHA256 = "c5662971869c0a4b47d8c150cc40a8fec0f4e4c762b821646c808ae4c97fc974"
 
 
 class ApiError(Exception):

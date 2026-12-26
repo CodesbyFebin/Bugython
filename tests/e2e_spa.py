@@ -201,6 +201,10 @@ def main():
         expect(page.locator(".item").first).to_contain_text("E2E Sprint")
 
         go("cyberlab")
+        expect(page.get_by_role("heading", name="HackaSandbox Sovereign OS")).to_be_visible()
+        expect(page.get_by_text("Pinned source verified", exact=True)).to_be_visible()
+        expect(page.get_by_text("277 source files checked.", exact=False)).to_be_visible()
+        expect(page.get_by_text("Sandbox execution is disabled.", exact=False)).to_be_visible()
         page.get_by_label("lab").select_option(index=1)
         page.get_by_label("challenge").select_option("E1")
         page.get_by_role("button", name="Start session").click()

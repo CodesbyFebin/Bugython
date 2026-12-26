@@ -103,7 +103,7 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
     <main className="login">
       <div className="login-card">
         <h1>Bugython <span>Ultimate 3.1 MAX PRO</span></h1>
-        <p className="muted">The Verifiable Cybersecurity OS · Discover. Verify. Defend. · Proof over Promises</p>
+        <p className="muted">The Verifiable Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE · Proof over Promises</p>
         <form onSubmit={submit}>
           <label className="field"><span>Email</span>
             <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -190,7 +190,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
         <div className="brand">
           <button className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"}>☰</button>
           <span className="brand-name">Bugython</span>
-          <span className="brand-tag">Discover. Verify. Defend.</span>
+          <span className="brand-tag">AGENT · ATTACK · DEFEND · SECURE</span>
         </div>
         <input className="search" placeholder="Search modules" aria-label="Search modules"
           value={q} onChange={(e) => setQ(e.target.value)} />

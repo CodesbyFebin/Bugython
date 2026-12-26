@@ -73,3 +73,22 @@ jobs:
         run: python3 tests/e2e_spa.py
       - name: accessibility audit (axe-core, 207 page audits)
         run: python3 tests/a11y_audit.py
+
+  hackasandbox-source:
+    name: pinned HackaSandbox source and control-plane tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify imported upstream bytes
+        run: python3 apps/api/hackasandbox.py
+      - name: Test provenance fail-closed behavior
+        run: python3 -m unittest discover -s apps/api -p test_hackasandbox.py -v
+      - name: Upstream control-plane tests (no live workload)
+        working-directory: integrations/hackasandbox/source
+        run: node --experimental-strip-types --test sovereign/tests/{control,hardening,jolt,modules,workspaces}.test.mjs

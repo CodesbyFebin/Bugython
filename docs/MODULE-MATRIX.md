@@ -134,3 +134,6 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 
 Every one of the 40 has a route in `apps/web/src/modules.ts`. The sidebar marks each
 with a dot: emerald = wired, amber = partial, grey = not implemented.
+
+
+CyberLab integration: HackaSandbox RC6D source is imported and verified by the API. This is a provenance-only integration; lab execution remains disabled. See `integrations/hackasandbox/README.md`.
