@@ -78,8 +78,9 @@ def main():
     with sync_playwright() as p:
         launch = {"executable_path": CHROMIUM} if (BROWSER == "chromium" and os.path.exists(CHROMIUM)) else {}
         b = getattr(p, BROWSER).launch(args=["--no-sandbox"] if BROWSER == "chromium" else [], **launch)
-        page = b.new_page(viewport={"width": 1280, "height": 900})
         errors = []
+        context = b.new_context(viewport={"width": 1280, "height": 900})
+        page = context.new_page()
         page.on("pageerror", lambda e: errors.append(str(e)))
 
         def axe(tag):
@@ -108,20 +109,30 @@ def main():
             axe(f"login/{scheme}")
 
         for email, tag in (("h@x.io", "hunter"), ("sp@x.io", "sponsor"), ("j@x.io", "judge"), ("a@x.io", "admin")):
-            tok = s.login(email, PW)
+            # A fresh context per role avoids persistent storage, previous role state,
+            # and browser-specific reload/cache races. Exercise the actual login form.
+            context.close()
+            context = b.new_context(viewport={"width": 1280, "height": 900})
+            page = context.new_page()
+            page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(base + "/")
-            page.evaluate("t => localStorage.setItem('bb.token', t)", tok)
-            page.reload()
-            page.wait_for_selector(".topbar")
+            page.get_by_label("Email").fill(email)
+            page.get_by_label("Password").fill(PW)
+            page.get_by_role("button", name="Sign in", exact=True).click()
+            try:
+                page.wait_for_selector(".topbar")
+            except Exception as exc:
+                raise RuntimeError(f"Accessibility role login failed for {tag}: {page.locator('body').inner_text()[:500]}") from exc
             schemes = ("light", "dark") if tag == "hunter" else ("dark",)
             for scheme in schemes:
                 page.emulate_media(color_scheme=scheme)
                 page.wait_for_timeout(100)
                 axe(f"dashboard/{tag}/{scheme}")
-                for r in routes():
+                for r in routes() + (["execution"] if tag != "hunter" else []):
                     page.evaluate("r => { location.hash = '#/' + r }", r)
                     page.wait_for_timeout(120)
                     axe(f"{tag}/{scheme}/{r}")
+        context.close()
         b.close()
     srv.shutdown()
 
@@ -134,7 +145,7 @@ def main():
         with open(out_json, "w", encoding="utf-8") as fh:
             json.dump(results, fh, indent=1)
         print("wrote", out_json)
-    return 1 if results["by_rule"] else 0
+    return 1 if results["by_rule"] or errors else 0
 
 
 if __name__ == "__main__":
