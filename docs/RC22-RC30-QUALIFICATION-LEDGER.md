@@ -95,3 +95,37 @@ or job claim is enabled. See [the containment acceptance matrix](RC24-WORKLOADS.
 J01 remains blocked safely; J02/J04/J05/J06/J07 remain open for actual
 container execution; none of the rootless resource limits are qualified for
 this Bugython workload path.
+
+## RC24 independent qualification — 2026-12-26
+
+- Bugython `738d3770c0b6cba0c4957194ed55933f91f711e65a97357103cd6f9c7f4b421c`:
+  [CI 51941358746](https://github.com/CodesbyFebin/Bugython/actions/runs/51941358746)
+  passed 7/7 jobs.
+- Concurrent successor `16eb7089d80e807c97ea63fc759000c54325fb864a1d8f4a2c894527a4aafcf5`:
+  [CI 51942730419](https://github.com/CodesbyFebin/Bugython/actions/runs/51942730419)
+  passed 7/7, including SQLite (179 tests), PostgreSQL (168 passed, 11 skipped),
+  backup/restore (51 checks) and all three browsers. Retain the v2 preflight, not a second workflow.
+- Local catalog verification now bounds bytes and entries, checks opened file type,
+  and rejects malformed catalog shape. Tests exercise oversized fixture and invalid JSON shape.
+- HackaSandbox PR #17 `2b5656b07c0d5cbb8548f80c95c0735b437731cf`:
+  [qualification 51942750158](https://github.com/CodesbyFebin/HackAsandboX/actions/runs/51942750158)
+  rootless, recovery and GGUF passed; provenance skipped.
+  Actual rootless runner used `node@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202`.
+  Log records kernel quotas, network none, read-only root, forced worker death,
+  expired-lease cleanup and stale completion rejection. Generic harmless fixture,
+  not a Bugython job; signed Bugython policy ceilings differ.
+- GGUF single offline smoke case produced “The capital of France is Paris.”
+  Deterministic output was recorded at 184.6 tokens/s, one thread.
+  Model digest `2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d`.
+  This proves local inference availability only, not defensive benchmark quality.
+- HackaSandbox `66c344f998c47349c3ed8dc19086af736d5d72a4` adds test-side
+  independent hash/signature verification of actual runtime artifacts under the
+  test-local public key. [Fresh qualification 51943080592](https://github.com/CodesbyFebin/HackAsandboX/actions/runs/51943080592)
+  started; no result assumed here.
+
+Bugython still pins the independently maintained RC22 runtime source; no change to
+runtime admission or the legacy denial boundary. No automatic upgrade to the newer
+qualification-only commits. The generic runtime checks do not establish integrated
+single-use approval, isolation at signed limits, rollback resistance, governed AI
+quality, independently retained OSRP checkpoints, comprehensive UI/engine coverage,
+combined runtime SBOM or signed release provenance. No FINAL ZIP or 100/100 claim.

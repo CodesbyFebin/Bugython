@@ -20,9 +20,9 @@ class Workloads(base.Sec):
 
     def test_edited_catalog_is_rejected(self):
         tmp = os.path.join(tempfile.mkdtemp(), "catalog.json")
-        doc = json.load(open(workloads.CATALOG_PATH))
+        doc = json.loads(Path(workloads.CATALOG_PATH).read_text())
         doc["workloads"][0]["budget_seconds"] = 99999          # edit, keep the old digest
-        json.dump(doc, open(tmp, "w"))
+        Path(tmp).write_text(json.dumps(doc))
         with patch.object(workloads, "CATALOG_PATH", tmp):
             with self.assertRaises(ValueError):
                 workloads.catalog()
@@ -60,6 +60,21 @@ class Workloads(base.Sec):
                 fixture.unlink()
                 fixture.write_bytes(original)
                 self.assertEqual(self.q("/workloads", t=self.h)[0], 200)
+
+    def test_catalog_verification_is_bounded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "fixtures"
+            shutil.copytree(workloads.FIXTURE_ROOT, root)
+            with patch.object(workloads, "FIXTURE_ROOT", root):
+                fixture = root / "idor-invoice" / "app.py"
+                fixture.write_bytes(b"x" * (workloads.MAX_SOURCE_BYTES + 1))
+                with self.assertRaisesRegex(ValueError, "byte limit"):
+                    workloads.catalog()
+                self.assertEqual(self.q("/workloads", t=self.h)[0], 400)
+            invalid = Path(tmp) / "catalog.json"
+            invalid.write_text("[]")
+            with patch.object(workloads, "CATALOG_PATH", str(invalid)):
+                self.assertEqual(self.q("/workloads", t=self.h)[0], 400)
 
     def test_catalog_endpoint(self):
         st, body = self.q("/workloads", t=self.h)

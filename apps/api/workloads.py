@@ -17,6 +17,8 @@ POST_PATHS = set()
 CATALOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "workloads_catalog.json")
 FIXTURE_ROOT = Path(__file__).resolve().parents[2] / "fixtures"
 SCHEMA = "bugython.workloads.v1"
+MAX_SOURCE_BYTES = 1024 * 1024
+MAX_SOURCE_ENTRIES = 256
 
 
 def _sha(value):
@@ -29,15 +31,28 @@ def _source_files(root):
         raise ValueError("workload fixture directory unavailable")
     files = []
     pending = [root]
+    entries = 0
+    total = 0
     while pending:
         directory = pending.pop()
         for path in directory.iterdir():
+            entries += 1
+            if entries > MAX_SOURCE_ENTRIES:
+                raise ValueError("workload fixture entry limit exceeded")
             mode = path.lstat().st_mode
             if stat.S_ISDIR(mode):
                 pending.append(path)
             elif stat.S_ISREG(mode):
-                with path.open("rb") as fd:
-                    digest = hashlib.file_digest(fd, "sha256").hexdigest()
+                flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+                with os.fdopen(os.open(path, flags), "rb") as fd:
+                    info = os.fstat(fd.fileno())
+                    if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_SOURCE_BYTES - total:
+                        raise ValueError("workload fixture byte limit exceeded")
+                    data = fd.read(MAX_SOURCE_BYTES - total + 1)
+                    total += len(data)
+                    if total > MAX_SOURCE_BYTES:
+                        raise ValueError("workload fixture byte limit exceeded")
+                    digest = hashlib.sha256(data).hexdigest()
                 files.append({"path": path.relative_to(root).as_posix(), "sha256": digest})
             else:
                 raise ValueError("workload fixture contains non-regular source")
@@ -48,7 +63,12 @@ def reviewed_catalog():
     """Return the exact pinned catalog only when every fixture matches the pin."""
     try:
         with open(CATALOG_PATH, encoding="utf-8") as fh:
-            doc = json.load(fh)
+            raw = fh.read(MAX_SOURCE_BYTES + 1)
+            if len(raw) > MAX_SOURCE_BYTES:
+                raise ValueError("workload catalog byte limit exceeded")
+            doc = json.loads(raw)
+        if not isinstance(doc, dict) or set(doc) != {"schema", "workloads", "catalog_digest"}:
+            raise ValueError("invalid workload catalog shape")
         body = {"schema": doc["schema"], "workloads": doc["workloads"]}
         if body["schema"] != SCHEMA or _sha(body) != doc["catalog_digest"] or doc["catalog_digest"] != CATALOG_DIGEST:
             raise ValueError("workload catalog digest mismatch")
