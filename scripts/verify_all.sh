@@ -9,6 +9,10 @@ echo "== packages/osrp protocol tests"
 (cd "$ROOT/packages/osrp" && python3 -m unittest discover -s osrp 2>&1 | tail -3)
 echo "== apps/verifier OSRP Verifier v1.2 tests"
 (cd "$ROOT/apps/verifier" && python3 -m unittest discover -s osrp 2>&1 | tail -3)
+if [ ! -f "$ROOT/apps/web/dist/index.html" ]; then
+  echo "== build SPA for full-stack smoke test"
+  (cd "$ROOT/apps/web" && npm ci && npm run build)
+fi
 echo "== integration smoke test"
 python3 "$ROOT/tests/integration_smoke.py" 2>&1 | tail -2
 echo "== SDK smoke test (generated client against a live server)"
