@@ -171,7 +171,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CodesbyFebin/HackAsandboX
-          ref: 2d46a3ccf8c8101ef26eef60210fd40ce2e2b10a
+          ref: 144c9b5bb22e0ed04205dcc1abf7fc2e72048f8e
           path: hackasandbox-contract
           persist-credentials: false
       - uses: actions/setup-node@v4
