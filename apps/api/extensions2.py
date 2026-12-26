@@ -10,6 +10,7 @@ external service; where a capability is not real the response says so.
 import hashlib, json, re, secrets, time
 
 import app
+import hackasandbox
 
 GET_PATHS = {"/agents", "/academy", "/labs", "/campus", "/talent", "/sponsorhub",
              "/marketplace", "/contracts", "/funding", "/devsecops"}
@@ -146,7 +147,8 @@ def get(store, user, path):
         sessions = [dict(r) for r in store.db.execute(
             "SELECT s.*, l.title FROM lab_sessions s JOIN labs l ON l.id=s.lab_id WHERE s.user_id=? ORDER BY s.id DESC",
             (user["id"],)).fetchall()]
-        return 200, {"labs": labs, "sessions": sessions, "execution": "disabled"}
+        return 200, {"labs": labs, "sessions": sessions, "execution": "disabled",
+                     "runtime": hackasandbox.status()}
 
     if path == "/campus":
         rows = store.db.execute("SELECT * FROM institutions ORDER BY id").fetchall()

@@ -117,3 +117,68 @@ jobs:
         run: python3 tests/e2e_spa.py
       - name: accessibility audit (axe-core, 207 page audits)
         run: python3 tests/a11y_audit.py
+
+  hackasandbox-source:
+    name: pinned HackaSandbox source and control-plane tests
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 Git objects. Test the exact source head,
+      # rather than the provider's synthetic PR merge commit. No write token.
+      - name: Checkout exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify imported upstream bytes
+        run: python3 apps/api/hackasandbox.py
+      - name: Test provenance fail-closed behavior
+        run: python3 -m unittest discover -s apps/api -p test_hackasandbox.py -v
+      - name: Upstream control-plane tests (no live workload)
+        working-directory: integrations/hackasandbox/source
+        run: node --experimental-strip-types --test sovereign/tests/{control,hardening,jolt,modules,workspaces}.test.mjs
+
+  hackasandbox-contract:
+    name: Pinned HackaSandbox read-only contract
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 Git objects. Test the exact source head,
+      # rather than the provider's synthetic PR merge commit. No write token.
+      - name: Checkout exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/checkout@v4
+        with:
+          repository: CodesbyFebin/HackAsandboX
+          ref: 144c9b5bb22e0ed04205dcc1abf7fc2e72048f8e
+          path: hackasandbox-contract
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: HACKASANDBOX_CHECKOUT="$PWD/hackasandbox-contract" python tests/sandbox_cross_repo.py

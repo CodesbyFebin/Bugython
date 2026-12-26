@@ -138,6 +138,16 @@ export function CyberLab({ me }: { me: Me }) {
       {msg && <p className="notice" role="status">{msg}</p>}
       {loading && <p className="muted">Loading…</p>}
 
+      {data?.runtime && <article className="item">
+        <div className="item-head">
+          <h3>{data.runtime.name}</h3>
+          <span className="pill">{data.runtime.source_status === "verified" ? "Pinned source verified" : "Source unavailable"}</span>
+        </div>
+        <p className="muted small">Commit <code>{data.runtime.commit.slice(0, 12)}</code> · {data.runtime.verified_files} source files checked.</p>
+        <p>Sandbox execution is disabled. The imported control plane is not connected to this tenant or authorized to execute lab sessions.</p>
+        <a href="https://github.com/CodesbyFebin/HackAsandboX/tree/5719add7fd01942e26dbe3ed96f03a20bec5f5fe" target="_blank" rel="noopener noreferrer">View pinned HackaSandbox source</a>
+      </article>}
+
       <div className="row">
         <select value={lab} onChange={(e) => setLab(Number(e.target.value))} aria-label="lab">
           <option value={0}>Select lab…</option>

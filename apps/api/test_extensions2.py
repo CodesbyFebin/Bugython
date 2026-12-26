@@ -29,6 +29,15 @@ class Ext2(base.Sec):
         self.assertEqual(ac2["completed"], 1)
 
     # ---- CyberLab
+    def test_hackasandbox_provenance_requires_auth(self):
+        self.assertEqual(self.q("/labs")[0], 401)
+        st, body = self.q("/labs", t=self.h)
+        self.assertEqual(st, 200)
+        self.assertEqual(body["execution"], "disabled")
+        self.assertEqual(body["runtime"]["source_status"], "verified")
+        self.assertFalse(body["runtime"]["runtime_connected"])
+        self.assertEqual(body["runtime"]["verified_files"], 277)
+
     def test_lab_requires_authorized_joined_challenge(self):
         lab = self.q("/labs", t=self.h)[1]["labs"][0]["id"]
         self.assertEqual(self.q("/labs/start", {"lab_id": lab, "challenge_id": "A"}, self.h)[0], 403)  # not joined
