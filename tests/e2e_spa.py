@@ -27,6 +27,13 @@ def main():
     s.create_user("sp@x.io", PW, "sponsor")
     s.create_user("j@x.io", PW, "judge", "sp@x.io")
     s.create_user("a@x.io", PW, "admin")
+    # Independent harmless account for browser MFA; actual TOTP login, no mocked API.
+    import authx
+    uid = s.create_user("mfa@x.io", PW, "hunter")
+    secret = "JBSWY3DPEHPK3PXP"
+    with s.db:
+        s.db.execute("INSERT INTO mfa(user_id,secret,active,last_step,created) VALUES(?,?,1,0,?)",
+                     (uid, secret, app.time.time()))
     srv = ThreadingHTTPServer(("127.0.0.1", 0), server.Web)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     base = f"http://127.0.0.1:{srv.server_port}"
@@ -284,6 +291,16 @@ def main():
         page.get_by_label("tenant to verify").fill("sp@x.io")
         page.get_by_role("button", name="Verify organisation").click()
         expect(page.locator(".notice")).to_contain_text("Organisation verified")
+
+        signout()
+        page.goto(base + "/")
+        page.get_by_label("Email").fill("mfa@x.io")
+        page.get_by_label("Password").fill(PW)
+        page.get_by_role("button", name="Sign in").click()
+        expect(page.get_by_role("heading", name="Two-factor verification")).to_be_visible()
+        page.get_by_label("Authenticator code").fill(authx.totp_at(secret, int(app.time.time() // 30)))
+        page.get_by_role("button", name="Verify second factor").click()
+        expect(page.locator(".topbar")).to_be_visible()
 
         b.close()
     srv.shutdown()

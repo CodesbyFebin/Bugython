@@ -29,3 +29,14 @@ a valid qualification test of RC23. Use `HACKASANDBOX_CHECKOUT=/path/to/pinned/s
 No workload-specific signed runtime authorization, rootless workload qualification, resource enforcement,
 independent checkpoint or real inference benchmark has been established. No final distribution or rating
 is warranted. The historical 3.x reports remain historical evidence, not fresh qualification.
+
+## Authentication follow-up
+
+The existing MFA flow permitted replacing active enrollment, retained older single-factor sessions,
+and the SPA did not complete MFA challenges. RC23 now denies replacement, revokes other sessions on
+activation, atomically consumes second-factor tokens/recovery codes and clears pending tokens on
+password recovery. The SPA handles TOTP and recovery-code challenges for password and SSO sign-in.
+OIDC now requires a verified email and local MFA for staff. Configured provider trust, issuer/subject
+account linkage, PKCE, encrypted TOTP custody, independent IdP testing and complete enterprise
+authorization still require qualification. The in-repository OIDC tests use a controlled test provider
+with real RSA signatures, not a live third-party IdP.

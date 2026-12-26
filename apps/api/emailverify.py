@@ -166,9 +166,14 @@ def post_password_reset_confirm(store, user, d):
     row = store.db.execute("SELECT * FROM password_reset WHERE token_hash=? AND used=0", (_h(token),)).fetchone()
     if not row or row["expires"] < time.time():
         raise ValueError("invalid or expired reset token")
-    store.set_password(row["user_id"], password)
     with store.db:
-        store.db.execute("UPDATE password_reset SET used=1 WHERE token_hash=?", (_h(token),))
+        if store.db.execute("UPDATE password_reset SET used=1 WHERE token_hash=? AND used=0 AND expires>=?",
+                            (_h(token), time.time())).rowcount != 1:
+            raise ValueError("invalid or expired reset token")
+        store.set_password(row["user_id"], password, commit=False)
+        store.db.execute("DELETE FROM password_reset WHERE user_id=? AND token_hash<>?", (row["user_id"], _h(token)))
+        store.db.execute("DELETE FROM mfa_pending WHERE user_id=?", (row["user_id"],))
+        store.db.execute("DELETE FROM session_meta WHERE token_hash IN (SELECT token_hash FROM sessions WHERE user_id=?)", (row["user_id"],))
         store.db.execute("DELETE FROM sessions WHERE user_id=?", (row["user_id"],))     # every session dies
     store.audit(row["user_id"], "password_reset")
     return 200, {"reset": True, "sessions_revoked": True}

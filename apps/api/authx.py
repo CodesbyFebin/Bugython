@@ -94,10 +94,16 @@ def get_mfa(store, user):
 
 
 def post_mfa_enroll(store, user, d):
+    current = _mfa(store, user["id"])
+    if current and current["active"]:
+        raise PermissionError("disable active MFA using a current code before replacing it")
     secret = base64.b32encode(os.urandom(20)).decode().rstrip("=")
     with store.db:
-        store.db.execute("INSERT OR REPLACE INTO mfa(user_id, secret, active, last_step, created) VALUES(?,?,0,0,?)",
-                         (user["id"], secret, _now()))
+        if store.db.execute("INSERT INTO mfa(user_id, secret, active, last_step, created) VALUES(?,?,0,0,?) "
+                            "ON CONFLICT(user_id) DO UPDATE SET secret=excluded.secret, last_step=0, "
+                            "created=excluded.created WHERE mfa.active=0",
+                            (user["id"], secret, _now())).rowcount != 1:
+            raise PermissionError("active MFA cannot be replaced")
     store.audit(user["id"], "mfa_enroll_started")
     uri = "otpauth://totp/Bugython:%s?secret=%s&issuer=Bugython&digits=6&period=30" % (user["email"], secret)
     return 201, {"secret": secret, "otpauth_url": uri,
@@ -106,14 +112,21 @@ def post_mfa_enroll(store, user, d):
 
 def post_mfa_activate(store, user, d):
     m = _mfa(store, user["id"])
-    if not m:
-        raise ValueError("enroll first")
+    if not m or m["active"]:
+        raise ValueError("enroll first; active MFA cannot be reactivated")
     step = match_step(m["secret"], str(d.get("code", "")), m["last_step"])
     if step is None:
         raise ValueError("invalid or already-used code")
     codes = ["%s-%s" % (secrets.token_hex(2), secrets.token_hex(2)) for _ in range(8)]
     with store.db:
-        store.db.execute("UPDATE mfa SET active=1, last_step=? WHERE user_id=?", (step, user["id"]))
+        if store.db.execute("UPDATE mfa SET active=1, last_step=? WHERE user_id=? AND active=0 AND secret=?",
+                            (step, user["id"], m["secret"])).rowcount != 1:
+            raise ValueError("enrollment changed")
+        # The current session just proved possession; all other pre-MFA sessions die.
+        store.db.execute("DELETE FROM sessions WHERE user_id=? AND token_hash<>?",
+                         (user["id"], user.get("_session_token_hash", "")))
+        store.db.execute("DELETE FROM session_meta WHERE token_hash NOT IN (SELECT token_hash FROM sessions)")
+        store.db.execute("DELETE FROM mfa_pending WHERE user_id=?", (user["id"],))
         store.db.execute("DELETE FROM mfa_recovery WHERE user_id=?", (user["id"],))
         for c in codes:
             store.db.execute("INSERT INTO mfa_recovery VALUES(?,?,0)", (user["id"], _h(c)))
@@ -129,7 +142,11 @@ def post_mfa_disable(store, user, d):
     if step is None:
         raise ValueError("invalid or already-used code")
     with store.db:
-        store.db.execute("UPDATE mfa SET active=0, last_step=? WHERE user_id=?", (step, user["id"]))
+        if store.db.execute("UPDATE mfa SET active=0, last_step=? WHERE user_id=? AND active=1 AND last_step<?",
+                            (step, user["id"], step)).rowcount != 1:
+            raise ValueError("invalid or already-used code")
+        store.db.execute("DELETE FROM mfa_pending WHERE user_id=?", (user["id"],))
+        store.db.execute("DELETE FROM mfa_recovery WHERE user_id=?", (user["id"],))
     store.audit(user["id"], "mfa_disabled")
     return 200, {"active": False}
 
@@ -149,20 +166,24 @@ def _take_pending(store, mfa_token):
 
 
 def _clear_pending(store, mfa_token):
-    store.db.execute("DELETE FROM mfa_pending WHERE token_hash=?", (_h(str(mfa_token)),))
+    if store.db.execute("DELETE FROM mfa_pending WHERE token_hash=? AND expires>=?",
+                        (_h(str(mfa_token)), _now())).rowcount != 1:
+        raise ValueError("mfa token expired or already used")
 
 
 def post_login_mfa(store, user, d):
     """Public: exchange an mfa_token + a TOTP code for a session token."""
     uid = _take_pending(store, d.get("mfa_token", ""))
     m = _mfa(store, uid)
-    if not m or not m["active"]:
+    if not m or not m["active"] or store._disabled(uid):
         raise ValueError("MFA is not active for this account")
     step = match_step(m["secret"], str(d.get("code", "")), m["last_step"])
     if step is None:
         raise ValueError("invalid or already-used code")
     with store.db:
-        store.db.execute("UPDATE mfa SET last_step=? WHERE user_id=?", (step, uid))
+        if store.db.execute("UPDATE mfa SET last_step=? WHERE user_id=? AND active=1 AND last_step<?",
+                            (step, uid, step)).rowcount != 1:
+            raise ValueError("invalid or already-used code")
         _clear_pending(store, d.get("mfa_token", ""))
     token = _new_session(store, uid)
     store.audit(uid, "login_mfa")
@@ -172,13 +193,18 @@ def post_login_mfa(store, user, d):
 def post_mfa_recovery(store, user, d):
     """Public: exchange an mfa_token + a recovery code for a session token."""
     uid = _take_pending(store, d.get("mfa_token", ""))
+    m = _mfa(store, uid)
+    if not m or not m["active"] or store._disabled(uid):
+        raise ValueError("MFA is not active for this account")
     code = str(d.get("code", "")).strip()
     row = store.db.execute("SELECT * FROM mfa_recovery WHERE user_id=? AND code_hash=? AND used=0",
                            (uid, _h(code))).fetchone()
     if not row:
         raise ValueError("unknown or used recovery code")
     with store.db:
-        store.db.execute("UPDATE mfa_recovery SET used=1 WHERE user_id=? AND code_hash=?", (uid, _h(code)))
+        if store.db.execute("UPDATE mfa_recovery SET used=1 WHERE user_id=? AND code_hash=? AND used=0",
+                            (uid, _h(code))).rowcount != 1:
+            raise ValueError("unknown or used recovery code")
         _clear_pending(store, d.get("mfa_token", ""))
     token = _new_session(store, uid)
     store.audit(uid, "login_recovery_code")

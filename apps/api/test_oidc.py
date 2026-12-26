@@ -27,6 +27,7 @@ class MockProvider:
                     "e": b64u(nums.e.to_bytes((nums.e.bit_length() + 7) // 8, "big"))}
         self.nonce = None
         self.email = "oidc-user@x.io"
+        self.email_verified = True
         self.aud = None
         self.exp_skew = 3600
         self.tamper = False
@@ -65,7 +66,7 @@ class MockProvider:
     def id_token(self):
         now = int(time.time())
         header = {"alg": "RS256", "kid": self.kid, "typ": "JWT"}
-        claims = {"iss": self.issuer, "sub": "user-123", "aud": self.aud or "bugython-client", "email": self.email,
+        claims = {"iss": self.issuer, "sub": "user-123", "aud": self.aud or "bugython-client", "email": self.email, "email_verified": self.email_verified,
                   "exp": now + self.exp_skew, "iat": now, "nonce": self.nonce}
         signing = b64u(json.dumps(header).encode()) + "." + b64u(json.dumps(claims).encode())
         sig = self.key.sign(signing.encode(), padding.PKCS1v15(), hashes.SHA256())
@@ -116,6 +117,32 @@ class Oidc(base.Sec):
         self.assertTrue(me["email_verified"])
         # the state is single-use
         self.assertEqual(self.q("/oidc/callback", {"code": "good-code", "state": state})[0], 400)
+
+    def test_unverified_email_and_staff_without_mfa_are_denied(self):
+        self.provider.email_verified = False
+        state, _ = self.start()
+        self.assertEqual(self.q("/oidc/callback", {"code": "good-code", "state": state})[0], 400)
+        self.provider.email_verified = True
+        self.provider.email = "sp@x.io"
+        state, _ = self.start()
+        self.assertEqual(self.q("/oidc/callback", {"code": "good-code", "state": state})[0], 400)
+
+    def test_oidc_requires_enrolled_local_mfa(self):
+        import authx
+        self.provider.email = "sp@x.io"
+        _, en = self.q("/mfa/enroll", {}, self.sp)
+        now = int(authx._now() // 30)
+        self.assertEqual(self.q("/mfa/activate", {"code": authx.totp_at(en["secret"], now)}, self.sp)[0], 200)
+        state, _ = self.start()
+        status, result = self.q("/oidc/callback", {"code": "good-code", "state": state})
+        self.assertEqual(status, 200)
+        self.assertTrue(result["mfa_required"])
+        self.assertNotIn("token", result)
+        with patch.object(authx, "_now", lambda: (now + 1) * 30):
+            status, result = self.q("/login/mfa", {"mfa_token": result["mfa_token"],
+                                                    "code": authx.totp_at(en["secret"], now + 1)})
+        self.assertEqual(status, 200)
+        self.assertEqual(self.q("/me", t=result["token"])[1]["email"], "sp@x.io")
 
     def test_rejects_bad_state_code_nonce_audience_expiry_signature(self):
         state, _ = self.start()

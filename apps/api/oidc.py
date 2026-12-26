@@ -130,7 +130,9 @@ def post_oidc_callback(store, user, d):
     if not row or row["expires"] < time.time():
         raise ValueError("unknown or expired OIDC state")
     with store.db:
-        store.db.execute("DELETE FROM oidc_state WHERE state=?", (state,))     # single use
+        if store.db.execute("DELETE FROM oidc_state WHERE state=? AND expires>=?",
+                            (state, time.time())).rowcount != 1:
+            raise ValueError("unknown or expired OIDC state")
     doc = _discover(cfg)
     form = urllib.parse.urlencode({"grant_type": "authorization_code", "code": d.get("code", ""),
                                    "redirect_uri": cfg["redirect_uri"], "client_id": cfg["client_id"],
@@ -142,13 +144,20 @@ def post_oidc_callback(store, user, d):
         raise ValueError("token endpoint rejected the code")
     claims = _verify_id_token(tok.get("id_token", ""), cfg, row["nonce"])
     email = (claims.get("email") or "").strip().lower()
-    if not email or "@" not in email:
-        raise ValueError("the provider did not return an email claim")
-    u = store.db.execute("SELECT id FROM users WHERE email=?", (email,)).fetchone()
+    if claims.get("email_verified") is not True or not email or "@" not in email:
+        raise ValueError("the provider did not return a verified email claim")
+    u = store.db.execute("SELECT id, role FROM users WHERE email=?", (email,)).fetchone()
     if not u:
         uid = store.create_user(email, secrets.token_urlsafe(18), "hunter", verified=True)
     else:
         uid = u["id"]
+    if store._disabled(uid):
+        raise ValueError("account unavailable")
+    mfa = authx._mfa(store, uid)
+    if mfa and mfa["active"]:
+        return 200, {"mfa_required": True, "mfa_token": authx._pending(store, uid)}
+    if u and u["role"] != "hunter":
+        raise ValueError("staff OIDC login requires local MFA")
     token = authx._new_session(store, uid)
     store.audit(uid, "login_oidc")
     return 200, {"token": token, "email": email}

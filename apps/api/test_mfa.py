@@ -65,6 +65,16 @@ class Mfa(base.Sec):
         st, out = self.q("/login", {"email": "h@x.io", "password": base.PW})
         self.assertIn("token", out)
 
+    def test_reenrollment_cannot_disable_mfa_and_activation_revokes_other_sessions(self):
+        other = self.s.login("h@x.io", base.PW)
+        self.enroll()
+        self.assertEqual(self.q("/me", t=other)[0], 401)
+        self.assertEqual(self.q("/me", t=self.h)[0], 200)
+        self.assertEqual(self.q("/mfa/enroll", {}, self.h)[0], 403)
+        self.clock += 30
+        self.assertEqual(self.q("/mfa/activate", {"code": self.code()}, self.h)[0], 400)
+        self.assertTrue(self.q("/mfa", t=self.h)[1]["active"])
+
     def test_sessions_list_rotate_revoke_all(self):
         toks = [self.s.login("h@x.io", base.PW) for _ in range(3)]
         st, ses = self.q("/sessions", t=toks[-1])

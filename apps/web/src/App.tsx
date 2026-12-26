@@ -87,6 +87,24 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [resetToken, setResetToken] = useState("");
   const [sso, setSso] = useState(false);
+  const [mfaToken, setMfaToken] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
+  const [recovery, setRecovery] = useState(false);
+  type LoginResult = { token?: string; mfa_required?: boolean; mfa_token?: string };
+  async function finishLogin(r: LoginResult) {
+    if (r.mfa_required && r.mfa_token) {
+      setToken(null); setMfaToken(r.mfa_token); setPassword(""); setMfaCode(""); return;
+    }
+    if (!r.token) throw new Error("No authenticated session was returned");
+    setToken(r.token); onLogin(await api<Me>("/me"));
+  }
+  async function submitMfa(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setErr(null);
+    try { await finishLogin(await api<LoginResult>(recovery ? "/mfa/recovery" : "/login/mfa",
+      {mfa_token: mfaToken, code: mfaCode.trim()})); }
+    catch(e: any) {setErr(e?.message || "Second factor rejected");}
+    finally {setBusy(false);}
+  }
 
   useEffect(() => {
     api<{ configured: boolean }>("/oidc/status").then((r) => setSso(r.configured)).catch(() => setSso(false));
@@ -94,8 +112,8 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
     const code = q.get("code"), state = q.get("state");
     if (code && state) {                                   // back from the OIDC provider
       window.history.replaceState({}, "", window.location.pathname);
-      api<{ token: string }>("/oidc/callback", { code, state })
-        .then(async (r) => { setToken(r.token); onLogin(await api<Me>("/me")); })
+      api<LoginResult>("/oidc/callback", { code, state })
+        .then(finishLogin)
         .catch((e) => setErr(e?.message || "SSO sign-in failed"));
     }
   }, []);
@@ -105,9 +123,7 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
     setBusy(true); setErr(null); setMsg(null);
     try {
       if (mode === "register") await api("/register", { email, password, role: "hunter" });
-      const { token } = await api<{ token: string }>("/login", { email, password });
-      setToken(token);
-      onLogin(await api<Me>("/me"));
+      await finishLogin(await api<LoginResult>("/login", { email, password }));
     } catch (e: any) {
       setErr(e?.message || "Request failed");
     } finally {
@@ -140,7 +156,21 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
         <h1>Bugython <span>Ultimate 4.0 MAX PRO</span></h1>
         <p className="muted">The Verifiable Agentic Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE</p>
         <p className="muted small">Powered by <b>HackaSandbox</b> Sovereign Execution Infrastructure</p>
-        {mode === "reset-confirm" ? (
+        {mfaToken ? (
+          <form onSubmit={submitMfa}>
+            <h2>Two-factor verification</h2>
+            <label className="field"><span>{recovery ? "Recovery code" : "Authenticator code"}</span>
+              <input autoComplete="one-time-code" inputMode={recovery ? "text" : "numeric"}
+                value={mfaCode} onChange={e=>setMfaCode(e.target.value)} required />
+            </label>
+            {err && <p className="error" role="alert">{err}</p>}
+            <div className="row">
+              <button className="primary" disabled={busy}>Verify second factor</button>
+              <button type="button" className="ghost" onClick={()=>{setRecovery(!recovery);setMfaCode("");}}>Use {recovery ? "authenticator" : "recovery code"}</button>
+              <button type="button" className="ghost" onClick={()=>{setMfaToken("");setMfaCode("");setErr(null);}}>Back to sign in</button>
+            </div>
+          </form>
+        ) : mode === "reset-confirm" ? (
           <form onSubmit={confirmReset}>
             <label className="field"><span>Reset token</span>
               <input value={resetToken} onChange={(e) => setResetToken(e.target.value)} required />
@@ -178,7 +208,7 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
             </div>
           </form>
         )}
-        {sso && (
+        {sso && !mfaToken && (
           <button type="button" className="ghost sso" onClick={async () => {
             try { const r = await api<{ authorize_url: string }>("/oidc/login"); window.location.href = r.authorize_url; }
             catch (e: any) { setErr(e?.message || "SSO is not available"); }

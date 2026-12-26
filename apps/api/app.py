@@ -269,10 +269,11 @@ class Store:
                 self.db.execute("INSERT OR REPLACE INTO email_verified VALUES(?,?)",(cur.lastrowid,time.time()))
             except Exception: pass
         self.db.commit(); return cur.lastrowid
-    def set_password(self, uid, password):
+    def set_password(self, uid, password, commit=True):
         salt=secrets.token_hex(16)
         pw=salt+"$"+hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 200000).hex()
-        self.db.execute("UPDATE users SET pw=? WHERE id=?",(pw,uid)); self.db.commit()
+        self.db.execute("UPDATE users SET pw=? WHERE id=?",(pw,uid))
+        if commit: self.db.commit()
     def _disabled(self, uid):
         try:
             row=self.db.execute("SELECT disabled FROM user_flags WHERE user_id=?",(uid,)).fetchone()
@@ -309,7 +310,7 @@ class Store:
             if time.time()-meta["last_used"]>1800:          # idle timeout
                 self.db.execute("DELETE FROM sessions WHERE token_hash=?",(h,)); self.db.commit(); return None
             self.db.execute("UPDATE session_meta SET last_used=? WHERE token_hash=?",(time.time(),h)); self.db.commit()
-        return dict(row)
+        return dict(row, _session_token_hash=h)
     def create_challenge(self, user, cid, title, track, scope, pool_inr, hours=48):
         if user["role"] not in ("sponsor","admin"): raise PermissionError("sponsor role required")
         if type(pool_inr) is not int or not 0<=pool_inr<=10**12: raise ValueError("pool must be a non-negative whole number")
