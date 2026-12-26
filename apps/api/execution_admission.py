@@ -78,6 +78,17 @@ def _sweep(store, tenant=None):
     return cur.rowcount
 
 
+def _approval_state(store, r):
+    """The approval must still be approved and unexpired for a lease to keep acting."""
+    appr = ea._record(store, r["tenant"], r["approval_id"])
+    if appr["state"] != "approved":
+        return "the approval is %s" % appr["state"]
+    payload = json.loads(appr["receipt"])["payload"]
+    if int(time.time()) >= payload["expires_at"]:
+        return "the approval expired"
+    return None
+
+
 def _check_lease(r, token):
     if r["state"] != "leased":
         raise ValueError("admission is %s" % r["state"])
@@ -133,6 +144,9 @@ def renew(store, user, aid, d):
         _sweep(store, user["tenant"])
         r = _row(store, user["tenant"], aid)
         _check_lease(r, d.get("lease_token"))
+        why = _approval_state(store, r)
+        if why:
+            raise ValueError(why)
         until = min(time.time() + LEASE_SECONDS, r["lease_expires"] + LEASE_SECONDS)
         store.db.execute("UPDATE execution_admissions SET lease_expires=?, updated=? WHERE id=?",
                          (until, time.time(), aid))
@@ -149,9 +163,17 @@ def complete(store, user, aid, d):
         _sweep(store, user["tenant"])
         r = _row(store, user["tenant"], aid)
         _check_lease(r, d.get("lease_token"))
-        now = time.time()
-        store.db.execute("UPDATE execution_admissions SET state='completed', outcome=?, completed_at=?, updated=? "
-                         "WHERE id=?", (outcome, now, now, aid))
+        why = _approval_state(store, r)               # a revoked or expired approval stops the lease
+        if why:
+            store.db.execute("UPDATE execution_admissions SET state='revoked', updated=? WHERE id=?",
+                             (time.time(), aid))
+        else:
+            now = time.time()
+            store.db.execute("UPDATE execution_admissions SET state='completed', outcome=?, completed_at=?, "
+                             "updated=? WHERE id=?", (outcome, now, now, aid))
+    if why:                                           # raised after the commit so 'revoked' persists
+        store.audit(user["id"], "execution_admission_blocked", str(aid))
+        raise ValueError(why)
     store.audit(user["id"], "execution_admission_completed", str(aid))
     return 200, _view(_row(store, user["tenant"], aid))
 
