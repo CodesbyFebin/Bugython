@@ -264,8 +264,10 @@ def main():
 
         go("benchmarkhub")
         page.get_by_label("report title").fill("Baseline report")
-        run_value = page.evaluate("""() => { const s = document.querySelector('select[aria-label="run"]');
-            for (const o of s.options) if (o.textContent.includes('frozen-200')) return o.value; return null; }""")
+        # Benchmark options arrive asynchronously; assert the real expected fixture is loaded.
+        run_option = page.get_by_label("run").locator("option").filter(has_text="frozen-200").first
+        expect(run_option).to_be_attached(timeout=10000)
+        run_value = run_option.get_attribute("value")
         assert run_value, "no frozen-200 benchmark run in the list"
         page.get_by_label("run").select_option(run_value)
         page.get_by_role("button", name="Publish report").click()
