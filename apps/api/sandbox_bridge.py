@@ -49,6 +49,62 @@ def check_receipt(task, pinned, trust):
         return "unverified"
 
 
+
+def verify_artifacts(manifest, artifacts):
+    """Match exact signed metadata to independently fetched plaintext evidence bytes."""
+    try:
+        expected = manifest["artifacts"]
+        if (not isinstance(expected, list) or len(expected) > 20
+                or not isinstance(artifacts, list) or len(artifacts) != len(expected)):
+            return False
+        by_name = {}
+        total = 0
+        for item in artifacts:
+            name, content = item["name"], item["content"]
+            if (not isinstance(name, str) or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,120}", name)
+                    or not isinstance(content, str) or name in by_name):
+                return False
+            raw = content.encode("utf-8")
+            total += len(raw)
+            if len(raw) > 200_000 or total > 500_000:
+                return False
+            by_name[name] = (len(raw), hashlib.sha256(raw).hexdigest())
+        return all(
+            isinstance(e.get("name"), str) and e["name"] in by_name
+            and e.get("bytes") == by_name[e["name"]][0]
+            and e.get("sha256") == by_name[e["name"]][1]
+            for e in expected
+        )
+    except (ValueError, KeyError, TypeError, AttributeError, UnicodeError):
+        return False
+
+
+def fetch_evidence(port, token, project, task_id, manifest_digest):
+    if not re.fullmatch(r"[0-9a-f-]{36}", task_id):
+        return False
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+    try:
+        conn.request("GET", "/v1/evidence/bugython/" + task_id,
+                     headers={"Authorization": "Bearer " + token})
+        res = conn.getresponse()
+        if res.status != 200:
+            return False
+        raw = res.read(700_001)
+        if len(raw) > 700_000:
+            return False
+        body = json.loads(raw)
+        if (body.get("schema") != "hackasandbox.bugython.artifacts.v1"
+                or body.get("project") != project
+                or body.get("taskId") != task_id
+                or body.get("manifestDigest") != manifest_digest):
+            return False
+        return body.get("artifacts")
+    except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
 def get(store, user, path):
     tenant = app.env("SANDBOX_TENANT")
     project = app.env("SANDBOX_PROJECT")
@@ -93,12 +149,18 @@ def get(store, user, path):
                 raise ValueError("project mismatch")
             receipt = task["receipt"]
             verified = check_receipt(task, pinned, data["trust"])
+            if verified == "manifest_verified":
+                artifacts = fetch_evidence(u.port, token, project, task["id"],
+                                           receipt["manifestDigest"])
+                verified = ("artifact_verified" if artifacts is not False and
+                            verify_artifacts(receipt["manifest"], artifacts) else
+                            "unverified")
             result.append({"id": task["id"], "state": task["state"], "created": task["created"],
                            "deadline": task["deadline"], "commit": task["spec"]["commit"],
                            "receiptStatus": verified,
-                           "outcome": receipt["manifest"]["outcome"] if receipt and verified == "manifest_verified" else None})
+                           "outcome": receipt["manifest"]["outcome"] if receipt and verified == "artifact_verified" else None})
         return 200, {"status": "connected", "executionEnabled": False, "tasks": result,
-                     "assurance": "Signed manifest metadata only; artifact bytes and isolation are not verified."}
+                     "assurance": "Signed manifest and artifact bytes checked where available; worker outcome and host isolation remain unverified."}
     except (OSError, ValueError, TypeError, KeyError, http.client.HTTPException):
         return 503, {"status": "unavailable", "executionEnabled": False, "tasks": [],
                      "error": "HackaSandbox connection or trust configuration unavailable"}

@@ -62,7 +62,7 @@ writeFileSync(process.env.PEM,c.publicKey);c.close();"""
                     self.assertEqual(data["status"],"connected")
                     self.assertIs(data["executionEnabled"],False)
                     self.assertEqual(len(data["tasks"]),1)
-                    self.assertEqual(data["tasks"][0]["receiptStatus"],"manifest_verified")
+                    self.assertEqual(data["tasks"][0]["receiptStatus"],"artifact_verified")
                     self.assertEqual(data["tasks"][0]["outcome"],"succeeded")
                     with self.assertRaises(PermissionError):
                         bridge.get(None,{**user,"tenant":"other"},"/execution-center")

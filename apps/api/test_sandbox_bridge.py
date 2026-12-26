@@ -20,3 +20,18 @@ class ScopeTests(unittest.TestCase):
 
     def test_no_receipt(self):
         self.assertEqual(bridge.check_receipt({"receipt": None}, b"", []), "not_recorded")
+
+
+class EvidenceByteTests(unittest.TestCase):
+    def test_exact_bytes_required(self):
+        import hashlib
+        raw = "harmless evidence".encode()
+        manifest = {"artifacts": [{"name": "fixture.txt", "bytes": len(raw),
+                                   "sha256": hashlib.sha256(raw).hexdigest()}]}
+        self.assertTrue(bridge.verify_artifacts(manifest["artifacts"] and manifest, 
+                                                [{"name": "fixture.txt", "content": raw.decode()}]))
+        self.assertFalse(bridge.verify_artifacts(manifest, [{"name": "fixture.txt", "content": "altered"}]))
+        self.assertFalse(bridge.verify_artifacts(manifest, [{"name": "fixture.txt", "content": raw.decode()},
+                                                              {"name": "extra", "content": "x"}]))
+        self.assertFalse(bridge.verify_artifacts(manifest, [{"name": "fixture.txt", "content": 1}]))
+        self.assertFalse(bridge.verify_artifacts({"artifacts": []}, [{"name": "x", "content": "x"}]))
