@@ -111,6 +111,7 @@ def main():
             tok = s.login(email, PW)
             page.goto(base + "/")
             page.evaluate("t => localStorage.setItem('bb.token', t)", tok)
+            page.wait_for_timeout(200)      # WebKit can drop an unflushed localStorage write on reload
             page.reload()
             page.wait_for_selector(".topbar")
             schemes = ("light", "dark") if tag == "hunter" else ("dark",)
