@@ -44,3 +44,10 @@ validation is not a substitute for an independently checkpointed event log or ru
 - No operator token, arbitrary targets, user-defined programs or unqualified execution paths.
 
 No deployment, external workload, release, or production enablement is authorized by this change.
+
+## RC24 successor
+
+RC23 v1 hash-only approvals are preserved as historical signed records. New
+preflight requests use the pinned RC24 workload catalog, exact source digest
+and reviewed policy digest; see [RC24 workload catalog and preflight](RC24-WORKLOADS.md).
+The new v2 envelopes must not be interpreted as execution credentials.

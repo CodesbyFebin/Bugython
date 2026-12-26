@@ -77,3 +77,21 @@ distinct sponsor and judge, fresh TOTP, durable revocation and exact request/dig
 See [RC23 workload authorization](RC23-WORKLOAD-AUTHORIZATION.md). No actual execution
 admission, runner, containment claim or single-use execution consumption is enabled.
 J01 remains blocked safely pending RC24 runtime verification/admission and containment.
+
+## RC24 catalog preflight integration
+
+Baseline `738d3770c0b6cba0c4957194ed55933f91f711e65a97357103cd6f9c7f4b421c`:
+[CI #51941358746](https://github.com/CodesbyFebin/Bugython/actions/runs/51941358746)
+completed 7/7 jobs successfully, including Chromium, Firefox and WebKit.
+This establishes automated browser coverage on that baseline (J12), not manual
+WCAG conformance or any containment gate.
+
+The RC24 catalog is now the source of truth for new v2 signed preflight
+requests and approvals. Local fixture bytes and exact reviewed source and
+policy digests are rechecked at every authorization stage. Historical RC23 v1
+records remain available, independently signature-verifiable and revocable;
+current preflight requires a newly selected pinned workload. No remote mutation
+or job claim is enabled. See [the containment acceptance matrix](RC24-WORKLOADS.md#rc24-containment--open-gates).
+J01 remains blocked safely; J02/J04/J05/J06/J07 remain open for actual
+container execution; none of the rootless resource limits are qualified for
+this Bugython workload path.

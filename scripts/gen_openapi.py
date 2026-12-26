@@ -212,8 +212,10 @@ op("post", "/password-reset/confirm", "auth", "Set a new password with a reset t
 
 # RC23 preflight approval, not runtime admission
 op("get", "/execution-authorization", "execution", "Tenant educational catalog and approval records (preflight only)", "auth")
-op("post", "/execution-authorization/request", "execution", "Sponsor requests exact catalog approval with fresh MFA", "sponsor",
-   {"challenge_id": (S, True), "catalog_sha256": (S, True), "mfa_code": (S, True)})
+op("post", "/execution-authorization/request", "execution", "Sponsor requests exact pinned workload approval with fresh MFA", "sponsor",
+   {"challenge_id": (S, True), "workload_id": (S, True), "catalog_sha256": (S, True),
+    "source_digest": (S, True), "execution_policy_sha256": (S, True), "mfa_code": (S, True)},
+   desc="Preflight only. Workload and policy are selected from verified local fixture bytes; no execution.")
 op("post", "/execution-authorization/approve", "execution", "Independent judge signs exact request with fresh MFA", "judge",
    {"id": (S, True), "request_sha256": (S, True), "mfa_code": (S, True)})
 op("post", "/execution-authorization/validate", "execution", "Check current preflight approval, never submit workload", "auth",
@@ -239,7 +241,7 @@ op("get", "/exec/evidence", "execution", "OSRP execution receipts of my tenant",
 
 # ---------------------------------------------------------------- RC24 pinned educational workload catalog
 op("get", "/workloads", "execution", "The pinned educational workload catalog", "auth",
-   desc="Immutable fixtures with pinned source digests; execution stays disabled.")
+   desc="Immutable fixtures with pinned catalog and verified source digests; execution stays disabled.")
 
 
 def build():

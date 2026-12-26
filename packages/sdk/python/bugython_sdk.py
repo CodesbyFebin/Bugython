@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921).
+Generated from docs/openapi.json (spec sha256: 853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921"
+SPEC_SHA256 = "853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0"
 
 
 class ApiError(Exception):
@@ -608,9 +608,9 @@ class BugythonClient:
         out = self._request("GET", "/execution-authorization")
         return out
 
-    def post_execution_authorization_request(self, challenge_id, catalog_sha256, mfa_code):
-        """Sponsor requests exact catalog approval with fresh MFA (POST /execution-authorization/request)"""
-        out = self._request("POST", "/execution-authorization/request", {"challenge_id": challenge_id, "catalog_sha256": catalog_sha256, "mfa_code": mfa_code})
+    def post_execution_authorization_request(self, challenge_id, workload_id, catalog_sha256, source_digest, execution_policy_sha256, mfa_code):
+        """Sponsor requests exact pinned workload approval with fresh MFA (POST /execution-authorization/request)"""
+        out = self._request("POST", "/execution-authorization/request", {"challenge_id": challenge_id, "workload_id": workload_id, "catalog_sha256": catalog_sha256, "source_digest": source_digest, "execution_policy_sha256": execution_policy_sha256, "mfa_code": mfa_code})
         return out
 
     def post_execution_authorization_approve(self, id, request_sha256, mfa_code):

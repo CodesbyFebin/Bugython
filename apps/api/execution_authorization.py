@@ -17,6 +17,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import app
 import authx
 import extensions4
+import workloads
 
 GET_PATHS = {"/execution-authorization"}
 POST_PATHS = {"/execution-authorization/request", "/execution-authorization/approve",
@@ -27,31 +28,25 @@ CREATE TABLE IF NOT EXISTS execution_approvals(
     state TEXT NOT NULL, receipt TEXT, revoked_at INTEGER);
 CREATE INDEX IF NOT EXISTS execution_approvals_tenant ON execution_approvals(tenant, id);
 """
-FIXTURE = b"Bugython RC23 educational SHA-256 fixture\n"
-SCOPE = "rc23-fixture.invalid"
+SCOPE = "rc23-fixture.invalid"  # reserved educational scope; never a network target
 UPSTREAM_COMMIT = "144c9b5bb22e0ed04205dcc1abf7fc2e72048f8e"
 REQUEST_TTL = 600
 APPROVAL_TTL = 300
+REQUEST_SCHEMA = "bugython.workload-request.v2"
+APPROVAL_SCHEMA = "bugython.workload-approval.v2"
 
 
 def _sha(value):
     return hashlib.sha256(app.canonical(value).encode()).hexdigest()
 
 
-def catalog():
-    return {
-        "schema": "bugython.educational-catalog.v1",
-        "id": "fixture-sha256-v1",
-        "scope": SCOPE,
-        "fixture": {"encoding": "utf-8", "content": FIXTURE.decode(),
-                    "sha256": hashlib.sha256(FIXTURE).hexdigest()},
-        "operation": "hash_builtin_fixture_only",
-        "policy": {"network": "none", "filesystem": "read-only", "cpu_seconds": 2,
-                   "memory_bytes": 67108864, "max_processes": 8,
-                   "wall_seconds": 10, "output_bytes": 4096},
-        "executionEnabled": False,
-        "assurance": "Requested policy limits; runtime enforcement not qualified"
-    }
+def _policy(workload):
+    # Catalog ceilings and the existing stricter RC23 resource limits; these
+    # are requested limits only, never a claim of actual host enforcement.
+    return {"network": "deny", "filesystem": "read-only", "cpu_seconds": 2,
+            "memory_bytes": 67108864, "max_processes": 8,
+            "wall_seconds": min(10, workload["budget_seconds"]), "output_bytes": 4096,
+            "capabilities": workload["capabilities"]}
 
 
 def _ready(store):
@@ -112,7 +107,14 @@ def _fresh_mfa(store, user, code):
         raise PermissionError("authenticator code already used")
 
 
-def _binding(store, tenant, cid):
+def _binding(store, tenant, cid, workload_id, catalog_sha256, source_digest, execution_policy_sha256):
+    reviewed = workloads.reviewed_catalog()
+    w = workloads.workload(workload_id, reviewed)
+    if catalog_sha256 != _sha(reviewed) or not w or source_digest != w["source_digest"]:
+        raise PermissionError("exact pinned catalog and workload source required")
+    policy_limits = _policy(w)
+    if _sha(policy_limits) != execution_policy_sha256:
+        raise PermissionError("exact reviewed execution policy required")
     ch = store.db.execute("SELECT * FROM challenges WHERE id=? AND tenant=?" + store.fu(), (cid, tenant)).fetchone()
     if not ch or ch["scope"] != SCOPE or ch["status"] != "live" or ch["deadline"] <= time.time():
         raise PermissionError("live challenge in the fixed educational scope required")
@@ -126,8 +128,14 @@ def _binding(store, tenant, cid):
     return {"challenge_id": cid, "scope": SCOPE, "challenge_deadline": int(ch["deadline"]),
             "challenge_authorization_sha256": authorization["sha256"],
             "scope_policy_sha256": _sha(dict(policy)),
-            "catalog_sha256": _sha(catalog()), "fixture_sha256": catalog()["fixture"]["sha256"],
-            "execution_policy_sha256": _sha(catalog()["policy"]), "runtime": _runtime(tenant)}
+            "catalog_sha256": catalog_sha256, "workload_id": workload_id, "source_digest": source_digest,
+            "workload": w, "execution_policy": policy_limits,
+            "execution_policy_sha256": execution_policy_sha256, "runtime": _runtime(tenant)}
+
+
+def _current_binding(store, tenant, proposed):
+    return _binding(store, tenant, proposed["challenge_id"], proposed["workload_id"],
+                    proposed["catalog_sha256"], proposed["source_digest"], proposed["execution_policy_sha256"])
 
 
 def _record(store, tenant, rid):
@@ -145,7 +153,8 @@ def _view(row):
     return {"id": row["id"], "state": row["state"], "request": proposed["payload"],
             "request_sha256": proposed["sha256"], "request_receipt": proposed,
             "receipt": json.loads(row["receipt"]) if row["receipt"] else None,
-            "revoked_at": row["revoked_at"], "executionEnabled": False}
+            "revoked_at": row["revoked_at"],
+            "legacy": proposed["payload"].get("schema") != REQUEST_SCHEMA, "executionEnabled": False}
 
 
 def get(store, user, path):
@@ -158,22 +167,26 @@ def get(store, user, path):
         runtime = None
     rows = store.db.execute("SELECT * FROM execution_approvals WHERE tenant=? ORDER BY id DESC LIMIT 100",
                             (user["tenant"],)).fetchall()
-    return 200, {"catalog": catalog(), "catalog_sha256": _sha(catalog()), "runtime_pin": runtime,
+    reviewed = workloads.reviewed_catalog()
+    return 200, {"catalog": reviewed, "catalog_sha256": _sha(reviewed), "scope": SCOPE,
+                 "policies": {w["id"]: _policy(w) for w in reviewed["workloads"]},
+                 "policy_sha256": {w["id"]: _sha(_policy(w)) for w in reviewed["workloads"]}, "runtime_pin": runtime,
                  "requests": [_view(r) for r in rows], "executionEnabled": False}
 
 
 def request(store, user, d):
-    _fields(d, ("challenge_id", "catalog_sha256", "mfa_code"))
-    if user["role"] != "sponsor" or d["catalog_sha256"] != _sha(catalog()):
-        raise PermissionError("sponsor and exact reviewed catalog required")
+    _fields(d, ("challenge_id", "workload_id", "catalog_sha256", "source_digest", "execution_policy_sha256", "mfa_code"))
+    if user["role"] != "sponsor":
+        raise PermissionError("tenant sponsor required")
     with store.db:
         store.db.execute("BEGIN IMMEDIATE")
         _actor(store, user["id"], user["tenant"], "sponsor")
-        binding = _binding(store, user["tenant"], d["challenge_id"])
+        binding = _binding(store, user["tenant"], d["challenge_id"], d["workload_id"],
+                           d["catalog_sha256"], d["source_digest"], d["execution_policy_sha256"])
         _fresh_mfa(store, user, d["mfa_code"])
         now = int(time.time())
         rid = uuid.uuid4().hex
-        body = {"schema": "bugython.workload-request.v1", "id": rid, "tenant": user["tenant"],
+        body = {"schema": REQUEST_SCHEMA, "id": rid, "tenant": user["tenant"],
                 "requester_id": user["id"], "binding": binding,
                 "requested_at": now, "expires_at": min(now + REQUEST_TTL, binding["challenge_deadline"])}
         digest, signature = app.sign(body)
@@ -194,20 +207,20 @@ def approve(store, user, d):
         row = _record(store, user["tenant"], d["id"])
         signed_request = json.loads(row["request_json"])
         proposed = signed_request["payload"]
-        if (not app.verify_receipt(signed_request) or proposed["schema"] != "bugython.workload-request.v1"
+        if (not app.verify_receipt(signed_request) or proposed["schema"] != REQUEST_SCHEMA
                 or row["state"] != "pending" or proposed["requester_id"] == user["id"]
                 or proposed["tenant"] != user["tenant"] or proposed["id"] != row["id"]
                 or signed_request["sha256"] != d["request_sha256"] or int(time.time()) >= proposed["expires_at"]):
-            raise PermissionError("pending, unexpired, exact request required")
+            raise PermissionError("pending, unexpired, exact current-catalog request required")
         _actor(store, proposed["requester_id"], user["tenant"], "sponsor")
-        if _binding(store, user["tenant"], proposed["binding"]["challenge_id"]) != proposed["binding"]:
+        if _current_binding(store, user["tenant"], proposed["binding"]) != proposed["binding"]:
             raise PermissionError("scope, catalog or runtime pin changed")
         _fresh_mfa(store, user, d["mfa_code"])
         now = int(time.time())
         valid_until = min(now + APPROVAL_TTL, proposed["binding"]["challenge_deadline"])
         if valid_until <= now:
             raise PermissionError("challenge expired")
-        payload = {"type": "workload_authorization", "schema": "bugython.workload-approval.v1",
+        payload = {"type": "workload_authorization", "schema": APPROVAL_SCHEMA,
                    "purpose": "authorization_preflight_only", "executionEnabled": False,
                    "id": row["id"], "tenant": user["tenant"], "request_sha256": signed_request["sha256"],
                    "requester_id": proposed["requester_id"], "approver_id": user["id"],
@@ -233,18 +246,18 @@ def validate(store, user, d):
         signed_request = json.loads(row["request_json"])
         proposed = signed_request["payload"]
         p = r["payload"]
-        if (not app.verify_receipt(signed_request) or proposed["schema"] != "bugython.workload-request.v1"
+        if (not app.verify_receipt(signed_request) or proposed["schema"] != REQUEST_SCHEMA
                 or proposed["tenant"] != user["tenant"] or proposed["id"] != row["id"]
                 or r["sha256"] != d["receipt_sha256"] or not app.verify_receipt(r)
-                or p["type"] != "workload_authorization" or p["schema"] != "bugython.workload-approval.v1" or p["purpose"] != "authorization_preflight_only"
+                or p["type"] != "workload_authorization" or p["schema"] != APPROVAL_SCHEMA or p["purpose"] != "authorization_preflight_only"
                 or p["executionEnabled"] is not False or p["tenant"] != user["tenant"] or p["id"] != row["id"]
                 or p["request_sha256"] != signed_request["sha256"] or p["binding"] != proposed["binding"]
                 or p["requester_id"] != proposed["requester_id"] or p["approver_id"] == p["requester_id"]
                 or not p["approved_at"] <= int(time.time()) < p["expires_at"]):
-            raise PermissionError("invalid, expired or altered approval")
+            raise PermissionError("invalid, expired, legacy or altered approval")
         _actor(store, p["requester_id"], user["tenant"], "sponsor")
         _actor(store, p["approver_id"], user["tenant"], "judge")
-        if _binding(store, user["tenant"], p["binding"]["challenge_id"]) != p["binding"]:
+        if _current_binding(store, user["tenant"], p["binding"]) != p["binding"]:
             raise PermissionError("scope, catalog or runtime pin changed")
     return 200, {"authorizationVerified": True, "receipt_sha256": r["sha256"],
                  "executionEnabled": False, "reason": "Independent runtime isolation and single-use admission not qualified"}

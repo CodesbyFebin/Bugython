@@ -66,6 +66,12 @@ class OpenApi(unittest.TestCase):
             sch = self.paths[path]["post"]["requestBody"]["content"]["application/json"]["schema"]
             self.assertTrue(sch.get("required"), path)
 
+    def test_preflight_request_requires_exact_catalog_source_and_policy(self):
+        schema = self.paths["/execution-authorization/request"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+        self.assertEqual(set(schema["required"]), {"challenge_id", "workload_id", "catalog_sha256",
+                                                  "source_digest", "execution_policy_sha256", "mfa_code"})
+        self.assertEqual(set(schema["properties"]), set(schema["required"]))
+
     def test_public_routes_have_no_security(self):
         self.assertEqual(self.paths["/health"]["get"]["security"], [])
         self.assertEqual(self.paths["/login"]["post"]["security"], [])

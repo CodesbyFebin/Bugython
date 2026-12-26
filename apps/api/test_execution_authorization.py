@@ -12,6 +12,8 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 import app
 import authx
 import execution_authorization as ea
+import workloads
+import shutil
 import test_security as base
 
 
@@ -44,7 +46,10 @@ class Authorization(base.Sec):
         return authx.totp_at(self.secrets[token], int(self.clock // 30))
 
     def propose(self, **extra):
-        args = {"challenge_id": "EDU", "catalog_sha256": self.catalog["catalog_sha256"], "mfa_code": self.code(self.sp)}
+        args = {"challenge_id": "EDU", "workload_id": "idor-invoice",
+                "catalog_sha256": self.catalog["catalog_sha256"],
+                "source_digest": workloads.workload("idor-invoice")["source_digest"],
+                "execution_policy_sha256": self.catalog["policy_sha256"]["idor-invoice"], "mfa_code": self.code(self.sp)}
         args.update(extra)
         return self.q("/execution-authorization/request", args, self.sp)
 
@@ -69,6 +74,16 @@ class Authorization(base.Sec):
         self.assertEqual(a["receipt"]["payload"]["request_sha256"], r["request_sha256"])
         self.assertEqual(a["receipt"]["payload"]["binding"]["runtime"]["commit"], ea.UPSTREAM_COMMIT)
         self.assertEqual(a["receipt"]["payload"]["binding"]["scope"], ea.SCOPE)
+        binding = a["receipt"]["payload"]["binding"]
+        self.assertEqual(binding["workload_id"], "idor-invoice")
+        self.assertEqual(binding["catalog_sha256"], workloads.CATALOG_DIGEST)
+        self.assertEqual(binding["source_digest"], workloads.workload("idor-invoice")["source_digest"])
+        self.assertEqual(binding["workload"], workloads.workload("idor-invoice"))
+        self.assertEqual(binding["execution_policy_sha256"], ea._sha(binding["execution_policy"]))
+        self.assertEqual(binding["execution_policy"]["network"], "deny")
+        self.assertEqual(binding, r["request"]["binding"])
+        self.assertEqual(r["request"]["schema"], ea.REQUEST_SCHEMA)
+        self.assertEqual(a["receipt"]["payload"]["schema"], ea.APPROVAL_SCHEMA)
         self.assertTrue(self.validate(a)[1]["authorizationVerified"])
         self.assertFalse(self.validate(a)[1]["executionEnabled"])
         self.assertEqual(self.approve(r)[0], 403)
@@ -83,6 +98,79 @@ class Authorization(base.Sec):
         self.assertEqual(self.approve(r, token=self.sp)[0], 403)
         self.assertEqual(self.approve(r, request_sha256="0"*64)[0], 403)
         self.assertEqual(self.approve(r)[0], 200)
+
+    def test_exact_workload_and_source_required(self):
+        self.assertEqual(self.q("/execution-authorization/request",
+            {"challenge_id": "EDU", "catalog_sha256": self.catalog["catalog_sha256"],
+             "mfa_code": self.code(self.sp)}, self.sp)[0], 400)
+        self.assertEqual(self.propose(workload_id="unlisted")[0], 403)
+        self.assertEqual(self.propose(workload_id="xss-reflected")[0], 403)  # digest of different fixture
+        self.assertEqual(self.propose(source_digest="0"*64)[0], 403)
+        self.assertEqual(self.propose(execution_policy_sha256="0"*64)[0], 403)
+        self.assertEqual(self.propose(network="allow")[0], 400)
+        # Invalid requests did not consume the sponsor's authenticator step.
+        chosen = workloads.workload("jwt-alg-confusion")
+        status, r = self.propose(workload_id=chosen["id"], source_digest=chosen["source_digest"],
+                                 execution_policy_sha256=self.catalog["policy_sha256"][chosen["id"]])
+        self.assertEqual(status, 201, r)
+        self.assertEqual(r["request"]["binding"]["workload"], chosen)
+        self.assertEqual(r["request"]["binding"]["execution_policy"]["wall_seconds"], 10)
+
+    def test_fixture_change_invalidates_pending_and_approved_preflight(self):
+        r, a = self.issued()
+        self.clock += 30
+        status, pending = self.propose()
+        self.assertEqual(status, 201, pending)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "fixtures"
+            shutil.copytree(workloads.FIXTURE_ROOT, root)
+            with patch.object(workloads, "FIXTURE_ROOT", root):
+                (root / "idor-invoice" / "app.py").write_text("changed bytes")
+                # Build the request directly: the helper itself uses the verified catalog.
+                args = {"challenge_id": "EDU", "workload_id": "idor-invoice",
+                        "catalog_sha256": self.catalog["catalog_sha256"],
+                        "source_digest": r["request"]["binding"]["source_digest"],
+                        "execution_policy_sha256": r["request"]["binding"]["execution_policy_sha256"], "mfa_code": self.code(self.sp)}
+                self.assertEqual(self.q("/execution-authorization/request", args, self.sp)[0], 400)
+                self.assertEqual(self.approve(pending)[0], 400)
+                self.assertEqual(self.validate(a)[0], 400)
+        self.assertEqual(self.approve(pending)[0], 200)
+        self.assertEqual(self.validate(a)[0], 200)
+
+    def test_policy_change_denies_current_approval(self):
+        r, a = self.issued()
+        self.clock += 30
+        status, pending = self.propose()
+        self.assertEqual(status, 201, pending)
+        original = ea._policy
+        with patch.object(ea, "_policy", lambda w: {**original(w), "memory_bytes": 33554432}):
+            self.assertEqual(self.approve(pending)[0], 403)
+            self.assertEqual(self.validate(a)[0], 403)
+        self.assertEqual(self.approve(pending)[0], 200)
+
+    def test_historical_rc23_receipts_preserved_not_current(self):
+        # Construct the former signed record shapes, without altering existing rows.
+        r, a = self.issued()
+        request = json.loads(json.dumps(r["request"]))
+        request["schema"] = "bugython.workload-request.v1"
+        for key in ("workload_id", "source_digest", "workload", "execution_policy"):
+            request["binding"].pop(key)
+        request["binding"]["fixture_sha256"] = "a"*64
+        digest, signature = app.sign(request)
+        old_req = {"payload": request, "sha256": digest, "signature": signature, "signing": "Ed25519"}
+        approval = json.loads(json.dumps(a["receipt"]["payload"]))
+        approval.update(schema="bugython.workload-approval.v1", binding=request["binding"], request_sha256=digest)
+        digest, signature = app.sign(approval)
+        old_receipt = {"payload": approval, "sha256": digest, "signature": signature, "signing": "Ed25519"}
+        with self.s.db:
+            self.s.db.execute("UPDATE execution_approvals SET request_json=?,receipt=? WHERE id=?",
+                              (json.dumps(old_req), json.dumps(old_receipt), r["id"]))
+        old = self.q("/execution-authorization", t=self.sp)[1]["requests"][0]
+        self.assertTrue(old["legacy"])
+        self.assertTrue(app.verify_receipt(old["request_receipt"]))
+        self.assertTrue(app.verify_receipt(old["receipt"]))
+        self.assertEqual(self.validate(old)[0], 403)
+        self.assertEqual(self.q("/execution-authorization/revoke", {"id": old["id"]}, self.sp)[0], 200)
 
     def test_cross_tenant_and_scope_revocation(self):
         r, a = self.issued()

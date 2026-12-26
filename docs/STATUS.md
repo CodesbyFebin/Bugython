@@ -297,3 +297,13 @@ Git history were not touched. See `docs/REBRAND.md`. Test count 108 → 113.
   `execution_enabled: false`. The signed authorization workflow stays in
   `execution_authorization.py` — one governance path, not two.
 - 5 new tests (`apps/api/test_workloads.py`); API suite 161 → 166 on SQLite and PostgreSQL.
+
+### RC24 catalog-to-preflight integration
+
+Baseline CI run #51941358746 on 738d377 passed 7/7 jobs. New v2 preflight
+requests bind one verified educational workload, full source identity,
+catalog and reviewed policy digests, MFA, approved challenge and runtime pin.
+Rechecks reject altered/missing/extra/symlinked source and stale policies.
+The Execution Center and generated SDKs use this contract. Old v1 receipt
+bytes remain intact as historical evidence. No runtime admission was enabled;
+see docs/RC24-WORKLOADS.md for the remaining containment gates.

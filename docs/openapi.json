@@ -4840,7 +4840,7 @@
   },
   "/execution-authorization/request": {
    "post": {
-    "summary": "Sponsor requests exact catalog approval with fresh MFA",
+    "summary": "Sponsor requests exact pinned workload approval with fresh MFA",
     "tags": [
      "execution"
     ],
@@ -4866,7 +4866,7 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
-    "description": "Required role: sponsor.",
+    "description": "Preflight only. Workload and policy are selected from verified local fixture bytes; no execution. Required role: sponsor.",
     "requestBody": {
      "required": true,
      "content": {
@@ -4877,7 +4877,16 @@
          "challenge_id": {
           "type": "string"
          },
+         "workload_id": {
+          "type": "string"
+         },
          "catalog_sha256": {
+          "type": "string"
+         },
+         "source_digest": {
+          "type": "string"
+         },
+         "execution_policy_sha256": {
           "type": "string"
          },
          "mfa_code": {
@@ -4886,7 +4895,10 @@
         },
         "required": [
          "challenge_id",
+         "workload_id",
          "catalog_sha256",
+         "source_digest",
+         "execution_policy_sha256",
          "mfa_code"
         ]
        }
@@ -5478,7 +5490,7 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
-    "description": "Immutable fixtures with pinned source digests; execution stays disabled."
+    "description": "Immutable fixtures with pinned catalog and verified source digests; execution stays disabled."
    }
   }
  },

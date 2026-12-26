@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921).
+ * Generated from docs/openapi.json (spec sha256: 853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "3b714435b36c6f190e5ff398d8b46dc4770113c2f6e74c0acb40f22e11b06921";
+export const SPEC_SHA256 = "853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0";
 
 export class ApiError extends Error {
   status: number;
@@ -591,9 +591,9 @@ export class BugythonClient {
     const out = await this.request("GET", "/execution-authorization");
     return out;
   }
-  /** Sponsor requests exact catalog approval with fresh MFA (POST /execution-authorization/request) */
-  async postExecutionAuthorizationRequest(challenge_id, catalog_sha256, mfa_code): Promise<any> {
-    const out = await this.request("POST", "/execution-authorization/request", { challenge_id, catalog_sha256, mfa_code });
+  /** Sponsor requests exact pinned workload approval with fresh MFA (POST /execution-authorization/request) */
+  async postExecutionAuthorizationRequest(challenge_id, workload_id, catalog_sha256, source_digest, execution_policy_sha256, mfa_code): Promise<any> {
+    const out = await this.request("POST", "/execution-authorization/request", { challenge_id, workload_id, catalog_sha256, source_digest, execution_policy_sha256, mfa_code });
     return out;
   }
   /** Independent judge signs exact request with fresh MFA (POST /execution-authorization/approve) */

@@ -304,7 +304,7 @@ def main():
         page.get_by_role("button", name="Verify second factor").click()
         expect(page.locator(".topbar")).to_be_visible()
 
-        # RC23: real UI -> API -> DB -> signed local preflight, never a runtime submission.
+        # RC24: selected pinned workload -> API -> DB -> signed preflight; no execution.
         signout()
         # Independent scenario starts with a fresh rate-window in this disposable test DB.
         # The production limiter remains unchanged; the preceding workflows exhaust its login budget.
@@ -347,9 +347,18 @@ def main():
         with patch.object(authx, "_now", lambda: clock[0]):
             preflight_login("preflight@x.io")
             page.get_by_label("Approved educational challenge").select_option("RC23")
+            expect(page.get_by_role("button", name="Request signed preflight approval")).to_be_disabled()
+            page.get_by_label("Educational workload").select_option("idor-invoice")
+            expect(page.get_by_text("Catalog budget ceiling: 120s.", exact=False)).to_be_visible()
             page.get_by_label("Fresh authenticator code").fill(authx.totp_at(secret, int(clock[0] // 30)))
             page.get_by_role("button", name="Request signed preflight approval").click()
             expect(page.get_by_text("Signed request recorded; awaiting a judge.", exact=True)).to_be_visible()
+            row = s.db.execute("SELECT request_json FROM execution_approvals WHERE tenant=?", ("preflight@x.io",)).fetchone()
+            request = json.loads(row["request_json"])
+            import workloads
+            assert request["payload"]["binding"]["workload_id"] == "idor-invoice"
+            assert request["payload"]["binding"]["source_digest"] == workloads.workload("idor-invoice")["source_digest"]
+            assert app.verify_receipt(request)
             signout()
             preflight_login("review@x.io")
             expect(page.get_by_label("Pending tenant request").locator("option")).to_have_count(2)

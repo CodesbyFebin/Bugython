@@ -1,5 +1,6 @@
 """RC24: the pinned educational workload catalog."""
-import json, os, tempfile
+import json, os, tempfile, shutil
+from pathlib import Path
 from unittest.mock import patch
 
 import workloads
@@ -27,20 +28,45 @@ class Workloads(base.Sec):
                 workloads.catalog()
 
     def test_edited_fixture_is_detected(self):
-        """A fixture file changed after the catalog was generated breaks the source digest."""
-        import hashlib
-        w = workloads.workload("xss-reflected")
-        path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                            w["path"], w["files"][0]["path"])
-        with open(path, "rb") as fh:
-            got = hashlib.sha256(fh.read()).hexdigest()
-        self.assertEqual(got, w["files"][0]["sha256"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "fixtures"
+            shutil.copytree(workloads.FIXTURE_ROOT, root)
+            with patch.object(workloads, "FIXTURE_ROOT", root):
+                fixture = root / "xss-reflected" / "index.html"
+                fixture.write_bytes(fixture.read_bytes() + b"changed")
+                with self.assertRaises(ValueError):
+                    workloads.catalog()
+                self.assertEqual(self.q("/workloads", t=self.h)[0], 400)
+
+    def test_missing_extra_or_symlinked_fixture_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "fixtures"
+            shutil.copytree(workloads.FIXTURE_ROOT, root)
+            with patch.object(workloads, "FIXTURE_ROOT", root):
+                fixture = root / "idor-invoice" / "app.py"
+                original = fixture.read_bytes()
+                fixture.unlink()
+                self.assertEqual(self.q("/workloads", t=self.h)[0], 400)
+                fixture.write_bytes(original)
+                extra = fixture.with_name("unlisted.txt")
+                extra.write_text("extra")
+                self.assertEqual(self.q("/workloads", t=self.h)[0], 400)
+                extra.unlink()
+                outside = Path(tmp) / "app.py"
+                outside.write_bytes(original)
+                fixture.unlink()
+                fixture.symlink_to(outside)
+                self.assertEqual(self.q("/workloads", t=self.h)[0], 400)
+                fixture.unlink()
+                fixture.write_bytes(original)
+                self.assertEqual(self.q("/workloads", t=self.h)[0], 200)
 
     def test_catalog_endpoint(self):
         st, body = self.q("/workloads", t=self.h)
         self.assertEqual(st, 200)
         self.assertEqual(len(body["workloads"]), 3)
         self.assertFalse(body["execution_enabled"])
+        self.assertEqual(body["catalog_sha256"], workloads.CATALOG_DIGEST)
         self.assertEqual(self.q("/workloads")[0], 401)
         self.assertEqual(self.q("/workloads/anything", t=self.h)[0], 404)
 

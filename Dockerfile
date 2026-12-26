@@ -10,6 +10,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY apps/api ./apps/api
+COPY fixtures ./fixtures
 COPY integrations/hackasandbox ./integrations/hackasandbox
 COPY --from=web /web/dist ./apps/web/dist
 ENV HOST=0.0.0.0 BUGYTHON_DB=/data/bb.db
