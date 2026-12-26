@@ -304,6 +304,10 @@ def main():
 
         # RC23: real UI -> API -> DB -> signed local preflight, never a runtime submission.
         signout()
+        # Independent scenario starts with a fresh rate-window in this disposable test DB.
+        # The production limiter remains unchanged; the preceding workflows exhaust its login budget.
+        with s.db:
+            s.db.execute("DELETE FROM rate")
         import execution_authorization as ea, extensions4
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
