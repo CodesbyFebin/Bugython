@@ -3,14 +3,14 @@ import {
   api, setToken, hasToken,
   type Me, type Challenge, type Submission, type Stats, type LedgerRow, type EventLog, type LeaderRow,
 } from "./api";
-import { MODULES, SUITES, SUITE_SUBTITLE, byRoute, type ModuleDef } from "./modules";
+import { MODULES, SUITES, SUITE_SUBTITLE, PILLARS, byRoute, type ModuleDef } from "./modules";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { TeamSpace, ComplianceCenter, DisclosureCenter, DisputeCourt, ProofVault, ReplayLab, TrustGraph, Hackbot, Arena2, ModelBench } from "./PagesExt";
 import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, SponsorHub, ProgramMarketplace, ResearcherContracts, FundingCenter, DevSecOps } from "./PagesExt2";
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
+import { ExecutionCenter } from "./ExecutionCenter";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
-import { ExecutionCenter } from "./ExecutionCenter";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -81,13 +81,28 @@ function CvssBuilder({ value, onChange }: { value: Metrics; onChange: (m: Metric
 function Login({ onLogin }: { onLogin: (m: Me) => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<"signin" | "register">("signin");
+  const [mode, setMode] = useState<"signin" | "register" | "reset" | "reset-confirm">("signin");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [resetToken, setResetToken] = useState("");
+  const [sso, setSso] = useState(false);
+
+  useEffect(() => {
+    api<{ configured: boolean }>("/oidc/status").then((r) => setSso(r.configured)).catch(() => setSso(false));
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get("code"), state = q.get("state");
+    if (code && state) {                                   // back from the OIDC provider
+      window.history.replaceState({}, "", window.location.pathname);
+      api<{ token: string }>("/oidc/callback", { code, state })
+        .then(async (r) => { setToken(r.token); onLogin(await api<Me>("/me")); })
+        .catch((e) => setErr(e?.message || "SSO sign-in failed"));
+    }
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true); setErr(null);
+    setBusy(true); setErr(null); setMsg(null);
     try {
       if (mode === "register") await api("/register", { email, password, role: "hunter" });
       const { token } = await api<{ token: string }>("/login", { email, password });
@@ -100,27 +115,75 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
     }
   }
 
+  async function requestReset() {
+    setBusy(true); setErr(null); setMsg(null);
+    try {
+      await api("/password-reset/request", { email });
+      setMsg("If that account exists, a reset token was sent to its email (valid one hour).");
+      setMode("reset-confirm");
+    } catch (e: any) { setErr(e?.message || "Request failed"); } finally { setBusy(false); }
+  }
+
+  async function confirmReset(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setErr(null); setMsg(null);
+    try {
+      await api("/password-reset/confirm", { token: resetToken, password });
+      setMsg("Password changed. Every old session was signed out — sign in with the new password.");
+      setMode("signin"); setPassword(""); setResetToken("");
+    } catch (e: any) { setErr(e?.message || "Request failed"); } finally { setBusy(false); }
+  }
+
   return (
     <main className="login">
       <div className="login-card">
-        <h1>Bugython <span>Ultimate 3.1 MAX PRO</span></h1>
-        <p className="muted">The Verifiable Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE · Proof over Promises</p>
-        <form onSubmit={submit}>
-          <label className="field"><span>Email</span>
-            <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </label>
-          <label className="field"><span>Password</span>
-            <input type="password" autoComplete={mode === "register" ? "new-password" : "current-password"}
-              value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
-          </label>
-          {err && <p className="error" role="alert">{err}</p>}
-          <div className="row">
-            <button className="primary" disabled={busy}>{mode === "register" ? "Create hunter account" : "Sign in"}</button>
-            <button type="button" className="ghost" onClick={() => setMode(mode === "signin" ? "register" : "signin")}>
-              {mode === "signin" ? "Need an account?" : "Have an account?"}
-            </button>
-          </div>
-        </form>
+        <h1>Bugython <span>Ultimate 4.0 MAX PRO</span></h1>
+        <p className="muted">The Verifiable Agentic Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE</p>
+        <p className="muted small">Powered by <b>HackaSandbox</b> Sovereign Execution Infrastructure</p>
+        {mode === "reset-confirm" ? (
+          <form onSubmit={confirmReset}>
+            <label className="field"><span>Reset token</span>
+              <input value={resetToken} onChange={(e) => setResetToken(e.target.value)} required />
+            </label>
+            <label className="field"><span>New password</span>
+              <input type="password" autoComplete="new-password" value={password}
+                onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+            </label>
+            {msg && <p className="notice" role="status">{msg}</p>}
+            {err && <p className="error" role="alert">{err}</p>}
+            <div className="row">
+              <button className="primary" disabled={busy}>Set new password</button>
+              <button type="button" className="ghost" onClick={() => setMode("signin")}>Back to sign in</button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={submit}>
+            <label className="field"><span>Email</span>
+              <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </label>
+            <label className="field"><span>Password</span>
+              <input type="password" autoComplete={mode === "register" ? "new-password" : "current-password"}
+                value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+            </label>
+            {msg && <p className="notice" role="status">{msg}</p>}
+            {err && <p className="error" role="alert">{err}</p>}
+            <div className="row">
+              <button className="primary" disabled={busy}>{mode === "register" ? "Create hunter account" : "Sign in"}</button>
+              <button type="button" className="ghost" onClick={() => setMode(mode === "signin" ? "register" : "signin")}>
+                {mode === "signin" ? "Need an account?" : "Have an account?"}
+              </button>
+              {mode === "signin" && (
+                <button type="button" className="ghost" onClick={requestReset} disabled={busy || !email}>Forgot password?</button>
+              )}
+            </div>
+          </form>
+        )}
+        {sso && (
+          <button type="button" className="ghost sso" onClick={async () => {
+            try { const r = await api<{ authorize_url: string }>("/oidc/login"); window.location.href = r.authorize_url; }
+            catch (e: any) { setErr(e?.message || "SSO is not available"); }
+          }}>Sign in with SSO (OIDC)</button>
+        )}
         <p className="muted small">Sponsor, judge and admin accounts are provisioned by the operator on the server CLI.</p>
       </div>
     </main>
@@ -141,8 +204,8 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
   let page: React.ReactNode;
   switch (route) {
-    case "execution-center": page = <ExecutionCenter />; break;
     case "dashboard": page = <Dashboard me={me} />; break;
+    case "execution": page = <ExecutionCenter />; break;
     case "arena": page = <Arena me={me} />; break;
     case "challengehub": page = <ChallengeHub me={me} />; break;
     case "bugsubmit": page = <BugSubmit me={me} />; break;
@@ -192,31 +255,34 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
         <div className="brand">
           <button className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"}>☰</button>
           <span className="brand-name">Bugython</span>
-          <span className="brand-tag">AGENT · ATTACK · DEFEND · SECURE</span>
+          <span className="brand-tag">Discover. Verify. Defend.</span>
         </div>
         <input className="search" placeholder="Search modules" aria-label="Search modules"
           value={q} onChange={(e) => setQ(e.target.value)} />
         <nav aria-label="Module navigation">
           <a className={`nav-link ${route === "dashboard" ? "active" : ""}`} href="#/dashboard">Dashboard</a>
-          <div className="suite"><div className="suite-name">Four workspaces</div>
-            <a className="nav-link" href="#/agentgovernance">AGENT</a>
-            <a className="nav-link" href="#/cyberlab">ATTACK · labs</a>
-            <a className="nav-link" href="#/regressionguard">DEFEND</a>
-            <a className="nav-link" href="#/scopeguard">SECURE</a>
-            {me.role !== "hunter" && <a className="nav-link" href="#/execution-center">HackaSandbox</a>}
-          </div>
-          {SUITES.map((suite) => {
-            const list = filtered.filter((m) => m.suite === suite);
-            if (!list.length) return null;
+          <a className={`nav-link ${route === "execution" ? "active" : ""}`} href="#/execution">Execution (HackaSandbox)</a>
+          {PILLARS.map((pillar) => {
+            const blocks = pillar.suites.map((suite) => {
+              const list = filtered.filter((m) => m.suite === suite);
+              if (!list.length) return null;
+              return (
+                <div key={suite} className="suite">
+                  <div className="suite-name" title={SUITE_SUBTITLE[suite]}>{suite}</div>
+                  {list.map((m) => (
+                    <a key={m.id} className={`nav-link ${route === m.route ? "active" : ""}`} href={`#/${m.route}`}>
+                      <span className={`dot ${m.status}`} aria-hidden="true" />
+                      {m.name}
+                    </a>
+                  ))}
+                </div>
+              );
+            });
+            if (!blocks.some(Boolean)) return null;
             return (
-              <div key={suite} className="suite">
-                <div className="suite-name" title={SUITE_SUBTITLE[suite]}>{suite}</div>
-                {list.map((m) => (
-                  <a key={m.id} className={`nav-link ${route === m.route ? "active" : ""}`} href={`#/${m.route}`}>
-                    <span className={`dot ${m.status}`} aria-hidden="true" />
-                    {m.name}
-                  </a>
-                ))}
+              <div key={pillar.name} className="pillar">
+                <div className="pillar-name">{pillar.name}</div>
+                {blocks}
               </div>
             );
           })}
@@ -225,7 +291,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
       <div className="main">
         <header className="topbar">
-          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : route === "dashboard" ? "Workspace" : "Module"}</div>
+          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : "Module"}</div>
           <div className="who">
             <span className="pill">{me.role}</span>
             <span className="muted">{me.email}</span>
@@ -234,7 +300,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
         </header>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <main id="main-content" className="content" tabIndex={-1}>{page}</main>
-        <footer className="stamp">Bugython Ultimate 3.1 MAX PRO · build 3.1.0-maxpro-dev · 2026-12-26</footer>
+        <footer className="stamp">Bugython Ultimate 4.0 MAX PRO · powered by HackaSandbox · build 4.0.0-maxpro-dev · 2026-12-26</footer>
       </div>
     </div>
   );

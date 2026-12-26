@@ -37,7 +37,7 @@ class RebrandCompat(unittest.TestCase):
         spec = json.load(open(os.path.join(ROOT, "docs", "openapi.json")))
         self.assertIn("Bugython", spec["info"]["title"])
         self.assertNotIn("BugBountython", spec["info"]["title"])
-        self.assertEqual(spec["info"]["version"], "3.1.0-maxpro")
+        self.assertEqual(spec["info"]["version"], "4.0.0-maxpro")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/ultimate-4.0-max-rc21]
   pull_request:
   workflow_dispatch:
 
@@ -33,6 +33,11 @@ jobs:
           python-version: "3.12"
       - name: install
         run: pip install -r requirements.txt cyclonedx-bom==9.0.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build SPA for full-stack smoke test
+        run: cd apps/web && npm ci && npm run build
       - name: api tests (SQLite, includes the OpenAPI, SDK and SBOM tests)
         run: python3 -m unittest discover -s apps/api -v
       - name: OpenAPI spec is in sync with the routes
@@ -43,11 +48,6 @@ jobs:
         run: cd packages/osrp && python3 -m unittest discover -s osrp
       - name: verifier tests
         run: cd apps/verifier && python3 -m unittest discover -s osrp
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Build SPA for full-stack smoke test
-        run: cd apps/web && npm ci && npm run build
       - name: integration smoke test
         run: python3 tests/integration_smoke.py
       - name: SDK smoke test (generated client)
@@ -78,6 +78,11 @@ jobs:
           python-version: "3.12"
       - name: install (bundled PostgreSQL via pgserver)
         run: pip install -r requirements.txt -r requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Build SPA for full-stack smoke test
+        run: cd apps/web && npm ci && npm run build
       - name: api tests on PostgreSQL 16
         run: python3 tests/pg_suite.py
       - name: backup and restore (SQLite + PostgreSQL)

@@ -8,7 +8,7 @@ Procedures a person would run by hand, scripted where a script can do it:
 | keyboard: Tab reaches the email field | PASS | INPUT:email: |
 | keyboard: the sign-in form can be completed with the keyboard only | PASS |  |
 | focus: a focused link shows a visible outline or shadow | PASS | {'outline': 'auto 1px', 'shadow': 'none'} |
-| keyboard: Tab order runs through the sidebar into the main content | PASS | BUTTON Collapse sidebar / INPUT Search modules / A Dashboard / A Arena / A ChallengeHub / A BugSubmit / A Leaderboard / A TeamSpace |
+| keyboard: Tab order runs through the sidebar into the main content | PASS | BUTTON Collapse sidebar / INPUT Search modules / A Dashboard / A Execution (HackaSandbox) / A Hackbot AI / A DuplicateIQ / A AI Security Arena / A ModelBench |
 | keyboard: no trap — focus keeps moving (25 tabs, many distinct stops) | PASS |  |
 | landmarks: main + labelled nav are present | PASS | {'main': True, 'nav': 1, 'navlabel': True, 'skip': True} |
 | landmarks: a skip-to-content link exists | PASS |  |

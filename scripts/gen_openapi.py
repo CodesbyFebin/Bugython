@@ -27,8 +27,6 @@ def op(method, path, tag, summary, auth="auth", body=None, desc=None):
               "auth": auth, "body": body or {}, "desc": desc})
 
 
-op("get", "/execution-center", "governance", "Read tenant-assigned HackaSandbox status", "sponsor", desc="Read-only versioned status and independently pinned manifest checks; no execution.")
-
 # ---------------------------------------------------------------- core: public
 op("get", "/health", "system", "Service health", None, desc="Returns {ok, version}.")
 op("get", "/pubkey", "system", "Trusted signing keys", None,
@@ -118,8 +116,7 @@ op("post", "/agents/decide", "ai", "Approve or reject an agent action", "judge",
    {"id": (I, True), "decision": (S, True)})
 op("get", "/academy", "talent", "Courses, lessons and progress", "auth")
 op("post", "/academy/complete", "talent", "Mark a lesson complete", "auth", {"lesson_id": (I, True)})
-op("get", "/labs", "talent", "Lab catalog and sessions", "auth",
-   desc="Includes read-only pinned HackaSandbox source provenance; execution remains disabled.")
+op("get", "/labs", "talent", "Lab catalog and sessions", "auth")
 op("post", "/labs/start", "talent", "Start an authorized lab session", "auth",
    {"lab_id": (I, True), "challenge_id": (S, True)}, "Execution is disabled in this build.")
 op("post", "/labs/end", "talent", "End a lab session", "auth", {"session_id": (I, True)})
@@ -207,6 +204,28 @@ op("post", "/oidc/callback", "auth", "Finish OIDC login with code + state", None
    {"code": (S, True), "state": (S, True)})
 
 
+
+# ---------------------------------------------------------------- password reset
+op("post", "/password-reset/request", "auth", "Request a password reset token by email", None, {"email": (S, True)})
+op("post", "/password-reset/confirm", "auth", "Set a new password with a reset token", None,
+   {"token": (S, True), "password": (S, True)})
+
+# ---------------------------------------------------------------- HackaSandbox read-only and legacy compatibility
+op("get", "/execution-center", "execution", "Tenant-scoped status and independently verified evidence bytes", "sponsor")
+op("get", "/exec/runtime", "execution", "Read-only tenant-bound runtime status", "auth")
+op("post", "/exec/jobs", "execution", "Legacy create route: denied pending isolation and signed workload qualification", "sponsor",
+   {"challenge_id": (S, True), "submission_id": (I, False), "repository": (S, True), "commit": (S, True),
+    "module": (S, False), "capabilities": (S, False), "budgetSeconds": (I, False), "execution": (S, False),
+    "prompt": (S, False)})
+op("get", "/exec/jobs", "execution", "Execution jobs of my tenant", "auth")
+op("get", "/exec/jobs/{id}", "execution", "One historical execution record (no runtime sync)", "auth")
+op("post", "/exec/jobs/{id}/cancel", "execution", "Legacy cancellation route: disabled", "sponsor")
+op("post", "/exec/jobs/{id}/approve", "execution", "Legacy approval route: disabled", "judge", {"decision": (S, True)})
+op("post", "/exec/jobs/{id}/export", "execution", "Legacy export route: disabled", "judge")
+op("post", "/exec/jobs/{id}/verify", "execution", "Check historical OSRP signature and binding (not full execution verification)", "auth")
+op("get", "/exec/evidence", "execution", "OSRP execution receipts of my tenant", "auth")
+
+
 def build():
     paths = {}
     for e in E:
@@ -243,8 +262,8 @@ def build():
     return {
         "openapi": "3.1.0",
         "info": {
-            "title": "Bugython Ultimate 3.1 MAX PRO API",
-            "version": "3.1.0-maxpro",
+            "title": "Bugython Ultimate 4.0 MAX PRO API",
+            "version": "4.0.0-maxpro",
             "description": "The Verifiable Cybersecurity OS — authenticated JSON API for the 40 module workflows. "
                            "Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`.",
         },

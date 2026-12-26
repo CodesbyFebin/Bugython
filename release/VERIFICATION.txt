@@ -1,10 +1,10 @@
-Bugython Ultimate 3.1 MAX PRO - verification record
+Bugython Ultimate 4.0 MAX PRO - verification record
 Built: 2026-12-26 (sandbox session)
 
 Commands run from the extracted ZIP:
 
   bash scripts/verify_all.sh
-    apps/api             Ran 138 tests  OK
+    apps/api             Ran 144 tests  OK
     packages/osrp        Ran 15 tests  OK
     apps/verifier        Ran 15 tests  OK
     integration_smoke    77/77 checks passed
@@ -49,7 +49,7 @@ Sixth slice:
   git commit               see git log (local repo, branch main)
 
 Fifth slice:
-  tests/pg_suite.py    138/138 on PostgreSQL 16.2 (bundled pip pgserver)
+  tests/pg_suite.py    144/144 on PostgreSQL 16.2 (bundled pip pgserver)
   tests/a11y_audit.py  207 page audits, 0 violations (axe-core 4.14.1, Chromium)
   ModelBench           200-case frozen dataset: accuracy 0.85, precision 0.769, recall 1.0
   docs/POSTGRES.md, docs/ACCESSIBILITY.md, docs/a11y-report.json

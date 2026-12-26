@@ -1,13 +1,13 @@
-"""Bugython Ultimate 3.1 MAX PRO - Python client.
+"""Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f).
+Generated from docs/openapi.json (spec sha256: 27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f"
+SPEC_SHA256 = "27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46"
 
 
 class ApiError(Exception):
@@ -44,11 +44,6 @@ class BugythonClient:
             except Exception:
                 msg = str(e)
             raise ApiError(e.code, msg) from None
-
-    def get_execution_center(self):
-        """Read tenant-assigned HackaSandbox status (GET /execution-center)"""
-        out = self._request("GET", "/execution-center")
-        return out
 
     def get_health(self):
         """Service health (GET /health)"""
@@ -596,6 +591,66 @@ class BugythonClient:
     def post_oidc_callback(self, code, state):
         """Finish OIDC login with code + state (POST /oidc/callback)"""
         out = self._request("POST", "/oidc/callback", {"code": code, "state": state})
+        return out
+
+    def post_password_reset_request(self, email):
+        """Request a password reset token by email (POST /password-reset/request)"""
+        out = self._request("POST", "/password-reset/request", {"email": email})
+        return out
+
+    def post_password_reset_confirm(self, token, password):
+        """Set a new password with a reset token (POST /password-reset/confirm)"""
+        out = self._request("POST", "/password-reset/confirm", {"token": token, "password": password})
+        return out
+
+    def get_execution_center(self):
+        """Tenant-scoped status and independently verified evidence bytes (GET /execution-center)"""
+        out = self._request("GET", "/execution-center")
+        return out
+
+    def get_exec_runtime(self):
+        """Read-only tenant-bound runtime status (GET /exec/runtime)"""
+        out = self._request("GET", "/exec/runtime")
+        return out
+
+    def get_exec_jobs(self):
+        """Execution jobs of my tenant (GET /exec/jobs)"""
+        out = self._request("GET", "/exec/jobs")
+        return out
+
+    def post_exec_jobs(self, challenge_id, repository, commit, submission_id=None, module=None, capabilities=None, budgetSeconds=None, execution=None, prompt=None):
+        """Legacy create route: denied pending isolation and signed workload qualification (POST /exec/jobs)"""
+        out = self._request("POST", "/exec/jobs", {"challenge_id": challenge_id, "repository": repository, "commit": commit, "submission_id": submission_id, "module": module, "capabilities": capabilities, "budgetSeconds": budgetSeconds, "execution": execution, "prompt": prompt})
+        return out
+
+    def get_exec_jobs_id(self):
+        """One historical execution record (no runtime sync) (GET /exec/jobs/{id})"""
+        out = self._request("GET", "/exec/jobs/{id}")
+        return out
+
+    def post_exec_jobs_id_cancel(self):
+        """Legacy cancellation route: disabled (POST /exec/jobs/{id}/cancel)"""
+        out = self._request("POST", "/exec/jobs/{id}/cancel", {})
+        return out
+
+    def post_exec_jobs_id_approve(self, decision):
+        """Legacy approval route: disabled (POST /exec/jobs/{id}/approve)"""
+        out = self._request("POST", "/exec/jobs/{id}/approve", {"decision": decision})
+        return out
+
+    def post_exec_jobs_id_export(self):
+        """Legacy export route: disabled (POST /exec/jobs/{id}/export)"""
+        out = self._request("POST", "/exec/jobs/{id}/export", {})
+        return out
+
+    def post_exec_jobs_id_verify(self):
+        """Check historical OSRP signature and binding (not full execution verification) (POST /exec/jobs/{id}/verify)"""
+        out = self._request("POST", "/exec/jobs/{id}/verify", {})
+        return out
+
+    def get_exec_evidence(self):
+        """OSRP execution receipts of my tenant (GET /exec/evidence)"""
+        out = self._request("GET", "/exec/evidence")
         return out
 
 

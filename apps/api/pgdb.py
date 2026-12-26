@@ -30,6 +30,7 @@ OR_REPLACE = {
     "user_flags": ("user_id", "disabled", "updated"),
     "email_verified": ("user_id", "verified_at"),
     "oidc_state": ("state", "nonce", "created", "expires"),
+    "password_reset": ("token_hash", "user_id", "expires", "used"),
 }
 
 

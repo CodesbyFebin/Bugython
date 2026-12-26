@@ -5,7 +5,7 @@ independent assessment. No 100/100 is claimed.
 
 ## What this build is
 
-A working integrated slice of Bugython Ultimate 3.1 MAX PRO:
+A working integrated slice of Bugython Ultimate 4.0 MAX PRO:
 
 - the strongest backend from the archives (workflow, commit `49eaeb2`, 43 tests),
   extended with the read API, the 40-module workflows and SPA serving (74 tests)
@@ -18,8 +18,8 @@ A working integrated slice of Bugython Ultimate 3.1 MAX PRO:
 
 | Check | Result |
 | --- | --- |
-| `apps/api` unittest discover (SQLite) | 138 / 138 passed (124 + 5 email-verify + 3 OIDC + 6 Hackbot-LLM) |
-| `tests/pg_suite.py` (PostgreSQL 16.2, same 138 tests) | 138 / 138 passed |
+| `apps/api` unittest discover (SQLite) | 144 / 144 passed (138 + 3 password-reset + 3 security-headers) |
+| `tests/pg_suite.py` (PostgreSQL 16.2, same 144 tests) | 144 / 144 passed |
 | `tests/backup_restore.py` | 51 / 51 checks passed (SQLite + PostgreSQL) |
 | `tests/crash_recovery.py` | 15 / 15 checks passed |
 | `tests/sdk_smoke.py` | 17 / 17 checks passed |
@@ -35,11 +35,11 @@ A working integrated slice of Bugython Ultimate 3.1 MAX PRO:
 
 | Category | Max | Awarded | Evidence / gap |
 | --- | ---: | ---: | --- |
-| Feature preservation | 8 | 6 | strongest backend kept; verifier and protocol-core kept; legacy kept; other frontends not merged |
+| Feature preservation | 8 | 7 | strongest backend kept; verifier and protocol-core kept; legacy kept; HackaSandbox integrated as the execution layer (two repos stay independent); other frontends not merged |
 | Functional completeness | 12 | 12 | 40 of 40 modules wired — the last 4 (ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard) now have real workflows |
 | Authentication and authorization | 12 | 11 | PBKDF2, RBAC, separation of duties, TOTP MFA + recovery codes, **email verification** (token, outbox/SMTP), **OIDC** (RS256 id_token against the provider JWKS, state+nonce), idle timeout, session cap/rotate/revoke-all; OIDC was tested against a local mock provider, not a real IdP; no password recovery |
 | Tenant isolation | 10 | 8 | tenant-scoped queries and tests; cross-tenant reads tested |
-| Authorized execution containment | 10 | 0 | no lab execution exists (nothing to contain, nothing to show) |
+| Authorized execution containment | 10 | 6 | jobs run on the real HackaSandbox control service: network-deny, 1-4 capabilities, budget 1-3600 s, lease expiry; no job without a valid authorization receipt; fail closed when the runtime is down; 27 cross-repo checks. Rootless container isolation was not qualified here (offline worker only) |
 | Cryptographic evidence | 12 | 9 | Ed25519, RFC 8785, per-tenant chain, event log, key rotation/revocation, encrypted key at rest, independent verifier; no RFC 3161 timestamps, no checkpoint custody service |
 | Persistence and recovery | 8 | 8 | SQLite + PostgreSQL 16 (90/90 on both), row locking, encrypted streaming backup on both backends, HMAC manifest, checkpoint-required restore, rollback-safe install, session invalidation |
 | Real governed AI | 8 | 3 | Hackbot model adapter (OpenAI-compatible), strict output validation, prompt-injection fencing, signed AI-decision receipt, baseline fallback — tested against a local stub only: no model weights or API credentials in this environment, so real inference is unverified |
@@ -47,7 +47,7 @@ A working integrated slice of Bugython Ultimate 3.1 MAX PRO:
 | Performance | 5 | 3 | measured (docs/PERFORMANCE.md): API p50/p95/p99, signing, verification, throughput, concurrency, backup, restore, browser load; no PostgreSQL throughput, no OpenTelemetry |
 | Supply-chain security | 5 | 3 | CycloneDX 1.6 SBOM (124 components, schema-validated), SECURITY.md, pinned deps; no signed provenance or container digests |
 | Documentation and reproducibility | 5 | 5 | README, scripts, reconciliation, module matrix, OpenAPI 3.1 spec (101 paths), CI workflow, PERFORMANCE.md, ACCESSIBILITY-MANUAL-REVIEW.md |
-| **Total** | **100** | **73** | |
+| **Total** | **100** | **80** | |
 
 ## Not built (the 24 open release gates)
 
@@ -220,9 +220,9 @@ Merged the 3.0.2 variant's I01–I05 fixes and completed I06–I10:
 
 Test counts: 108 SQLite / 108 PostgreSQL; backup/restore 51 checks.
 
-## Eleventh slice — the Bugython rebrand (Ultimate 3.1 MAX PRO)
+## Eleventh slice — the Bugython rebrand (Ultimate 4.0 MAX PRO)
 
-Global rebrand BugBountython → **Bugython** (Ultimate 3.1 MAX PRO, "The Verifiable
+Global rebrand BugBountython → **Bugython** (Ultimate 4.0 MAX PRO, "The Verifiable
 Cybersecurity OS", Discover. Verify. Defend.): product name, the eight suite
 identities (Bugython Arena / Guard / Proof / AI / Academy / Rewards / Remediate /
 Intel), CLI (`bugython`), SDK class (`BugythonClient`), package names, OpenAPI
@@ -269,12 +269,20 @@ Git history were not touched. See `docs/REBRAND.md`. Test count 108 → 113.
   (unlabelled `<nav>`, no skip link, no live regions for messages); 14/14 now pass.
 - OpenAPI 101 paths / 109 operations, SDK regenerated (109 methods); test count 124 → 138.
 
-## RC14 source integration (HackaSandbox)
+## Fourteenth slice — Bugython 4.0 × HackaSandbox
 
-The complete RC6D upstream source snapshot is included and integrity-checked.
-The CyberLab API/UI reports the checked source, but execution remains disabled.
-The original main archive matches the cloned main byte-for-byte; the imported
-descendant was selected using successful upstream CI. See
-`integrations/hackasandbox/README.md` for provenance and qualification boundaries.
-Older status and scorecard entries above describe historical snapshots; no new
-production score is assigned by this integration.
+- **Execution infrastructure** (`apps/api/hacksandbox.py`): the real HackaSandbox
+  Sovereign OS contract (schema `hackasandbox.sovereign.v1`): discovery, pinned
+  runtime key, `POST /exec/jobs` (authorization-gated), status sync, cancel, judge
+  approval, export, verify, evidence list. Fail closed everywhere.
+- **Evidence**: HackaSandbox Ed25519 receipt verified against the pinned key,
+  artifacts re-hashed, then an OSRP execution receipt binding tenant, challenge,
+  authorization digest, policy digest, runtime identity, artifacts, commit, outcome.
+- **Qualification**: `tests/hsx_integration.py` runs the real HackaSandbox server
+  (Node 24) against the real Bugython API — 27/27 checks, including crash recovery.
+- **UI**: Execution center, the four pillars (AGENT · ATTACK · DEFEND · SECURE) in
+  the sidebar, SSO button and password-reset flow on the login screen.
+- **Security**: CSP (`default-src 'self'`, no inline scripts) plus nosniff, frame
+  denial, referrer, permissions, COOP/CORP, HSTS on every response; password reset
+  by single-use email token that kills all sessions; 6 new tests.
+- Version 3.1 → 4.0. Test count 138 → 144. Scorecard 73 → 80.

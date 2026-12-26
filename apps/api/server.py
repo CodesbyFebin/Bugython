@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Bugython Ultimate 3.1 MAX PRO - web server.
+"""Bugython Ultimate 4.0 MAX PRO - web server.
 
 Serves the built React SPA (apps/web/dist) and the JSON API on one origin.
 `python3 server.py add-judge EMAIL SPONSOR_EMAIL` provisions a judge.
 """
 import getpass, os, sys, threading
 from http.server import ThreadingHTTPServer
-import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge
+import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge
 
 LOCK = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,9 +34,8 @@ class Web(app.Handler):
                 b = f.read()
             self.send_response(200)
             self.send_header("Content-Type", MIME.get(os.path.splitext(full)[1], "application/octet-stream"))
-            self.send_header("X-Frame-Options", "DENY")
-            self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Length", str(len(b)))
+            app.add_security_headers(self, cache="no-cache")
             self.end_headers()
             self.wfile.write(b)
             return True
@@ -67,6 +66,8 @@ class Web(app.Handler):
             u = self.auth()
             if not u:
                 return self.send_json(401, {"error": "authentication required"})
+            if p.startswith("/exec/"):                      # HackaSandbox execution infrastructure
+                return self.send_json(*hacksandbox.dispatch("GET", p, u))
             if p == "/me":
                 return self.send_json(200, {"id": u["id"], "email": u["email"], "role": u["role"], "tenant": u["tenant"],
                                             "email_verified": emailverify.is_verified(app.STORE, u["id"])})
@@ -158,6 +159,16 @@ class Web(app.Handler):
         if int(self.headers.get("Content-Length") or 0) > 65536:
             return self.send_json(413, {"error": "request too large"})
         p = self.path.split("?")[0]
+        if p.startswith("/exec/"):                          # HackaSandbox execution infrastructure
+            with LOCK:
+                try:
+                    data = self.body()
+                    user = self.auth()
+                    if not user:
+                        return self.send_json(401, {"error": "authentication required"})
+                    return self.send_json(*hacksandbox.dispatch("POST", p, user, data))
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
         for ext in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge):
             if p in ext.POST_PATHS:
                 with LOCK:

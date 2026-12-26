@@ -58,3 +58,13 @@ RC30: combined SBOM, complete verified checksums, signed reproducible release bu
 
 **Release decisions:** no merge; no release; no payout; no external target testing;
 no purchases; unqualified Bugython execution stays disabled. A 100/100 score is not justified.
+
+## RC23 reconciliation addendum
+
+The divergent RC14 successor was inspected and reconciled on the integration branch.
+It contained a legacy operator-token execution endpoint that bypassed RC22's project-scoped read-only contract.
+The endpoint now denies all remote mutations; the original read-only status route and evidence byte checks are
+restored. Historical jobs and receipts are retained with explicit assurance limits and same-tenant reads.
+J01 remains **blocked safely, not closed**: signed workload approval and containment have not been qualified.
+J02/J04/J05/J06/J07/J08/J09/J10 remain open. J03 still requires independent OSRP linkage. J12 requires
+fresh matrix results. See [RC23 reconciliation](RC23-RECONCILIATION.md).

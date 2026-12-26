@@ -6,7 +6,7 @@ Discover. Verify. Defend. · Proof over Promises
 | Attribute | Identity |
 | --- | --- |
 | Product | Bugython |
-| Edition | Bugython Ultimate 3.1 MAX PRO |
+| Edition | Bugython Ultimate 4.0 MAX PRO |
 | Category | Verifiable Cybersecurity OS |
 | Tagline | Discover. Verify. Defend. |
 | Philosophy | Proof over Promises |

@@ -1,7 +1,7 @@
 {
   "name": "bugython-web",
   "private": true,
-  "version": "3.1.0-maxpro",
+  "version": "4.0.0-maxpro",
   "type": "module",
   "scripts": {
     "dev": "vite",

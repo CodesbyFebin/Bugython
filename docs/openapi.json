@@ -1,8 +1,8 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "Bugython Ultimate 3.1 MAX PRO API",
-  "version": "3.1.0-maxpro",
+  "title": "Bugython Ultimate 4.0 MAX PRO API",
+  "version": "4.0.0-maxpro",
   "description": "The Verifiable Cybersecurity OS \u2014 authenticated JSON API for the 40 module workflows. Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`."
  },
  "servers": [
@@ -33,6 +33,9 @@
    "name": "evidence"
   },
   {
+   "name": "execution"
+  },
+  {
    "name": "governance"
   },
   {
@@ -49,37 +52,6 @@
   }
  ],
  "paths": {
-  "/execution-center": {
-   "get": {
-    "summary": "Read tenant-assigned HackaSandbox status",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "get_execution_center",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "description": "Read-only versioned status and independently pinned manifest checks; no execution. Required role: sponsor."
-   }
-  },
   "/health": {
    "get": {
     "summary": "Service health",
@@ -2318,8 +2290,7 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    },
-    "description": "Includes read-only pinned HackaSandbox source provenance; execution remains disabled."
+    }
    }
   },
   "/labs/start": {
@@ -4731,6 +4702,506 @@
         ]
        }
       }
+     }
+    }
+   }
+  },
+  "/password-reset/request": {
+   "post": {
+    "summary": "Request a password reset token by email",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_password_reset_request",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/password-reset/confirm": {
+   "post": {
+    "summary": "Set a new password with a reset token",
+    "tags": [
+     "auth"
+    ],
+    "operationId": "post_password_reset_confirm",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "token",
+         "password"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-center": {
+   "get": {
+    "summary": "Tenant-scoped status and independently verified evidence bytes",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_execution_center",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor."
+   }
+  },
+  "/exec/runtime": {
+   "get": {
+    "summary": "Read-only tenant-bound runtime status",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_exec_runtime",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/exec/jobs": {
+   "post": {
+    "summary": "Legacy create route: denied pending isolation and signed workload qualification",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_exec_jobs",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "challenge_id": {
+          "type": "string"
+         },
+         "submission_id": {
+          "type": "integer"
+         },
+         "repository": {
+          "type": "string"
+         },
+         "commit": {
+          "type": "string"
+         },
+         "module": {
+          "type": "string"
+         },
+         "capabilities": {
+          "type": "string"
+         },
+         "budgetSeconds": {
+          "type": "integer"
+         },
+         "execution": {
+          "type": "string"
+         },
+         "prompt": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "challenge_id",
+         "repository",
+         "commit"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Execution jobs of my tenant",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_exec_jobs",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/exec/jobs/{id}": {
+   "get": {
+    "summary": "One historical execution record (no runtime sync)",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_exec_jobs_id",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/exec/jobs/{id}/cancel": {
+   "post": {
+    "summary": "Legacy cancellation route: disabled",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_exec_jobs_id_cancel",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exec/jobs/{id}/approve": {
+   "post": {
+    "summary": "Legacy approval route: disabled",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_exec_jobs_id_approve",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "decision": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "decision"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exec/jobs/{id}/export": {
+   "post": {
+    "summary": "Legacy export route: disabled",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_exec_jobs_id_export",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: judge.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exec/jobs/{id}/verify": {
+   "post": {
+    "summary": "Check historical OSRP signature and binding (not full execution verification)",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_exec_jobs_id_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exec/evidence": {
+   "get": {
+    "summary": "OSRP execution receipts of my tenant",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_exec_evidence",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
      }
     }
    }

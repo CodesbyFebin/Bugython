@@ -67,7 +67,12 @@ def main():
     if not AXE:
         print("axe-core not found: npm i axe-core in apps/web (or set AXE_PATH)")
         return 2
-    axe_src = open(AXE, encoding="utf-8").read()
+    # CSP is script-src 'self' (no inline scripts), so axe is served from the app origin
+    axe_dest = os.path.join(ROOT, "apps", "web", "dist", "assets", "__axe_audit.min.js")
+    os.makedirs(os.path.dirname(axe_dest), exist_ok=True)
+    with open(AXE, "rb") as src, open(axe_dest, "wb") as dst:
+        dst.write(src.read())
+    axe_url = "/assets/__axe_audit.min.js"
 
     results = {"pages": 0, "violations": {}, "by_rule": {}, "routes": routes()}
     with sync_playwright() as p:
@@ -78,7 +83,7 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
 
         def axe(tag):
-            page.add_script_tag(content=axe_src)
+            page.add_script_tag(url=base + axe_url)
             res = page.evaluate("""async () => {
                 const r = await axe.run(document, {
                   runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'] }

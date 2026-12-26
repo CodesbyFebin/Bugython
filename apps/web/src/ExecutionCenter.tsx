@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { api } from "./api";
 type Job = {id:string;state:string;commit:string;receiptStatus:string;outcome:string|null};
+type HistoricalJob = {id:number; challenge_id:string; state:string; commit_ref:string; historical_verified:boolean; assurance:string};
 type Status = {status:string;executionEnabled:false;tasks:Job[];assurance?:string};
 export function ExecutionCenter() {
   const [data,setData]=useState<Status|null>(null);
+  const [history,setHistory]=useState<HistoricalJob[]>([]);
+  const [historyError,setHistoryError]=useState("");
   const [failure,setFailure]=useState("");
   const [busy,setBusy]=useState(false);
   async function refresh(){
@@ -11,6 +14,8 @@ export function ExecutionCenter() {
     try {setData(await api<Status>("/execution-center"));}
     catch(e){setFailure(e instanceof Error?e.message:"Runtime unavailable");}
     finally{setBusy(false);}
+    try {setHistory((await api<{jobs:HistoricalJob[]}>("/exec/jobs")).jobs);setHistoryError("");}
+    catch(e){setHistory([]);setHistoryError(e instanceof Error?e.message:"Historical records unavailable");}
   }
   useEffect(()=>{void refresh();},[]);
   return <section>
@@ -22,5 +27,9 @@ export function ExecutionCenter() {
     <p className="notice">Execution disabled pending authorization and isolation qualification.</p>
     {data?.assurance&&<p>{data.assurance}</p>}
     {data?.status==="connected"&&<><h2>Tenant jobs</h2>{data.tasks.length===0?<p>No jobs recorded.</p>:<ul>{data.tasks.map(t=><li key={t.id}><code>{t.id}</code> · {t.state} · {t.receiptStatus} · {t.outcome?`Worker-reported: ${t.outcome}`:"No verified artifact evidence"}</li>)}</ul>}</>}
+    <h2>Historical execution records</h2>
+    {historyError&&<p role="alert">{historyError}</p>}
+    {!history.length&&!historyError&&<p>No historical jobs recorded.</p>}
+    <ul>{history.map(j=><li key={j.id}>#{j.id} · {j.challenge_id} · {j.state} · {j.commit_ref} · {j.assurance}</li>)}</ul>
   </section>;
 }

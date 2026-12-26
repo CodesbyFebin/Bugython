@@ -1,6 +1,6 @@
 # Security policy
 
-Bugython Ultimate 3.1 MAX PRO — the Verifiable Cybersecurity OS.
+Bugython Ultimate 4.0 MAX PRO — the Verifiable Cybersecurity OS.
 Discover. Verify. Defend. · Proof over Promises.
 Proof over Promises.
 

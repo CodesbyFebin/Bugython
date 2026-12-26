@@ -41,7 +41,7 @@ def body_schema(op):
     return [p for p in props if p in required], [p for p in props if p not in required]
 
 
-PY_HEADER = '''"""Bugython Ultimate 3.1 MAX PRO - Python client.
+PY_HEADER = '''"""Bugython Ultimate 4.0 MAX PRO - Python client.
 
 Generated from docs/openapi.json (spec sha256: {digest}).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
@@ -89,7 +89,7 @@ class BugythonClient:
             raise ApiError(e.code, msg) from None
 '''
 
-TS_HEADER = '''/* Bugython Ultimate 3.1 MAX PRO - TypeScript client.
+TS_HEADER = '''/* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
  * Generated from docs/openapi.json (spec sha256: {digest}).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */

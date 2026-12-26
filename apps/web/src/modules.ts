@@ -31,7 +31,7 @@ export type ModuleDef = {
   what: string;
 };
 
-/** The 40 modules of the Bugython Ultimate 3.1 MAX PRO blueprint, in blueprint order. */
+/** The 40 modules of the Bugython Ultimate 4.0 MAX PRO blueprint, in blueprint order. */
 export const MODULES: ModuleDef[] = [
   { id: "arena", name: "Arena", suite: "Bugython Arena", route: "arena", status: "wired", what: "Live challenges a hunter can join" },
   { id: "challengehub", name: "ChallengeHub", suite: "Bugython Arena", route: "challengehub", status: "wired", what: "Sponsor creates a challenge; it stays pending until operator approval" },
@@ -78,3 +78,11 @@ export const MODULES: ModuleDef[] = [
 export const SUITES: Suite[] = ["Bugython Arena", "Bugython Guard", "Bugython Proof", "Bugython AI", "Bugython Academy", "Bugython Rewards", "Bugython Remediate", "Bugython Intel"];
 
 export const byRoute = (route: string) => MODULES.find((m) => m.route === route);
+
+/** The four primary workspaces: AGENT, ATTACK, DEFEND, SECURE. */
+export const PILLARS: { name: string; suites: Suite[] }[] = [
+  { name: "AGENT", suites: ["Bugython AI", "Bugython Intel"] },
+  { name: "ATTACK", suites: ["Bugython Arena", "Bugython Academy"] },
+  { name: "DEFEND", suites: ["Bugython Remediate", "Bugython Guard"] },
+  { name: "SECURE", suites: ["Bugython Proof", "Bugython Rewards"] },
+];

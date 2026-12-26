@@ -1,8 +1,8 @@
-/* Bugython Ultimate 3.1 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f).
+/* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
+ * Generated from docs/openapi.json (spec sha256: 27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f";
+export const SPEC_SHA256 = "27760cb32df01b3c2d9997a6f1d7de438b472602d23580ab2725917a71e45c46";
 
 export class ApiError extends Error {
   status: number;
@@ -29,11 +29,6 @@ export class BugythonClient {
     return data;
   }
 
-  /** Read tenant-assigned HackaSandbox status (GET /execution-center) */
-  async getExecutionCenter(): Promise<any> {
-    const out = await this.request("GET", "/execution-center");
-    return out;
-  }
   /** Service health (GET /health) */
   async getHealth(): Promise<any> {
     const out = await this.request("GET", "/health");
@@ -579,6 +574,66 @@ export class BugythonClient {
   /** Finish OIDC login with code + state (POST /oidc/callback) */
   async postOidcCallback(code, state): Promise<any> {
     const out = await this.request("POST", "/oidc/callback", { code, state });
+    return out;
+  }
+  /** Request a password reset token by email (POST /password-reset/request) */
+  async postPasswordResetRequest(email): Promise<any> {
+    const out = await this.request("POST", "/password-reset/request", { email });
+    return out;
+  }
+  /** Set a new password with a reset token (POST /password-reset/confirm) */
+  async postPasswordResetConfirm(token, password): Promise<any> {
+    const out = await this.request("POST", "/password-reset/confirm", { token, password });
+    return out;
+  }
+  /** Tenant-scoped status and independently verified evidence bytes (GET /execution-center) */
+  async getExecutionCenter(): Promise<any> {
+    const out = await this.request("GET", "/execution-center");
+    return out;
+  }
+  /** Read-only tenant-bound runtime status (GET /exec/runtime) */
+  async getExecRuntime(): Promise<any> {
+    const out = await this.request("GET", "/exec/runtime");
+    return out;
+  }
+  /** Execution jobs of my tenant (GET /exec/jobs) */
+  async getExecJobs(): Promise<any> {
+    const out = await this.request("GET", "/exec/jobs");
+    return out;
+  }
+  /** Legacy create route: denied pending isolation and signed workload qualification (POST /exec/jobs) */
+  async postExecJobs(challenge_id, repository, commit, submission_id?: any, module?: any, capabilities?: any, budgetSeconds?: any, execution?: any, prompt?: any): Promise<any> {
+    const out = await this.request("POST", "/exec/jobs", { challenge_id, repository, commit, submission_id, module, capabilities, budgetSeconds, execution, prompt });
+    return out;
+  }
+  /** One historical execution record (no runtime sync) (GET /exec/jobs/{id}) */
+  async getExecJobsId(): Promise<any> {
+    const out = await this.request("GET", "/exec/jobs/{id}");
+    return out;
+  }
+  /** Legacy cancellation route: disabled (POST /exec/jobs/{id}/cancel) */
+  async postExecJobsIdCancel(): Promise<any> {
+    const out = await this.request("POST", "/exec/jobs/{id}/cancel", {});
+    return out;
+  }
+  /** Legacy approval route: disabled (POST /exec/jobs/{id}/approve) */
+  async postExecJobsIdApprove(decision): Promise<any> {
+    const out = await this.request("POST", "/exec/jobs/{id}/approve", { decision });
+    return out;
+  }
+  /** Legacy export route: disabled (POST /exec/jobs/{id}/export) */
+  async postExecJobsIdExport(): Promise<any> {
+    const out = await this.request("POST", "/exec/jobs/{id}/export", {});
+    return out;
+  }
+  /** Check historical OSRP signature and binding (not full execution verification) (POST /exec/jobs/{id}/verify) */
+  async postExecJobsIdVerify(): Promise<any> {
+    const out = await this.request("POST", "/exec/jobs/{id}/verify", {});
+    return out;
+  }
+  /** OSRP execution receipts of my tenant (GET /exec/evidence) */
+  async getExecEvidence(): Promise<any> {
+    const out = await this.request("GET", "/exec/evidence");
     return out;
   }
 }

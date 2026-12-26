@@ -1,6 +1,8 @@
-# Bugython Ultimate 3.1 MAX PRO
+# Bugython Ultimate 4.0 MAX PRO
 
-The Verifiable Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE · Proof over Promises
+The Verifiable Agentic Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE
+
+**Powered by HackaSandbox** — sovereign execution and isolation infrastructure. Proof over Promises.
 
 This is an integration build: one backend, one frontend, one command to start.
 Read `docs/STATUS.md` for what works and what does not — it is written to be
@@ -31,13 +33,6 @@ python3 apps/api/server.py approve CHALLENGE_ID        # challenge becomes live
 Hunters register from the login screen. Judges and sponsors are provisioned on the
 server CLI on purpose — there is no self-service escalation path.
 
-## HackaSandbox source integration
-
-The tested RC6D source is included at `integrations/hackasandbox/source`, pinned to
-upstream `5719add`. CyberLab displays the actual source integrity check. The imported
-service is independent and not granted Bugython credentials, network access or task
-execution. See [integration boundaries](integrations/hackasandbox/README.md).
-
 ## What is wired
 
 All 40 modules have a real server-side workflow (40 wired, 0 partial). See
@@ -66,14 +61,14 @@ bash scripts/verify_all.sh
 
 | Suite | Result in this build |
 | --- | --- |
-| `apps/api` (138 tests) | pass |
+| `apps/api` (144 tests) | pass |
 | `packages/osrp` (15 tests) | pass |
 | `apps/verifier` (15 tests) | pass |
 | `tests/integration_smoke.py` (72 checks) | pass |
 | `tests/sdk_smoke.py` (generated SDK, 17 checks) | pass |
 | `tests/crash_recovery.py` (15 checks) | pass |
 | `tests/e2e_spa.py` (Chromium) | pass |
-| `tests/pg_suite.py` (same 138 tests on PostgreSQL 16) | pass |
+| `tests/pg_suite.py` (same 144 tests on PostgreSQL 16) | pass |
 | `tests/a11y_audit.py` (axe-core, 207 page audits) | 0 violations |
 | `tests/backup_restore.py` (SQLite + PostgreSQL) | 51 checks pass |
 
@@ -85,7 +80,7 @@ Crash-recovery drill: `tests/crash_recovery.py` — kills real processes and
 checks the store, the chain, the backup and the server come back.
 
 CI: `.github/workflows/ci.yml` (api-sqlite · postgres · web). API reference:
-`docs/openapi.json` (OpenAPI 3.1, 101 paths, 109 operations). Backup/restore: `docs/BACKUP.md`.
+`docs/openapi.json` (OpenAPI 3.1, 111 paths, 120 operations). Backup/restore: `docs/BACKUP.md`.
 
 ## Layout
 

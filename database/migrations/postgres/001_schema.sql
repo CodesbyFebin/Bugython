@@ -1,4 +1,4 @@
--- Bugython Ultimate 3.1 MAX PRO — PostgreSQL schema
+-- Bugython Ultimate 4.0 MAX PRO — PostgreSQL schema
 -- Mirrors the SQLite store exactly (same tables, same column order for the
 -- positional INSERTs). Idempotent: safe to run on every start.
 
@@ -151,3 +151,14 @@ CREATE TABLE IF NOT EXISTS email_verified(user_id INTEGER PRIMARY KEY, verified_
 CREATE TABLE IF NOT EXISTS email_tokens(user_id INTEGER, token_hash TEXT PRIMARY KEY, expires DOUBLE PRECISION, used INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS outbox(id SERIAL PRIMARY KEY, to_addr TEXT, subject TEXT, body TEXT, created DOUBLE PRECISION);
 CREATE TABLE IF NOT EXISTS oidc_state(state TEXT PRIMARY KEY, nonce TEXT, created DOUBLE PRECISION, expires DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS password_reset(user_id INTEGER, token_hash TEXT PRIMARY KEY, expires DOUBLE PRECISION, used INTEGER DEFAULT 0);
+
+-- Legacy execution records (read-only after RC23).
+
+CREATE TABLE IF NOT EXISTS hsx_runtime(id INTEGER PRIMARY KEY, url TEXT, name TEXT, schema TEXT, execution TEXT,
+    inference TEXT, public_key_pem TEXT, public_key_sha256 TEXT, seen DOUBLE PRECISION, tasks_total INTEGER);
+CREATE TABLE IF NOT EXISTS hsx_jobs(id INTEGER PRIMARY KEY, task_id TEXT, tenant TEXT, challenge_id TEXT,
+    submission_id INTEGER, module TEXT, project TEXT, repository TEXT, commit_ref TEXT, capabilities TEXT,
+    budget_seconds INTEGER, execution TEXT, state TEXT, created DOUBLE PRECISION, created_by INTEGER, policy_digest TEXT,
+    authorization_sha256 TEXT, manifest_digest TEXT, outcome TEXT, artifacts TEXT, osrp_receipt TEXT,
+    verified INTEGER, updated DOUBLE PRECISION);

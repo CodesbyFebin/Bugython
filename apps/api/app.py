@@ -142,6 +142,7 @@ class Store:
         CREATE TABLE IF NOT EXISTS email_verified(user_id INTEGER PRIMARY KEY, verified_at REAL);
         CREATE TABLE IF NOT EXISTS email_tokens(user_id INTEGER, token_hash TEXT PRIMARY KEY, expires REAL, used INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY, to_addr TEXT, subject TEXT, body TEXT, created REAL);
+        CREATE TABLE IF NOT EXISTS password_reset(user_id INTEGER, token_hash TEXT PRIMARY KEY, expires REAL, used INTEGER DEFAULT 0);
         CREATE TABLE IF NOT EXISTS oidc_state(state TEXT PRIMARY KEY, nonce TEXT, created REAL, expires REAL);
         CREATE TABLE IF NOT EXISTS challenges(id TEXT PRIMARY KEY, tenant TEXT, sponsor TEXT, title TEXT, track TEXT, scope TEXT, pool_inr INTEGER, deadline REAL, status TEXT);
         CREATE TABLE IF NOT EXISTS joins(user_id INTEGER, challenge_id TEXT, UNIQUE(user_id,challenge_id));
@@ -268,6 +269,10 @@ class Store:
                 self.db.execute("INSERT OR REPLACE INTO email_verified VALUES(?,?)",(cur.lastrowid,time.time()))
             except Exception: pass
         self.db.commit(); return cur.lastrowid
+    def set_password(self, uid, password):
+        salt=secrets.token_hex(16)
+        pw=salt+"$"+hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 200000).hex()
+        self.db.execute("UPDATE users SET pw=? WHERE id=?",(pw,uid)); self.db.commit()
     def _disabled(self, uid):
         try:
             row=self.db.execute("SELECT disabled FROM user_flags WHERE user_id=?",(uid,)).fetchone()
@@ -402,10 +407,31 @@ def rate_ok(key, limit=30):
         db.execute("INSERT INTO rate VALUES(?,?)",(key,now))
     return True
 
+SECURITY_HEADERS = {
+    "Content-Security-Policy": ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                                "img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; "
+                                "base-uri 'none'; form-action 'self'; object-src 'none'"),
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "geolocation=(), camera=(), microphone=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+}
+
+def add_security_headers(handler, cache="no-store"):
+    for k, v in SECURITY_HEADERS.items():
+        handler.send_header(k, v)
+    handler.send_header("Cache-Control", cache)
+
+
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, code, obj):
         body=json.dumps(obj).encode(); self.send_response(code)
-        self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
+        self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(body)))
+        add_security_headers(self)
+        self.end_headers(); self.wfile.write(body)
     def body(self):
         return json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))) or b"{}")
     def auth(self):
