@@ -28,7 +28,7 @@ These entries describe implementation, NOT production certification.
 | J06 | Tenant-project mapping cardinality | One tenant/project per installation. | Open |
 | J07 | Actual educational container jobs | No Bugython jobs execute; generic worker explicitly rejects Bugython prefix. | Open |
 | J08 | Combined CycloneDX SBOM | Existing separate inventories retained; no new combined fully validated SBOM. | Open |
-| J09 | Signed reproducible provenance | Existing unsigned preview retained; external signer custody not established. | Open |
+| J09 | Signed reproducible provenance | `scripts/provenance.py` signs a file manifest with the Bugython Ed25519 key and verifies it offline; `scripts/build_release.py` writes a deterministic ZIP (same tree → same hash). External signer custody / timestamp authority still open. | Partial |
 | J10 | HTML reference corrupted | Existing functional green-accent UI retained; exact reference implementation unavailable. | Open |
 | J11 | Legacy report branded 3.1 | Historic 3.1 report retained as historical evidence, not mislabelled 4.0 results. | Open |
 | J12 | Bugython Firefox/WebKit | Upstream passed three browsers independently. Bugython SPA CI now defines a Chromium/Firefox/WebKit matrix, but no fresh passing matrix run has been observed on this head. | Open |

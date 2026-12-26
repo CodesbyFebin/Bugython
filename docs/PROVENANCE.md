@@ -1,36 +1,43 @@
-# Provenance
+# Provenance — signed manifest and reproducible archive
 
-What went into this build and how to check it.
+Two scripts, no external signer:
 
-## Inputs
+```sh
+python3 scripts/provenance.py make                 # -> release/provenance.signed.json
+python3 scripts/provenance.py verify release/provenance.signed.json
+python3 scripts/build_release.py --name Bugython-Ultimate-4.0-MAX-PRO-RC24-PREVIEW.zip
+```
 
-| Input | Where it came from |
+## Signed manifest (`bugython.provenance.v1`)
+
+`make` hashes every shipped file (sorted by path), builds one manifest and signs it with
+the Bugython Ed25519 key — the same OSRP primitives the receipts use.
+
+| Field | Meaning |
 | --- | --- |
-| Bugython source | this repository, branch `feat/ultimate-3.0-max` |
-| HackaSandbox Sovereign OS | `CodesbyFebin/HackAsandboX`, `sovereign/` (schema `hackasandbox.sovereign.v1`) — not vendored, called over HTTP |
-| Original archives | `docs/history/` and `docs/SOURCE-RECONCILIATION.md` (SHA-256 recorded there) |
+| `files[]` | `{path, sha256, bytes}` for every file outside `.git`, `node_modules`, `__pycache__`, `release/` |
+| `files_digest` | SHA-256 over the canonical file list |
+| `sbom_sha256`, `catalog_digest` | the SBOM and the pinned workload catalog at signing time |
+| `commit`, `created` | git HEAD and its commit time (not the wall clock — the manifest is reproducible) |
 
-## Build
+The signed file also carries `public_key`, so an offline verifier needs nothing else:
+`verify` re-checks the signature, the digest of the file list, and every file on disk
+(missing, changed and unlisted files are all reported).
 
-| Step | Command |
-| --- | --- |
-| API tests | `python3 -m unittest discover -s apps/api` (144) |
-| PostgreSQL | `python3 tests/pg_suite.py` (144 on PostgreSQL 16) |
-| SPA | `cd apps/web && npx tsc --noEmit && npx vite build` |
-| OpenAPI | `python3 scripts/gen_openapi.py` (111 paths, 120 operations) |
-| SDK | `python3 scripts/gen_sdk.py` (Python + TypeScript, 120 methods) |
-| SBOM | `python3 scripts/gen_sbom.py` → `docs/sbom.cdx.json` |
-| Integration | `python3 tests/hsx_integration.py` (27 checks, real HackaSandbox) |
+**Trust note:** an embedded key proves integrity, not identity. To trust *who* signed,
+compare the key with the published one (`GET /pubkey` on a running server).
 
-## Checksums
+## Reproducible archive
 
-- `Bugython-Ultimate-4.0-MAX-PRO-FINAL.zip.sha256` — the archive.
-- `docs/sbom.cdx.json` — CycloneDX 1.6 SBOM of the Python + npm dependency sets.
-- `docs/openapi.json` — spec digest is embedded in the generated SDK (`SPEC_SHA256`).
+`build_release.py` writes a deterministic ZIP: entries sorted, timestamps fixed at
+1980-01-01, permissions fixed (0755 for files with a shebang, 0644 otherwise), no
+directory entries, deflate level 9. Building the same tree twice gives the same
+SHA-256. The archive contains `SHA256SUMS` (per-file checksums) and the signed
+provenance in `release/`.
 
-## What is NOT claimed
+## Not claimed
 
-- No signed build attestation (no Sigstore/OIDC identity), no container digests.
-- No RFC 3161 timestamps; receipts carry server time only.
-- HackaSandbox's own test suite was not re-run here; its evidence receipt says
-  `assurance: worker-reported` and `zkProof: not_generated`.
+- No Sigstore / OIDC identity, no external timestamp authority (RFC 3161).
+- `release/` is generated output and is covered by the archive's `SHA256SUMS`, not by
+  the signed manifest.
+- The manifest pins the tree, not the build machine.

@@ -307,3 +307,12 @@ Rechecks reject altered/missing/extra/symlinked source and stale policies.
 The Execution Center and generated SDKs use this contract. Old v1 receipt
 bytes remain intact as historical evidence. No runtime admission was enabled;
 see docs/RC24-WORKLOADS.md for the remaining containment gates.
+
+## RC30 slice — signed provenance and a reproducible archive
+
+- `scripts/provenance.py make|verify`: hashes every shipped file, signs the manifest with the
+  Bugython Ed25519 key (schema `bugython.provenance.v1`), and verifies signature + file list +
+  every file on disk offline (missing, changed, unlisted and wrong-key cases all fail).
+- `scripts/build_release.py`: deterministic ZIP (sorted entries, fixed timestamps and modes) —
+  the same tree built twice gives the same SHA-256; `SHA256SUMS` inside the archive.
+- 5 new tests (`apps/api/test_provenance.py`). API suite 173 → 178.
