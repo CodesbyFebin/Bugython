@@ -1,13 +1,13 @@
 """Bugython Ultimate 3.1 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: c5662971869c0a4b47d8c150cc40a8fec0f4e4c762b821646c808ae4c97fc974).
+Generated from docs/openapi.json (spec sha256: 79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "c5662971869c0a4b47d8c150cc40a8fec0f4e4c762b821646c808ae4c97fc974"
+SPEC_SHA256 = "79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f"
 
 
 class ApiError(Exception):
@@ -44,6 +44,11 @@ class BugythonClient:
             except Exception:
                 msg = str(e)
             raise ApiError(e.code, msg) from None
+
+    def get_execution_center(self):
+        """Read tenant-assigned HackaSandbox status (GET /execution-center)"""
+        out = self._request("GET", "/execution-center")
+        return out
 
     def get_health(self):
         """Service health (GET /health)"""

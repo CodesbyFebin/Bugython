@@ -10,6 +10,7 @@ import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, Spons
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
+import { ExecutionCenter } from "./ExecutionCenter";
 
 /* ------------------------------------------------------------------ helpers */
 
@@ -140,6 +141,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
   let page: React.ReactNode;
   switch (route) {
+    case "execution-center": page = <ExecutionCenter />; break;
     case "dashboard": page = <Dashboard me={me} />; break;
     case "arena": page = <Arena me={me} />; break;
     case "challengehub": page = <ChallengeHub me={me} />; break;
@@ -196,6 +198,13 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
           value={q} onChange={(e) => setQ(e.target.value)} />
         <nav aria-label="Module navigation">
           <a className={`nav-link ${route === "dashboard" ? "active" : ""}`} href="#/dashboard">Dashboard</a>
+          <div className="suite"><div className="suite-name">Four workspaces</div>
+            <a className="nav-link" href="#/agentgovernance">AGENT</a>
+            <a className="nav-link" href="#/cyberlab">ATTACK · labs</a>
+            <a className="nav-link" href="#/regressionguard">DEFEND</a>
+            <a className="nav-link" href="#/scopeguard">SECURE</a>
+            {me.role !== "hunter" && <a className="nav-link" href="#/execution-center">HackaSandbox</a>}
+          </div>
           {SUITES.map((suite) => {
             const list = filtered.filter((m) => m.suite === suite);
             if (!list.length) return null;

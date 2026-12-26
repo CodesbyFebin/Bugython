@@ -1,7 +1,7 @@
 """The OpenAPI spec must match the routes the server actually dispatches."""
 import json, os, unittest
 
-import extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc
+import extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SPEC = os.path.join(ROOT, "docs", "openapi.json")
@@ -24,7 +24,7 @@ class OpenApi(unittest.TestCase):
         self.assertTrue(self.spec["info"]["title"])
 
     def test_covers_every_extension_route(self):
-        for mod in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc):
+        for mod in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge):
             for p in mod.GET_PATHS:
                 self.assertIn("get", self.paths.get(p, {}), "missing GET " + p)
             for p in mod.POST_PATHS:
@@ -37,8 +37,8 @@ class OpenApi(unittest.TestCase):
             self.assertIn("post", self.paths.get(p, {}), "missing POST " + p)
 
     def test_no_spec_route_that_the_server_does_not_have(self):
-        real_get = CORE_GET | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc) for p in m.GET_PATHS}
-        real_post = CORE_POST | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc) for p in m.POST_PATHS}
+        real_get = CORE_GET | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge) for p in m.GET_PATHS}
+        real_post = CORE_POST | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge) for p in m.POST_PATHS}
         for path, item in self.paths.items():
             for method in item:
                 if method == "get":

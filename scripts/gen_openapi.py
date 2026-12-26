@@ -27,6 +27,8 @@ def op(method, path, tag, summary, auth="auth", body=None, desc=None):
               "auth": auth, "body": body or {}, "desc": desc})
 
 
+op("get", "/execution-center", "governance", "Read tenant-assigned HackaSandbox status", "sponsor", desc="Read-only versioned status and independently pinned manifest checks; no execution.")
+
 # ---------------------------------------------------------------- core: public
 op("get", "/health", "system", "Service health", None, desc="Returns {ok, version}.")
 op("get", "/pubkey", "system", "Trusted signing keys", None,

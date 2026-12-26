@@ -6,7 +6,7 @@ Serves the built React SPA (apps/web/dist) and the JSON API on one origin.
 """
 import getpass, os, sys, threading
 from http.server import ThreadingHTTPServer
-import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc
+import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge
 
 LOCK = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -143,7 +143,7 @@ class Web(app.Handler):
                                                 "events": app.STORE.last_events(tenant, limit), "limit": limit})
                 return self.send_json(200, {"count": count, "head": head,
                                             "events": app.STORE.export(tenant)["events"]})
-            for ext in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc):
+            for ext in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge):
                 if p in ext.GET_PATHS:
                     try:
                         return self.send_json(*ext.get(app.STORE, u, p))
@@ -158,7 +158,7 @@ class Web(app.Handler):
         if int(self.headers.get("Content-Length") or 0) > 65536:
             return self.send_json(413, {"error": "request too large"})
         p = self.path.split("?")[0]
-        for ext in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc):
+        for ext in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, sandbox_bridge):
             if p in ext.POST_PATHS:
                 with LOCK:
                     if not app.rate_ok(self.client_address[0] + p, 60):

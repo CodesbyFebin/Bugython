@@ -49,6 +49,37 @@
   }
  ],
  "paths": {
+  "/execution-center": {
+   "get": {
+    "summary": "Read tenant-assigned HackaSandbox status",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_execution_center",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Read-only versioned status and independently pinned manifest checks; no execution. Required role: sponsor."
+   }
+  },
   "/health": {
    "get": {
     "summary": "Service health",

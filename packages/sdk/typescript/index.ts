@@ -1,8 +1,8 @@
 /* Bugython Ultimate 3.1 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: c5662971869c0a4b47d8c150cc40a8fec0f4e4c762b821646c808ae4c97fc974).
+ * Generated from docs/openapi.json (spec sha256: 79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "c5662971869c0a4b47d8c150cc40a8fec0f4e4c762b821646c808ae4c97fc974";
+export const SPEC_SHA256 = "79623c730c2a005698b483f7cb793e586800a99f638882a53b457d2665b8609f";
 
 export class ApiError extends Error {
   status: number;
@@ -29,6 +29,11 @@ export class BugythonClient {
     return data;
   }
 
+  /** Read tenant-assigned HackaSandbox status (GET /execution-center) */
+  async getExecutionCenter(): Promise<any> {
+    const out = await this.request("GET", "/execution-center");
+    return out;
+  }
   /** Service health (GET /health) */
   async getHealth(): Promise<any> {
     const out = await this.request("GET", "/health");
