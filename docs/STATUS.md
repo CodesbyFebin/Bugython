@@ -334,3 +334,10 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   (rewrite) and that the live chain is not shorter (rollback).
 - 6 tests (`apps/api/test_checkpoints.py`): valid, rollback, rewritten history, events
   appended after, tampered checkpoint, tenant isolation.
+
+## RC29 slice — combined SBOM refresh
+
+- `docs/sbom.cdx.json` regenerated (CycloneDX 1.6, schema-validated, 125 components):
+  Python + npm dependencies plus the vendored HackaSandbox source
+  (`pkg:github/CodesbyFebin/HackAsandboX@5719add…`, manifest hash pinned).
+- `scripts/gen_sbom.py` adds that component; `test_sbom` still passes.

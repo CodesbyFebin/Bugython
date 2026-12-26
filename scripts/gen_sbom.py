@@ -41,6 +41,23 @@ def main():
         seen.add(key)
         comps.append(c)
 
+    # the vendored HackaSandbox source snapshot is part of the distribution too
+    hsx_manifest = os.path.join(ROOT, "integrations", "hackasandbox", "source-manifest.json")
+    if os.path.exists(hsx_manifest):
+        import hashlib
+        raw = open(hsx_manifest, "rb").read()
+        doc = json.loads(raw)
+        comps.append({
+            "type": "application", "bom-ref": "hackasandbox-sovereign-os",
+            "name": "hackasandbox-sovereign-os", "version": doc.get("commit", "")[:12],
+            "purl": "pkg:github/CodesbyFebin/HackAsandboX@" + doc.get("commit", ""),
+            "description": "Vendored HackaSandbox Sovereign OS source snapshot (%d files, per-file SHA-256 manifest)"
+                           % len(doc.get("files", {})),
+            "hashes": [{"alg": "SHA-256", "content": hashlib.sha256(raw).hexdigest()}],
+            "externalReferences": [{"type": "vcs", "url": doc.get("repository", "https://github.com/CodesbyFebin/HackAsandboX")}],
+            "licenses": [{"license": {"id": "MIT"}}],
+        })
+
     bom = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
