@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0).
+Generated from docs/openapi.json (spec sha256: fbca0758d7468028ff00c1e52c9b2bc60632f401a4dd327fed971f4278f0ccb2).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0"
+SPEC_SHA256 = "fbca0758d7468028ff00c1e52c9b2bc60632f401a4dd327fed971f4278f0ccb2"
 
 
 class ApiError(Exception):
@@ -681,6 +681,46 @@ class BugythonClient:
     def get_workloads(self):
         """The pinned educational workload catalog (GET /workloads)"""
         out = self._request("GET", "/workloads")
+        return out
+
+    def get_execution_admission(self):
+        """Admissions of my tenant (GET /execution-admission)"""
+        out = self._request("GET", "/execution-admission")
+        return out
+
+    def get_execution_admission_id(self):
+        """One admission (GET /execution-admission/{id})"""
+        out = self._request("GET", "/execution-admission/{id}")
+        return out
+
+    def post_execution_admission_admit(self, approval_id, receipt_sha256, idempotency_key):
+        """Admit a signed approval once and take a lease (POST /execution-admission/admit)"""
+        out = self._request("POST", "/execution-admission/admit", {"approval_id": approval_id, "receipt_sha256": receipt_sha256, "idempotency_key": idempotency_key})
+        return out
+
+    def post_execution_admission_id_renew(self, lease_token):
+        """Renew a live lease (POST /execution-admission/{id}/renew)"""
+        out = self._request("POST", "/execution-admission/{id}/renew", {"lease_token": lease_token})
+        return out
+
+    def post_execution_admission_id_complete(self, lease_token, outcome):
+        """Complete an admission with its lease (POST /execution-admission/{id}/complete)"""
+        out = self._request("POST", "/execution-admission/{id}/complete", {"lease_token": lease_token, "outcome": outcome})
+        return out
+
+    def post_execution_admission_id_cancel(self):
+        """Cancel an admission (POST /execution-admission/{id}/cancel)"""
+        out = self._request("POST", "/execution-admission/{id}/cancel", {})
+        return out
+
+    def post_execution_admission_id_reclaim(self):
+        """Re-lease an expired admission (epoch + 1) (POST /execution-admission/{id}/reclaim)"""
+        out = self._request("POST", "/execution-admission/{id}/reclaim", {})
+        return out
+
+    def post_execution_admission_sweep(self):
+        """Expire leases past their time (POST /execution-admission/sweep)"""
+        out = self._request("POST", "/execution-admission/sweep", {})
         return out
 
 

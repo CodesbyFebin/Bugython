@@ -1,8 +1,8 @@
 {
  "payload": {
   "catalog_digest": "ad3f1816f27debd6a882e80f57d65cad9c1d6342ac1d98089a05c517b720939b",
-  "commit": "2f823d9ad6c4d4f3c9c5c3aa097212248754c75449a772d7d67c96626189e346",
-  "created": "2026-12-26T11:57:53+00:00",
+  "commit": "ceae3232af581714b15c40f360dbd47bf85778e29833003608f5cdb20ed97037",
+  "created": "2026-12-26T11:58:10+00:00",
   "file_count": 475,
   "files": [
    {
@@ -2306,9 +2306,9 @@
     "sha256": "4126bf4f6763f08a8a5bc88d3e907321794d132c5f95eac5f6354264bdbc3f56"
    },
    {
-    "bytes": 6380,
+    "bytes": 6501,
     "path": "scripts/provenance.py",
-    "sha256": "d3644435ba83b156be6f2ca248b204b2e17ad8f7cabe9023486ea3109c6fa59c"
+    "sha256": "5fd985862f54c0afc148328da1a6bc45a4db687fe5bcaed5d38776c290085c3b"
    },
    {
     "bytes": 353,
@@ -2381,7 +2381,7 @@
     "sha256": "619155b9ac65c6414327b953c6682cdbd3688b56db8f18abd482d4d8b9259069"
    }
   ],
-  "files_digest": "43d8c755311302ea2cf22d75e4a10856365a3e7046c1c303bc75b3141868bcbe",
+  "files_digest": "542a722ca007012d9c1bbeef87347cb752f4a8362878f9648961ad2fe41fb4b4",
   "kid": "ffb9fa7d91f4e188",
   "product": "Bugython Ultimate 4.0 MAX PRO",
   "sbom_sha256": "099ce46c6b0d5eb84a7fca803f5f7b80f5b134efa0e578efbdeb96773e394a25",
@@ -2390,7 +2390,7 @@
   "version": "4.0.0-maxpro"
  },
  "public_key": "ffb9fa7d91f4e188392bad2a2e297433401deb5aae02f7e0c2080bfb508eba5a",
- "sha256": "1abe14212a24ef20ec79119e1d8d42c5c146cd62bd15a2e3c226564b798ea789",
- "signature": "072531fdadb9b6b203fcfba47371b464b573866b963869a19181f243d202ac3bcebfb5a8defc473123c446136e9211919a0d2b2e7f21a6233dcd7edd58734602",
+ "sha256": "9a6d9148c490afe3da26b3794ddab073a44554401f8aeadf282f27867dbce48e",
+ "signature": "bb9e120274dbbc519cea36ae00c52bda5caec7a7cdc0762a0cd1db5bf7644d334066d3ce048df78d1d764c6ffb2193352f168b0f5250a6b633d8411122696804",
  "signing": "Ed25519"
 }

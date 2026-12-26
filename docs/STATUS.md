@@ -316,3 +316,12 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
 - `scripts/build_release.py`: deterministic ZIP (sorted entries, fixed timestamps and modes) —
   the same tree built twice gives the same SHA-256; `SHA256SUMS` inside the archive.
 - 5 new tests (`apps/api/test_provenance.py`). API suite 173 → 178.
+
+## RC25 slice — durable single-use admission with lease fencing
+
+- `apps/api/execution_admission.py`: admit a signed approval exactly once (UNIQUE approval_id),
+  idempotent by key (same lease returned), lease with an epoch, renew / complete / cancel /
+  reclaim / sweep, every transition in one BEGIN IMMEDIATE transaction.
+- A stale or expired lease cannot complete; reclaim bumps the epoch and fences the old worker.
+- 6 tests (`apps/api/test_execution_admission.py`) built on the signed-preflight harness.
+- Execution stays disabled: `POST /exec/jobs` is still 403 and `execution_enabled` is false.

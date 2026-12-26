@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0).
+ * Generated from docs/openapi.json (spec sha256: fbca0758d7468028ff00c1e52c9b2bc60632f401a4dd327fed971f4278f0ccb2).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "853cc6e0b94cc2016d37c7ff1affcf888edac8ad604fb3a30e658585ef1c50d0";
+export const SPEC_SHA256 = "fbca0758d7468028ff00c1e52c9b2bc60632f401a4dd327fed971f4278f0ccb2";
 
 export class ApiError extends Error {
   status: number;
@@ -664,6 +664,46 @@ export class BugythonClient {
   /** The pinned educational workload catalog (GET /workloads) */
   async getWorkloads(): Promise<any> {
     const out = await this.request("GET", "/workloads");
+    return out;
+  }
+  /** Admissions of my tenant (GET /execution-admission) */
+  async getExecutionAdmission(): Promise<any> {
+    const out = await this.request("GET", "/execution-admission");
+    return out;
+  }
+  /** One admission (GET /execution-admission/{id}) */
+  async getExecutionAdmissionId(): Promise<any> {
+    const out = await this.request("GET", "/execution-admission/{id}");
+    return out;
+  }
+  /** Admit a signed approval once and take a lease (POST /execution-admission/admit) */
+  async postExecutionAdmissionAdmit(approval_id, receipt_sha256, idempotency_key): Promise<any> {
+    const out = await this.request("POST", "/execution-admission/admit", { approval_id, receipt_sha256, idempotency_key });
+    return out;
+  }
+  /** Renew a live lease (POST /execution-admission/{id}/renew) */
+  async postExecutionAdmissionIdRenew(lease_token): Promise<any> {
+    const out = await this.request("POST", "/execution-admission/{id}/renew", { lease_token });
+    return out;
+  }
+  /** Complete an admission with its lease (POST /execution-admission/{id}/complete) */
+  async postExecutionAdmissionIdComplete(lease_token, outcome): Promise<any> {
+    const out = await this.request("POST", "/execution-admission/{id}/complete", { lease_token, outcome });
+    return out;
+  }
+  /** Cancel an admission (POST /execution-admission/{id}/cancel) */
+  async postExecutionAdmissionIdCancel(): Promise<any> {
+    const out = await this.request("POST", "/execution-admission/{id}/cancel", {});
+    return out;
+  }
+  /** Re-lease an expired admission (epoch + 1) (POST /execution-admission/{id}/reclaim) */
+  async postExecutionAdmissionIdReclaim(): Promise<any> {
+    const out = await this.request("POST", "/execution-admission/{id}/reclaim", {});
+    return out;
+  }
+  /** Expire leases past their time (POST /execution-admission/sweep) */
+  async postExecutionAdmissionSweep(): Promise<any> {
+    const out = await this.request("POST", "/execution-admission/sweep", {});
     return out;
   }
 }

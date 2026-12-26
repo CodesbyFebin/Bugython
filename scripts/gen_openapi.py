@@ -244,6 +244,19 @@ op("get", "/workloads", "execution", "The pinned educational workload catalog", 
    desc="Immutable fixtures with pinned catalog and verified source digests; execution stays disabled.")
 
 
+# ---------------------------------------------------------------- RC25 single-use leased admission
+op("get", "/execution-admission", "execution", "Admissions of my tenant", "auth")
+op("get", "/execution-admission/{id}", "execution", "One admission", "auth")
+op("post", "/execution-admission/admit", "execution", "Admit a signed approval once and take a lease", "sponsor",
+   {"approval_id": (S, True), "receipt_sha256": (S, True), "idempotency_key": (S, True)})
+op("post", "/execution-admission/{id}/renew", "execution", "Renew a live lease", "sponsor", {"lease_token": (S, True)})
+op("post", "/execution-admission/{id}/complete", "execution", "Complete an admission with its lease", "sponsor",
+   {"lease_token": (S, True), "outcome": (S, True)})
+op("post", "/execution-admission/{id}/cancel", "execution", "Cancel an admission", "sponsor")
+op("post", "/execution-admission/{id}/reclaim", "execution", "Re-lease an expired admission (epoch + 1)", "sponsor")
+op("post", "/execution-admission/sweep", "execution", "Expire leases past their time", "auth")
+
+
 def build():
     paths = {}
     for e in E:

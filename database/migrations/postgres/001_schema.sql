@@ -168,3 +168,11 @@ CREATE TABLE IF NOT EXISTS execution_approvals(
     id TEXT PRIMARY KEY, tenant TEXT NOT NULL, request_json TEXT NOT NULL,
     state TEXT NOT NULL, receipt TEXT, revoked_at INTEGER);
 CREATE INDEX IF NOT EXISTS execution_approvals_tenant ON execution_approvals(tenant, id);
+
+-- RC25 durable execution admission (single-use, leased, fenced)
+CREATE TABLE IF NOT EXISTS execution_admissions(
+    id SERIAL PRIMARY KEY, tenant TEXT, approval_id TEXT UNIQUE, receipt_sha256 TEXT,
+    workload_id TEXT, state TEXT, lease_token TEXT, lease_epoch INTEGER, lease_expires DOUBLE PRECISION,
+    idempotency_key TEXT UNIQUE, created DOUBLE PRECISION, updated DOUBLE PRECISION, completed_at DOUBLE PRECISION,
+    outcome TEXT, cancelled_at DOUBLE PRECISION);
+CREATE INDEX IF NOT EXISTS execution_admissions_tenant ON execution_admissions(tenant, id);

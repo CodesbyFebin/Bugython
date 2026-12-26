@@ -5492,6 +5492,350 @@
     },
     "description": "Immutable fixtures with pinned catalog and verified source digests; execution stays disabled."
    }
+  },
+  "/execution-admission": {
+   "get": {
+    "summary": "Admissions of my tenant",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_execution_admission",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/execution-admission/{id}": {
+   "get": {
+    "summary": "One admission",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "get_execution_admission_id",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/execution-admission/admit": {
+   "post": {
+    "summary": "Admit a signed approval once and take a lease",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_admission_admit",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "approval_id": {
+          "type": "string"
+         },
+         "receipt_sha256": {
+          "type": "string"
+         },
+         "idempotency_key": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "approval_id",
+         "receipt_sha256",
+         "idempotency_key"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-admission/{id}/renew": {
+   "post": {
+    "summary": "Renew a live lease",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_admission_id_renew",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "lease_token": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "lease_token"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-admission/{id}/complete": {
+   "post": {
+    "summary": "Complete an admission with its lease",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_admission_id_complete",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "lease_token": {
+          "type": "string"
+         },
+         "outcome": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "lease_token",
+         "outcome"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-admission/{id}/cancel": {
+   "post": {
+    "summary": "Cancel an admission",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_admission_id_cancel",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-admission/{id}/reclaim": {
+   "post": {
+    "summary": "Re-lease an expired admission (epoch + 1)",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_admission_id_reclaim",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "description": "Required role: sponsor.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/execution-admission/sweep": {
+   "post": {
+    "summary": "Expire leases past their time",
+    "tags": [
+     "execution"
+    ],
+    "operationId": "post_execution_admission_sweep",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {

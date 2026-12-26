@@ -1,0 +1,103 @@
+"""RC25: single-use, leased, fenced admission on top of the signed preflight."""
+import time
+
+import test_execution_authorization as preflight
+
+
+class Admission(preflight.Authorization):
+    def admit(self, a, key="k1", token=None):
+        return self.q("/execution-admission/admit",
+                      {"approval_id": a["id"], "receipt_sha256": a["receipt"]["sha256"], "idempotency_key": key},
+                      token or self.sp)
+
+    def test_admit_is_single_use_and_idempotent(self):
+        _, a = self.issued()
+        st, adm = self.admit(a)
+        self.assertEqual(st, 201, adm)
+        self.assertEqual(adm["state"], "leased")
+        self.assertEqual(adm["lease_epoch"], 1)
+        self.assertTrue(adm["lease_token"])
+        self.assertFalse(adm["execution_enabled"])
+        # same idempotency key -> the same admission and the same lease
+        st2, again = self.admit(a)
+        self.assertEqual(st2, 200)
+        self.assertEqual(again["id"], adm["id"])
+        self.assertEqual(again["lease_token"], adm["lease_token"])
+        self.assertTrue(again["replayed"])
+        # a different key cannot admit the same approval twice
+        st3, err = self.admit(a, key="k2")
+        self.assertEqual(st3, 400)
+        self.assertIn("already been admitted", err["error"])
+
+    def test_a_bad_approval_cannot_be_admitted(self):
+        _, a = self.issued()
+        st, _ = self.q("/execution-admission/admit",
+                       {"approval_id": a["id"], "receipt_sha256": "0" * 64, "idempotency_key": "kb"}, self.sp)
+        self.assertEqual(st, 403)
+        self.assertEqual(self.admit(a, token=self.h)[0], 403)
+
+    def test_lease_token_is_required_to_complete_and_only_once(self):
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        aid = adm["id"]
+        self.assertEqual(self.q("/execution-admission/%d/complete" % aid, {"lease_token": "wrong",
+                                                                           "outcome": "succeeded"}, self.sp)[0], 400)
+        st, done = self.q("/execution-admission/%d/complete" % aid,
+                          {"lease_token": adm["lease_token"], "outcome": "succeeded"}, self.sp)
+        self.assertEqual(st, 200)
+        self.assertEqual(done["state"], "completed")
+        self.assertEqual(done["outcome"], "succeeded")
+        self.assertEqual(self.q("/execution-admission/%d/complete" % aid,
+                                {"lease_token": adm["lease_token"], "outcome": "failed"}, self.sp)[0], 400)
+
+    def test_expired_lease_cannot_complete_and_reclaim_fences_the_old_worker(self):
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        aid = adm["id"]
+        self.s.db.execute("UPDATE execution_admissions SET lease_expires=? WHERE id=?", (time.time() - 1, aid))
+        self.s.db.commit()
+        self.assertEqual(self.q("/execution-admission/%d/complete" % aid,
+                                {"lease_token": adm["lease_token"], "outcome": "succeeded"}, self.sp)[0], 400)
+        st, sw = self.q("/execution-admission/sweep", {}, self.sp)
+        self.assertEqual(st, 200)
+        self.assertGreaterEqual(sw["expired"], 1)
+        st, rec = self.q("/execution-admission/%d/reclaim" % aid, {}, self.sp)
+        self.assertEqual(st, 200)
+        self.assertEqual(rec["lease_epoch"], 2)
+        self.assertNotEqual(rec["lease_token"], adm["lease_token"])
+        # the old worker's token is fenced out
+        self.assertEqual(self.q("/execution-admission/%d/complete" % aid,
+                                {"lease_token": adm["lease_token"], "outcome": "succeeded"}, self.sp)[0], 400)
+        st, done = self.q("/execution-admission/%d/complete" % aid,
+                          {"lease_token": rec["lease_token"], "outcome": "succeeded"}, self.sp)
+        self.assertEqual(st, 200)
+        self.assertEqual(done["state"], "completed")
+
+    def test_cancel_blocks_completion_and_reclaim(self):
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        aid = adm["id"]
+        st, c = self.q("/execution-admission/%d/cancel" % aid, {}, self.sp)
+        self.assertEqual(st, 200)
+        self.assertEqual(c["state"], "cancelled")
+        self.assertEqual(self.q("/execution-admission/%d/complete" % aid,
+                                {"lease_token": adm["lease_token"], "outcome": "succeeded"}, self.sp)[0], 400)
+        self.assertEqual(self.q("/execution-admission/%d/reclaim" % aid, {}, self.sp)[0], 400)
+
+    def test_tenant_isolation_and_listing(self):
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        self.s.create_user("other@x.io", "pw123456", "sponsor")
+        other = self.s.login("other@x.io", "pw123456")
+        self.assertEqual(self.q("/execution-admission/%d" % adm["id"], t=other)[0], 400)
+        self.assertEqual(self.q("/execution-admission/%d/renew" % adm["id"],
+                                {"lease_token": adm["lease_token"]}, other)[0], 400)
+        self.assertEqual(self.q("/execution-admission", t=other)[1]["admissions"], [])
+        mine = self.q("/execution-admission", t=self.sp)[1]["admissions"]
+        self.assertEqual(len(mine), 1)
+        # and execution is still disabled everywhere
+        self.assertEqual(self.q("/exec/jobs", {"approval": a["receipt"]}, self.sp)[0], 403)
+
+
+for _n in [n for n in dir(preflight.Authorization) if n.startswith("test_")]:
+    setattr(Admission, _n, None)

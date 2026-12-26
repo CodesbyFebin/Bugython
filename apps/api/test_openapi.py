@@ -9,9 +9,9 @@ SPEC = os.path.join(ROOT, "docs", "openapi.json")
 CORE_GET = {"/health", "/pubkey", "/leaderboard", "/me", "/challenges", "/submissions",
             "/stats", "/ledger", "/audit", "/events", "/",
             "/execution-center", "/exec/runtime", "/exec/jobs", "/exec/evidence",
-            "/workloads"}      # prefix-dispatched (hacksandbox, workloads)
+            "/workloads", "/execution-admission"}      # prefix-dispatched (hacksandbox, workloads)
 CORE_POST = {"/register", "/login", "/verify", "/logout", "/challenges", "/join", "/submit",
-             "/triage", "/fix", "/retest", "/credential", "/exec/jobs"}
+             "/triage", "/fix", "/retest", "/credential", "/exec/jobs", "/execution-admission/admit", "/execution-admission/sweep"}
 
 
 class OpenApi(unittest.TestCase):
@@ -42,7 +42,7 @@ class OpenApi(unittest.TestCase):
         real_get = CORE_GET | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, execution_authorization) for p in m.GET_PATHS}
         real_post = CORE_POST | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, execution_authorization) for p in m.POST_PATHS}
         for path, item in self.paths.items():
-            if path.startswith("/exec/jobs/{id}"):
+            if path.startswith("/exec/jobs/{id}") or path.startswith("/execution-admission/{id}"):
                 continue                                # prefix-dispatched (hacksandbox, workloads)
             for method in item:
                 if method == "get":
