@@ -25,10 +25,17 @@ class Integration(unittest.TestCase):
             # Real persisted Control state and Ed25519 receipt. Test-only worker input.
             js = """import {Control} from './sovereign/core.mjs';
 import {writeFileSync} from 'node:fs';
+import {sign,createHash} from 'node:crypto';
+import {canonical,digest} from './sovereign/core.mjs';
 const c=new Control(process.env.DIR);
 const spec={project:'bugython-test',repository:'fixture/education',commit:'a'.repeat(40),module:'coding',prompt:'Synthetic contract test',capabilities:['read','test'],network:'deny',budgetSeconds:30};
-const t=c.create(spec); const claim=c.claim(['coding'],['test']);
-c.finish(t.id,claim.lease,{outcome:'succeeded',artifacts:[{name:'fixture.txt',content:'test data'}]});
+const t=c.create(spec);
+// Signed historical fixture inserted directly. No worker claim or container execution.
+const content='test data', artifacts=[{name:'fixture.txt',bytes:Buffer.byteLength(content),sha256:createHash('sha256').update(content).digest('hex')}];
+const manifest={schema:'hackasandbox.evidence.v1',taskId:t.id,taskDigest:digest(spec),commit:spec.commit,outcome:'succeeded',artifacts,recordedAt:Date.now(),assurance:'worker-reported; content hashes verified by control plane',zkProof:{status:'not_generated'}};
+const receipt={manifest,manifestDigest:digest(manifest),signature:sign(null,Buffer.from(canonical(manifest)),c.key).toString('base64'),keyId:c.keyId};
+c.db.prepare('INSERT INTO artifacts(task,name,content) VALUES(?,?,?)').run(t.id,'fixture.txt',c.sealArtifact(t.id,'fixture.txt',content));
+c.db.prepare('UPDATE tasks SET receipt=?,state=? WHERE id=?').run(canonical(receipt),'awaiting_approval',t.id);
 c.create({...spec,project:'unrelated'});
 writeFileSync(process.env.PEM,c.publicKey);c.close();"""
             subprocess.run(["node", "--input-type=module", "-e", js], cwd=source,
