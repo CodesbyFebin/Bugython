@@ -84,8 +84,14 @@ jobs:
         run: python3 tests/backup_restore.py
 
   web:
-    name: build + browser e2e + accessibility
+    name: build + ${{ matrix.browser }} e2e + accessibility
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
     steps:
       # This repository uses SHA-256 Git objects. Test the exact source head,
       # rather than the provider's synthetic PR merge commit. No write token.
@@ -111,9 +117,9 @@ jobs:
         run: cd apps/web && npm ci && npm run build
       - name: python deps
         run: pip install -r requirements.txt playwright==1.66.1
-      - name: install Chromium
-        run: python3 -m playwright install --with-deps chromium
-      - name: browser e2e (Chromium)
+      - name: install browser
+        run: python3 -m playwright install --with-deps "${{ matrix.browser }}"
+      - name: browser e2e (${{ matrix.browser }})
         run: python3 tests/e2e_spa.py
       - name: accessibility audit (axe-core, 207 page audits)
         run: python3 tests/a11y_audit.py

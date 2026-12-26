@@ -31,7 +31,7 @@ These entries describe implementation, NOT production certification.
 | J09 | Signed reproducible provenance | Existing unsigned preview retained; external signer custody not established. | Open |
 | J10 | HTML reference corrupted | Existing functional green-accent UI retained; exact reference implementation unavailable. | Open |
 | J11 | Legacy report branded 3.1 | Historic 3.1 report retained as historical evidence, not mislabelled 4.0 results. | Open |
-| J12 | Bugython Firefox/WebKit | Upstream runs three browsers independently; Bugython SPA workflow still Chromium-only. | Open |
+| J12 | Bugython Firefox/WebKit | Upstream passed three browsers independently. Bugython SPA CI now defines a Chromium/Firefox/WebKit matrix, but no fresh passing matrix run has been observed on this head. | Open |
 
 ## Protocol guarantees
 
@@ -53,7 +53,7 @@ RC25: durable queue, fencing, cancellation and recovery in the integrated execut
 RC26: real local model defense benchmarks with pinned model/dataset and negative evidence.
 RC27: OSRP full chain, independent external checkpoints and trusted timestamps.
 RC28: verify all 40 modules/12 engines/8 suites against actual authenticated routes.
-RC29: Bugython Chromium/Firefox/WebKit and manual WCAG 2.2 AA, host adversity/perf.
+RC29: Run and qualify the new Bugython Chromium/Firefox/WebKit matrix, manual WCAG 2.2 AA, host adversity/perf.
 RC30: combined SBOM, complete verified checksums, signed reproducible release bundle.
 
 **Release decisions:** no merge; no release; no payout; no external target testing;
