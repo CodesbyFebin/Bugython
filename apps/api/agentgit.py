@@ -190,8 +190,15 @@ def _merge(store,user,repo,pid,d):
  review=store.db.execute("SELECT decision FROM ag_reviews WHERE pull_id=? ORDER BY created DESC LIMIT 1",(pid,)).fetchone()
  if not review or review["decision"]!="approved":raise PermissionError("latest pull request review must be approved")
  if user["role"]!="admin" and int(repo["owner_id"])!=int(user["id"]):raise PermissionError("repository owner permission required to merge")
+ if not pull["source_sha"] or not pull["target_sha"]:raise ValueError("pull request lacks a pinned review snapshot; refresh it first")
+ if _branch_sha(repo,pull["source_branch"])!=pull["source_sha"] or _branch_sha(repo,pull["target_branch"])!=pull["target_sha"]:
+  raise ValueError("branch heads changed after approval; refresh and re-review before merge")
  work=_clone(repo)
  try:
+  local_source=_git(["rev-parse","refs/remotes/origin/"+pull["source_branch"]],cwd=work)
+  local_target=_git(["rev-parse","refs/remotes/origin/"+pull["target_branch"]],cwd=work)
+  if local_source!=pull["source_sha"] or local_target!=pull["target_sha"]:
+   raise ValueError("repository changed while preparing merge; refresh and re-review")
   _git(["checkout",pull["target_branch"]],cwd=work)
   strategy=str(d.get("strategy") or "merge")
   if strategy not in ("merge","squash","ff"):raise ValueError("strategy must be merge, squash or ff")
@@ -228,6 +235,7 @@ def dispatch(method,path,user,d=None):
    if len(p)==4 and p[3]=="pulls" and method=="GET":return _pulls(store,user,repo)
    if len(p)==4 and p[3]=="pulls" and method=="POST":return _create_pull(store,user,repo,d)
    if len(p)==6 and p[3]=="pulls" and p[5]=="review" and method=="POST":return _review(store,user,repo,p[4],d)
+   if len(p)==6 and p[3]=="pulls" and p[5]=="refresh" and method=="POST":return _refresh_pull(store,user,repo,p[4])
    if len(p)==6 and p[3]=="pulls" and p[5]=="merge" and method=="POST":return _merge(store,user,repo,p[4],d)
   return 404,{"error":"not found"}
  except PermissionError as e:return 403,{"error":str(e)}
