@@ -2,7 +2,7 @@
   "schema": "bugython.feature-inventory.v1",
   "assurance": "static declarations and documented mappings only; no functional gate awarded",
   "counts": {
-    "modules": 60,
+    "modules": 62,
     "suites": 12,
     "pillars": 7,
     "engines_qualified": 0,
@@ -1090,6 +1090,42 @@
       ],
       "documented_tables": "bb_snapshots, bb_events",
       "documented_access": "tenant member; owner creates snapshots",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "agentregistry",
+      "name": "Agent Registry",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-agents",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards/{id}/agents",
+      "documented_api_paths": [
+        "/blackboard/boards/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_agents, bb_events",
+      "documented_access": "tenant owner/editor",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "a2ahandoffs",
+      "name": "A2A Handoffs",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-handoffs",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards/{id}/handoffs, POST /handoffs/{id}/decision",
+      "documented_api_paths": [
+        "/blackboard/boards/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_handoffs, bb_agents, bb_events",
+      "documented_access": "tenant owner/editor; human transition",
       "documented_test_refs": "test_blackboard",
       "end_to_end_qualified": false
     },
