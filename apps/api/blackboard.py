@@ -276,15 +276,22 @@ def verify_snapshot(store,user,bid,sid):
 
 def claim_task(store,user,bid,tid,d):
     _board(store,user,bid,True)
-    task=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
-    if not task:raise ValueError("unknown task")
-    if task["state"] in ("done","cancelled"): raise ValueError("completed or cancelled tasks cannot be claimed")
-    seconds=max(30,min(int(d.get("lease_seconds") or 300),3600));now=time.time()
-    token=uuid.uuid4().hex+uuid.uuid4().hex;token_hash=hashlib.sha256(token.encode()).hexdigest()
-    current=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=?",(tid,)).fetchone()
-    if current and float(current["expires"])>now:raise PermissionError("task already has an active lease")
-    epoch=int(current["epoch"])+1 if current else 1
+    seconds=max(30,min(int(d.get("lease_seconds") or 300),3600))
+    token=uuid.uuid4().hex+uuid.uuid4().hex
+    token_hash=hashlib.sha256(token.encode()).hexdigest()
+    now=time.time()
     with store.db:
+        # Acquire the SQLite writer lock before checking lease state. PostgreSQL
+        # takes a row lock on the task below. This prevents two claimers fencing
+        # each other's lease token in a read-then-upsert race.
+        if not getattr(store,"is_pg",False):
+            store.db.execute("BEGIN IMMEDIATE")
+        task=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
+        if not task:raise ValueError("unknown task")
+        if task["state"] in ("done","cancelled","blocked"): raise ValueError("done, blocked or cancelled tasks cannot be claimed")
+        current=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=?"+store.fu(),(tid,)).fetchone()
+        if current and float(current["expires"])>now:raise PermissionError("task already has an active lease")
+        epoch=int(current["epoch"])+1 if current else 1
         store.db.execute("INSERT INTO bb_task_leases(task_id,tenant,owner_id,token_hash,expires,epoch,updated) VALUES(?,?,?,?,?,?,?) ON CONFLICT(task_id) DO UPDATE SET tenant=excluded.tenant,owner_id=excluded.owner_id,token_hash=excluded.token_hash,expires=excluded.expires,epoch=excluded.epoch,updated=excluded.updated",
             (tid,user["tenant"],user["id"],token_hash,now+seconds,epoch,now))
         store.db.execute("UPDATE bb_tasks SET state='in_progress',assignee=?,updated=? WHERE id=?",(user["email"],now,tid))
