@@ -102,3 +102,19 @@ Both were merged into the Unified SPA as two more views — see `docs/UNIFIED-LA
 Python / JavaScript / Bash, ATTACK / DEFEND / SECURE sandbox consoles, datasets, models, a
 secrets panel and a hash-chained receipt ledger. Merged into the Notebook feature: languages
 and receipts (see `docs/NOTEBOOK.md`); the sandbox consoles were not ported.
+
+## Variant received 2026-12-27 — `variants/unified-platform-react/`
+
+`Agentsec+Hacker+Green_4_.tar.gz` — the combined 13-view build split into React components:
+
+| File | Lines | What |
+| --- | ---: | --- |
+| `App.tsx` | 7 | entry — renders the uploaded app |
+| `assets/App.tsx` | 1,381 | the main app: views, hero art (CSS gradients, not the missing images), saved-data wiring |
+| `unified.tsx` | 1,233 | the subsystems — `LabView`, `KaliView`, `CompeteView`, `PlatformView`, `ForgeView`, `BlackboardView`, `sha256Hex`, `uid`, `Ctx` |
+| `index.css` | 57 | Tailwind layers + the same hacker-green tokens |
+
+The archive also carried `assets/bugython-unified-platform-combined_3.html` (320,035 bytes) — byte-identical to
+`variants/unified-platform/bugython-unified-platform-combined.html` apart from its header comment, and not
+referenced by the code — so it is not stored twice. Same rules as the other references: a records-API
+prototype, not the shipped SPA (which calls the Bugython REST API).
