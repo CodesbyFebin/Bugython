@@ -66,9 +66,18 @@ def main():
         login("sp@x.io")
         # Boot reference layout uses real API records, not scripted POST telemetry.
         expect(page.locator(".dashboard-metrics .card")).to_have_count(4)
-        expect(page.get_by_text("OPERATOR", exact=True)).to_be_visible()
+        expect(page.locator(".operator-state")).to_contain_text("OPERATOR ONLINE")
         page.get_by_role("button", name="Replay boot and verify current session").click()
-        expect(page.get_by_role("status")).to_contain_text("Session verified")
+        expect(page.locator(".boot-notice")).to_contain_text("Session verified")
+        # Revoke this synthetic sponsor session through the actual local API.
+        session_token = page.evaluate("localStorage.getItem('bb.token')")
+        assert session_token
+        revoked = page.request.post(base + "/logout", headers={"Authorization": "Bearer " + session_token}, data={})
+        assert revoked.ok
+        page.get_by_role("button", name="Replay boot and verify current session").click()
+        expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+        assert page.evaluate("localStorage.getItem('bb.token')") is None
+        login("sp@x.io")
         expect(page.locator(".dashboard-workspaces .workspace-card")).to_have_count(3)
         expect(page.get_by_role("heading", name="Recent proof receipts")).to_be_visible()
         expect(page.locator(".catalog-strip")).to_contain_text("40 declared product modules")

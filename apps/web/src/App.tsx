@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api, setToken, hasToken,
   type Me, type Challenge, type Submission, type Stats, type LedgerRow, type EventLog, type LeaderRow,
 } from "./api";
+import { isSessionIdentity, sameSessionIdentity, sessionDeadline } from "./session";
 import { MODULES, SUITES, SUITE_SUBTITLE, PILLARS, byRoute, type ModuleDef } from "./modules";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { TeamSpace, ComplianceCenter, DisclosureCenter, DisputeCourt, ProofVault, ReplayLab, TrustGraph, Hackbot, Arena2, ModelBench } from "./PagesExt";
@@ -98,7 +99,16 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
       setToken(null); setMfaToken(r.mfa_token); setPassword(""); setMfaCode(""); return;
     }
     if (!r.token) throw new Error("No authenticated session was returned");
-    setToken(r.token); onLogin(await api<Me>("/me"));
+    setToken(r.token);
+    const deadline = sessionDeadline();
+    try {
+      const session = await api<unknown>("/me", undefined, deadline.signal);
+      if (!isSessionIdentity(session)) throw new Error("Invalid authenticated session");
+      onLogin(session);
+    } catch (error) {
+      setToken(null);
+      throw error;
+    } finally { deadline.dispose(); }
   }
   async function submitMfa(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr(null);
@@ -229,24 +239,40 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   const [q, setQ] = useState("");
   const [replaying, setReplaying] = useState(false);
   const [bootNotice, setBootNotice] = useState<string | null>(null);
+  const replayRequest = useRef<ReturnType<typeof sessionDeadline> | null>(null);
+  useEffect(() => () => {
+    replayRequest.current?.cancel();
+    replayRequest.current = null;
+  }, []);
+
+  function signOut() {
+    replayRequest.current?.cancel();
+    replayRequest.current = null;
+    onLogout();
+  }
 
   async function replayBoot() {
-    if (replaying) return;
+    if (replayRequest.current) return;
+    const deadline = sessionDeadline();
+    replayRequest.current = deadline;
     setReplaying(true);
     setBootNotice(null);
     try {
-      const session = await api<Me>("/me");
-      if (session.id !== me.id || session.tenant !== me.tenant) {
-        setBootNotice("Session identity changed. Sign in again.");
-        onLogout();
+      const session = await api<unknown>("/me", undefined, deadline.signal);
+      if (replayRequest.current !== deadline) return;
+      if (deadline.signal.aborted || !sameSessionIdentity(me, session)) {
+        signOut();
         return;
       }
       setBootNotice("Session verified · workspace ready");
     } catch {
-      setBootNotice("Session verification failed. Sign in again.");
-      onLogout();
+      if (replayRequest.current === deadline) signOut();
     } finally {
-      setReplaying(false);
+      deadline.dispose();
+      if (replayRequest.current === deadline) {
+        replayRequest.current = null;
+        setReplaying(false);
+      }
     }
   }
   const mod = byRoute(route);
@@ -336,14 +362,14 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
           <span className="brand-tag">PROOF OVER PROMISES</span>
         </div>
         <div className="operator-bar">
-          <span className="operator-state"><span className="operator-pulse" aria-hidden="true" /> OPERATOR <strong>ONLINE</strong></span>
+          <span className="operator-state"><span className="operator-pulse" aria-hidden="true" /> OPERATOR <strong>{replaying ? "VERIFYING" : "ONLINE"}</strong></span>
           <button className="replay-boot" onClick={replayBoot} disabled={replaying} aria-label="Replay boot and verify current session">
             <span aria-hidden="true">↻</span> {replaying ? "VERIFYING…" : "REPLAY BOOT"}
           </button>
           <span className="who">
             <span className="pill ok">{me.role} · signed in</span>
             <span className="muted">{me.email}</span>
-            <button className="ghost" onClick={onLogout}>Sign out</button>
+            <button className="ghost" onClick={signOut}>Sign out</button>
           </span>
         </div>
       </header>
@@ -950,12 +976,26 @@ export default function App() {
 
   useEffect(() => {
     if (!hasToken()) { setReady(true); return; }
-    api<Me>("/me").then(setMe).catch(() => setToken(null)).finally(() => setReady(true));
+    const deadline = sessionDeadline();
+    let active = true;
+    api<unknown>("/me", undefined, deadline.signal).then(session => {
+      if (!isSessionIdentity(session) || deadline.signal.aborted) throw new Error("Invalid session");
+      if (active) setMe(session);
+    }).catch(() => { if (active) setToken(null); }).finally(() => {
+      deadline.dispose();
+      if (active) setReady(true);
+    });
+    return () => { active = false; deadline.cancel(); };
   }, []);
 
-  async function logout() {
-    try { await api("/logout", {}); } catch { /* ignore */ }
+  function logout() {
+    const deadline = sessionDeadline();
+    // api() captures the current Authorization header before its first await.
+    // Clear local authentication immediately even if remote revocation hangs.
+    const revoke = api("/logout", {}, deadline.signal);
     setToken(null); setMe(null); location.hash = "#/dashboard";
+    void revoke.catch(() => { /* server revocation is best-effort when offline */ })
+      .finally(deadline.dispose);
   }
 
   if (!ready) return <main className="boot"><section className="boot-panel">
