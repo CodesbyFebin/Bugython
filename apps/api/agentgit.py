@@ -10,7 +10,7 @@ import app
 ROOT=os.environ.get("BUGYTHON_GIT_ROOT",os.path.join(os.path.dirname(os.path.abspath(__file__)),"git-data"))
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
-CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT);
+CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT,source_sha TEXT,target_sha TEXT);
 CREATE TABLE IF NOT EXISTS ag_reviews(id INTEGER PRIMARY KEY,pull_id TEXT NOT NULL,tenant TEXT NOT NULL,reviewer_id INTEGER NOT NULL,decision TEXT NOT NULL,comment TEXT NOT NULL,created DOUBLE PRECISION NOT NULL);
 CREATE TABLE IF NOT EXISTS ag_events(id INTEGER PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,seq INTEGER NOT NULL,prev_hash TEXT NOT NULL,hash TEXT NOT NULL,actor_id INTEGER NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(repo_id,seq));
 CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
@@ -21,10 +21,14 @@ def _ensure(store):
  if getattr(store,"_ag_ready",False):return
  os.makedirs(ROOT,mode=0o700,exist_ok=True)
  if not getattr(store,"is_pg",False):
-  store.db.executescript(SCHEMA);store.db.commit()
+  store.db.executescript(SCHEMA)
+  cols={r["name"] for r in store.db.execute("PRAGMA table_info(ag_pulls)").fetchall()}
+  if "source_sha" not in cols: store.db.execute("ALTER TABLE ag_pulls ADD COLUMN source_sha TEXT")
+  if "target_sha" not in cols: store.db.execute("ALTER TABLE ag_pulls ADD COLUMN target_sha TEXT")
+  store.db.commit()
  store._ag_ready=True
 def _git(args,cwd=None,timeout=20,strip=True):
- env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1"}
+ env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_TEMPLATE_DIR":"/dev/null","GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"core.hooksPath","GIT_CONFIG_VALUE_0":"/dev/null"}
  p=subprocess.run(["git"]+args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
  if p.returncode: raise ValueError((p.stderr.strip() or "git command failed")[:1200])
  return p.stdout.strip() if strip else p.stdout
@@ -35,6 +39,9 @@ def _repo(store,user,rid,write=False):
  if write and user["role"]!="admin" and int(r["owner_id"])!=int(user["id"]): raise PermissionError("repository owner permission required")
  return dict(r)
 def _event(store,user,rid,event,detail):
+ if not getattr(store,"is_pg",False) and not store.db.in_transaction:
+  store.db.execute("BEGIN IMMEDIATE")
+ store.db.execute("SELECT id FROM ag_repos WHERE id=?"+store.fu(),(rid,)).fetchone()
  row=store.db.execute("SELECT seq,hash FROM ag_events WHERE repo_id=? ORDER BY seq DESC LIMIT 1",(rid,)).fetchone()
  seq=row["seq"]+1 if row else 1; prev=row["hash"] if row else "GENESIS"
  body={"repo_id":rid,"seq":seq,"prev":prev,"actor_id":user["id"],"event":event,"detail":detail}
