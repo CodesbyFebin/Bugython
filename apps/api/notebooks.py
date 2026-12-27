@@ -19,7 +19,7 @@ Endpoints (prefix `/notebooks`, any signed-in user, tenant-scoped):
     POST /notebooks/<id>/run              run every code cell in order (simulated)
     POST /notebooks/<id>/restart          clear every stored output and run count
 """
-import json, time
+import base64, hashlib, io, json, time, zipfile
 
 import app
 import notebook_kernel as kernel
@@ -255,6 +255,67 @@ def export_ipynb(store, user, nid):
     }
 
 
+def external_export(store,user,nid,d):
+    """Prepare a portable Kaggle CLI or Colab upload package; never executes remotely."""
+    _ready(store)
+    nb=get_notebook(store,user,nid)[1]
+    provider=str(d.get("provider") or "").lower()
+    if provider not in ("kaggle","colab"): raise ValueError("provider must be kaggle or colab")
+    notebook={"nbformat":4,"nbformat_minor":5,
+        "metadata":{"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"},
+                    "language_info":{"name":"python"},
+                    "bugython":{"source_notebook_id":nid,"provider":provider,
+                                "source_kernel":"bugython-simulated-preview",
+                                "preview_outputs_removed":True,"execution_status":"not_executed"}},"cells":[]}
+    for cell in nb["cells"]:
+        source=cell["source"].splitlines(keepends=True) or [""]
+        if cell["kind"]=="markdown": notebook["cells"].append({"cell_type":"markdown","metadata":{},"source":source})
+        else: notebook["cells"].append({"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":source})
+    raw=json.dumps(notebook,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+    receipts=list_receipts(store,user,nid)[1]["receipts"]
+    ledger="".join(json.dumps(r,sort_keys=True,separators=(",",":"))+"\n" for r in reversed(receipts))
+    manifest={"format":"bugython-external-notebook-v1","provider":provider,"notebook_id":nid,
+              "notebook_sha256":hashlib.sha256(raw).hexdigest(),"receipt_count":len(receipts),
+              "receipt_head":receipts[0]["hash"] if receipts else "GENESIS",
+              "preview_outputs_removed":True,"remote_execution_performed":False}
+    readme="\n".join([
+      "# Bugython external notebook package",
+      "",
+      "This package contains notebook source and Bugython workspace receipts. It does not contain executed outputs, credentials, datasets or model weights.",
+      "",
+      "## Kaggle",
+      "1. Extract this archive locally and edit kernel-metadata.json: replace YOUR_KAGGLE_USERNAME in id.",
+      "2. Install the official Kaggle CLI: python -m pip install kaggle.",
+      "3. Configure your own Kaggle API token in ~/.kaggle/kaggle.json with file mode 0600; never put it in this archive.",
+      "4. Run kaggle kernels push -p .; check kaggle kernels status USERNAME/SLUG.",
+      "5. Download output with kaggle kernels output USERNAME/SLUG -p outputs.",
+      "",
+      "## Google Colab",
+      "1. Open https://colab.research.google.com/ and choose File -> Upload notebook.",
+      "2. Upload notebook.ipynb, select an available runtime, and run cells in your own Google account.",
+      "3. Save/download the executed notebook separately. Bugython does not have an official remote Colab execution API.",
+      "",
+      "## Evidence",
+      "bugython_external_manifest.json fingerprints the source and records that no remote execution has yet been performed.",
+      "proof_ledger.jsonl contains Bugython workspace receipts, not provider attestations.",
+      ""])
+    files={"notebook.ipynb":raw,"proof_ledger.jsonl":ledger.encode(),
+           "bugython_external_manifest.json":(json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode(),
+           "README.md":readme.encode(),"requirements.txt":b"# Add only dependencies required by your notebook.\n"}
+    if provider=="kaggle":
+        meta={"id":"YOUR_KAGGLE_USERNAME/bugython-notebook","title":nb["title"][:50],
+              "code_file":"notebook.ipynb","language":"python","kernel_type":"notebook",
+              "is_private":True,"enable_gpu":False,"enable_internet":False,
+              "dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
+        files["kernel-metadata.json"]=(json.dumps(meta,indent=2)+"\n").encode()
+    stream=io.BytesIO()
+    with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+        for name,data in files.items(): z.writestr(name,data)
+    packed=stream.getvalue()
+    if len(packed)>12*1024*1024: raise ValueError("external notebook package exceeds 12 MB")
+    return 200,{"filename":"bugython-"+provider+"-notebook-"+str(nid)+".zip",
+                "content_type":"application/zip","base64":base64.b64encode(packed).decode("ascii"),
+                "bytes":len(packed),"manifest":manifest,"execution_status":"not_executed"}
 def restart(store, user, nid, d):
     """Kernel restart: clear every stored output and run count (the kernel is a rule table)."""
     _ready(store)
@@ -318,6 +379,8 @@ def dispatch(method, path, user, data=None):
                 return run_all(store, user, int(parts[1]), data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "restart":
                 return restart(store, user, int(parts[1]), data or {})
+            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "external-export":
+                return external_export(store, user, int(parts[1]), data or {})
             if len(parts) == 4 and parts[0] == "notebooks" and parts[2] == "cells":
                 return edit_cell(store, user, int(parts[1]), int(parts[3]), data or {})
             if len(parts) == 5 and parts[0] == "notebooks" and parts[2] == "cells":
