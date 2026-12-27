@@ -5,8 +5,7 @@ import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
 import { KaliWorkspace, CompeteWorkspace, ToolScanner } from "./Agentsec";
 
-/* The Unified layout (design reference `variants/bugython-unified`): six views —
-   COMMAND, ATTACK, DEFEND, SECURE, PROOF, MODULES — over the same 40 modules. */
+/* Unified application workspaces: security operations, agent workspaces and trust/governance. */
 
 export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "forge" | "board" | "modules" | "kali" | "compete";
 
@@ -31,7 +30,7 @@ export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string; gro
   { id: "kali", label: "KALI", blurb: "Authorized local tooling catalogue and tenant audit checklist", group: "WORKSPACES" },
   { id: "compete", label: "COMPETE", blurb: "Kaggle competition workbench and guarded notebook submission templates", group: "WORKSPACES" },
   { id: "platform", label: "PLATFORM", blurb: "Health, version and verified capability boundaries", group: "GOVERNANCE" },
-  { id: "modules", label: "MODULES", blurb: "All 40 Bugython modules, 8 suites and 4 pillars", group: "GOVERNANCE" },
+  { id: "modules", label: "MODULES", blurb: "All 60 modules across 12 suites and 7 workspaces", group: "GOVERNANCE" },
 ];
 
 const AGENTS = [
@@ -385,7 +384,7 @@ function ModulesView() {
   const list = useMemo(() => MODULES.filter((m) => (m.name + " " + m.suite + " " + m.what).toLowerCase().includes(q.toLowerCase())), [q]);
   return (
     <div>
-      <h2>MODULES <span className="muted">(40)</span></h2>
+      <h2>MODULES <span className="muted">({MODULES.length})</span></h2>
       <input className="search" placeholder="Search modules" aria-label="Search modules" value={q} onChange={(e) => setQ(e.target.value)} />
       {PILLARS.map((p) => (
         <div key={p.name}>
