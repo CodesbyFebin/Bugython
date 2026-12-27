@@ -366,3 +366,10 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   qualification workflow.
 - `docs/sbom.cdx.json`: 133 top-level components (the HackaSandbox component carries its
   922 nested dependency components). **Open:** Dockerfile images are tag-pinned, not digest-pinned.
+
+## Design reference received (J10)
+
+- `docs/design-reference/` — the readable Hacker Green reference UI (App.tsx 3,690 lines,
+  20 tabs, index.css, two hero images) from the uploaded tarball, with a README stating
+  its backend contract (`POST actions` → `records.list/create/replace`) and why it is a
+  reference rather than the shipped interface (the SPA calls the Bugython REST API).
