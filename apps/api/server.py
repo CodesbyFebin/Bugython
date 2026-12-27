@@ -174,9 +174,10 @@ class Web(app.Handler):
         return self.send_json(404, {"error": "not found"})
 
     def do_POST(self):
-        if int(self.headers.get("Content-Length") or 0) > 65536:
-            return self.send_json(413, {"error": "request too large"})
         p = self.path.split("?")[0]
+        limit = 600000 if p.startswith("/agentgit/repos/") and p.endswith("/files") else 65536
+        if int(self.headers.get("Content-Length") or 0) > limit:
+            return self.send_json(413, {"error": "request too large"})
         if p.startswith("/notebooks"):                      # RC28 educational notebooks (simulated kernel)
             with LOCK:
                 try:
