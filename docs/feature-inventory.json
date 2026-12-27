@@ -907,7 +907,7 @@
         "/agentgit/repos"
       ],
       "documented_tables": "ag_repos, ag_members, bare Git",
-      "documented_access": "same-tenant member; owner manages access",
+      "documented_access": "same-tenant member; owner manages access and can revoke membership",
       "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
