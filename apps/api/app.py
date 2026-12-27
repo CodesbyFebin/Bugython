@@ -47,6 +47,8 @@ def sign(payload):
         return hashlib.sha256(raw).hexdigest(), key.sign(raw).hex()
 def verify_receipt(receipt, pubkey=None):
     try:
+        # Historical envelopes may omit the label, but an explicit unknown scheme is invalid.
+        if "signing" in receipt and receipt["signing"] != "Ed25519": return False
         trusted=pubkey.split(",") if pubkey else [k["pub"] for k in keys.load(KEY_PATH)["keys"].values() if not k["revoked"]]
         p=receipt["payload"]
         legacy=json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=False)   # RC4.3 form
@@ -69,30 +71,19 @@ def verify_chain(chain, pubkey=None, head=None):
     return head is None or chain[-1]["sha256"]==head
 def verify_events(events, pubkey, count, head):
     """Complete only against a count and head obtained separately from the export."""
-    try:
-        if not events or len(events)!=count or events[-1]["sha256"]!=head: return False
-        prev="GENESIS"; seen={"authorization":set(),"submission":set()}
-        for i,r in enumerate(events,1):
-            p=r["payload"]
-            if not verify_receipt(r,pubkey) or p.get("v")!=2 or p["seq"]!=i or p["prev_event"]!=prev or p["tenant"]!=events[0]["payload"]["tenant"]: return False
-            if p["type"] not in ("authorization","enrollment","submission","decision","remediation","regression","credential_issued"): return False
-            if p["type"]=="submission" and p["authorization_sha256"] not in seen["authorization"]: return False
-            if p["type"]=="decision" and not p.get("before_event_log") and p["submission_sha256"] not in seen["submission"]: return False
-            for field,kind in (("decision_sha256","decision"),("remediation_sha256","remediation")):
-                if field in p and p[field] not in seen.get(kind,()): return False
-            seen.setdefault(p["type"],set()).add(r["sha256"]); prev=r["sha256"]
-        return True
-    except Exception: return False
+    return verify_events_iter(events, pubkey, count, head)
+
 def verify_events_iter(events, pubkey, count, head):
-    """verify_events over any iterator (e.g. Store.iter_events): the chain is never materialised."""
+    """Verify the signed tenant chain over an iterator, without materialising it."""
     try:
+        if type(count) is not int or count < 1: return False
         prev="GENESIS"; seen={"authorization":set(),"submission":set()}
         n=0; tenant=None; last=None
         for r in events:
             n+=1; p=r["payload"]
             if tenant is None: tenant=p["tenant"]
-            if not verify_receipt(r,pubkey) or p.get("v")!=2 or p["seq"]!=n or p["prev_event"]!=prev or p["tenant"]!=tenant: return False
-            if p["type"] not in ("authorization","enrollment","submission","decision","remediation","regression","credential_issued"): return False
+            if not verify_receipt(r,pubkey) or p.get("v")!=2 or type(p["seq"]) is not int or p["seq"]!=n or p["prev_event"]!=prev or p["tenant"]!=tenant: return False
+            if p["type"] not in ("authorization","enrollment","submission","decision","remediation","regression","credential_issued","agentgit_merge"): return False
             if p["type"]=="submission" and p["authorization_sha256"] not in seen["authorization"]: return False
             if p["type"]=="decision" and not p.get("before_event_log") and p["submission_sha256"] not in seen["submission"]: return False
             for field,kind in (("decision_sha256","decision"),("remediation_sha256","remediation")):
@@ -190,6 +181,14 @@ class Store:
                 "decisions":q("SELECT d.receipt FROM decisions d JOIN submissions s ON s.id=d.submission_id WHERE s.tenant=? ORDER BY s.id")}
     def emit(self, tenant, body):
         """Sign a receipt and append it to the tenant's event log; caller holds the transaction."""
+        # Lock the tenant, not just its last row. On PostgreSQL a fresh chain
+        # has no row to lock, and a waiter on the old last row may otherwise
+        # read a stale head. The transaction-scoped advisory lock serializes
+        # appends across connections/processes, including the first append.
+        # SQLite callers already hold the database write transaction.
+        if self.is_pg:
+            lock_id=int.from_bytes(hashlib.sha256(b"bugython:event-chain:v1\0"+tenant.encode("utf-8")).digest()[:8],"big",signed=True)
+            self.db.execute("SELECT pg_advisory_xact_lock(?)",(lock_id,))
         last=self.db.execute("SELECT seq,sha FROM events WHERE tenant=? ORDER BY seq DESC LIMIT 1"+self.fu(),(tenant,)).fetchone()
         body.update(tenant=tenant,seq=last["seq"]+1 if last else 1,prev_event=last["sha"] if last else "GENESIS")
         digest,sig=sign(body)
