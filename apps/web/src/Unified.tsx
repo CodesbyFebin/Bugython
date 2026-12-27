@@ -4,6 +4,7 @@ import { Notebook } from "./Notebook";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
 import { KaliWorkspace, CompeteWorkspace, ToolScanner } from "./Agentsec";
+import { BlackboardWorkspace } from "./Blackboard";
 
 /* Unified application workspaces: security operations, agent workspaces and trust/governance. */
 
@@ -351,33 +352,7 @@ function Forge() {
 
 type AgentAction = { id: number; agent: string; action: string; subject: string; state: string; note?: string; created: number };
 
-function Board() {
-  const { data, err, loading } = useLoad<AgentAction[]>(() => api("/agents"), []);
-  return (
-    <div>
-      <h2>BLACKBOARD</h2>
-      <p className="muted small">
-        Blackboard workspace foundation. This view currently displays the authenticated tenant agent-action log from <code>GET /agents</code>; shared boards, regions, contributions, ACLs and swarm orchestration are not yet wired.
-      </p>
-      {err && <p className="error" role="alert">{err}</p>}
-      {loading && <p className="muted">Loading…</p>}
-      {data && data.length === 0 && <p className="muted">No agent actions yet — AgentGovernance (<a href="#/agentgovernance">#/agentgovernance</a>) creates them.</p>}
-      {data && data.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
-          <table>
-            <thead><tr><th>#</th><th>Agent</th><th>Action</th><th>Subject</th><th>State</th><th>When</th></tr></thead>
-            <tbody>{data.map((a) => (
-              <tr key={a.id}>
-                <td>{a.id}</td><td>{a.agent}</td><td>{a.action}</td>
-                <td>{a.subject}</td><td>{a.state}</td><td>{fmtTime(a.created)}</td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
+function Board({ me }: { me: Me }) { return <BlackboardWorkspace me={me} />; }
 
 function ModulesView() {
   const [q, setQ] = useState("");
@@ -421,7 +396,7 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "lab" && <Notebook me={me} />}
       {view === "platform" && <Platform />}
       {view === "forge" && <Forge />}
-      {view === "board" && <Board />}
+      {view === "board" && <Board me={me} />}
       {view === "modules" && <ModulesView />}
     </section>
   );
