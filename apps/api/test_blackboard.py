@@ -39,10 +39,10 @@ class Blackboard(base.Sec):
     def test_viewer_cannot_write_board(self):
         b=self.create_board()
         import blackboard
-        user=self.s.user_from_token(self.h)
+        user=self.s.user_for_token(self.h)
         now=__import__("time").time()
         with self.s.db:
-            self.s.db.execute("INSERT INTO bb_members(board_id,user_id,role,created) VALUES(?,?,?,?)",(b["id"],user["id"],"viewer",now))
+            self.s.db.execute("UPDATE bb_members SET role=? WHERE board_id=? AND user_id=?",("viewer",b["id"],user["id"]))
         self.assertEqual(self.q("/blackboard/boards/%d/regions"%b["id"],{"name":"x","premise":"y"},self.h)[0],403)
 
 for _n in [n for n in dir(base.Sec) if n.startswith("test_")]:
