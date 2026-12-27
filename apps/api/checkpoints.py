@@ -16,6 +16,7 @@ verify() answers three things:
 Nothing here changes the chain; a checkpoint is evidence, not a lock.
 """
 import hashlib, json, time
+from datetime import datetime, timezone
 
 import app
 
@@ -68,6 +69,19 @@ def merkle_root(hashes):
     return level[0].hex()
 
 
+def anchor_metadata_valid(payload):
+    """Root-only historical checkpoints remain valid; new anchors bind UTC day and algorithm."""
+    if not any(k in payload for k in ("anchor_day","merkle_alg")):
+        return True
+    try:
+        return (type(payload.get("created")) is int and payload["created"] >= 0
+                and payload["anchor_day"] == datetime.fromtimestamp(payload["created"], timezone.utc).date().isoformat()
+                and payload["merkle_alg"] == "sha256-pair-duplicate-last-v1"
+                and isinstance(payload.get("merkle_root"),str) and len(payload["merkle_root"]) == 64)
+    except (KeyError, ValueError, TypeError, OverflowError, OSError):
+        return False
+
+
 def _row(store, user, cid):
     r = store.db.execute("SELECT * FROM checkpoints WHERE id=?", (cid,)).fetchone()
     if not r:
@@ -91,8 +105,10 @@ def create(store, user, d):
     if not valid:
         raise ValueError("cannot checkpoint an invalid event chain")
     head = ev[-1]["sha256"] if ev else "GENESIS"
+    created = int(time.time())
     payload = {"type": "checkpoint", "tenant": tenant, "count": count, "head": head,
-               "created": int(time.time()), "merkle_root": merkle_root([r["sha256"] for r in ev])}
+               "created": created, "anchor_day": datetime.fromtimestamp(created, timezone.utc).date().isoformat(),
+               "merkle_alg": "sha256-pair-duplicate-last-v1", "merkle_root": merkle_root([r["sha256"] for r in ev])}
     digest, sig = app.sign(payload)
     receipt = {"payload": payload, "sha256": digest, "signature": sig, "signing": "Ed25519"}
     with store.db:
@@ -129,6 +145,7 @@ def verify(store, user, cid):
           or receipt["payload"].get("count") != r["count"]
           or receipt["payload"].get("head") != r["head"]
           or receipt["payload"].get("tenant") != r["tenant"]
+          or not anchor_metadata_valid(receipt["payload"])
           or (r["count"] == 0 and r["head"] != "GENESIS")):
         problems.append("the signed payload does not match the stored checkpoint")
     ev, live_count, valid_chain = _events(store, r["tenant"])

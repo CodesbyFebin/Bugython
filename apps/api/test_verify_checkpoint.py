@@ -78,6 +78,10 @@ class OfflineCheckpoint(unittest.TestCase):
         self.assertFalse(self.verify(checkpoint=c))
         del c["payload"]["merkle_root"]
         c["sha256"], c["signature"] = app.sign(c["payload"])
+        self.assertFalse(self.verify(checkpoint=c))  # incomplete new anchor
+        del c["payload"]["anchor_day"]
+        del c["payload"]["merkle_alg"]
+        c["sha256"], c["signature"] = app.sign(c["payload"])
         self.assertTrue(self.verify(checkpoint=c))
 
     def test_cli_is_offline_and_fails_invalid_input(self):
