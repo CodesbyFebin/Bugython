@@ -26,7 +26,7 @@ export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string; gro
   { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection", group: "GOVERNANCE" },
   { id: "board", label: "BLACKBOARD", blurb: "Collaborative agent workspace — tenant agent actions and decisions", group: "WORKSPACES" },
   { id: "forge", label: "AGENTGIT", blurb: "Agentic development — Bugython signed events and checkpoints", group: "WORKSPACES" },
-  { id: "lab", label: "NOTEBOOK", blurb: "Educational notebook — simulated kernel, no code executed", group: "WORKSPACES" },
+  { id: "lab", label: "LAB", blurb: "Kaggle and Colab notebook authoring, dataset templates and proof ledger", group: "WORKSPACES" },
   { id: "platform", label: "PLATFORM", blurb: "Health, version and verified capability boundaries", group: "GOVERNANCE" },
   { id: "modules", label: "MODULES", blurb: "All 40 Bugython modules, 8 suites and 4 pillars", group: "GOVERNANCE" },
 ];
