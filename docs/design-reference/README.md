@@ -45,3 +45,20 @@ Three reference UIs arrived in one upload (all records-API prototypes, none wire
 All three speak `POST actions` → `records.list / records.create / records.replace /
 records.delete`, not the Bugython REST API, so they remain references: the shipped
 interface is the 40-module SPA in `apps/web/src`.
+
+## Variant received 2026-12-27 — `variants/agentsec-asi/`
+
+`Agentsec+Hacker+Green_1_.tar.gz` (1,339 lines) is a **different** AgentSec reference from
+`variants/agentsec/` (1,320 lines), not a newer copy of it — keep both:
+
+- 5 modes: HUNT · BOUNTY · DEFEND · SECURE · PITCH
+- 5 attack stages (untrusted input → planner model → memory/context → MCP tool calls → external action)
+- **10 ASI cases** (OWASP agentic security): Agent Goal Hijack, Tool Misuse, Identity and Privilege
+  Abuse, Agentic Supply Chain, Unexpected Code Execution, Memory and Context Poisoning, Insecure
+  Inter-Agent Communication, Cascading Failures, Human-Agent Trust Exploitation, Rogue Agents
+- 7 defence gates D1–D7 (taint labels, deterministic policy engine, least-privilege per-task identity,
+  tool hash pinning, sandbox + egress allowlist, human approval, signed audit receipt per tool call)
+- a bounty board persisted through the same `POST actions` records API (`bounties` collection,
+  `records.list / create / replace / delete`, idempotency key on create)
+
+Like the other references it speaks `records.*`, not the Bugython REST API, and is not wired.
