@@ -194,8 +194,9 @@ def decide_contribution(store,user,bid,cid,d):
     state=str(d.get("state") or "")
     reason=str(d.get("reason") or "").strip()
     if state not in ("accepted","rejected","quarantined","active"): raise ValueError("invalid contribution state")
-    row=store.db.execute("SELECT * FROM bb_contributions WHERE id=? AND board_id=? AND tenant=?",(cid,bid,user["tenant"])).fetchone()
+    row=store.db.execute("SELECT c.*,r.acl FROM bb_contributions c JOIN bb_regions r ON r.id=c.region_id WHERE c.id=? AND c.board_id=? AND c.tenant=?",(cid,bid,user["tenant"])).fetchone()
     if not row: raise ValueError("unknown contribution")
+    if user["role"]!="admin" and member["role"] not in json.loads(row["acl"]): raise PermissionError("region ACL denies contribution decision")
     with store.db:
         store.db.execute("UPDATE bb_contributions SET state=?,reason=? WHERE id=?",(state,reason,cid))
         _event(store,user,bid,"CONTRIBUTION_"+state.upper(),cid)
