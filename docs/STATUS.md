@@ -356,3 +356,13 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   `09816acd…`) and the `llama.cpp` b13717 build, both taken from the HackaSandbox
   qualification workflow.
 - **Open finding:** the Bugython Dockerfile pins image *tags*, not digests.
+
+## RC29 slice — containers and the pinned model in the SBOM (after the RC29 generator rewrite)
+
+- `scripts/gen_sbom.py` (deterministic, offline) now also emits `runtime_components()`:
+  `python:3.12-slim`, `node:20-slim`, HackaSandbox `node:24-bookworm-slim`,
+  `SmolLM2-135M-Instruct-Q4_K_M.gguf` (SHA-256 `2e8040ce…`, HF revision `09816acd…`) and
+  `llama.cpp` b13717 — the model and llama.cpp pins come from the HackaSandbox
+  qualification workflow.
+- `docs/sbom.cdx.json`: 133 top-level components (the HackaSandbox component carries its
+  922 nested dependency components). **Open:** Dockerfile images are tag-pinned, not digest-pinned.
