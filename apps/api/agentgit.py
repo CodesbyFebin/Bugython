@@ -1,0 +1,187 @@
+"""Real, tenant-scoped local Git repositories and reviewed pull requests.
+
+Git commands use argv (never a shell), server-generated repository paths, bounded
+timeouts and validated relative file paths. This is a local Git service, not GitHub
+hosting; external remotes are not configured by this module.
+"""
+import hashlib, json, os, re, shutil, subprocess, tempfile, time, uuid
+import app
+
+ROOT=os.environ.get("BUGYTHON_GIT_ROOT",os.path.join(os.path.dirname(os.path.abspath(__file__)),"git-data"))
+READY=False
+SCHEMA="""
+CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
+CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT);
+CREATE TABLE IF NOT EXISTS ag_reviews(id INTEGER PRIMARY KEY,pull_id TEXT NOT NULL,tenant TEXT NOT NULL,reviewer_id INTEGER NOT NULL,decision TEXT NOT NULL,comment TEXT NOT NULL,created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS ag_events(id INTEGER PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,seq INTEGER NOT NULL,prev_hash TEXT NOT NULL,hash TEXT NOT NULL,actor_id INTEGER NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(repo_id,seq));
+CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
+CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
+CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
+"""
+def _ensure(store):
+ global READY
+ if READY:return
+ os.makedirs(ROOT,mode=0o700,exist_ok=True)
+ if not getattr(store,"is_pg",False):
+  store.db.executescript(SCHEMA);store.db.commit()
+ READY=True
+def _git(args,cwd=None,timeout=20):
+ env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1"}
+ p=subprocess.run(["git"]+args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
+ if p.returncode: raise ValueError((p.stderr.strip() or "git command failed")[:1200])
+ return p.stdout.strip()
+def _repo(store,user,rid,write=False):
+ _ensure(store)
+ r=store.db.execute("SELECT * FROM ag_repos WHERE id=? AND tenant=?",(rid,user["tenant"])).fetchone()
+ if not r: raise ValueError("unknown repository")
+ if write and user["role"]!="admin" and int(r["owner_id"])!=int(user["id"]): raise PermissionError("repository owner permission required")
+ return dict(r)
+def _event(store,user,rid,event,detail):
+ row=store.db.execute("SELECT seq,hash FROM ag_events WHERE repo_id=? ORDER BY seq DESC LIMIT 1",(rid,)).fetchone()
+ seq=row["seq"]+1 if row else 1; prev=row["hash"] if row else "GENESIS"
+ body={"repo_id":rid,"seq":seq,"prev":prev,"actor_id":user["id"],"event":event,"detail":detail}
+ h=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+ store.db.execute("INSERT INTO ag_events(repo_id,tenant,seq,prev_hash,hash,actor_id,event,detail,created) VALUES(?,?,?,?,?,?,?,?,?)",(rid,user["tenant"],seq,prev,h,user["id"],event,detail,time.time()))
+ return {"seq":seq,"hash":h,"prev":prev,"event":event,"detail":detail}
+def _safe_branch(s):
+ s=str(s or "")
+ if len(s)>120 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*",s) or ".." in s or s.endswith("/") or "//" in s: raise ValueError("invalid branch name")
+ return s
+def _safe_path(s):
+ s=str(s or "").replace("\\","/")
+ if not s or len(s)>240 or s.startswith("/") or any(x in ("",".","..") for x in s.split("/")) or ".git" in s.split("/"): raise ValueError("invalid relative file path")
+ return s
+def _clone(repo):
+ d=tempfile.mkdtemp(prefix="bugython-git-")
+ try:
+  _git(["clone",repo["path"],d],timeout=30)
+  return d
+ except Exception:
+  shutil.rmtree(d,ignore_errors=True);raise
+def _cleanup(d):
+ shutil.rmtree(d,ignore_errors=True)
+def _list_repos(store,user):
+ rows=store.db.execute("SELECT id,name,description,owner_id,default_branch,created FROM ag_repos WHERE tenant=? ORDER BY created DESC",(user["tenant"],)).fetchall()
+ return 200,{"repositories":[dict(r) for r in rows],"provider":"local-git"}
+def _create_repo(store,user,d):
+ name=str(d.get("name") or "").strip()
+ desc=str(d.get("description") or "").strip()
+ if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}",name): raise ValueError("repository name must be 1-80 safe characters")
+ if len(desc)>2000: raise ValueError("description too long")
+ rid=str(uuid.uuid4()); tenant=hashlib.sha256(user["tenant"].encode()).hexdigest()[:24]
+ base=os.path.join(ROOT,tenant);os.makedirs(base,mode=0o700,exist_ok=True)
+ path=os.path.join(base,rid+".git"); now=time.time()
+ _git(["init","--bare",path])
+ with tempfile.TemporaryDirectory(prefix="bugython-init-") as work:
+  _git(["clone",path,work])
+  _git(["config","user.name","Bugython Workspace"],cwd=work)
+  _git(["config","user.email","bugython@localhost"],cwd=work)
+  with open(os.path.join(work,"README.md"),"w") as f:f.write("# "+name+"\n\n"+desc+"\n")
+  _git(["add","README.md"],cwd=work);_git(["commit","-m","Initial repository"],cwd=work)
+  _git(["branch","-M","main"],cwd=work);_git(["push","origin","main"],cwd=work)
+  _git(["symbolic-ref","HEAD","refs/heads/main"],cwd=path)
+ with store.db:
+  store.db.execute("INSERT INTO ag_repos(id,tenant,name,description,owner_id,path,default_branch,created) VALUES(?,?,?,?,?,?,?,?)",(rid,user["tenant"],name,desc,user["id"],path,"main",now))
+  _event(store,user,rid,"REPOSITORY_CREATED",name)
+ return 201,{"id":rid,"name":name,"description":desc,"default_branch":"main","created":now,"provider":"local-git"}
+def _branches(repo):
+ return 200,{"branches":_git(["--git-dir",repo["path"],"for-each-ref","--format=%(refname:short)","refs/heads"]).splitlines()}
+def _create_branch(store,user,repo,d):
+ name=_safe_branch(d.get("name"));base=_safe_branch(d.get("from") or repo["default_branch"])
+ _git(["--git-dir",repo["path"],"branch",name,base])
+ with store.db:_event(store,user,repo["id"],"BRANCH_CREATED",name+" from "+base)
+ return 201,{"name":name,"from":base}
+def _write_file(store,user,repo,d):
+ branch=_safe_branch(d.get("branch") or repo["default_branch"]);path=_safe_path(d.get("path"));content=d.get("content")
+ if not isinstance(content,str) or len(content.encode())>500000: raise ValueError("file content must be text up to 500 KB")
+ msg=str(d.get("message") or ("Update "+path))[:160]
+ work=_clone(repo)
+ try:
+  _git(["checkout",branch],cwd=work)
+  dest=os.path.realpath(os.path.join(work,path))
+  if not dest.startswith(os.path.realpath(work)+os.sep):raise ValueError("invalid file path")
+  os.makedirs(os.path.dirname(dest),exist_ok=True)
+  with open(dest,"w",encoding="utf-8") as f:f.write(content)
+  _git(["add","--",path],cwd=work)
+  if not _git(["status","--porcelain"],cwd=work):return 200,{"changed":False,"branch":branch}
+  _git(["config","user.name","Bugython Agent"],cwd=work);_git(["config","user.email","agent@localhost"],cwd=work)
+  _git(["commit","-m",msg],cwd=work);sha=_git(["rev-parse","HEAD"],cwd=work)
+  _git(["push","origin",branch],cwd=work)
+  with store.db:_event(store,user,repo["id"],"COMMIT_CREATED",sha+" "+branch+" "+path)
+  return 201,{"commit":sha,"branch":branch,"path":path}
+ finally:_cleanup(work)
+def _log(repo,branch):
+ branch=_safe_branch(branch or repo["default_branch"])
+ out=_git(["--git-dir",repo["path"],"log",branch,"-30","--format=%H%x09%an%x09%aI%x09%s"])
+ return 200,{"commits":[{"sha":x.split("\t",3)[0],"author":x.split("\t",3)[1],"date":x.split("\t",3)[2],"message":x.split("\t",3)[3]} for x in out.splitlines() if len(x.split("\t",3))==4]}
+def _create_pull(store,user,repo,d):
+ title=str(d.get("title") or "").strip()[:160];src=_safe_branch(d.get("source_branch"));dst=_safe_branch(d.get("target_branch") or repo["default_branch"])
+ if not title or src==dst:raise ValueError("pull request title and distinct branches required")
+ _git(["--git-dir",repo["path"],"rev-parse","--verify","refs/heads/"+src]);_git(["--git-dir",repo["path"],"rev-parse","--verify","refs/heads/"+dst])
+ pid=str(uuid.uuid4());now=time.time()
+ with store.db:
+  store.db.execute("INSERT INTO ag_pulls(id,repo_id,tenant,title,source_branch,target_branch,state,created_by,created) VALUES(?,?,?,?,?,?,?,?,?)",(pid,repo["id"],user["tenant"],title,src,dst,"open",user["id"],now))
+  _event(store,user,repo["id"],"PULL_REQUEST_OPENED",pid+" "+src+" -> "+dst)
+ return 201,{"id":pid,"title":title,"source_branch":src,"target_branch":dst,"state":"open","created":now}
+def _pulls(store,user,repo):
+ rows=store.db.execute("SELECT * FROM ag_pulls WHERE repo_id=? AND tenant=? ORDER BY created DESC",(repo["id"],user["tenant"])).fetchall()
+ out=[]
+ for r in rows:
+  d=dict(r);d["reviews"]=[dict(x) for x in store.db.execute("SELECT reviewer_id,decision,comment,created FROM ag_reviews WHERE pull_id=? ORDER BY created DESC",(r["id"],)).fetchall()]
+  out.append(d)
+ return 200,{"pulls":out}
+def _review(store,user,repo,pid,d):
+ pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?",(pid,repo["id"],user["tenant"])).fetchone()
+ if not pull:raise ValueError("unknown pull request")
+ decision=str(d.get("decision") or "")
+ if decision not in ("approved","changes_requested","commented"):raise ValueError("invalid review decision")
+ comment=str(d.get("comment") or "")[:2000]
+ with store.db:
+  store.db.execute("INSERT INTO ag_reviews(pull_id,tenant,reviewer_id,decision,comment,created) VALUES(?,?,?,?,?,?)",(pid,user["tenant"],user["id"],decision,comment,time.time()))
+  _event(store,user,repo["id"],"PULL_REVIEW_"+decision.upper(),pid)
+ return 201,{"pull_id":pid,"decision":decision}
+def _merge(store,user,repo,pid,d):
+ pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?",(pid,repo["id"],user["tenant"])).fetchone()
+ if not pull:raise ValueError("unknown pull request")
+ if pull["state"]!="open":raise ValueError("pull request is not open")
+ review=store.db.execute("SELECT decision FROM ag_reviews WHERE pull_id=? ORDER BY created DESC LIMIT 1",(pid,)).fetchone()
+ if not review or review["decision"]!="approved":raise PermissionError("latest pull request review must be approved")
+ if user["role"]!="admin" and int(repo["owner_id"])!=int(user["id"]):raise PermissionError("repository owner permission required to merge")
+ work=_clone(repo)
+ try:
+  _git(["checkout",pull["target_branch"]],cwd=work)
+  strategy=str(d.get("strategy") or "merge")
+  if strategy not in ("merge","squash","ff"):raise ValueError("strategy must be merge, squash or ff")
+  args=["merge","--no-edit",pull["source_branch"]] if strategy=="merge" else ["merge","--squash",pull["source_branch"]] if strategy=="squash" else ["merge","--ff-only",pull["source_branch"]]
+  try:_git(args,cwd=work,timeout=30)
+  except ValueError as e:
+   try:_git(["merge","--abort"],cwd=work)
+   except Exception:pass
+   raise ValueError("merge conflict or non-fast-forward: "+str(e)[:300])
+  if strategy=="squash":_git(["commit","-m","Squash merge: "+pull["title"]],cwd=work)
+  sha=_git(["rev-parse","HEAD"],cwd=work);_git(["push","origin",pull["target_branch"]],cwd=work)
+  with store.db:
+   store.db.execute("UPDATE ag_pulls SET state='merged',merged_commit=? WHERE id=?",(sha,pid))
+   _event(store,user,repo["id"],"PULL_REQUEST_MERGED",pid+" "+sha)
+   payload={"type":"agentgit_merge","pull_id":pid,"repo_id":repo["id"],"commit":sha,"strategy":strategy,"actor":user["id"]}
+   store.emit(user["tenant"],payload)
+  return 200,{"state":"merged","commit":sha,"strategy":strategy,"receipt":"Bugython event chain appended"}
+ finally:_cleanup(work)
+def dispatch(method,path,user,d=None):
+ store=app.STORE;_ensure(store);d=d or {};p=[x for x in path.strip("/").split("/") if x]
+ try:
+  if p==["agentgit","repos"] and method=="GET":return _list_repos(store,user)
+  if p==["agentgit","repos"] and method=="POST":return _create_repo(store,user,d)
+  if len(p)>=3 and p[0]=="agentgit" and p[1]=="repos":
+   repo=_repo(store,user,p[2],write=method=="POST")
+   if len(p)==4 and p[3]=="branches" and method=="GET":return _branches(repo)
+   if len(p)==4 and p[3]=="branches" and method=="POST":return _create_branch(store,user,repo,d)
+   if len(p)==4 and p[3]=="commits" and method=="GET":return _log(repo,d.get("branch"))
+   if len(p)==4 and p[3]=="files" and method=="POST":return _write_file(store,user,repo,d)
+   if len(p)==4 and p[3]=="pulls" and method=="GET":return _pulls(store,user,repo)
+   if len(p)==4 and p[3]=="pulls" and method=="POST":return _create_pull(store,user,repo,d)
+   if len(p)==6 and p[3]=="pulls" and p[5]=="review" and method=="POST":return _review(store,user,repo,p[4],d)
+   if len(p)==6 and p[3]=="pulls" and p[5]=="merge" and method=="POST":return _merge(store,user,repo,p[4],d)
+  return 404,{"error":"not found"}
+ except PermissionError as e:return 403,{"error":str(e)}
+ except (ValueError,TypeError) as e:return 400,{"error":str(e)}
