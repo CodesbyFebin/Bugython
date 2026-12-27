@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type Me } from "./api";
 import { useLoad, fmtTime } from "./hooks";
 
@@ -64,17 +64,18 @@ async function digest(text: string) {
 function useWorkspaceLedger() {
   const list = useLoad<NotebookList>(() => api("/notebooks"), []);
   const [ledgerId, setLedgerId] = useState<number | null>(null);
+  const ledgerIdRef = useRef<number | null>(null);
   const receipts = useLoad<AuditList>(() => ledgerId ? api("/notebooks/" + ledgerId + "/receipts") : Promise.resolve({ receipts: [], simulated_kernel: true }), [ledgerId]);
   useEffect(() => {
     const existing = list.data?.notebooks.find(n => n.title === LEDGER_TITLE);
-    if (existing) setLedgerId(existing.id);
+    if (existing) { ledgerIdRef.current = existing.id; setLedgerId(existing.id); }
   }, [list.data]);
   async function ensureLedger() {
-    if (ledgerId) return ledgerId;
+    if (ledgerIdRef.current) return ledgerIdRef.current;
     const existing = list.data?.notebooks.find(n => n.title === LEDGER_TITLE);
-    if (existing) { setLedgerId(existing.id); return existing.id; }
+    if (existing) { ledgerIdRef.current = existing.id; setLedgerId(existing.id); return existing.id; }
     const created = await api<{ id: number }>("/notebooks", { title: LEDGER_TITLE });
-    setLedgerId(created.id); list.reload(); return created.id;
+    ledgerIdRef.current = created.id; setLedgerId(created.id); list.reload(); return created.id;
   }
   async function record(action: string, detail: string) {
     const id = await ensureLedger();
@@ -237,14 +238,16 @@ const COMPETITIONS = [
 export function CompeteWorkspace({ me }: { me: Me }) {
   const { list, record } = useWorkspaceLedger();
   const [selected, setSelected] = useState(COMPETITIONS[0].id);
+  const workbenchIdRef = useRef<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const comp = COMPETITIONS.find(c => c.id === selected) || COMPETITIONS[0];
   async function ensureWorkbench() {
+    if (workbenchIdRef.current) return workbenchIdRef.current;
     const existing = list.data?.notebooks.find(n => n.title === COMPETE_NOTEBOOK);
-    if (existing) return existing.id;
+    if (existing) { workbenchIdRef.current = existing.id; return existing.id; }
     const nb = await api<{ id: number }>("/notebooks", { title: COMPETE_NOTEBOOK });
-    list.reload(); return nb.id;
+    workbenchIdRef.current = nb.id; list.reload(); return nb.id;
   }
   async function insertCell(source: string, title: string) {
     const id = await ensureWorkbench();
