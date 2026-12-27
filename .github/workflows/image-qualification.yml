@@ -6,6 +6,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: bugython-image-qualification-yml-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   images:
     name: Immutable images, installed SBOMs and vulnerability gate
