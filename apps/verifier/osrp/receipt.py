@@ -49,8 +49,16 @@ def _decode_point(data):
     sign=(data[31]>>7)&1
     if y>=_q: raise ValueError("bad point y")
     x=_xrecover(y)
-    if (x&1)!=sign: x=_q-x
-    return (x,y,1,x*y%_q)
+    if (x&1)!=sign: x=(-x)%_q
+    point=(x,y,1,x*y%_q)
+    if (_d*x*x*y*y+x*x-y*y+1)%_q != 0 or _encode_point(point)!=data:
+        raise ValueError("invalid or noncanonical point")
+    return point
+def _identity(P):
+    return P[0]%_q==0 and (P[1]-P[2])%_q==0
+def _valid_signing_point(P):
+    # Reject identity / torsion and require the prime-order subgroup.
+    return not _identity(P) and _identity(_mul(P,_l))
 def _hint(data): return int.from_bytes(hashlib.sha512(data).digest(),"little")
 def _expand(seed):
     h=hashlib.sha512(seed).digest()
@@ -71,6 +79,7 @@ def ed25519_verify(pub,message,sig):
         S=int.from_bytes(Sdata,"little")
         if S>=_l: return False
         A=_decode_point(pub); R=_decode_point(Rdata)
+        if not _valid_signing_point(A) or not _valid_signing_point(R): return False
         left=_mul(_B,S); right=_add(R,_mul(A,_hint(Rdata+pub+message)%_l))
         return (left[0]*right[2]-right[0]*left[2])%_q==0 and (left[1]*right[2]-right[1]*left[2])%_q==0
     except Exception:
@@ -105,6 +114,9 @@ def verify_receipt(envelope):
         payload=envelope["payload"]
         if payload.get("osrp_version")!="1.0": reasons.append("unsupported osrp_version")
         if payload.get("receipt_type") not in RECEIPT_TYPES: reasons.append("unknown receipt_type")
+        if payload["issuer"].get("algorithm") != "Ed25519": reasons.append("unsupported issuer algorithm")
+        if payload.get("schema") not in (None, "osrp/v1"): reasons.append("unsupported receipt schema")
+        if payload.get("canonicalization") not in (None, "RFC8785"): reasons.append("unsupported canonicalization")
         pub=bytes.fromhex(payload["issuer"]["public_key_hex"])
         if hashlib.sha256(pub).hexdigest()[:16]!=payload["issuer"].get("key_id"): reasons.append("key_id mismatch")
         sig=bytes.fromhex(envelope.get("signature_hex",""))
@@ -120,20 +132,50 @@ def verify_receipt(envelope):
 # --- G06 machine-readable ScopeGuard, fail closed ---
 def scope_digest(policy): return digest_of(policy)
 def evaluate_scope(policy,target,method="GET",action="test",now=None):
-    now=int(now if now is not None else time.time()); reasons=[]
-    if not policy: return {"allowed":False,"reasons":["no policy, fail closed"]}
-    if now<int(policy.get("not_before",0)): reasons.append("policy not yet active")
-    if now>int(policy.get("not_after",0)): reasons.append("policy expired")
-    parsed=urlparse(target if "://" in target else "https://"+target)
-    host=(parsed.hostname or "").lower(); path=parsed.path or "/"
-    domains=[d.lower() for d in policy.get("allowed_domains",[])]
-    if not any(host==d or host.endswith("."+d) for d in domains): reasons.append("domain out of scope")
-    paths=policy.get("allowed_path_prefixes",[])
-    if paths and not any(path.startswith(p) for p in paths): reasons.append("path out of scope")
-    if method.upper() not in [m.upper() for m in policy.get("allowed_methods",[])]: reasons.append("method not allowed")
-    if action.lower() in [a.lower() for a in policy.get("prohibited_actions",[])]: reasons.append("prohibited action")
-    return {"allowed":len(reasons)==0,"reasons":reasons,"policy_digest":scope_digest(policy),
-            "target":target,"method":method.upper(),"action":action,"evaluated_at":now}
+    """Read-only policy assessment; never an execution authorization."""
+    deny=lambda reason: {"allowed":False,"reasons":[reason]}
+    try:
+        if not isinstance(policy,dict) or not policy: return deny("no policy, fail closed")
+        if not isinstance(target,str) or not target or len(target)>2048 or target!=target.strip():
+            return deny("invalid target metadata")
+        if not isinstance(method,str) or not isinstance(action,str) or not method or not action:
+            return deny("invalid request metadata")
+        if any(ord(c)<32 or ord(c)==127 for c in target): return deny("invalid target metadata")
+        now=int(now if now is not None else time.time())
+        start,end=policy.get("not_before",0),policy.get("not_after",0)
+        if type(start) is not int or type(end) is not int or start<0 or end<start:
+            return deny("invalid policy validity window")
+        names=("allowed_domains","allowed_path_prefixes","allowed_methods","prohibited_actions")
+        for name in names:
+            items=policy.get(name,[])
+            if not isinstance(items,list) or not all(isinstance(x,str) and x for x in items):
+                return deny("invalid policy collection")
+        reasons=[]
+        if now<start: reasons.append("policy not yet active")
+        if now>end: reasons.append("policy expired")
+        parsed=urlparse(target if "://" in target else "https://"+target)
+        if parsed.scheme not in ("http","https") or parsed.username is not None or parsed.password is not None or parsed.fragment:
+            return deny("unsupported target metadata")
+        _=parsed.port  # malformed ports fail closed
+        host=(parsed.hostname or "").lower(); path=parsed.path or "/"
+        if not host or not re.fullmatch(r"[a-z0-9.-]+",host): return deny("invalid hostname")
+        domains=[d.lower() for d in policy.get("allowed_domains",[])]
+        if not all(re.fullmatch(r"[a-z0-9.-]+",d) and not d.startswith(".") and not d.endswith(".") for d in domains):
+            return deny("invalid domain policy")
+        if not any(host==d or host.endswith("."+d) for d in domains): reasons.append("domain out of scope")
+        paths=policy.get("allowed_path_prefixes",[])
+        if not all(p.startswith("/") for p in paths): return deny("invalid path policy")
+        # A conservative read-only check does not interpret ambiguous path encoding.
+        if "%" in path or "\\" in path or any(seg in (".","..") for seg in path.split("/")):
+            return deny("ambiguous path metadata")
+        if paths and not any(path==p or path.startswith(p if p.endswith("/") else p+"/") for p in paths):
+            reasons.append("path out of scope")
+        if method.upper() not in [m.upper() for m in policy.get("allowed_methods",[])]: reasons.append("method not allowed")
+        if action.lower() in [a.lower() for a in policy.get("prohibited_actions",[])]: reasons.append("prohibited action")
+        return {"allowed":len(reasons)==0,"reasons":reasons,"policy_digest":scope_digest(policy),
+                "target":target,"method":method.upper(),"action":action,"evaluated_at":now}
+    except (ValueError,TypeError,AttributeError,OverflowError):
+        return deny("malformed policy or request")
 
 # --- G03/G04 evidence-first quality gate ---
 def evidence_gate(report):

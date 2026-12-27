@@ -16,6 +16,7 @@ import re
 import sys
 
 from app import verify_receipt, verify_events
+from checkpoints import merkle_root
 
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
 MAX_JSON = 64 * 1024 * 1024
@@ -87,6 +88,8 @@ def verify_checkpoint_bundle(bundle, checkpoint, keyset, tenant):
             return False
         events = bundle["events"]
         if not isinstance(events, list) or len(events) != count:
+            return False
+        if "merkle_root" in p and merkle_root([r["sha256"] for r in events]) != p["merkle_root"]:
             return False
         if count == 0:
             return head == "GENESIS"

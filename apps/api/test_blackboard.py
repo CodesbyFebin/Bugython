@@ -123,6 +123,21 @@ class Blackboard(base.Sec):
         self.assertEqual(self.q("/blackboard/boards/%d/handoffs/%s/decision"%(b["id"],h["id"]),{"state":"completed"},self.h)[0],200)
         self.assertEqual(self.q("/blackboard/boards/%d/agents"%b["id"],t=self.h)[1]["agents"][0]["name"],"reviewer")
 
+    def test_tool_registry_rechecks_integrity_before_human_approval(self):
+        b=self.create_board()
+        path="/blackboard/boards/%d/tools"%b["id"]
+        st,tool=self.q(path,{"name":"fixture_reader","description":"Read a harmless fixture","input_schema":{"type":"object"}},self.h)
+        self.assertEqual(st,201)
+        self.assertTrue(self.q(path,t=self.h)[1]["tools"][0]["integrity_valid"])
+        self.assertFalse(self.q(path,t=self.h)[1]["tools"][0]["execution_allowed"])
+        decision=path+"/"+tool["id"]+"/decision"
+        self.assertEqual(self.q(decision,{"state":"approved"},self.h)[0],200)
+        self.s.db.execute("UPDATE bb_tools SET description=? WHERE id=?",("Changed fixture description",tool["id"]))
+        self.s.db.commit()
+        self.assertFalse(self.q(path,t=self.h)[1]["tools"][0]["integrity_valid"])
+        self.assertEqual(self.q(decision,{"state":"approved"},self.h)[0],403)
+        self.assertEqual(self.q(decision,{"state":"quarantined"},self.h)[0],200)
+
     def test_viewer_cannot_write_board(self):
         b=self.create_board()
         import blackboard

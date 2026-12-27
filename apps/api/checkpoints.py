@@ -15,7 +15,7 @@ verify() answers three things:
 
 Nothing here changes the chain; a checkpoint is evidence, not a lock.
 """
-import json, time
+import hashlib, json, time
 
 import app
 
@@ -54,6 +54,20 @@ def _events(store, tenant):
     return events, len(rows), valid
 
 
+
+def merkle_root(hashes):
+    """Same binary hash-tree convention as the standalone OSRP verifier."""
+    if not hashes:
+        return hashlib.sha256(b"").hexdigest()
+    level = [bytes.fromhex(h) for h in hashes]
+    while len(level) > 1:
+        if len(level) % 2:
+            level.append(level[-1])
+        level = [hashlib.sha256(level[i] + level[i+1]).digest()
+                 for i in range(0, len(level), 2)]
+    return level[0].hex()
+
+
 def _row(store, user, cid):
     r = store.db.execute("SELECT * FROM checkpoints WHERE id=?", (cid,)).fetchone()
     if not r:
@@ -78,7 +92,7 @@ def create(store, user, d):
         raise ValueError("cannot checkpoint an invalid event chain")
     head = ev[-1]["sha256"] if ev else "GENESIS"
     payload = {"type": "checkpoint", "tenant": tenant, "count": count, "head": head,
-               "created": int(time.time())}
+               "created": int(time.time()), "merkle_root": merkle_root([r["sha256"] for r in ev])}
     digest, sig = app.sign(payload)
     receipt = {"payload": payload, "sha256": digest, "signature": sig, "signing": "Ed25519"}
     with store.db:
@@ -129,7 +143,10 @@ def verify(store, user, cid):
         if r["count"] and ev[r["count"] - 1]["sha256"] != r["head"]:
             problems.append("rewritten: the event at position %d no longer matches the checkpointed head" % r["count"])
         elif not problems:
-            behind = live_count - r["count"]
+            if "merkle_root" in receipt["payload"] and merkle_root([e["sha256"] for e in ev[:r["count"]]]) != receipt["payload"]["merkle_root"]:
+                problems.append("checkpoint Merkle root mismatch")
+            else:
+                behind = live_count - r["count"]
     return 200, {"valid": not problems, "problems": problems, "count": r["count"],
                  "live_count": live_count, "behind": behind}
 

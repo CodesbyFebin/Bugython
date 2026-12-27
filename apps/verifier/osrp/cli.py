@@ -9,6 +9,8 @@ def main():
     a=sub.add_parser("scope-check"); a.add_argument("policy"); a.add_argument("target")
     a.add_argument("--method",default="GET"); a.add_argument("--action",default="test")
     a=sub.add_parser("evidence-check"); a.add_argument("file")
+    a=sub.add_parser("verify-platform-export", help="offline check against separately kept checkpoint and key pins")
+    a.add_argument("export"); a.add_argument("checkpoint"); a.add_argument("public_keys"); a.add_argument("--tenant",required=True)
     sub.add_parser("demo")
     args=p.parse_args()
     if args.cmd=="keygen":
@@ -16,6 +18,14 @@ def main():
     elif args.cmd=="verify":
         ok,reasons=verify_receipt(json.load(open(args.file)))
         print("VERIFIED" if ok else "REJECTED: "+", ".join(reasons)); sys.exit(0 if ok else 1)
+    elif args.cmd=="verify-platform-export":
+        from osrp.platform_chain import load_json, verify_export
+        try:
+            result=verify_export(load_json(args.export),load_json(args.checkpoint,1024*1024),
+                load_json(args.public_keys,32*1024),args.tenant)
+        except (OSError, ValueError, TypeError, RecursionError):
+            result={"valid":False,"reason":"unreadable or invalid JSON input","independent_custody_verified":False}
+        print(json.dumps(result,sort_keys=True)); sys.exit(0 if result["valid"] else 1)
     elif args.cmd=="scope-check":
         print(json.dumps(evaluate_scope(json.load(open(args.policy)),args.target,args.method,args.action),indent=2))
     elif args.cmd=="evidence-check":

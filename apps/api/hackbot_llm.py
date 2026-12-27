@@ -5,6 +5,7 @@ Configuration (any OpenAI-compatible endpoint: a local llama.cpp / Ollama / vLLM
     BUGYTHON_LLM_MODEL     e.g. qwen2.5-7b-instruct
     BUGYTHON_LLM_API_KEY   optional (sent as a Bearer token)
     BUGYTHON_LLM_TIMEOUT   seconds, default 20
+    BUGYTHON_LLM_ALLOW_REMOTE=1  explicit opt-in for HTTPS providers only
 
 Nothing is enabled without the URL and the model name. The model only sees the
 report fields, fenced as DATA (the prompt tells it to treat that text as data,
@@ -14,7 +15,8 @@ and the deterministic rule baseline answers instead. The AI never decides: the
 result is a recommendation with `requires_human_approval: true` and a signed
 AI-decision receipt.
 """
-import json, os, re, time, urllib.error, urllib.request
+import ipaddress, json, math, os, re, time, urllib.error, urllib.request
+from urllib.parse import urlsplit
 
 VERDICTS = {"accept_for_triage", "needs_more_detail", "likely_duplicate"}
 MAX_TEXT = 600
@@ -36,8 +38,25 @@ def config():
     model = os.environ.get("BUGYTHON_LLM_MODEL", "").strip()
     if not url or not model:
         return None
-    return {"url": url, "model": model, "api_key": os.environ.get("BUGYTHON_LLM_API_KEY", ""),
-            "timeout": float(os.environ.get("BUGYTHON_LLM_TIMEOUT", "20"))}
+    try:
+        parsed = urlsplit(url)
+        _ = parsed.port
+        host = parsed.hostname
+        if (not host or parsed.scheme not in ("http","https") or parsed.username is not None
+            or parsed.password is not None or parsed.fragment or parsed.query):
+            raise ValueError("invalid model endpoint")
+        try: local = ipaddress.ip_address(host).is_loopback
+        except ValueError: local = host == "localhost"
+        if not local and (os.environ.get("BUGYTHON_LLM_ALLOW_REMOTE") != "1" or parsed.scheme != "https"):
+            raise ValueError("remote model disabled; explicit HTTPS opt-in required")
+        timeout = float(os.environ.get("BUGYTHON_LLM_TIMEOUT","20"))
+        if not math.isfinite(timeout) or not 0 < timeout <= 120:
+            raise ValueError("invalid model timeout")
+    except (ValueError, TypeError) as exc:
+        # No exception includes the configured endpoint, credentials or report.
+        raise ValueError("model configuration refused: " + (str(exc) if str(exc) in (
+            "invalid model endpoint", "remote model disabled; explicit HTTPS opt-in required", "invalid model timeout") else "invalid endpoint or timeout")) from None
+    return {"url": url, "model": model, "api_key": os.environ.get("BUGYTHON_LLM_API_KEY", ""), "timeout": timeout}
 
 
 def _clean(text, n=MAX_TEXT):
@@ -90,6 +109,10 @@ def validate(obj):
             "confidence": round(float(c), 3), "duplicates": dups[:20]}
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
 def assess(sub):
     """Call the configured model. Returns the validated assessment. Raises ValueError."""
     cfg = config()
@@ -102,8 +125,14 @@ def assess(sub):
         req.add_header("Authorization", "Bearer " + cfg["api_key"])
     t0 = time.perf_counter()
     try:
-        with urllib.request.urlopen(req, timeout=cfg["timeout"]) as r:
-            data = json.loads(r.read())
+        # Prevent environment proxies or endpoint redirects from forwarding
+        # report text or provider credentials to an unapproved destination.
+        opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),_NoRedirect())
+        with opener.open(req, timeout=cfg["timeout"]) as r:
+            raw=r.read(1024*1024+1)
+            if len(raw)>1024*1024:
+                raise ValueError("model response exceeds limit")
+            data=json.loads(raw)
     except urllib.error.HTTPError as e:
         raise ValueError("model endpoint returned HTTP %s" % e.code)
     except Exception:

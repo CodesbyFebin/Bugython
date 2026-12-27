@@ -70,6 +70,16 @@ class OfflineCheckpoint(unittest.TestCase):
         bad["events"][0]["signing"] = "unknown"
         self.assertFalse(self.verify(bundle=bad))
 
+    def test_new_merkle_checkpoint_and_historical_rootless_checkpoint(self):
+        self.assertTrue(self.verify())
+        c = copy.deepcopy(self.checkpoint["receipt"])
+        c["payload"]["merkle_root"] = "0" * 64
+        c["sha256"], c["signature"] = app.sign(c["payload"])
+        self.assertFalse(self.verify(checkpoint=c))
+        del c["payload"]["merkle_root"]
+        c["sha256"], c["signature"] = app.sign(c["payload"])
+        self.assertTrue(self.verify(checkpoint=c))
+
     def test_cli_is_offline_and_fails_invalid_input(self):
         for name, value in (("bundle", self.bundle), ("checkpoint", self.checkpoint), ("keys", self.keys)):
             (self.root / name).write_text(json.dumps(value))

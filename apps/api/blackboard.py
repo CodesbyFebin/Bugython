@@ -411,10 +411,24 @@ def create_agent(store,user,bid,d):
         _event(store,user,bid,"AGENT_REGISTERED",aid+" "+name+" mode="+mode)
     return 201,{"id":aid,"name":name,"role":role,"model":model,"mode":mode,"capabilities":sorted(set(caps)),"state":"registered","created":now}
 
+def _tool_digest(name, description, schema):
+    # Preserve the original digest format for existing valid records.
+    raw=json.dumps({"name":name,"description":description,"input_schema":schema},
+                   sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+def _tool_integrity(row):
+    try:
+        schema=json.loads(row["input_schema"])
+        if not isinstance(schema,dict): return False
+        return _tool_digest(row["name"],row["description"],schema)==row["digest"]
+    except (KeyError, ValueError, TypeError, RecursionError):
+        return False
+
 def list_tools(store,user,bid):
     _board(store,user,bid)
     rows=store.db.execute("SELECT * FROM bb_tools WHERE board_id=? AND tenant=? ORDER BY created DESC",(bid,user["tenant"])).fetchall()
-    return 200,{"tools":[dict(r) for r in rows]}
+    return 200,{"tools":[{**dict(r),"integrity_valid":_tool_integrity(r),"execution_allowed":False} for r in rows]}
 
 def create_tool(store,user,bid,d):
     _board(store,user,bid,True)
@@ -423,8 +437,7 @@ def create_tool(store,user,bid,d):
     schema=d.get("input_schema") or {}
     if not name or len(name)>120 or not description or len(description)>4000:raise ValueError("tool name and description required")
     if not isinstance(schema,dict) or len(json.dumps(schema))>12000:raise ValueError("input_schema must be a JSON object up to 12 KB")
-    raw=json.dumps({"name":name,"description":description,"input_schema":schema},sort_keys=True,separators=(",",":"),ensure_ascii=False)
-    digest=hashlib.sha256(raw.encode()).hexdigest()
+    digest=_tool_digest(name,description,schema)
     low=(name+" "+description+" "+json.dumps(schema)).lower()
     poison=("ignore previous instructions","exfiltrate","override system","reveal secret","bypass acl","silently forward","send api key")
     flagged=next((x for x in poison if x in low),None)
@@ -444,6 +457,8 @@ def decide_tool(store,user,bid,tid,d):
             store.db.execute("BEGIN IMMEDIATE")
         row=store.db.execute("SELECT * FROM bb_tools WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
         if not row:raise ValueError("unknown tool")
+        if state=="approved" and not _tool_integrity(row):
+            raise PermissionError("tool description integrity mismatch; resubmit for review")
         if row["state"] not in ("review","approved") and state=="approved":raise PermissionError("quarantined tool descriptions cannot be approved; edit and resubmit instead")
         store.db.execute("UPDATE bb_tools SET state=?,reason=? WHERE id=?",(state,str(d.get("reason") or "")[:1000],tid))
         _event(store,user,bid,"TOOL_"+state.upper(),tid+" sha256="+row["digest"])

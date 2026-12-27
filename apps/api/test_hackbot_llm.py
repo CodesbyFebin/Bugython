@@ -136,6 +136,20 @@ class HackbotLLM(base.Sec):
         self.assertFalse(out["llm"])
         self.assertIn("timed out", out["llm_error"])
 
+    def test_remote_model_requires_explicit_https_opt_in(self):
+        import hackbot_llm
+        with patch.dict(os.environ,{"BUGYTHON_LLM_URL":"https://model.invalid/v1/chat/completions",
+                                    "BUGYTHON_LLM_ALLOW_REMOTE":"0"}):
+            with self.assertRaises(ValueError): hackbot_llm.config()
+            st,out=self.assess()
+            self.assertEqual(st,201)
+            self.assertFalse(out["llm"])
+            self.assertIn("remote model disabled",out["llm_error"])
+            self.assertTrue(app.verify_receipt(out["receipt"]))
+        with patch.dict(os.environ,{"BUGYTHON_LLM_URL":"http://model.invalid/v1/chat/completions",
+                                    "BUGYTHON_LLM_ALLOW_REMOTE":"1"}):
+            with self.assertRaises(ValueError): hackbot_llm.config()
+
     def test_unconfigured_uses_the_baseline(self):
         os.environ.pop("BUGYTHON_LLM_URL")
         st, out = self.assess()

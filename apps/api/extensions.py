@@ -568,11 +568,11 @@ def post(store, user, path, data):
             raise PermissionError("report is not in your tenant")
         import hackbot_llm
         a = None; llm_error = None
-        if hackbot_llm.config():                       # a model is configured -> real inference
-            try:
+        try:
+            if hackbot_llm.config():                   # a model is configured -> real inference
                 a = hackbot_llm.assess(sub)
-            except ValueError as e:
-                llm_error = str(e)
+        except ValueError as e:
+            llm_error = str(e)
         if a is None:                                  # not configured, or the call failed -> rule baseline
             a = assess_report(sub["title"], sub["vtype"], sub["endpoint"], sub["target"], sub["vector"], sub["score"])
             if llm_error:
@@ -581,11 +581,8 @@ def post(store, user, path, data):
         payload = {"type": "ai_decision", "submission_id": sid, "tenant": sub["tenant"], "engine": a["engine"],
                    "verdict": a.get("verdict") or a.get("recommendation"), "quality": a["quality"],
                    "created": int(time.time())}
-        try:
-            digest, sig = app.sign(payload)
-            a["receipt"] = {"payload": payload, "sha256": digest, "signature": sig, "signing": "Ed25519"}
-        except Exception:
-            pass
+        digest, sig = app.sign(payload)
+        a["receipt"] = {"payload": payload, "sha256": digest, "signature": sig, "signing": "Ed25519"}
         with store.db:
             cur = store.db.execute("INSERT INTO hackbot_assessments(submission_id,tenant,assessment,created) VALUES(?,?,?,?)",
                                    (sid, sub["tenant"], json.dumps(a), time.time()))
