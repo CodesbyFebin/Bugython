@@ -326,6 +326,20 @@ def list_events(store,user,bid):
     rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM bb_events WHERE board_id=? ORDER BY seq DESC LIMIT 200",(bid,)).fetchall()
     return 200,{"events":[dict(r) for r in rows]}
 
+def verify_events(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail FROM bb_events WHERE board_id=? ORDER BY seq",(bid,)).fetchall()
+    prev="GENESIS"; problems=[]
+    for expected,row in enumerate(rows,1):
+        body={"board_id":bid,"seq":row["seq"],"prev":row["prev_hash"],"actor_id":row["actor_id"],"event":row["event"],"detail":row["detail"]}
+        digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+        if row["seq"]!=expected: problems.append("sequence mismatch at "+str(expected))
+        if row["prev_hash"]!=prev: problems.append("previous hash mismatch at "+str(expected))
+        if row["hash"]!=digest: problems.append("digest mismatch at "+str(expected))
+        prev=row["hash"]
+    return 200,{"valid":not problems,"count":len(rows),"head":prev if rows else "GENESIS","problems":problems[:20]}
+
+
 def dispatch(method,path,user,data=None):
     store=app.STORE; _ensure(store); d=data or {}
     p=[x for x in path.strip("/").split("/") if x]
@@ -344,6 +358,7 @@ def dispatch(method,path,user,data=None):
                 if len(p)==4 and p[3]=="snapshots": return list_snapshots(store,user,bid)
                 if len(p)==5 and p[3]=="snapshots" and p[4].isdigit(): return verify_snapshot(store,user,bid,int(p[4]))
                 if len(p)==4 and p[3]=="events": return list_events(store,user,bid)
+                if len(p)==5 and p[3]=="events" and p[4]=="verify": return verify_events(store,user,bid)
         if method=="POST":
             if p==["blackboard","boards"]: return create_board(store,user,d)
             if len(p)>=3 and p[0]=="blackboard" and p[1]=="boards":
