@@ -167,3 +167,12 @@ with every figure and line taken from the API:
   recent-receipts table, fed by `GET /stats`, `GET /checkpoints` and `GET /events`. The template's
   "1,937 threats blocked", "1,248 receipts sealed" and "3/3 agents online" are hard-coded in its source and
   are not used; the receipts table shows the real chain (sponsor/judge/admin) or says who can read it.
+
+## Update 2026-12-28 — `variants/unified-platform/bugython-unified-platform_6.html`
+
+318 KB, 174 functions, same 13 views. The boot overlay gained a navigation toggle
+(`bootMakeNavToggle`, `bootSyncNavToggles`), a phase/progress pair (`bootPhaseAt`,
+`bootProgressAt`) and animated counters with detail lines (`addRow`, `counterDetail`,
+`fmtNum`); the earlier per-module row helpers (`bootModuleStart`, `bootModuleDone`,
+`bootRowHTML`, `bootRowNode`, `bootPhaseFor`) were replaced. Still a simulated timeline —
+the SPA keeps the real-check boot overlay (`apps/web/src/Boot.tsx`).
