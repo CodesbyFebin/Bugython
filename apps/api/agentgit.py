@@ -48,6 +48,22 @@ def _event(store,user,rid,event,detail):
  h=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
  store.db.execute("INSERT INTO ag_events(repo_id,tenant,seq,prev_hash,hash,actor_id,event,detail,created) VALUES(?,?,?,?,?,?,?,?,?)",(rid,user["tenant"],seq,prev,h,user["id"],event,detail,time.time()))
  return {"seq":seq,"hash":h,"prev":prev,"event":event,"detail":detail}
+def _events(store,user,repo):
+ rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM ag_events WHERE repo_id=? AND tenant=? ORDER BY seq DESC LIMIT 200",(repo["id"],user["tenant"])).fetchall()
+ return 200,{"events":[dict(r) for r in rows]}
+
+def _verify_events(store,user,repo):
+ rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail FROM ag_events WHERE repo_id=? AND tenant=? ORDER BY seq",(repo["id"],user["tenant"])).fetchall()
+ prev="GENESIS";problems=[]
+ for expected,row in enumerate(rows,1):
+  body={"repo_id":repo["id"],"seq":row["seq"],"prev":row["prev_hash"],"actor_id":row["actor_id"],"event":row["event"],"detail":row["detail"]}
+  digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+  if row["seq"]!=expected:problems.append("sequence mismatch at "+str(expected))
+  if row["prev_hash"]!=prev:problems.append("previous hash mismatch at "+str(expected))
+  if row["hash"]!=digest:problems.append("digest mismatch at "+str(expected))
+  prev=row["hash"]
+ return 200,{"valid":not problems,"count":len(rows),"head":prev if rows else "GENESIS","problems":problems[:20]}
+
 def _safe_branch(s):
  s=str(s or "")
  if len(s)>120 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*",s) or ".." in s or s.endswith("/") or "//" in s: raise ValueError("invalid branch name")
@@ -228,6 +244,8 @@ def dispatch(method,path,user,d=None):
    if len(p)==4 and p[3]=="branches" and method=="GET":return _branches(repo)
    if len(p)==4 and p[3]=="branches" and method=="POST":return _create_branch(store,user,repo,d)
    if len(p)==4 and p[3]=="commits" and method=="GET":return _log(repo,d.get("branch"))
+   if len(p)==4 and p[3]=="events" and method=="GET":return _events(store,user,repo)
+   if len(p)==5 and p[3]=="events" and p[4]=="verify" and method=="GET":return _verify_events(store,user,repo)
    if len(p)==5 and p[3]=="files" and method=="GET":return _tree(repo,p[4])
    if len(p)>=6 and p[3]=="file" and method=="GET":return _read_file(repo,p[4],"/".join(p[5:]))
    if len(p)==6 and p[3]=="pulls" and p[5]=="diff" and method=="GET":return _pull_diff(store,user,repo,p[4])
