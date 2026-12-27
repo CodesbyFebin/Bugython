@@ -371,7 +371,7 @@ def build():
         "info": {
             "title": "Bugython Ultimate 4.0 MAX PRO API",
             "version": "4.0.0-maxpro",
-            "description": The Verifiable Cybersecurity OS — authenticated JSON API for the 60-module unified application. 
+            "description": "The Verifiable Cybersecurity OS — authenticated JSON API for the 60-module unified application. "
                            "Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`.",
         },
         "servers": [{"url": "http://127.0.0.1:8787", "description": "local server"}],
