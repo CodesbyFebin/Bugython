@@ -8375,6 +8375,36 @@
           }
         }
       }
+    },
+    "/agentgit/repos/{id}/members/{user_id}/remove": {
+      "post": {
+        "summary": "Remove a repository member (owner/admin only)",
+        "tags": [
+          "agentgit"
+        ],
+        "operationId": "post_agentgit_member_remove",
+        "responses": {
+          "200": {
+            "description": "Member removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
     }
   },
   "components": {
