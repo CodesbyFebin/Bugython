@@ -19,7 +19,7 @@ Endpoints (prefix `/notebooks`, any signed-in user, tenant-scoped):
     POST /notebooks/<id>/run              run every code cell in order (simulated)
     POST /notebooks/<id>/restart          clear every stored output and run count
 """
-import base64, hashlib, io, json, time, zipfile
+import base64, hashlib, io, json, os, time, zipfile
 
 import app
 import notebook_kernel as kernel
@@ -295,8 +295,8 @@ def external_export(store,user,nid,d):
       "1. Extract this archive locally and edit kernel-metadata.json: replace YOUR_KAGGLE_USERNAME in id.",
       "2. Install the official Kaggle CLI: python -m pip install kaggle.",
       "3. Configure your own Kaggle API token in ~/.kaggle/kaggle.json with file mode 0600; never put it in this archive.",
-      "4. Run kaggle kernels push -p .; check kaggle kernels status USERNAME/SLUG.",
-      "5. Download output with kaggle kernels output USERNAME/SLUG -p outputs.",
+      "4. Run bash kaggle_kernel.sh push .; check with bash kaggle_kernel.sh status USERNAME/SLUG.",
+      "5. Download output with bash kaggle_kernel.sh output USERNAME/SLUG outputs.",
       "",
       "## Google Colab",
       "1. Open https://colab.research.google.com/ and choose File -> Upload notebook.",
@@ -311,6 +311,9 @@ def external_export(store,user,nid,d):
            "bugython_external_manifest.json":(json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode(),
            "README.md":readme.encode(),"requirements.txt":b"# Add only dependencies required by your notebook.\n"}
     if provider=="kaggle":
+        helper=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..","scripts","kaggle_kernel.sh"))
+        if os.path.isfile(helper):
+            with open(helper,"rb") as fh: files["kaggle_kernel.sh"]=fh.read()
         meta={"id":"YOUR_KAGGLE_USERNAME/bugython-notebook","title":nb["title"][:50],
               "code_file":"notebook.ipynb","language":"python","kernel_type":"notebook",
               "is_private":True,"enable_gpu":False,"enable_internet":False,
