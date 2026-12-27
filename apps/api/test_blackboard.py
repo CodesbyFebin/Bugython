@@ -36,7 +36,20 @@ class Blackboard(base.Sec):
         self.assertEqual(self.q("/blackboard/boards/%d/regions"%b["id"],t=other)[0],400)
         self.assertEqual(self.q("/blackboard/boards",t=other)[1]["boards"],[])
         self.assertEqual(self.q("/blackboard/boards")[0],401)
-    def test_viewer_cannot_write_board(self):
+    def test_same_tenant_member_invite_and_region_acl(self):
+  b=self.create_board()
+  owner=self.s.user_for_token(self.h)
+  self.s.create_user("editor@x.io",base.PW,"hunter",owner["tenant"])
+  editor=self.s.login("editor@x.io",base.PW)
+  st,out=self.q("/blackboard/boards/%d/members"%b["id"],{"email":"editor@x.io","role":"editor"},self.h)
+  self.assertEqual(st,201)
+  self.assertEqual(self.q("/blackboard/boards",t=editor)[0],200)
+  st,r=self.q("/blackboard/boards/%d/regions"%b["id"],{"name":"private","premise":"Owner-only ACL","acl":["owner"]},self.h)
+  self.assertEqual(st,201)
+  st,_=self.q("/blackboard/boards/%d/contributions"%b["id"],{"region_id":r["id"],"content":"editor contribution"},editor)
+  self.assertEqual(st,403)
+
+ def test_viewer_cannot_write_board(self):
         b=self.create_board()
         import blackboard
         user=self.s.user_for_token(self.h)
