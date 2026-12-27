@@ -31,7 +31,7 @@ These entries describe implementation, NOT production certification.
 | J09 | Signed reproducible provenance | `scripts/provenance.py` signs a file manifest with the Bugython Ed25519 key and verifies it offline; `scripts/build_release.py` writes a deterministic ZIP (same tree → same hash). External signer custody / timestamp authority still open. | Partial |
 | J10 | HTML reference corrupted | Existing functional green-accent UI retained; exact reference implementation unavailable. | Open |
 | J11 | Legacy report branded 3.1 | Historic 3.1 report retained as historical evidence, not mislabelled 4.0 results. | Open |
-| J12 | Bugython Firefox/WebKit | Upstream passed three browsers independently. Bugython SPA CI now defines a Chromium/Firefox/WebKit matrix, but no fresh passing matrix run has been observed on this head. | Open |
+| J12 | Bugython Firefox/WebKit | The three-browser matrix (chromium, firefox, webkit) is green on the current head (CI 7/7 on 98153da and earlier). Local sandbox still has no firefox/webkit libs — CI only. | Resolved (CI) |
 
 ## Protocol guarantees
 
