@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: bugython-ci-yml-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   api-sqlite:
     name: api tests (SQLite) + protocol + OpenAPI
