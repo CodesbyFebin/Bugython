@@ -138,6 +138,16 @@ def _add_member(store,user,repo,d):
   _event(store,user,repo["id"],"REPOSITORY_MEMBER_"+role.upper(),email)
  return 201,{"user_id":target["id"],"email":email,"role":role}
 
+def _remove_member(store,user,repo,uid):
+ if user["role"]!="admin" and int(repo["owner_id"])!=int(user["id"]):raise PermissionError("repository owner permission required to manage members")
+ if int(uid)==int(repo["owner_id"]):raise ValueError("repository owner membership cannot be removed")
+ row=store.db.execute("SELECT u.email,m.role FROM ag_members m JOIN users u ON u.id=m.user_id WHERE m.repo_id=? AND m.tenant=? AND m.user_id=?",(repo["id"],user["tenant"],uid)).fetchone()
+ if not row:raise ValueError("unknown repository member")
+ with store.db:
+  store.db.execute("DELETE FROM ag_members WHERE repo_id=? AND user_id=?",(repo["id"],uid))
+  _event(store,user,repo["id"],"REPOSITORY_MEMBER_REMOVED",row["email"]+" role="+row["role"])
+ return 200,{"removed_user_id":int(uid),"email":row["email"]}
+
 def _branch_sha(repo,branch):
  return _git(["--git-dir",repo["path"],"rev-parse","--verify","refs/heads/"+_safe_branch(branch)])
 
@@ -233,6 +243,7 @@ def dispatch(method,path,user,d=None):
    repo=_repo(store,user,p[2],write=(method=="POST" and not review_only))
    if len(p)==4 and p[3]=="members" and method=="GET":return _list_members(store,user,repo)
    if len(p)==4 and p[3]=="members" and method=="POST":return _add_member(store,user,repo,d)
+   if len(p)==6 and p[3]=="members" and p[5]=="remove" and method=="POST":return _remove_member(store,user,repo,p[4])
    if len(p)==4 and p[3]=="branches" and method=="GET":return _branches(repo)
    if len(p)==4 and p[3]=="branches" and method=="POST":return _create_branch(store,user,repo,d)
    if len(p)==4 and p[3]=="commits" and method=="GET":return _log(repo,d.get("branch"))
