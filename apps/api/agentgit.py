@@ -48,6 +48,20 @@ def _event(store,user,rid,event,detail):
  h=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
  store.db.execute("INSERT INTO ag_events(repo_id,tenant,seq,prev_hash,hash,actor_id,event,detail,created) VALUES(?,?,?,?,?,?,?,?,?)",(rid,user["tenant"],seq,prev,h,user["id"],event,detail,time.time()))
  return {"seq":seq,"hash":h,"prev":prev,"event":event,"detail":detail}
+def _bundle(repo):
+ fd,path=tempfile.mkstemp(prefix="bugython-export-",suffix=".bundle")
+ os.close(fd)
+ try:
+  _git(["--git-dir",repo["path"],"bundle","create",path,"--all"],timeout=30)
+  with open(path,"rb") as fh:
+   raw=fh.read(20*1024*1024+1)
+  if len(raw)>20*1024*1024:raise ValueError("Git bundle exceeds 20 MB export limit")
+  import base64
+  return 200,{"filename":repo["name"]+".bundle","content_type":"application/x-git-bundle","base64":base64.b64encode(raw).decode("ascii"),"bytes":len(raw),"provider":"local-git"}
+ finally:
+  try:os.unlink(path)
+  except OSError:pass
+
 def _events(store,user,repo):
  rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM ag_events WHERE repo_id=? AND tenant=? ORDER BY seq DESC LIMIT 200",(repo["id"],user["tenant"])).fetchall()
  return 200,{"events":[dict(r) for r in rows]}
@@ -246,6 +260,7 @@ def dispatch(method,path,user,d=None):
    if len(p)==4 and p[3]=="branches" and method=="GET":return _branches(repo)
    if len(p)==4 and p[3]=="branches" and method=="POST":return _create_branch(store,user,repo,d)
    if len(p)==4 and p[3]=="commits" and method=="GET":return _log(repo,d.get("branch"))
+   if len(p)==4 and p[3]=="bundle" and method=="GET":return _bundle(repo)
    if len(p)==4 and p[3]=="events" and method=="GET":return _events(store,user,repo)
    if len(p)==5 and p[3]=="events" and p[4]=="verify" and method=="GET":return _verify_events(store,user,repo)
    if len(p)==5 and p[3]=="files" and method=="GET":return _tree(repo,p[4])
