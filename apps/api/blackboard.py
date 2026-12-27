@@ -412,10 +412,12 @@ def decide_tool(store,user,bid,tid,d):
     _board(store,user,bid,True)
     state=str(d.get("state") or "")
     if state not in ("approved","rejected","quarantined"):raise ValueError("tool state must be approved, rejected or quarantined")
-    row=store.db.execute("SELECT * FROM bb_tools WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
-    if not row:raise ValueError("unknown tool")
-    if row["state"]=="quarantined" and state=="approved":raise PermissionError("quarantined tool descriptions cannot be approved; edit and resubmit instead")
     with store.db:
+        if not getattr(store,"is_pg",False):
+            store.db.execute("BEGIN IMMEDIATE")
+        row=store.db.execute("SELECT * FROM bb_tools WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
+        if not row:raise ValueError("unknown tool")
+        if row["state"]=="quarantined" and state=="approved":raise PermissionError("quarantined tool descriptions cannot be approved; edit and resubmit instead")
         store.db.execute("UPDATE bb_tools SET state=?,reason=? WHERE id=?",(state,str(d.get("reason") or "")[:1000],tid))
         _event(store,user,bid,"TOOL_"+state.upper(),tid+" sha256="+row["digest"])
     return 200,{"id":tid,"state":state,"digest":row["digest"]}
