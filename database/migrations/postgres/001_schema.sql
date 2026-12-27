@@ -235,6 +235,7 @@ CREATE TABLE IF NOT EXISTS ag_reviews(id BIGSERIAL PRIMARY KEY,pull_id TEXT NOT 
 CREATE TABLE IF NOT EXISTS ag_events(id BIGSERIAL PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,seq INTEGER NOT NULL,prev_hash TEXT NOT NULL,hash TEXT NOT NULL,actor_id INTEGER NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(repo_id,seq));
 CREATE TABLE IF NOT EXISTS ag_members(repo_id TEXT NOT NULL,tenant TEXT NOT NULL,user_id INTEGER NOT NULL,role TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,PRIMARY KEY(repo_id,user_id));
 CREATE INDEX IF NOT EXISTS ag_members_user ON ag_members(tenant,user_id);
+INSERT INTO ag_members(repo_id,tenant,user_id,role,created) SELECT id,tenant,owner_id,'owner',created FROM ag_repos ON CONFLICT(repo_id,user_id) DO NOTHING;
 CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
 CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
 CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
