@@ -41,16 +41,13 @@ CREATE INDEX IF NOT EXISTS bb_tasks_board ON bb_tasks(board_id,created);
 CREATE INDEX IF NOT EXISTS bb_events_board ON bb_events(board_id,seq);
 """
 
-_ready = False
-
 def _ensure(store):
-    global _ready
-    if _ready:
+    if getattr(store, "_bb_ready", False):
         return
     if not getattr(store, "is_pg", False):
         store.db.executescript(SCHEMA)
         store.db.commit()
-    _ready = True
+    store._bb_ready = True
 
 def _row(r):
     return dict(r) if r else None
