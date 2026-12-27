@@ -157,7 +157,7 @@ export function KaliWorkspace({ me }: { me: Me }) {
 }
 
 export function ToolScanner({ me }: { me: Me }) {
-  const { record } = useWorkspaceLedger();
+  const { record, receipts } = useWorkspaceLedger();
   const [name, setName] = useState(CLEAN_TOOL.name);
   const [description, setDescription] = useState(CLEAN_TOOL.description);
   const [scan, setScan] = useState<{ findings: { category: string; weight: number; why: string; hits: string[] }[]; score: number; verdict: string; hash: string; hidden: number } | null>(null);
@@ -225,6 +225,7 @@ export function ToolScanner({ me }: { me: Me }) {
     {scan && <div className="item"><div className="item-head"><h3>Scan report</h3><span className={"pill " + (scan.verdict === "CLEAN" ? "ok" : "warn")}>{scan.verdict}</span></div>
       <p>Risk score: <b>{scan.score}/100</b> · SHA-256 <code>{scan.hash}</code> · hidden characters {scan.hidden}</p>
       {scan.findings.length === 0 ? <p className="notice">No configured heuristic patterns matched. This is not a safety certification.</p> : <div className="list">{scan.findings.map(f => <article className="item" key={f.category}><b>{f.category}</b><p className="muted small">{f.why}</p><p className="small">{f.hits.join(" · ")}</p></article>)}</div>}</div>}
+    <div className="item"><h3>Recent scanner receipts</h3>{receipts.data?.receipts.filter(r => r.action.includes("TOOL") || r.action.includes("RUG_PULL")).slice(0, 8).map(r => <div className="row" key={r.seq}><code>#{r.seq}</code><b>{r.action}</b><span className="muted small">{fmtTime(r.ts)}</span><span className="small">{r.detail}</span><code>{r.hash.slice(0, 12)}…</code></div>)}</div>
     <p className="muted small">The scanner is client-side static analysis. It does not invoke MCP tools, prevent execution, enforce D4, or replace independent review. All actions are recorded in the authenticated tenant notebook receipt chain.</p>
   </section>;
 }
@@ -310,7 +311,7 @@ const COMPETITIONS = [
 ];
 
 export function CompeteWorkspace({ me }: { me: Me }) {
-  const { list, record } = useWorkspaceLedger();
+  const { list, record, receipts } = useWorkspaceLedger();
   const [selected, setSelected] = useState(COMPETITIONS[0].id);
   const workbenchIdRef = useRef<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -366,7 +367,7 @@ export function CompeteWorkspace({ me }: { me: Me }) {
       {notice && <p className="notice" role="status">{notice}</p>}
     </div>
     <div className="cards">{COMPETITIONS.map(c => <article className="card" key={c.id}><div className="k">{c.metric} · public reference</div><b>{c.name}</b><p className="muted small">No live leaderboard data is fetched or displayed.</p><a href={c.url} target="_blank" rel="noreferrer">Official Kaggle page ↗</a></article>)}</div>
-    <div className="item"><h3>Competition audit log</h3><p className="muted small">Template creation and guarded submission intent are recorded in the tenant proof ledger. This does not attest to model quality or a Kaggle submission.</p></div>
+    <div className="item"><h3>Competition audit log</h3><p className="muted small">Template creation and guarded submission intent are recorded in the tenant proof ledger. This does not attest to model quality or a Kaggle submission.</p>{receipts.data?.receipts.filter(r => r.action.startsWith("COMPETE_")).slice(0, 12).map(r => <div className="row" key={r.seq}><code>#{r.seq}</code><b>{r.action}</b><span className="muted small">{fmtTime(r.ts)}</span><span className="small">{r.detail}</span><code>{r.hash.slice(0, 12)}…</code></div>)}</div>
     <p className="muted small">Signed in as {me.email} ({me.role}). Hosted model training and leaderboard scores require a real Kaggle/Colab runtime and are not simulated in Bugython.</p>
   </section>;
 }
