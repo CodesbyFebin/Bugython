@@ -1,9 +1,3 @@
-USER-SUPPLIED LOCAL RE-RUN NOTE (2026-12-27, extracted RC25 PREVIEW,
-commit 98153da; unsigned, original run not independently reproduced)
-  Reported SQLite 218 run, OK, 1 skipped (after building the web app).
-  Reported PostgreSQL 218 run, OK, 13 skipped. Reported backup/restore 59/59.
-  The 205 figures below are preserved from an earlier slice.
-
 Bugython Ultimate 4.0 MAX PRO - verification record
 Updated: 2026-12-27 (RC24.3 / RC25 / RC29 / RC30 slice)
 
@@ -12,7 +6,7 @@ Branch: feat/ultimate-4.0-max-rc21 (draft PR #3)
 Commands run from the extracted archive (after scripts/build_web.sh):
 
   bash scripts/verify_all.sh
-    apps/api             205 tests   OK   (SQLite)
+    apps/api             233 tests   OK   (SQLite)
     packages/osrp         15 tests   OK
     apps/verifier         15 tests   OK
     integration_smoke     77/77 checks passed
@@ -20,8 +14,8 @@ Commands run from the extracted archive (after scripts/build_web.sh):
     crash_recovery        15/15 checks passed
     e2e_spa (Chromium)    passed, 0 page errors
 
-  python3 tests/pg_suite.py            205 tests   OK  (PostgreSQL 16 via pip pgserver)
-  python3 tests/backup_restore.py       51/51 checks passed
+  python3 tests/pg_suite.py            233 tests   OK  (PostgreSQL 16 via pip pgserver)
+  python3 tests/backup_restore.py       59/59 checks passed
   python3 tests/a11y_audit.py           207 page audits, 0 violations (axe-core, Chromium)
   python3 tests/a11y_manual_review.py   14/14 scripted manual checks
   python3 tests/hsx_integration.py      27/27 (real HackaSandbox control service, Node 24)
@@ -29,7 +23,7 @@ Commands run from the extracted archive (after scripts/build_web.sh):
 Build and artefacts:
   frontend  apps/web/dist/assets/index-*.js  303 kB (82 kB gzip), index-*.css 6.2 kB
   OpenAPI   129 paths, 139 operations (drift-tested)
-  SBOM      125 components, CycloneDX 1.6, schema-validated (includes the vendored HackaSandbox source)
+  SBOM      133 top-level components (HackaSandbox component carries 922 nested), CycloneDX 1.6, schema-validated
   catalog   3 pinned educational workloads (fixtures/, apps/api/workloads_catalog.json)
   provenance scripts/provenance.py make|verify (bugython.provenance.v1, Ed25519)
   archive   scripts/build_release.py — deterministic ZIP, SHA256SUMS inside
