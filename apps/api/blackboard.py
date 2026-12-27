@@ -182,7 +182,9 @@ def create_contribution(store,user,bid,d):
     now=time.time()
     with store.db:
         seq=int(region["seq"])+1
-        store.db.execute("UPDATE bb_regions SET seq=?,updated=? WHERE id=? AND seq=?",(seq,now,rid,region["seq"]))
+        changed=store.db.execute("UPDATE bb_regions SET seq=?,updated=? WHERE id=? AND seq=?",(seq,now,rid,region["seq"]))
+        if changed.rowcount != 1:
+            raise ValueError("region sequence changed concurrently; retry the contribution")
         state="quarantined" if flagged else "active"
         store.db.execute("INSERT INTO bb_contributions(id,board_id,region_id,tenant,author_id,agent,content,source,model,tokens,cost_usd,state,reason,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (cid,bid,rid,user["tenant"],user["id"],agent,content,source,model,tokens,cost,state,flagged,now))
