@@ -131,3 +131,11 @@ identical to `_1.html` (11 views, 50 modules) and `_2_1-2.html` is identical to 
 top-level constant of the 11-view build is in it — so the combined file is that build with a
 merge header comment. Verified in Chromium: all 13 views render on click, 0 console errors,
 0 external requests, no horizontal overflow at 375 px.
+
+## User-supplied fourth revision
+
+`variants/unified-platform/bugython-unified-platform-4.html.txt` is preserved byte-for-byte as design evidence. SHA-256: `af0b9b1f51eabaf8a83ede5d54521d3b83209a48839956d3df463a13c393ee04`. It declares 60 modules / 12 suites / 6 pillars; all 40 product modules reconcile by name, suite and pillar. The 20 additional reference modules are proposals, not executed or qualified functionality. See [module reconciliation](../MODULE-RECONCILIATION.md). Earlier snapshots remain intact.
+
+## Boot dashboard style adaptation
+
+The provided `Bugython+Boot (2).tar.gz` (SHA-256 `471ddbf1e6e207a98acf466543f7952b2953c84f7dc86f6dfc952e209822ce88`) and dashboard screenshot were used as visual references for the actual SPA. The template CSS SHA-256 is `97f7632d9b0c591e96f09c1e65c1706e8c854d82ab32b8be9babc565450372c8`. The phosphor palette, monospace typography, operator bar, workspace navigation, four KPI cards, three workspace panels and recent receipts table are adapted in `apps/web/src/{App.tsx,styles.css}`. The application uses its own authenticated database records, bounded tenant event API, real session loading, responsive controls and system light/dark preference. It does not replay the template's simulated hardware, execution, verification, agent or WAF logs. There is no 20-second artificial boot delay, external font fetch or newly enabled execution. All 40 declared routes, 13 unified views, authentication modes, settings and existing APIs remain intact. Browser and assistive-technology qualification are separate release gates.

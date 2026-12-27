@@ -1,0 +1,24 @@
+{
+  "pair_sha256": "c2f245f99c3e1e51bb93dfab0e1fcaa1aa9177b591966eb8d58f6f608ce656b5",
+  "record": {
+    "integrated_execution_authorized": false,
+    "products": [
+      {
+        "archive_sha256": "29e4fa360dd47048c5914a8aaf48c25a3701dbeb9cf0861f45d66506e67285b2",
+        "git_object_format": "sha256",
+        "repository": "CodesbyFebin/Bugython",
+        "source_commit": "d2a9a365ca59a9fa197c342d109a44776aaea99c97cebbd93869a7332155e0a1",
+        "verified_payload_files": 552
+      },
+      {
+        "archive_sha256": "47c7dc2716e841ef261ac2e954db71924ca9d3d4274005d9ae8f5a56849984c4",
+        "git_object_format": "sha1",
+        "repository": "CodesbyFebin/HackAsandboX",
+        "source_commit": "905c982f742b30e93a418cc20640e33794f16038",
+        "verified_payload_files": 320
+      }
+    ],
+    "schema": "bugython.runtime-pair-integrity.v1",
+    "trust": "caller-pinned integrity only; signer custody and runtime linkage not verified"
+  }
+}

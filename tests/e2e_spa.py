@@ -64,6 +64,29 @@ def main():
 
         # --- sponsor creates a challenge
         login("sp@x.io")
+        # Boot reference layout uses real API records, not scripted POST telemetry.
+        expect(page.locator(".dashboard-metrics .card")).to_have_count(4)
+        expect(page.locator(".dashboard-workspaces .workspace-card")).to_have_count(3)
+        expect(page.get_by_role("heading", name="Recent proof receipts")).to_be_visible()
+        expect(page.locator(".catalog-strip")).to_contain_text("40 declared product modules")
+        page.emulate_media(color_scheme="dark")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(2, 6, 4)"
+        page.emulate_media(color_scheme="light")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(241, 248, 243)"
+        page.emulate_media(color_scheme="dark")
+        route_before = page.evaluate("location.hash")
+        page.get_by_role("link", name="Skip to content").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main-content")).to_be_focused()
+        assert page.evaluate("location.hash") == route_before
+        page.set_viewport_size({"width": 375, "height": 800})
+        page.get_by_role("button", name="Collapse sidebar").click()
+        expect(page.locator(".sidebar")).to_be_hidden()
+        expect(page.get_by_role("button", name="Expand sidebar")).to_have_attribute("aria-expanded", "false")
+        page.get_by_role("button", name="Expand sidebar").click()
+        expect(page.locator(".sidebar")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        page.set_viewport_size({"width": 1280, "height": 900})
         go("challengehub")
         page.get_by_label("Challenge id").fill("E1")
         page.get_by_label("Title").fill("E2E Sprint")

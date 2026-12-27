@@ -225,7 +225,7 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
 /* ------------------------------------------------------------------ shell */
 
 function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () => void }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 760px)").matches);
   const [q, setQ] = useState("");
   const mod = byRoute(route);
 
@@ -287,25 +287,54 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
     default: page = mod ? <NotImplemented mod={mod} /> : <NotFound route={route} />;
   }
 
+  const workspaces = [
+    { route: "dashboard", name: "Dashboard", mark: "▦" },
+    { route: "attack", name: "Hunt", mark: "◎" },
+    { route: "defend", name: "Defend", mark: "◇" },
+    { route: "secure", name: "Secure", mark: "◈" },
+    { route: "board", name: "Blackboard", mark: "▤" },
+    { route: "modules", name: "Catalog", mark: "▥" },
+    { route: "receipts", name: "Receipts", mark: "▧" },
+    { route: "agentgovernance", name: "Agents", mark: "◉" },
+  ];
+  const primaryRoutes = new Set(workspaces.map(w => w.route));
+
   return (
     <div className={`app ${open ? "" : "nav-closed"}`}>
-      <aside className="sidebar" aria-label="Workspace navigation">
+      <a className="skip-link" href="#main-content" onClick={(e) => {
+        e.preventDefault();
+        const main = document.getElementById("main-content");
+        main?.focus();
+        main?.scrollIntoView({ block: "start" });
+      }}>Skip to content</a>
+      <header className="topbar">
         <div className="brand">
-          <button className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"}>☰</button>
-          <span className="brand-name">Bugython</span>
-          <span className="brand-tag">Discover. Verify. Defend.</span>
+          <button className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={open} aria-controls="workspace-navigation">☰</button>
+          <a className="brand-name" href="#/dashboard">BUGYTHON</a>
+          <span className="brand-tag">PROOF OVER PROMISES</span>
         </div>
-        <input className="search" placeholder="Search modules" aria-label="Search modules"
-          value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="who">
+          <span className="pill ok">{me.role} · signed in</span>
+          <span className="muted">{me.email}</span>
+          <button className="ghost" onClick={onLogout}>Sign out</button>
+        </div>
+      </header>
+      <aside className="sidebar" aria-label="Workspace navigation" id="workspace-navigation" hidden={!open}>
         <nav aria-label="Module navigation">
+          <div className="primary-views" aria-label="Primary workspaces">
+            {workspaces.map(w => <a key={w.route} className={`nav-link ${route === w.route ? "active" : ""}`} href={`#/${w.route}`} aria-current={route === w.route ? "page" : undefined}><span className="nav-mark" aria-hidden="true">{w.mark}</span>{w.name}</a>)}
+          </div>
+          <div className="suite-name">More workspaces</div>
           <div className="unified-views" aria-label="Unified views">
-            {UNIFIED_VIEWS.map((v) => (
-              <a key={v.id} className={`nav-link ${route === v.id ? "active" : ""}`} href={`#/${v.id}`}>{v.label}</a>
+            {UNIFIED_VIEWS.filter(v => !primaryRoutes.has(v.id)).map((v) => (
+              <a key={v.id} className={`nav-link ${route === v.id ? "active" : ""}`} href={`#/${v.id}`} aria-current={route === v.id ? "page" : undefined}>{v.label}</a>
             ))}
           </div>
-          <a className={`nav-link ${route === "dashboard" ? "active" : ""}`} href="#/dashboard">Dashboard</a>
-          <a className={`nav-link ${route === "execution" ? "active" : ""}`} href="#/execution">Execution (HackaSandbox)</a>
-          <a className={`nav-link ${route === "notebook" ? "active" : ""}`} href="#/notebook">Notebook (simulated)</a>
+          <a className={`nav-link ${route === "execution" ? "active" : ""}`} href="#/execution" aria-current={route === "execution" ? "page" : undefined}>Execution (HackaSandbox)</a>
+          <a className={`nav-link ${route === "notebook" ? "active" : ""}`} href="#/notebook" aria-current={route === "notebook" ? "page" : undefined}>Notebook (simulated)</a>
+          <div className="suite-name module-directory-label">Module directory</div>
+          <input className="search" placeholder="Search modules" aria-label="Search modules"
+            value={q} onChange={(e) => setQ(e.target.value)} />
           {PILLARS.map((pillar) => {
             const blocks = pillar.suites.map((suite) => {
               const list = filtered.filter((m) => m.suite === suite);
@@ -314,7 +343,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
                 <div key={suite} className="suite">
                   <div className="suite-name" title={SUITE_SUBTITLE[suite]}>{suite}</div>
                   {list.map((m) => (
-                    <a key={m.id} className={`nav-link ${route === m.route ? "active" : ""}`} href={`#/${m.route}`}>
+                    <a key={m.id} className={`nav-link ${route === m.route ? "active" : ""}`} href={`#/${m.route}`} aria-current={route === m.route && !primaryRoutes.has(m.route) ? "page" : undefined}>
                       <span className={`dot ${m.status}`} aria-hidden="true" />
                       {m.name}
                     </a>
@@ -334,15 +363,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
       </aside>
 
       <div className="main">
-        <header className="topbar">
-          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : unified ? `Unified · ${unified.label}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
-          <div className="who">
-            <span className="pill">{me.role}</span>
-            <span className="muted">{me.email}</span>
-            <button className="ghost" onClick={onLogout}>Sign out</button>
-          </div>
-        </header>
-        <a className="skip-link" href="#main-content">Skip to content</a>
+        <div className="crumb route-crumb">{mod ? `${mod.suite} · ${mod.name}` : unified ? `Unified · ${unified.label}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
         <main id="main-content" className="content" tabIndex={-1}>{page}</main>
         <footer className="stamp">Bugython Ultimate 4.0 MAX PRO · powered by HackaSandbox · build 4.0.0-maxpro-dev · 2026-12-26</footer>
       </div>
@@ -354,28 +375,44 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
 function Dashboard({ me }: { me: Me }) {
   const { data, err, loading } = useLoad<Stats>(() => api("/stats"), []);
+  const canReadEvents = ["sponsor", "judge", "admin"].includes(me.role);
+  const recent = useLoad<EventLog | null>(() => canReadEvents ? api<EventLog>("/events?limit=5") : Promise.resolve(null), [canReadEvents]);
   return (
-    <section>
+    <section className="dashboard">
       <h2>Dashboard</h2>
-      <p className="muted">Signed in as <b>{me.email}</b> ({me.role}). Counts below come from the live database.</p>
+      <p className="muted">Signed in as <b>{me.email}</b> ({me.role}). Live database records.</p>
       {err && <p className="error" role="alert">{err}</p>}
-      {loading && <p className="muted">Loading…</p>}
+      {loading && <p className="muted" role="status">Loading workspace records…</p>}
       {data && (
-        <div className="cards">
-          <div className="card"><div className="k">Challenges</div><div className="v">{data.challenges}</div></div>
-          <div className="card"><div className="k">Submissions</div><div className="v">{data.total_submissions}</div></div>
-          <div className="card"><div className="k">Validated</div><div className="v">{data.submissions.validated || 0}</div></div>
-          <div className="card"><div className="k">Ledger (records)</div><div className="v">{fmtMoney(data.ledger_total_inr)}</div></div>
-          <div className="card"><div className="k">Points issued</div><div className="v">{data.ledger_points}</div></div>
-          <div className="card"><div className="k">Ledger entries</div><div className="v">{data.ledger_entries}</div></div>
+        <div className="dashboard-metrics">
+          <div className="card"><div className="k">Challenges</div><div className="v">{data.challenges}</div><div className="small muted">Challenge records</div></div>
+          <div className="card"><div className="k">Submissions</div><div className="v">{data.total_submissions}</div><div className="small muted">Reports recorded</div></div>
+          <div className="card"><div className="k">Validated</div><div className="v">{data.submissions.validated || 0}</div><div className="small muted">Judge decisions</div></div>
+          <div className="card"><div className="k">Points issued</div><div className="v">{data.ledger_points}</div><div className="small muted">Ledger records only</div></div>
         </div>
       )}
+      <div className="dashboard-workspaces">
+        <a className="card workspace-card" href="#/attack"><h3>Attack / Hunt</h3><p className="muted small">Authorized challenges and educational labs.</p><div className="small">Execution disabled</div></a>
+        <a className="card workspace-card" href="#/defend"><h3>Defend</h3><p className="muted small">Scope, triage, remediation and regression.</p><div className="small">Review controls</div></a>
+        <a className="card workspace-card" href="#/secure"><h3>Secure</h3><p className="muted small">Receipts, evidence and recorded rewards.</p><div className="small">{data ? `${data.ledger_entries} ledger entries · ${fmtMoney(data.ledger_total_inr)} recorded` : "Ledger unavailable"}</div></a>
+      </div>
+      <section className="dashboard-receipts" aria-label="Recent proof receipts">
+        <div className="item-head"><h3>Recent proof receipts</h3>{canReadEvents && <a href="#/receipts">Receipt registry</a>}</div>
+        {!canReadEvents ? <p className="muted small">Tenant receipt access is restricted to sponsor, judge and admin accounts.</p> :
+         recent.err ? <p role="alert" className="error">Could not load receipts: {recent.err}</p> :
+         recent.loading ? <p role="status" className="muted">Loading receipt records…</p> :
+         recent.data && <>
+            <p className="muted small">{recent.data.count} recorded events · independent verification required</p>
+            {recent.data.events.length === 0 ? <p className="muted">No receipt records yet.</p> :
+             <table className="table receipt-table"><thead><tr><th scope="col">Hash (SHA-256)</th><th scope="col">Action</th><th scope="col">Sequence</th><th scope="col">Status</th></tr></thead><tbody>
+              {recent.data.events.slice().reverse().map(e => <tr key={e.sha256}><td className="mono" title={e.sha256}>{e.sha256.slice(0,12)}…{e.sha256.slice(-6)}</td><td>{String(e.payload.type)}</td><td>{String(e.payload.seq)}</td><td><span className="pill">Recorded</span></td></tr>)}
+             </tbody></table>}
+          </>}
+      </section>
+      <div className="catalog-strip"><a href="#/modules">Catalog</a> · {MODULES.length} declared product modules · {SUITES.length} suites · {PILLARS.length} pillars · execution disabled</div>
       <SecurityPanel me={me} />
       <h3>What works in this build</h3>
-      <p className="muted small">
-        Wired modules have real server-side workflows. Modules marked <span className="dot not-implemented" /> are declared
-        routes with no working workflow yet — they say so on the page instead of showing fake data.
-      </p>
+      <p className="muted small">Wired modules have real server-side workflows; functional and release qualification are tracked separately.</p>
       <div className="chips">
         {MODULES.filter((m) => m.status === "wired").map((m) => (
           <a key={m.id} className="chip wired" href={`#/${m.route}`}>{m.name}</a>
@@ -892,7 +929,10 @@ export default function App() {
     setToken(null); setMe(null); location.hash = "#/dashboard";
   }
 
-  if (!ready) return <div className="boot">Loading…</div>;
+  if (!ready) return <main className="boot"><section className="boot-panel">
+    <h1>Bugython</h1><p className="muted">Ultimate 4.0 MAX PRO</p>
+    <p role="status">Loading workspace · checking your session…</p>
+  </section></main>;
   if (!me) return <Login onLogin={setMe} />;
   return <Shell me={me} route={route} onLogout={logout} />;
 }

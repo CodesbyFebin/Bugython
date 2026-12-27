@@ -1,7 +1,8 @@
 {
  "schema": "bugython.module-reconciliation.v1",
  "reference": {
-  "file": "docs/design-reference/variants/unified-platform/bugython-unified-platform-combined.html",
+  "file": "docs/design-reference/variants/unified-platform/bugython-unified-platform-4.html.txt",
+  "sha256": "af0b9b1f51eabaf8a83ede5d54521d3b83209a48839956d3df463a13c393ee04",
   "modules": 60,
   "suites": 12,
   "pillars": [
@@ -9,7 +10,6 @@
    "ATTACK",
    "COLLAB",
    "DEFEND",
-   "FORGE",
    "SECURE",
    "TOOLING"
   ]
@@ -19,14 +19,10 @@
   "modules": 40,
   "suites": 8,
   "pillars": [
-   "Bugython AI",
-   "Bugython Academy",
-   "Bugython Arena",
-   "Bugython Guard",
-   "Bugython Intel",
-   "Bugython Proof",
-   "Bugython Remediate",
-   "Bugython Rewards"
+   "AGENT",
+   "ATTACK",
+   "DEFEND",
+   "SECURE"
   ]
  },
  "matched": [
@@ -39,7 +35,9 @@
    "reference_suite": "Bugython Arena",
    "reference_pillar": "ATTACK",
    "reference_desc": "the live HUNT loop against a target agent",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "ChallengeHub",
@@ -50,7 +48,9 @@
    "reference_suite": "Bugython Arena",
    "reference_pillar": "ATTACK",
    "reference_desc": "scope-locked challenge programs",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "BugSubmit",
@@ -61,7 +61,9 @@
    "reference_suite": "Bugython Arena",
    "reference_pillar": "ATTACK",
    "reference_desc": "submit a finding straight to the bounty board",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "Leaderboard",
@@ -72,7 +74,9 @@
    "reference_suite": "Bugython Arena",
    "reference_pillar": "ATTACK",
    "reference_desc": "hunter rankings by verified, paid bounties",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "TeamSpace",
@@ -83,7 +87,9 @@
    "reference_suite": "Bugython Arena",
    "reference_pillar": "ATTACK",
    "reference_desc": "your agent fleet working one target together",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "ScopeGuard",
@@ -94,7 +100,9 @@
    "reference_suite": "Bugython Guard",
    "reference_pillar": "DEFEND",
    "reference_desc": "authorized-lab scope lock on every hunt",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "ComplianceCenter",
@@ -105,7 +113,9 @@
    "reference_suite": "Bugython Guard",
    "reference_pillar": "DEFEND",
    "reference_desc": "ASI coverage mapped to control evidence",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "AdminControl",
@@ -116,7 +126,9 @@
    "reference_suite": "Bugython Guard",
    "reference_pillar": "DEFEND",
    "reference_desc": "roles and program administration",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "DisclosureCenter",
@@ -127,7 +139,9 @@
    "reference_suite": "Bugython Guard",
    "reference_pillar": "DEFEND",
    "reference_desc": "coordinated disclosure for verified findings",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "DisputeCourt",
@@ -138,7 +152,9 @@
    "reference_suite": "Bugython Guard",
    "reference_pillar": "DEFEND",
    "reference_desc": "evidence-based bounty disputes",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "ProofVault",
@@ -149,7 +165,9 @@
    "reference_suite": "Bugython Proof",
    "reference_pillar": "SECURE",
    "reference_desc": "hash-chained receipt vault",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "ProofVerify",
@@ -160,7 +178,9 @@
    "reference_suite": "Bugython Proof",
    "reference_pillar": "SECURE",
    "reference_desc": "recompute the whole chain in one click",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "ReplayLab",
@@ -171,7 +191,9 @@
    "reference_suite": "Bugython Proof",
    "reference_pillar": "SECURE",
    "reference_desc": "replay a hunt from its receipts",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "ReceiptRegistry",
@@ -182,7 +204,9 @@
    "reference_suite": "Bugython Proof",
    "reference_pillar": "SECURE",
    "reference_desc": "index of every sealed action",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "TrustGraph",
@@ -193,7 +217,9 @@
    "reference_suite": "Bugython Proof",
    "reference_pillar": "SECURE",
    "reference_desc": "who verified what, chained by hash",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "Hackbot AI",
@@ -204,7 +230,9 @@
    "reference_suite": "Bugython AI",
    "reference_pillar": "AGENT",
    "reference_desc": "AI hunter that drafts probes for your agents",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "DuplicateIQ",
@@ -215,7 +243,9 @@
    "reference_suite": "Bugython AI",
    "reference_pillar": "AGENT",
    "reference_desc": "dedupes findings before they become bounties",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "AI Security Arena",
@@ -226,7 +256,9 @@
    "reference_suite": "Bugython AI",
    "reference_pillar": "AGENT",
    "reference_desc": "agent-vs-agent matches on ASI cases",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "ModelBench",
@@ -237,7 +269,9 @@
    "reference_suite": "Bugython AI",
    "reference_pillar": "AGENT",
    "reference_desc": "benchmarks agent models against the ASI suite",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "AgentGovernance",
@@ -248,7 +282,9 @@
    "reference_suite": "Bugython AI",
    "reference_pillar": "AGENT",
    "reference_desc": "fleet policy, deployment and mode control",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "CyberAcademy",
@@ -259,7 +295,9 @@
    "reference_suite": "Bugython Academy",
    "reference_pillar": "ATTACK",
    "reference_desc": "learn ASI01–ASI10 by hunting them",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "SkillPassport",
@@ -270,7 +308,9 @@
    "reference_suite": "Bugython Academy",
    "reference_pillar": "ATTACK",
    "reference_desc": "verified skills from closed bounties",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "CyberLab",
@@ -281,7 +321,9 @@
    "reference_suite": "Bugython Academy",
    "reference_pillar": "ATTACK",
    "reference_desc": "safe lab targets for practice hunts",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "CampusLeague",
@@ -292,7 +334,9 @@
    "reference_suite": "Bugython Academy",
    "reference_pillar": "ATTACK",
    "reference_desc": "student leagues on the same arena",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "TalentHub",
@@ -303,7 +347,9 @@
    "reference_suite": "Bugython Academy",
    "reference_pillar": "ATTACK",
    "reference_desc": "hire hunters with proof-backed records",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "ATTACK",
+   "pillar_matches": true
   },
   {
    "name": "SponsorHub",
@@ -314,7 +360,9 @@
    "reference_suite": "Bugython Rewards",
    "reference_pillar": "SECURE",
    "reference_desc": "sponsors fund the reward pool",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "RewardLedger",
@@ -325,7 +373,9 @@
    "reference_suite": "Bugython Rewards",
    "reference_pillar": "SECURE",
    "reference_desc": "unpaid vs paid-out points, receipt-backed",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "ProgramMarketplace",
@@ -336,7 +386,9 @@
    "reference_suite": "Bugython Rewards",
    "reference_pillar": "SECURE",
    "reference_desc": "browse scope-locked bounty programs",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "ResearcherContracts",
@@ -347,7 +399,9 @@
    "reference_suite": "Bugython Rewards",
    "reference_pillar": "SECURE",
    "reference_desc": "hunter terms per program",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "FundingCenter",
@@ -358,7 +412,9 @@
    "reference_suite": "Bugython Rewards",
    "reference_pillar": "SECURE",
    "reference_desc": "top up a program's reward pool",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "SECURE",
+   "pillar_matches": true
   },
   {
    "name": "TriageCenter",
@@ -369,7 +425,9 @@
    "reference_suite": "Bugython Remediate",
    "reference_pillar": "DEFEND",
    "reference_desc": "bounty status flow: open → patching → verified → paid",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "CVSS Studio",
@@ -380,7 +438,9 @@
    "reference_suite": "Bugython Remediate",
    "reference_pillar": "DEFEND",
    "reference_desc": "severity scoring that prices each bounty",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "RemediationHub",
@@ -391,7 +451,9 @@
    "reference_suite": "Bugython Remediate",
    "reference_pillar": "DEFEND",
    "reference_desc": "gate-by-gate patch plans per finding",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "DevSecOps Connect",
@@ -402,7 +464,9 @@
    "reference_suite": "Bugython Remediate",
    "reference_pillar": "DEFEND",
    "reference_desc": "push gate configs into CI",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "RegressionGuard",
@@ -413,7 +477,9 @@
    "reference_suite": "Bugython Remediate",
    "reference_pillar": "DEFEND",
    "reference_desc": "re-hunts patched cases so fixes stay fixed",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "DEFEND",
+   "pillar_matches": true
   },
   {
    "name": "SecurityAnalytics",
@@ -424,7 +490,9 @@
    "reference_suite": "Bugython Intel",
    "reference_pillar": "AGENT",
    "reference_desc": "coverage and severity analytics for the fleet",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "SecurityKnowledgeGraph",
@@ -435,7 +503,9 @@
    "reference_suite": "Bugython Intel",
    "reference_pillar": "AGENT",
    "reference_desc": "links agents, tools, cases and bounties",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "ThreatIntelligence",
@@ -446,7 +516,9 @@
    "reference_suite": "Bugython Intel",
    "reference_pillar": "AGENT",
    "reference_desc": "feeds new ASI vectors into the hunt queue",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "BenchmarkHub",
@@ -457,7 +529,9 @@
    "reference_suite": "Bugython Intel",
    "reference_pillar": "AGENT",
    "reference_desc": "shared ASI benchmark results across teams",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   },
   {
    "name": "FederationHub",
@@ -468,71 +542,74 @@
    "reference_suite": "Bugython Intel",
    "reference_pillar": "AGENT",
    "reference_desc": "cross-team agent hunts with shared receipts",
-   "suite_matches": true
+   "suite_matches": true,
+   "product_pillar": "AGENT",
+   "pillar_matches": true
   }
  ],
  "missing_from_reference": [],
  "suite_mismatches": [],
+ "pillar_mismatches": [],
  "reference_only": [
   {
-   "name": "Live Forge",
-   "suite": "Bugython Forge",
-   "pillar": "FORGE",
-   "desc": "stream an agent run into a verified commit"
+   "name": "Repositories",
+   "suite": "Bugython AgentGit",
+   "pillar": "AGENT",
+   "desc": "init real local git repositories (content-addressed)"
   },
   {
-   "name": "Evidence",
-   "suite": "Bugython Forge",
-   "pillar": "FORGE",
-   "desc": "XXH64 receipt chain anchored in the local substrate"
+   "name": "File Browser",
+   "suite": "Bugython AgentGit",
+   "pillar": "AGENT",
+   "desc": "browse and edit files on any branch; commits are real objects"
   },
   {
-   "name": "Merkle",
-   "suite": "Bugython Forge",
-   "pillar": "FORGE",
-   "desc": "verify any leaf against the root"
+   "name": "Commit History",
+   "suite": "Bugython AgentGit",
+   "pillar": "AGENT",
+   "desc": "full commit graph with parents and merge commits"
   },
   {
-   "name": "Registry",
-   "suite": "Bugython Forge",
-   "pillar": "FORGE",
-   "desc": "models and snippets pinned by hash"
+   "name": "Branch Protection",
+   "suite": "Bugython AgentGit",
+   "pillar": "AGENT",
+   "desc": "protected branches block direct commits; merges need reviewed PRs"
   },
   {
-   "name": "Keys / CLI",
-   "suite": "Bugython Forge",
-   "pillar": "FORGE",
-   "desc": "minimal-scope keys and CLI commands"
+   "name": "Pull Requests",
+   "suite": "Bugython AgentGit",
+   "pillar": "AGENT",
+   "desc": "open PRs with real diffs, independent review, owner-authorized merge"
+  },
+  {
+   "name": "Members & Roles",
+   "suite": "Bugython Boards",
+   "pillar": "COLLAB",
+   "desc": "same-tenant membership; owner/maintainer/writer/reviewer/observer powers"
   },
   {
    "name": "Board",
    "suite": "Bugython Boards",
    "pillar": "COLLAB",
-   "desc": "regions + premises + contributions with CAS"
+   "desc": "persistent boards; writes pass ACL, poisoning gate and CAS"
   },
   {
-   "name": "Control Shell",
+   "name": "Regions & ACL",
    "suite": "Bugython Boards",
    "pillar": "COLLAB",
-   "desc": "hybrid supervisor loop with rule gates"
+   "desc": "per-region access control lists and premises"
   },
   {
-   "name": "MCP Playground",
+   "name": "Tasks",
    "suite": "Bugython Boards",
    "pillar": "COLLAB",
-   "desc": "stateless handles — board tools that really run"
+   "desc": "assignee-owned task states with recorded history"
   },
   {
-   "name": "Memory Plane",
+   "name": "Event History",
    "suite": "Bugython Boards",
    "pillar": "COLLAB",
-   "desc": "working / episodic / semantic / parametric tiers"
-  },
-  {
-   "name": "Xray Audit",
-   "suite": "Bugython Boards",
-   "pillar": "COLLAB",
-   "desc": "append-only event log, quarantine, snapshots"
+   "desc": "append-only event log — writes, gate rejections, reviews"
   },
   {
    "name": "Kali Readiness",
@@ -596,8 +673,8 @@
   }
  ],
  "notes": [
-  "Every product module name appears in the reference registry; every suite name matches.",
-  "The 20 reference-only modules live in 4 suites the product does not declare (Bugython Forge, Bugython Boards, Bugython Kali, Bugython Compete) and in 3 pillars the product does not have (FORGE, COLLAB, TOOLING). They are reference-only: not declared, not routed and not implemented in the product.",
-  "The product inventory stays 40 modules / 8 suites / 4 pillars."
+  "Name, suite and pillar comparisons are static inventory evidence, not functional tests.",
+  "Reference-only modules are not declared or routed in the product registry.",
+  "Historical combined reference is retained separately; this is the user-supplied fourth revision."
  ]
 }
