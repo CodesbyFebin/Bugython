@@ -1,6 +1,6 @@
 # Bugython Unified — application structure
 
-The combined HTML5 prototype is the visual reference for the preview. The application now exposes 13 top-level views across three navigation groups and a 60-module catalog across 12 suites and seven pillars.
+The combined HTML5 prototype is the visual reference for the preview. The application now exposes 13 top-level views across three navigation groups and a 62-module catalog across 12 suites and seven pillars.
 
 ## Primary workspaces
 
@@ -12,8 +12,8 @@ The combined HTML5 prototype is the visual reference for the preview. The applic
 - BOUNTY — tenant submission and triage summaries.
 
 ### Agent workspaces
-- BLACKBOARD — current authenticated tenant agent-action log; multi-board, region, contribution, ACL and swarm services remain integration work.
-- AGENTGIT — current Bugython signed event/checkpoint view; real AgentGit Git hosting, PR and merge services remain integration work.
+- BLACKBOARD — persistent tenant boards, memberships, region ACLs, contributions/quarantine, tasks with fenced leases, snapshots, agent registry, MCP tool-description catalog, A2A handoff queue and full event-chain verification. Agent/model execution and live MCP invocation remain disabled.
+- AGENTGIT — local bare Git repositories, branches, commits, file operations, portable bundle export, pull requests, diffs, independent reviews, stale-head rejection, owner-gated merges and full audit-chain verification. External GitHub.com sync and hosted CI remain separate integrations.
 - LAB — tenant-scoped notebook authoring, Kaggle/Colab import/export and dataset/model templates. Bugython's kernel remains simulated.
 - KALI — Agentsec tool catalogue, local-scope checklist, guarded install-review notebook and hash-chained audit receipts. Acknowledgements are not installation checks; no scan or install command executes in Bugython.
 - COMPETE — official Kaggle competition links, training/validation templates, CSV writer and SUBMIT=False API guard. No mock scores or fake leaderboard is presented.
@@ -21,7 +21,7 @@ The combined HTML5 prototype is the visual reference for the preview. The applic
 ### Trust and administration
 - PROOF — tenant event checkpoints and verification.
 - PLATFORM — health, version and execution capability boundary.
-- MODULES — all 60 modules across 12 suites and seven pillars.
+- MODULES — all 62 modules across 12 suites and seven pillars.
 
 ## Agentsec Hacker Green additions
 
