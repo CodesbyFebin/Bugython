@@ -1043,17 +1043,14 @@
       "route": "#/blackboard-mcp",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "POST /blackboard/boards/{id}/search, GET /events",
+      "documented_api": "Client-side SECURE tool-description scan; POST /notebooks/{id}/receipts for audit",
       "documented_api_paths": [
-        "/blackboard/boards/",
-        "/events"
+        "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/events"
-      ],
-      "documented_tables": "bb_contributions, bb_events",
-      "documented_access": "region ACL",
-      "documented_test_refs": "test_blackboard",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebook_receipts, browser-local hash pin",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
     {
