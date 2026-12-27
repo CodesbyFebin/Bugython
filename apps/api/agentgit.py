@@ -189,7 +189,8 @@ def dispatch(method,path,user,d=None):
   if p==["agentgit","repos"] and method=="GET":return _list_repos(store,user)
   if p==["agentgit","repos"] and method=="POST":return _create_repo(store,user,d)
   if len(p)>=3 and p[0]=="agentgit" and p[1]=="repos":
-   review_only=(len(p)==6 and p[3]=="pulls" and p[5]=="review")\n   repo=_repo(store,user,p[2],write=(method=="POST" and not review_only))
+   review_only=(len(p)==6 and p[3]=="pulls" and p[5]=="review")
+   repo=_repo(store,user,p[2],write=(method=="POST" and not review_only))
    if len(p)==4 and p[3]=="branches" and method=="GET":return _branches(repo)
    if len(p)==4 and p[3]=="branches" and method=="POST":return _create_branch(store,user,repo,d)
    if len(p)==4 and p[3]=="commits" and method=="GET":return _log(repo,d.get("branch"))
