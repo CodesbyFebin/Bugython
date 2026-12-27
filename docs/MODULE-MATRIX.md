@@ -148,7 +148,7 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 45 | Board | `#/blackboard-boards` | `GET/POST /blackboard/boards, /members, /regions` | bb_boards, bb_members, bb_regions | tenant owner/editor/viewer | partial — persistent multi-board CRUD and membership | `test_blackboard` |
 | 46 | Control Shell | `#/blackboard-control` | `GET/POST /blackboard/boards/{id}/tasks, /claim, /renew, /complete` | bb_tasks, bb_task_leases, bb_events | tenant editor; lease owner completes | partial — deterministic task orchestration; autonomous supervisor pending | `test_blackboard` |
-| 47 | MCP Playground | `#/blackboard-mcp` | `POST /blackboard/boards/{id}/search, GET /events` | bb_contributions, bb_events | region ACL | partial — safe internal search; external MCP invocation pending | `test_blackboard` |
+| 48 | MCP Playground | `#/blackboard-mcp` | Client-side SECURE tool-description scan; `POST /notebooks/{id}/receipts` for audit | notebook_receipts, browser-local hash pin | tenant user | partial — static detection only; no live MCP invocation or interception | `test_notebooks` |
 | 48 | Memory Plane | `#/blackboard-memory` | `POST /blackboard/boards/{id}/contributions, /search` | bb_regions, bb_contributions | tenant editor; region ACL | partial — attributed knowledge and retrieval; memory tiering pending | `test_blackboard` |
 | 49 | Xray Audit | `#/blackboard-audit` | `GET/POST /blackboard/boards/{id}/snapshots, /events` | bb_snapshots, bb_events | tenant member; owner creates snapshots | partial — append-only events and digest-verified snapshots | `test_blackboard` |
 
