@@ -57,7 +57,7 @@ class Sbom(unittest.TestCase):
             properties = {x["name"]: x["value"] for x in c["properties"]}
             self.assertEqual(properties["bugython:identity-kind"], a["identity_kind"])
         self.assertEqual(components[qual]["version"], manifest["qualification"]["commit"])
-        for ref in ("container:node:20-slim", "container:python:3.12-slim"):
+        for ref in ("container:node:24-bookworm-slim", "container:python:3.12-slim"):
             self.assertIn(ref, graph["bugython-ultimate"])
 
     def test_dependency_graph_is_complete_and_has_no_dangling_edges(self):

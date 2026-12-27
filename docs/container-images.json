@@ -1,0 +1,50 @@
+{
+  "schema": "bugython.container-pins.v1",
+  "registry": "registry-1.docker.io",
+  "images": [
+    {
+      "role": "web-build",
+      "repository": "library/node",
+      "tag_at_resolution": "24-bookworm-slim",
+      "index_digest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+      "linux_platforms": {
+        "linux/amd64": "sha256:1e2a191da7ef812346099744c3eabe9206ad21fdde53e9c2f5d2eaa76aeb60e0",
+        "linux/arm64": "sha256:d7c0d0e26a08caae4633b9be54935402065f0fa12746fbeabc4ce59a2e19c365"
+      },
+      "registry_tag_last_updated": "2026-12-19T08:39:45.703915Z"
+    },
+    {
+      "role": "application-runtime",
+      "repository": "library/python",
+      "tag_at_resolution": "3.12-slim",
+      "index_digest": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+      "linux_platforms": {
+        "linux/amd64": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+        "linux/arm64": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170"
+      },
+      "registry_tag_last_updated": "2026-12-23T20:07:03.32446Z"
+    },
+    {
+      "role": "sbom-scanner",
+      "repository": "anchore/syft",
+      "tag_at_resolution": "latest",
+      "index_digest": "sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03",
+      "linux_platforms": {
+        "linux/amd64": "sha256:e96d72ce7bc45d33395174ad37c1569433ec07e8aa162c2f36f94f51a8b2f42f",
+        "linux/arm64": "sha256:93a539fc4fb90355293cfd902fbb9c7e4fb7649d99fed2a126b8526d097ba207"
+      },
+      "registry_tag_last_updated": "2026-12-16T19:39:17.574896Z"
+    },
+    {
+      "role": "vulnerability-scanner",
+      "repository": "anchore/grype",
+      "tag_at_resolution": "latest",
+      "index_digest": "sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77",
+      "linux_platforms": {
+        "linux/amd64": "sha256:bb0b4784870fe47d6afaab78d5e52627e03378d65eedefa7ec66267025586efe",
+        "linux/arm64": "sha256:e52d4de93e4428a2430d83478c098a768d2ba706a57badcbd67201a9be1fc748"
+      },
+      "registry_tag_last_updated": "2026-12-17T13:51:11.523869Z"
+    }
+  ]
+}

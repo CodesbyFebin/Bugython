@@ -18,6 +18,7 @@ from urllib.parse import quote
 from cyclonedx.schema import SchemaVersion
 from cyclonedx.validation.json import JsonStrictValidator
 from packaging.requirements import Requirement
+from verify_container_pins import validate_pins
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/sbom.cdx.json"
@@ -152,16 +153,25 @@ def vendor_inventory():
 def external_components():
     """Container images read from the files that use them, plus hash-pinned native and model artifacts."""
     out = []
+    pins = validate_pins(json.loads((ROOT / "docs/container-images.json").read_text()),
+                         (ROOT / "Dockerfile").read_text())
     for path, pattern, use in (("Dockerfile", r"(?m)^FROM\s+(\S+)", "required"),
                                (".github/workflows/ci.yml", r"(?m)^\s+image:\s*(\S+)", "excluded")):
         file = ROOT / path
         for ref in sorted(set(re.findall(pattern, file.read_text()))) if file.exists() else []:
             image, _, digest = ref.partition("@sha256:")
             name, _, tag = image.partition(":")
+            if path == "Dockerfile" and not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError("Dockerfile base requires an immutable SHA-256 digest: " + ref)
             item = {"type": "container", "name": name, "version": tag or "latest", "bom-ref": "container:" + image,
                     "purl": "pkg:docker/" + name + "@" + (tag or "latest"),
                     "scope": use, "properties": [{"name": "bugython:declared-in", "value": path},
                                                  {"name": "bugython:digest-pinned", "value": str(bool(digest)).lower()}]}
+            if path == "Dockerfile":
+                role = "web-build" if name == "node" else "application-runtime"
+                item["properties"].append({"name": "bugython:image-role", "value": role})
+                for platform, child in sorted(pins[role]["linux_platforms"].items()):
+                    item["properties"].append({"name": "bugython:platform-index:" + platform, "value": child})
             if digest:
                 item["hashes"] = [{"alg": "SHA-256", "content": digest}]
             out.append(item)
@@ -189,8 +199,24 @@ def external_components():
                     "properties": [{"name": "bugython:identity-kind", "value": a["identity_kind"]},
                                    {"name": "bugython:qualification-run", "value": qualification["run"]}]})
     out.append(workflow)
-    return out, [{"ref": c["bom-ref"], "dependsOn": sorted(artifact_refs) if c["bom-ref"] == qual_ref else []}
-                 for c in out]
+    scanner_refs = []
+    for role in ("sbom-scanner", "vulnerability-scanner"):
+        item = pins[role]
+        ref = "image-qualification:" + role
+        scanner_refs.append(ref)
+        out.append({"type": "container", "name": item["repository"], "version": item["index_digest"],
+                    "bom-ref": ref, "scope": "excluded",
+                    "purl": "pkg:docker/" + item["repository"] + "@" + quote(item["index_digest"], safe=""),
+                    "hashes": [{"alg": "SHA-256", "content": item["index_digest"].removeprefix("sha256:")}],
+                    "properties": [{"name": "bugython:image-role", "value": role},
+                                   {"name": "bugython:role", "value": "qualification tool; not shipped"}]})
+    image_qual_ref = "external:bugython-image-qualification"
+    out.append({"type": "application", "name": "Bugython installed-image qualification", "version": "v1",
+                "bom-ref": image_qual_ref, "scope": "excluded",
+                "purl": "pkg:generic/bugython-image-qualification@v1",
+                "properties": [{"name": "bugython:workflow", "value": ".github/workflows/image-qualification.yml"}]})
+    return out, [{"ref": c["bom-ref"], "dependsOn": sorted(artifact_refs) if c["bom-ref"] == qual_ref else
+                  sorted(scanner_refs) if c["bom-ref"] == image_qual_ref else []} for c in out]
 
 
 def generate():

@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+release/
+**/node_modules
+**/__pycache__
+**/*.pyc
+apps/web/dist
+apps/web/*.tsbuildinfo
+apps/api/*.db
+apps/api/*.db-*
+apps/api/*.sqlite*
+apps/api/*.key
+apps/api/*.key.ring
+.venv/
+image-evidence/

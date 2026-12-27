@@ -2380,9 +2380,9 @@
   {
    "type": "container",
    "name": "node",
-   "version": "20-slim",
-   "bom-ref": "container:node:20-slim",
-   "purl": "pkg:docker/node@20-slim",
+   "version": "24-bookworm-slim",
+   "bom-ref": "container:node:24-bookworm-slim",
+   "purl": "pkg:docker/node@24-bookworm-slim",
    "scope": "required",
    "properties": [
     {
@@ -2391,7 +2391,25 @@
     },
     {
      "name": "bugython:digest-pinned",
-     "value": "false"
+     "value": "true"
+    },
+    {
+     "name": "bugython:image-role",
+     "value": "web-build"
+    },
+    {
+     "name": "bugython:platform-index:linux/amd64",
+     "value": "sha256:1e2a191da7ef812346099744c3eabe9206ad21fdde53e9c2f5d2eaa76aeb60e0"
+    },
+    {
+     "name": "bugython:platform-index:linux/arm64",
+     "value": "sha256:d7c0d0e26a08caae4633b9be54935402065f0fa12746fbeabc4ce59a2e19c365"
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202"
     }
    ]
   },
@@ -2409,7 +2427,25 @@
     },
     {
      "name": "bugython:digest-pinned",
-     "value": "false"
+     "value": "true"
+    },
+    {
+     "name": "bugython:image-role",
+     "value": "application-runtime"
+    },
+    {
+     "name": "bugython:platform-index:linux/amd64",
+     "value": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd"
+    },
+    {
+     "name": "bugython:platform-index:linux/arm64",
+     "value": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170"
+    }
+   ],
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
     }
    ]
   },
@@ -2524,6 +2560,68 @@
     {
      "name": "bugython:role",
      "value": "external CI evidence only; not a shipped or enabled runtime"
+    }
+   ]
+  },
+  {
+   "type": "container",
+   "name": "anchore/syft",
+   "version": "sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03",
+   "bom-ref": "image-qualification:sbom-scanner",
+   "scope": "excluded",
+   "purl": "pkg:docker/anchore/syft@sha256%3A1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bugython:image-role",
+     "value": "sbom-scanner"
+    },
+    {
+     "name": "bugython:role",
+     "value": "qualification tool; not shipped"
+    }
+   ]
+  },
+  {
+   "type": "container",
+   "name": "anchore/grype",
+   "version": "sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77",
+   "bom-ref": "image-qualification:vulnerability-scanner",
+   "scope": "excluded",
+   "purl": "pkg:docker/anchore/grype@sha256%3A4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bugython:image-role",
+     "value": "vulnerability-scanner"
+    },
+    {
+     "name": "bugython:role",
+     "value": "qualification tool; not shipped"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "name": "Bugython installed-image qualification",
+   "version": "v1",
+   "bom-ref": "external:bugython-image-qualification",
+   "scope": "excluded",
+   "purl": "pkg:generic/bugython-image-qualification@v1",
+   "properties": [
+    {
+     "name": "bugython:workflow",
+     "value": ".github/workflows/image-qualification.yml"
     }
    ]
   },
@@ -14905,7 +15003,7 @@
   {
    "ref": "bugython-ultimate",
    "dependsOn": [
-    "container:node:20-slim",
+    "container:node:24-bookworm-slim",
     "container:python:3.12-slim",
     "hackasandbox-sovereign-os",
     "python:cffi@2.1.1",
@@ -14926,7 +15024,7 @@
    ]
   },
   {
-   "ref": "container:node:20-slim",
+   "ref": "container:node:24-bookworm-slim",
    "dependsOn": []
   },
   {
@@ -14951,6 +15049,21 @@
     "external:bartowski/SmolLM2-135M-Instruct-GGUF",
     "external:llama.cpp",
     "external:node"
+   ]
+  },
+  {
+   "ref": "image-qualification:sbom-scanner",
+   "dependsOn": []
+  },
+  {
+   "ref": "image-qualification:vulnerability-scanner",
+   "dependsOn": []
+  },
+  {
+   "ref": "external:bugython-image-qualification",
+   "dependsOn": [
+    "image-qualification:sbom-scanner",
+    "image-qualification:vulnerability-scanner"
    ]
   },
   {
@@ -21934,5 +22047,5 @@
    "dependsOn": []
   }
  ],
- "serialNumber": "urn:uuid:ddcced56-861a-5740-97c6-8e26d7c7e2ed"
+ "serialNumber": "urn:uuid:d3398405-0348-568b-8a56-8f3483c78c40"
 }
