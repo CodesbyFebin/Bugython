@@ -175,3 +175,15 @@ This is a local Git service inside Bugython, not GitHub.com hosting. GitHub OAut
 ### Remaining qualification gates
 
 Fresh exact-head CI must still complete successfully. PostgreSQL 16 migrations and backup/restore, Chromium/Firefox/WebKit browser workflows, axe accessibility, and the exact PR head must be verified. Manual external Kaggle/Colab import and durable Git-volume recovery checks remain outstanding.
+
+
+## Persistent Git storage and external notebook handoff — latest additions
+
+- AgentGit's default bare-repository root now follows the configured SQLite data directory; Docker Compose explicitly sets `BUGYTHON_GIT_ROOT=/data/agentgit` inside the named `data` volume. This keeps repository objects with the database volume across container replacement.
+- `scripts/git_storage_backup.py` provides offline `backup`, `verify` and non-overwriting `restore` commands. It rejects symlinks, inventories each file with SHA-256, runs `git fsck --full` for every bare repository and records every repository ref. Run it with application writes quiesced and pair the Git archive with the encrypted database/keyring backup.
+- The AgentGit API test creates a real bare repository, adds a feature branch and commit, archives the volume, removes the original storage, restores it and verifies the original branch, file contents, commit and object database.
+- Notebook API now produces a Kaggle CLI package or Colab upload package. Both contain a clean nbformat notebook with preview outputs removed, a source SHA-256 manifest and the Bugython receipt ledger. Kaggle additionally receives a user-editable `kernel-metadata.json`.
+- `scripts/kaggle_kernel.sh` supports explicit user-operated push, status and output commands using the user's own Kaggle CLI credentials. Credentials are not uploaded to Bugython or embedded in the archive.
+- Google Colab package is imported through the user's own Colab UI. No supported general-purpose Colab remote execution API is claimed.
+
+Provider-side Kaggle push/status/output and Colab runtime execution still require the user's own account authorization. They are not marked complete by package generation alone.
