@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg:#020503;
+  --surface:#06110a;
+  --surface2:#0a1a10;
+  --panel:#07130c;
+  --line:#14532d;
+  --line-bright:#00ff66;
+  --green:#00ff66;
+  --green-dim:#4ade80;
+  --green-muted:#86a893;
+  --purple:#a855f7;
+  --purple-dim:#7e22ce;
+  --red:#ff3355;
+  --amber:#ffb000;
+  --cyan:#22d3ee;
+  --text:#d7ffe2;
+  --muted:#8fb89c;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;}
+*{box-sizing:border-box}
+::selection{background:var(--green);color:#001a08}
+.scanlines{position:relative}
+.scanlines::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(0,255,102,.025) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.code-rain{background-image:repeating-linear-gradient(90deg,rgba(0,255,102,.05) 0 1px,transparent 1px 72px),repeating-linear-gradient(0deg,rgba(168,85,247,.04) 0 1px,transparent 1px 56px)}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.blink{animation:blink 1s step-end infinite}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 rgba(0,255,102,0)}50%{box-shadow:0 0 22px rgba(0,255,102,.45)}}
+.probing{animation:pulseGlow .7s ease-in-out infinite;border-color:var(--green)!important;background:rgba(0,255,102,.12)!important}
+@keyframes rainShift{from{background-position:0 -200px}to{background-position:0 200px}}
+.rain-anim{animation:rainShift 14s linear infinite}
+.term-scroll::-webkit-scrollbar,.thin-scroll::-webkit-scrollbar{height:6px;width:6px}
+.term-scroll::-webkit-scrollbar-thumb,.thin-scroll::-webkit-scrollbar-thumb{background:#14532d}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .blink{animation:none}
+}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+input,textarea,select{outline:none}
+input:focus,textarea:focus{border-color:var(--green)!important;box-shadow:0 0 0 1px rgba(0,255,102,.5)}

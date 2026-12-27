@@ -1,0 +1,139 @@
+{
+  "osrp_version": "1.0",
+  "canonicalization": "RFC8785",
+  "positive": [
+    {
+      "name": "valid vulnerability receipt",
+      "receipt": {
+        "payload": {
+          "authorization": {
+            "scopeId": "vector-1",
+            "policyDigest": "a631cd7c3cfc225dee96e3e2000c3634cc48084c9f4a3a5cd42b377ab01d81b2"
+          },
+          "subject": {
+            "assetId": "api.sandbox.example",
+            "versionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "evidence": {
+            "manifestDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "environmentDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "decision": {
+            "status": "validated",
+            "reviewerId": "judge:vector",
+            "severityStandard": "CVSS:3.1"
+          },
+          "tenantId": "vector-tenant",
+          "schema": "osrp/v1",
+          "canonicalization": "RFC8785",
+          "osrp_version": "1.0",
+          "receipt_type": "vulnerability",
+          "issued_at": 1700000000,
+          "prev_hash": "GENESIS",
+          "issuer": {
+            "key_id": "56475aa75463474c",
+            "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+            "algorithm": "Ed25519"
+          },
+          "receipt_id": "osrp:c2ac0f69a2ea3a6f24b01cb1"
+        },
+        "receipt_hash": "5e235345ad62b88cc236a38d35ca6d8c33a07b9c6db8e21f51c85ac32994c5bb",
+        "signature_hex": "46e7aac78662f07a26f840d260a88020b97e1b16194eb1e77c3c323b0106ea03c57f261d746e50e28899389d7f11a05c06054c07649860e1a90fdd041f0f070a"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "name": "tampered decision",
+      "receipt": {
+        "payload": {
+          "authorization": {
+            "scopeId": "vector-1",
+            "policyDigest": "a631cd7c3cfc225dee96e3e2000c3634cc48084c9f4a3a5cd42b377ab01d81b2"
+          },
+          "subject": {
+            "assetId": "api.sandbox.example",
+            "versionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "evidence": {
+            "manifestDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "environmentDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          },
+          "decision": {
+            "status": "rejected",
+            "reviewerId": "judge:vector",
+            "severityStandard": "CVSS:3.1"
+          },
+          "tenantId": "vector-tenant",
+          "schema": "osrp/v1",
+          "canonicalization": "RFC8785",
+          "osrp_version": "1.0",
+          "receipt_type": "vulnerability",
+          "issued_at": 1700000000,
+          "prev_hash": "GENESIS",
+          "issuer": {
+            "key_id": "56475aa75463474c",
+            "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+            "algorithm": "Ed25519"
+          },
+          "receipt_id": "osrp:c2ac0f69a2ea3a6f24b01cb1"
+        },
+        "receipt_hash": "5e235345ad62b88cc236a38d35ca6d8c33a07b9c6db8e21f51c85ac32994c5bb",
+        "signature_hex": "46e7aac78662f07a26f840d260a88020b97e1b16194eb1e77c3c323b0106ea03c57f261d746e50e28899389d7f11a05c06054c07649860e1a90fdd041f0f070a"
+      },
+      "expected": "reject"
+    }
+  ],
+  "scope": [
+    {
+      "policy": {
+        "policy_id": "vector-1",
+        "allowed_domains": [
+          "sandbox.example"
+        ],
+        "allowed_path_prefixes": [
+          "/api/"
+        ],
+        "allowed_methods": [
+          "GET"
+        ],
+        "prohibited_actions": [
+          "dos"
+        ],
+        "not_before": 0,
+        "not_after": 4102444800
+      },
+      "target": "https://api.sandbox.example/api/orders/1",
+      "expected_allowed": true
+    },
+    {
+      "policy": {
+        "policy_id": "vector-1",
+        "allowed_domains": [
+          "sandbox.example"
+        ],
+        "allowed_path_prefixes": [
+          "/api/"
+        ],
+        "allowed_methods": [
+          "GET"
+        ],
+        "prohibited_actions": [
+          "dos"
+        ],
+        "not_before": 0,
+        "not_after": 4102444800
+      },
+      "target": "https://evil.example/api/orders/1",
+      "expected_allowed": false
+    }
+  ],
+  "evidence": [
+    {
+      "report": {
+        "title": "AI found critical"
+      },
+      "expected_accepted": false
+    }
+  ]
+}

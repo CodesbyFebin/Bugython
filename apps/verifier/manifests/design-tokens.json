@@ -1,0 +1,19 @@
+{
+  "theme": "Obsidian dark",
+  "background": "#070B10",
+  "surface": "#101820",
+  "primary": "#10B981",
+  "secondary": "#22D3EE",
+  "critical": "red",
+  "warning": "amber",
+  "typography": [
+    "Inter",
+    "JetBrains Mono"
+  ],
+  "accessibility_target": "WCAG 2.2 AA, not yet qualified",
+  "languages": [
+    "en",
+    "ml",
+    "hi"
+  ]
+}

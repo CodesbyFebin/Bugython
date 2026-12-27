@@ -1,0 +1,2756 @@
+{
+ "payload": {
+  "catalog_digest": "ad3f1816f27debd6a882e80f57d65cad9c1d6342ac1d98089a05c517b720939b",
+  "commit": "aaf35aeadc0bfc776e1f871edf9a14a8bc0ed3b9da3d264c8337801965caa0f7",
+  "created": "2026-12-28T01:01:27+05:30",
+  "file_count": 547,
+  "files": [
+   {
+    "bytes": 224,
+    "path": ".dockerignore",
+    "sha256": "aa2b78d46ccc10c2e9be3ed1acd4144dd688bc44b5d83d3e5da96c04625b1d2a"
+   },
+   {
+    "bytes": 1210,
+    "path": ".env.example",
+    "sha256": "77f31b820203ac34bf043787e5ffe6753624167bf23d96d8e4966242bab89c35"
+   },
+   {
+    "bytes": 9904,
+    "path": ".github/workflows/ci.yml",
+    "sha256": "bd92dac3d1430726b7d81eb58050f9f01926e290ea9d964b8e15319b33b29163"
+   },
+   {
+    "bytes": 1603,
+    "path": ".github/workflows/image-qualification.yml",
+    "sha256": "f685328a7bb88a8ac2c1d3c9d32de988ea0d9ab2c6a8c47610bb1296abed8656"
+   },
+   {
+    "bytes": 4917,
+    "path": ".github/workflows/runtime-candidate.yml",
+    "sha256": "cc747ec174716d9591356295c6ee6a10cf9f2294b3aad6c3bee5469a28ce3cd1"
+   },
+   {
+    "bytes": 73,
+    "path": ".gitignore",
+    "sha256": "10aaefbff47ddeedf38d31a17b116ff73798fa8ead94adee312cbd491e3ae024"
+   },
+   {
+    "bytes": 717,
+    "path": "Dockerfile",
+    "sha256": "1503d973b9a2817d649509214ef305b2ac1c37eb06deaf457f4d4aa49e0e4e07"
+   },
+   {
+    "bytes": 78,
+    "path": "LICENSE.txt",
+    "sha256": "d44903d7a6263deab1a32a301ce71b0a3bdd5e135414aec2d170855ebc0138de"
+   },
+   {
+    "bytes": 4465,
+    "path": "README.md",
+    "sha256": "38cbfc57b047acab865d6c57989f724cd84ea963fc3b0326174cfc6a296e1599"
+   },
+   {
+    "bytes": 4503,
+    "path": "SECURITY.md",
+    "sha256": "8cd25f7ed0b13ed8ca906db202f1b85eb5927d2b0e4593708ebcc9b301108ed9"
+   },
+   {
+    "bytes": 114,
+    "path": "VERSION.txt",
+    "sha256": "a378e6ef2501e01cb9926b06d5a88a48bc3d517d7182bded44ee2a44475a71c3"
+   },
+   {
+    "bytes": 34931,
+    "path": "apps/api/app.py",
+    "sha256": "64c0192c9e1fb13bdf75c31d6c1f30555a8e5bbbda2a8715873643f49fd40bb1"
+   },
+   {
+    "bytes": 11485,
+    "path": "apps/api/authx.py",
+    "sha256": "1ad358fd826ab21c12afab7b192181cef2181c3be08c9b9ed2980f574fec0ad0"
+   },
+   {
+    "bytes": 23983,
+    "path": "apps/api/backup.py",
+    "sha256": "fbde18a901e9692470d166451451bd91590b4dc0b74d64cfdc6df3692302b5de"
+   },
+   {
+    "bytes": 5182,
+    "path": "apps/api/checkpoints.py",
+    "sha256": "d348eebb1ee2b8ac924210f88f31f5697b3eebbf02c9a24bc92d44765e583782"
+   },
+   {
+    "bytes": 8432,
+    "path": "apps/api/emailverify.py",
+    "sha256": "71b3cfd9ebeb80c602c815a448e241434cd1dd56cd56982a7784e475674fce34"
+   },
+   {
+    "bytes": 15068,
+    "path": "apps/api/execution_admission.py",
+    "sha256": "75192f78a0144f0fba1d416527ca534105e32c9c069c619c3a06896850de1c00"
+   },
+   {
+    "bytes": 15394,
+    "path": "apps/api/execution_authorization.py",
+    "sha256": "9a47696bc88e0d3ff875edffbb7985c25356664bccd55e7dfc3e7e109c916fee"
+   },
+   {
+    "bytes": 33130,
+    "path": "apps/api/extensions.py",
+    "sha256": "8b1dfd1e048661292737489964fec1fee998fe6f981307bec5ce827a4fe90ce8"
+   },
+   {
+    "bytes": 26409,
+    "path": "apps/api/extensions2.py",
+    "sha256": "e844a812b0eb2d30c26f105ba7447b2de98b68cea485e1072e76dae5b2565de5"
+   },
+   {
+    "bytes": 12529,
+    "path": "apps/api/extensions3.py",
+    "sha256": "21ad358276c6caeb91c3b22f802010edf6abd1fdcf9ef99269553bfb5788f741"
+   },
+   {
+    "bytes": 14164,
+    "path": "apps/api/extensions4.py",
+    "sha256": "7aad6fa6fb9ecdce572c3e99ccee8f3eb4c355a05c6d43d71b4ea36b4936f7fc"
+   },
+   {
+    "bytes": 2695,
+    "path": "apps/api/hackasandbox.py",
+    "sha256": "7dc84bc632962a115700845d5fc1043de8ef106c1d89d2037b828761ed72fc27"
+   },
+   {
+    "bytes": 6053,
+    "path": "apps/api/hackbot_llm.py",
+    "sha256": "78bd856bc77d6601a8b4a27fcde0a39d1f8dce8c80ed39137a8d283ca97cfcf8"
+   },
+   {
+    "bytes": 5197,
+    "path": "apps/api/hacksandbox.py",
+    "sha256": "01a3f9f6f0e506878b2c80ef10c147ca30c37ce64d6559b58bf6c18031c64a93"
+   },
+   {
+    "bytes": 4165,
+    "path": "apps/api/keys.py",
+    "sha256": "5529412192576aafa58d8139575dd80de83c4baf91b097a25939c8755a6cf267"
+   },
+   {
+    "bytes": 11947,
+    "path": "apps/api/notebook_kernel.py",
+    "sha256": "ddbeea9b445f513c5536e3205f78462bfe6b23f05c7d6e2c5bb8f4d18cb2b181"
+   },
+   {
+    "bytes": 13778,
+    "path": "apps/api/notebooks.py",
+    "sha256": "546a5d1d484b01c682ece9509ceb0c36fd5b8b3decac8b51db6426cb127174ba"
+   },
+   {
+    "bytes": 7152,
+    "path": "apps/api/oidc.py",
+    "sha256": "f357ebb4c51a31934e15c77011d9bc954f768e7a492a8194c99c42dcdd7db4ba"
+   },
+   {
+    "bytes": 7575,
+    "path": "apps/api/pgdb.py",
+    "sha256": "047c17fb18c03b87427e45d84424453f790bf8c07c4d169874bd7f4fb549b8ea"
+   },
+   {
+    "bytes": 49,
+    "path": "apps/api/requirements.txt",
+    "sha256": "9e7f59bebd083346646a899db86851c87c66d296a4d59818c24698027eef69d6"
+   },
+   {
+    "bytes": 7760,
+    "path": "apps/api/sandbox_bridge.py",
+    "sha256": "186a8a09dd163600341621b5318bc110cff022f446df4346941c12a795b3ce7d"
+   },
+   {
+    "bytes": 16671,
+    "path": "apps/api/server.py",
+    "sha256": "9aec901ffed978d95c56ad74284bb0a815ddfe11bb6e79c54f71a7d2e26daf73"
+   },
+   {
+    "bytes": 3109,
+    "path": "apps/api/test_app.py",
+    "sha256": "bb7b62062002fb443bc4a64bca79a17a21649cfade3f04ac9f513f4717d4c162"
+   },
+   {
+    "bytes": 3338,
+    "path": "apps/api/test_backup.py",
+    "sha256": "3d1d5ecae525cf60432c0cfa1a13ab133397aaf7f8b57ccb41a4a1fd19c74e7d"
+   },
+   {
+    "bytes": 6154,
+    "path": "apps/api/test_backup_enc.py",
+    "sha256": "c2d1df894cdcce4f8162337cdc25264a3ae82f56dd2f2252cadb3c15921f9359"
+   },
+   {
+    "bytes": 3376,
+    "path": "apps/api/test_checkpoints.py",
+    "sha256": "32a2d07bbbb3aba2da21593e6824242ff14f553de4e534e37f89368b10243fd1"
+   },
+   {
+    "bytes": 2923,
+    "path": "apps/api/test_e.py",
+    "sha256": "5ba4052ed7f0d3d80ebdd495477e3cf3c7a6cfe88920a73487f6cd5449fb7260"
+   },
+   {
+    "bytes": 2834,
+    "path": "apps/api/test_email_verify.py",
+    "sha256": "01cca060664f047ad80f5588c4c2cef14a4cc40d9e9f822d3d0f7264b4fad506"
+   },
+   {
+    "bytes": 3954,
+    "path": "apps/api/test_events_stream.py",
+    "sha256": "ab06f885e3d0238e9a4b3f2f67e8a983971169b5ca2787d88dd64434462f45a7"
+   },
+   {
+    "bytes": 12679,
+    "path": "apps/api/test_execution_admission.py",
+    "sha256": "afecca173935c1a98eee4e4888c3d0ec0a6d1a6a6881a5d6da04a8074c944dcc"
+   },
+   {
+    "bytes": 13185,
+    "path": "apps/api/test_execution_authorization.py",
+    "sha256": "504f25ad1e047c0645e66fc777ce81378cac3fc905d8b7eef6ef22bfbcf487a6"
+   },
+   {
+    "bytes": 6261,
+    "path": "apps/api/test_extensions.py",
+    "sha256": "ec00f0099f604c898dc0e5fe7f9f797e0c723d6b637af7ced331e54b9a279048"
+   },
+   {
+    "bytes": 7086,
+    "path": "apps/api/test_extensions2.py",
+    "sha256": "39e09f488c31c55cd1dfa59e38a4d092bbc1d603056eec97b54fd7b9aced81c9"
+   },
+   {
+    "bytes": 4307,
+    "path": "apps/api/test_extensions3.py",
+    "sha256": "82d6749ba6414cc314a8d6f4607db892cde4d08ff358a28b7b595f7ba2ee85cd"
+   },
+   {
+    "bytes": 6255,
+    "path": "apps/api/test_extensions4.py",
+    "sha256": "45cbf901fa389e1baa95b7e732af3b3d7f056b3d9363bf3feb928fdba57348d7"
+   },
+   {
+    "bytes": 2469,
+    "path": "apps/api/test_f.py",
+    "sha256": "a6453722d01118d4b6aabee5a024a3b19a0207059202d4effde96349191f263f"
+   },
+   {
+    "bytes": 2115,
+    "path": "apps/api/test_hackasandbox.py",
+    "sha256": "7e57e9af75fe9be39c3d046a55e6f14a4b16864e5a900b84af91b2c2115a8ec1"
+   },
+   {
+    "bytes": 6849,
+    "path": "apps/api/test_hackbot_llm.py",
+    "sha256": "00fa1f89225c82f882a92a0746be1236d9ea0c3dcd1879443a7f1baef8209848"
+   },
+   {
+    "bytes": 1706,
+    "path": "apps/api/test_headers.py",
+    "sha256": "654224d90dde97f718f99ad300e1cd16be37fd964e008534c4fb75a917593b46"
+   },
+   {
+    "bytes": 5756,
+    "path": "apps/api/test_image_qualification.py",
+    "sha256": "3f2ad1dee306ad80691760f90a55a2bed88c13ff6104222525fc1d4e3ab77fac"
+   },
+   {
+    "bytes": 4878,
+    "path": "apps/api/test_mfa.py",
+    "sha256": "7fc92042060ac5511efaf51698ab0e9115df5a23536293e2f01e50b92ab5379d"
+   },
+   {
+    "bytes": 3347,
+    "path": "apps/api/test_module_reconciliation.py",
+    "sha256": "abb6d17b8cb2b188d20946d41e5935184b4c431714a59e210b584d336f0c643f"
+   },
+   {
+    "bytes": 7284,
+    "path": "apps/api/test_notebooks.py",
+    "sha256": "c4d38139e133af3f10c1f6e7fb3104e108cd9ea82cc5d206c28823c6394251ce"
+   },
+   {
+    "bytes": 8261,
+    "path": "apps/api/test_oidc.py",
+    "sha256": "2c0999e9b69bd50df0cce240a9a2dfc0fce58ca1f7973c4b8311aafeab3f750f"
+   },
+   {
+    "bytes": 4862,
+    "path": "apps/api/test_openapi.py",
+    "sha256": "003e3e5ee5b3ebae767207c993973ab86b0c81fe6a8aff075e2290549fe63992"
+   },
+   {
+    "bytes": 2037,
+    "path": "apps/api/test_password_reset.py",
+    "sha256": "1eef6ef486284efd19a9d0f890df3e61b409042ec2ad54d957f69dd965d4a8b4"
+   },
+   {
+    "bytes": 5427,
+    "path": "apps/api/test_provenance.py",
+    "sha256": "1e7c7a9ae2d9c3cd2501dc6bb822e7faafe11517a8845d5dbc25113c0cf7bc0b"
+   },
+   {
+    "bytes": 3100,
+    "path": "apps/api/test_rc23_boundary.py",
+    "sha256": "28e8078837bf20f472d3d2a815283d45356602bc75b28f27470d0a800c8e55ae"
+   },
+   {
+    "bytes": 2963,
+    "path": "apps/api/test_rc44.py",
+    "sha256": "4121e9fb4eae4bbefecbf0d664e12a32835235685c3793879fc478b018a1fe5d"
+   },
+   {
+    "bytes": 3180,
+    "path": "apps/api/test_read_api.py",
+    "sha256": "33161b3f0e74be2e0d5653026c28266b5c09e91ff6f7c4491ad8f996dea4b8e1"
+   },
+   {
+    "bytes": 1952,
+    "path": "apps/api/test_rebrand_compat.py",
+    "sha256": "496f13cfb005663bb0f0a2218484b5047a609433ea396921568b8d305884e984"
+   },
+   {
+    "bytes": 2074,
+    "path": "apps/api/test_recovery_i.py",
+    "sha256": "ff7f2c7fa8f36d8706a48b60adc3da2b7e4b8b8947bb8cfa8e7690760296356d"
+   },
+   {
+    "bytes": 6244,
+    "path": "apps/api/test_release_archive.py",
+    "sha256": "3849ff6c645b6513897e38efc5e15a25d29f4d7f80e6b7192f6a88fabb647e65"
+   },
+   {
+    "bytes": 2726,
+    "path": "apps/api/test_runtime_bundle.py",
+    "sha256": "8941e9e86eb935dc957864a753b7317e6a9d0c60c5d25bb328fbad35ac2c8800"
+   },
+   {
+    "bytes": 2503,
+    "path": "apps/api/test_runtime_pair.py",
+    "sha256": "cbcf4e28d4c48fa8520323bf497ee690bcfdd64e9a025f4fb23da0a292f49b0d"
+   },
+   {
+    "bytes": 2118,
+    "path": "apps/api/test_sandbox_bridge.py",
+    "sha256": "bf43a6fe5626ea63d721c8436a97b17cd75913e699b020ab02b059f07e39963f"
+   },
+   {
+    "bytes": 4598,
+    "path": "apps/api/test_sbom.py",
+    "sha256": "b2550b0b971bfe1e8d877193e89c3627114ce8071927c42f6b59de723b705b26"
+   },
+   {
+    "bytes": 2007,
+    "path": "apps/api/test_sdk.py",
+    "sha256": "55b29e5bb3934656637c944acec1e22a3dd086a1e12c41841f6026382131a980"
+   },
+   {
+    "bytes": 4677,
+    "path": "apps/api/test_security.py",
+    "sha256": "fee6c8236b2f91f601a03bca5291051c7eeb4c56b7b84b1d59c25fc57fac9ce3"
+   },
+   {
+    "bytes": 4308,
+    "path": "apps/api/test_verify_scripts.py",
+    "sha256": "da421c27a0d567ff36ad16d3d9739ddced81cfc6aed0deb414b42cbdd37c06a1"
+   },
+   {
+    "bytes": 1294,
+    "path": "apps/api/test_workflow.py",
+    "sha256": "d171e7c58d0c0fc196a32946413a848d2617c2085a3ac26bc11aa6b65bf3d27a"
+   },
+   {
+    "bytes": 4419,
+    "path": "apps/api/test_workloads.py",
+    "sha256": "39a572ff63fb288b4492232d1665d466880a137161effcd5110dc971c550fd67"
+   },
+   {
+    "bytes": 558,
+    "path": "apps/api/verify.py",
+    "sha256": "7ab9637ea006e4bd57b4de7a07ed045d9b51e0b3240365f4132a30c2269c312b"
+   },
+   {
+    "bytes": 4722,
+    "path": "apps/api/workloads.py",
+    "sha256": "76546f961138306d8d404dc91bcbdc3cab98ada934e0ef6e134615224e08d6cf"
+   },
+   {
+    "bytes": 1945,
+    "path": "apps/api/workloads_catalog.json",
+    "sha256": "ad3f1816f27debd6a882e80f57d65cad9c1d6342ac1d98089a05c517b720939b"
+   },
+   {
+    "bytes": 164,
+    "path": "apps/api/workloads_pin.py",
+    "sha256": "9569a310bad269cbe32de2455d5ef832afa53ed1aa9bf1ec354f09d70c273934"
+   },
+   {
+    "bytes": 552,
+    "path": "apps/verifier/README.md",
+    "sha256": "1d43d2c91dd40bfe65cd3d856aa8f1fe81a5b09030ea2de652ff61d5edbbe698"
+   },
+   {
+    "bytes": 1129,
+    "path": "apps/verifier/docs/OSRP-UPLOAD-AUDIT.md",
+    "sha256": "7bef5a6ddc568c3c75660bacd64c6300e7434e36dfa0039ea2aced2ed82021e8"
+   },
+   {
+    "bytes": 6085,
+    "path": "apps/verifier/docs/openapi.json",
+    "sha256": "2ad914f45249bf00ebd04e1092d9b2d1ef53128263aa0978bad85a8495a57969"
+   },
+   {
+    "bytes": 343,
+    "path": "apps/verifier/manifests/design-tokens.json",
+    "sha256": "f9158bea8f87e3524e7b86a7f79637106e7e0f95e33955e9b04548615cd72e1a"
+   },
+   {
+    "bytes": 2029,
+    "path": "apps/verifier/manifests/domains.json",
+    "sha256": "baaf5d4385707fecdae387e1b061a3f840b306b948fda31380b0232e5931c2a7"
+   },
+   {
+    "bytes": 874,
+    "path": "apps/verifier/manifests/engines.json",
+    "sha256": "f9062c1a1646b53b1364a1c245dea959b8dab9cd6e9521db7d40ad18eb6914c7"
+   },
+   {
+    "bytes": 2660,
+    "path": "apps/verifier/manifests/gaps.json",
+    "sha256": "4e7674f6996858ca364cf325de95f3abc6892eba884350160f53889a2c1b54e2"
+   },
+   {
+    "bytes": 12910,
+    "path": "apps/verifier/manifests/modules.json",
+    "sha256": "00aedb137221891335f47aef9a1ef5725b6c5234ef184b7552d263c560d81802"
+   },
+   {
+    "bytes": 2415,
+    "path": "apps/verifier/mcp/server.py",
+    "sha256": "b2ee0ada0fbf5db4f4664ae72dc467b91b917cc320e64f7948b4da2ad8d31428"
+   },
+   {
+    "bytes": 200,
+    "path": "apps/verifier/mcp/tools.json",
+    "sha256": "c09156c1947d575b05df8a05ff8f441f0a40291bd1dfc37e7d5b8a740868b290"
+   },
+   {
+    "bytes": 23,
+    "path": "apps/verifier/osrp/__init__.py",
+    "sha256": "fdc22baf725e8092ec4eb18e392a66e34839f146426349341a2a43bde25faa8f"
+   },
+   {
+    "bytes": 2185,
+    "path": "apps/verifier/osrp/cli.py",
+    "sha256": "52f75197a1407e48ff851116b8ee434bb667d904e18706386805ddb894c2a1e6"
+   },
+   {
+    "bytes": 1772,
+    "path": "apps/verifier/osrp/cvss4.py",
+    "sha256": "1920e34605fa1ca1a23a242e725d29b6197fcc166b63e30e2999fd0a5396e6c3"
+   },
+   {
+    "bytes": 1859,
+    "path": "apps/verifier/osrp/jcs.py",
+    "sha256": "1e625842382876224efd4a3347e18e106c6112bc4563459991b70b97f095afc1"
+   },
+   {
+    "bytes": 9419,
+    "path": "apps/verifier/osrp/receipt.py",
+    "sha256": "4ef32df8003456f39be29248593b5687b1a4eb92139127910ac03ef4ee6e31ea"
+   },
+   {
+    "bytes": 3724,
+    "path": "apps/verifier/osrp/test_blueprint.py",
+    "sha256": "e4aa6ec1b453a1cedebf0d2a21ad1881f96b35ed3d16c8890eb24c09dd44b94d"
+   },
+   {
+    "bytes": 4788,
+    "path": "apps/verifier/osrp/test_osrp.py",
+    "sha256": "77f64e52db8fe79e1cb61d09b69f2afde16982d78b68efcc60f5a6bd7d115b17"
+   },
+   {
+    "bytes": 4208,
+    "path": "apps/verifier/osrp/trust.py",
+    "sha256": "b13bdccae2e9e3b66d28c4a26e1187832dcec008362f02fa11096057c0a255f9"
+   },
+   {
+    "bytes": 419,
+    "path": "apps/verifier/protocol/OSRP-SCHEMA-NOTES.md",
+    "sha256": "6cb25c7f9f8205891192a9b74baea5f234244462c03e693419c8d134c04d025a"
+   },
+   {
+    "bytes": 4453,
+    "path": "apps/verifier/protocol/test-vectors.json",
+    "sha256": "a9f7000c0cd04710eafd89ee7633984537340cc196aefecc26eb0dcda3846b3d"
+   },
+   {
+    "bytes": 960,
+    "path": "apps/verifier/release/sbom.cdx.json",
+    "sha256": "ee0e050a4fb53f1e700408204617f016ef80a83f46d1916a378902a00ee985b2"
+   },
+   {
+    "bytes": 599,
+    "path": "apps/verifier/schemas/osrp-receipt.schema.json",
+    "sha256": "6877ee0bfb770a13385b7e8d023d0c5508a12e5c210f86798efa2a4faa52877c"
+   },
+   {
+    "bytes": 297,
+    "path": "apps/verifier/schemas/replay-package.schema.json",
+    "sha256": "53373c591bb1c7e2a95c87a52fb29897508524d76df15c81a471e11f9c572bb8"
+   },
+   {
+    "bytes": 603,
+    "path": "apps/verifier/schemas/scope-policy.schema.json",
+    "sha256": "41792bb8ae83decc4e4a0e0fae151d04f6eea9276fdfb09ecf4fb6a0c284ac6d"
+   },
+   {
+    "bytes": 911,
+    "path": "apps/web/index.html",
+    "sha256": "31e64517840e4231aa4fc91657cb9fed0d4ffc8ed096a144ea63814e640b9822"
+   },
+   {
+    "bytes": 61618,
+    "path": "apps/web/package-lock.json",
+    "sha256": "9664f2690fddbf44f689798c021b392321c246a28616dd2de95785da68e5e59f"
+   },
+   {
+    "bytes": 480,
+    "path": "apps/web/package.json",
+    "sha256": "d3339456907eee3cfd25a995507cb6156aa8e705e5669ac6705b8c885bbc56b8"
+   },
+   {
+    "bytes": 372,
+    "path": "apps/web/public/favicon.svg",
+    "sha256": "50e319626e0271b068fc9fd2774237f0ebd1ca838905988d38de3410e588106b"
+   },
+   {
+    "bytes": 371,
+    "path": "apps/web/public/manifest.webmanifest",
+    "sha256": "002a13c77d099a4770e6dc1902c12de20c2a7cba234a95b6b6ef3d16551eb59b"
+   },
+   {
+    "bytes": 51819,
+    "path": "apps/web/src/App.tsx",
+    "sha256": "f3aa13dd8fb1e22b857e97ab14bedbe842c8cc176c82ed1141574a0de23055d3"
+   },
+   {
+    "bytes": 7618,
+    "path": "apps/web/src/ExecutionAuthorization.tsx",
+    "sha256": "8f222b4d26937c5f7acb2f54fdf3dbbdf3b8e5a079163795fc5e1267b3097a32"
+   },
+   {
+    "bytes": 2441,
+    "path": "apps/web/src/ExecutionCenter.tsx",
+    "sha256": "48f4dea8230076904e489c10b4ff717c626c32cc726ff5cbb5094f77121ea743"
+   },
+   {
+    "bytes": 9100,
+    "path": "apps/web/src/Notebook.tsx",
+    "sha256": "08e218871e5c18d32096de204ea865c30bb0b8b1b6f2e1e22b164dbeeee920f9"
+   },
+   {
+    "bytes": 24780,
+    "path": "apps/web/src/PagesExt.tsx",
+    "sha256": "0ae0bcaded50b234b8fc89b82cd22de951904d55b40ddd53695f78120df941fc"
+   },
+   {
+    "bytes": 25820,
+    "path": "apps/web/src/PagesExt2.tsx",
+    "sha256": "81373f8eeb6826537f8f27caf9385b5b7393b8670f7f907a2389bea665d25480"
+   },
+   {
+    "bytes": 13865,
+    "path": "apps/web/src/PagesExt3.tsx",
+    "sha256": "7fad56d9189f9d8dba172de1d8ac0db0375013f67da19305e6299f36ab58c158"
+   },
+   {
+    "bytes": 15551,
+    "path": "apps/web/src/PagesExt4.tsx",
+    "sha256": "9c7f30204affd35050136345c0a833dc6956cd548155384d69a7eb237f96aab4"
+   },
+   {
+    "bytes": 25272,
+    "path": "apps/web/src/Unified.tsx",
+    "sha256": "ab78005202d9d0e6e5bbb293fadcaf3547e595533f3e60c5aae611384de2b7d1"
+   },
+   {
+    "bytes": 2256,
+    "path": "apps/web/src/api.ts",
+    "sha256": "ab8906f4f2475bc9b7afe5ef409bcc7c8886c9ee244c3157ff0e7553c40c7956"
+   },
+   {
+    "bytes": 900,
+    "path": "apps/web/src/hooks.ts",
+    "sha256": "b5077df96bf788f95feaef9a2a8c99a4684a7133f1a05682ed93a69399e87136"
+   },
+   {
+    "bytes": 209,
+    "path": "apps/web/src/main.tsx",
+    "sha256": "daedab8e601d5b57b2e2bf1b61a85ca18894c350e267b4ef260fec4f300e6318"
+   },
+   {
+    "bytes": 8644,
+    "path": "apps/web/src/modules.ts",
+    "sha256": "fefd027126ca7fed9eb5751146f30961b80198b833c779c7080938e5bda75d65"
+   },
+   {
+    "bytes": 1266,
+    "path": "apps/web/src/session.ts",
+    "sha256": "87e989d0b90ae9bc3890d34314ddbcfc866c50de7044c77117cf0da4e6a61c51"
+   },
+   {
+    "bytes": 15651,
+    "path": "apps/web/src/styles.css",
+    "sha256": "0333c3ae8f08388aad8f238a269d43cc79cb1e21921c5dc935d2136785f4f319"
+   },
+   {
+    "bytes": 370,
+    "path": "apps/web/tsconfig.json",
+    "sha256": "8cc8282ac857011bdaf44f0ca41c69fb408966a4d3e61bd0a8c8960e9886fcd6"
+   },
+   {
+    "bytes": 253,
+    "path": "apps/web/vite.config.ts",
+    "sha256": "ab0fbb22c816eb0ae2bd9a4e7d9d2ce9e80829d3690e52b05e6d9e8e92fadc02"
+   },
+   {
+    "bytes": 11639,
+    "path": "database/migrations/postgres/001_schema.sql",
+    "sha256": "9f8cae866d85d36413dc54635c3deaf44dd4972d4ea9f387e7bd1652562d3b37"
+   },
+   {
+    "bytes": 192,
+    "path": "docker-compose.yml",
+    "sha256": "07e374f53a67c1856ed8743a382ae3347efa958698ddaa13bf9c00a33418f357"
+   },
+   {
+    "bytes": 1933,
+    "path": "docs/ACCESSIBILITY-MANUAL-REVIEW.md",
+    "sha256": "090138e3f0157d3b7110f61426efd980616b6785fa84bad6b2086d7191b780bf"
+   },
+   {
+    "bytes": 2325,
+    "path": "docs/ACCESSIBILITY.md",
+    "sha256": "37be6a6bdf9e044e5c4c7d7e1713f39def56495da54fb57bd167573a53a254fd"
+   },
+   {
+    "bytes": 5949,
+    "path": "docs/BACKUP.md",
+    "sha256": "f27b172b58f37725773ff6226a8d9f082ba7adfd2fcdad8799811d982813e99d"
+   },
+   {
+    "bytes": 2374,
+    "path": "docs/CI.md",
+    "sha256": "5cc50d3b4a93e73d146dc72a2149d3fce69dd29cd4c5c3fe38b5fc311e9732e5"
+   },
+   {
+    "bytes": 3216,
+    "path": "docs/HACKASANDBOX-RC21.md",
+    "sha256": "9624f47fa70f8dffae7bea836d5786555521fc75d60383f5e996d4fa729bd9d8"
+   },
+   {
+    "bytes": 1351,
+    "path": "docs/HACKASANDBOX-RC22.md",
+    "sha256": "c689725de301c62c45161fcdbeb4ee79bbc265aa1c241cec9a2b34b48b8cccba"
+   },
+   {
+    "bytes": 5441,
+    "path": "docs/HTML5-REFERENCE-ADOPTION.md",
+    "sha256": "697770a7e1ec321db47b76b7ea09085c84fcd29c5ed85725f9f3c98816076f5d"
+   },
+   {
+    "bytes": 5442,
+    "path": "docs/INTEGRATION-HACKASANDBOX.md",
+    "sha256": "5d8766d58edb144eea179f4062fdc3ba29b169560f9a7a9c801fd9f5a1a9d91a"
+   },
+   {
+    "bytes": 956,
+    "path": "docs/J02-RUNTIME-PAIR-EVIDENCE.json",
+    "sha256": "e2cd79a78d047f9a40a38219487cd8344f0c29f359aa2ddfab71d7e4ec662b2f"
+   },
+   {
+    "bytes": 147708,
+    "path": "docs/J08-IMAGE-BASELINE-d2a9a36.json",
+    "sha256": "e84904a4147edd6765880ce3bce1f621c8cc26822c42988a8a4599639f4cbfac"
+   },
+   {
+    "bytes": 4150,
+    "path": "docs/J08-IMAGE-QUALIFICATION.md",
+    "sha256": "3f65cd49c07dd5c621a91dbd03efe3ded1786c9494f0af44afa9a64279d347d8"
+   },
+   {
+    "bytes": 12304,
+    "path": "docs/MODULE-MATRIX.md",
+    "sha256": "9542c622e8d2e2d7b881a66795f1b077c26d3846b363535dba7877eb1a449b39"
+   },
+   {
+    "bytes": 6708,
+    "path": "docs/MODULE-RECONCILIATION.md",
+    "sha256": "ef7f47f1fa554195884a059940c44b46c05fd202888db3744a513e614c7b5646"
+   },
+   {
+    "bytes": 3505,
+    "path": "docs/NOTEBOOK.md",
+    "sha256": "1ad712857efcba0d8843b4aaf13284702164298c233ce989b6ad09e229b17b62"
+   },
+   {
+    "bytes": 1793,
+    "path": "docs/PERFORMANCE.md",
+    "sha256": "36a29c13441e27d169137348fdad8c02128bc2b9c3d1b72840aefce684fa9627"
+   },
+   {
+    "bytes": 4222,
+    "path": "docs/POSTGRES.md",
+    "sha256": "b90c1cabb762b0543d58c58b2812e4335b4d264a7350c2118a94b9da191ba23d"
+   },
+   {
+    "bytes": 2733,
+    "path": "docs/PROVENANCE.md",
+    "sha256": "3dd5b5345f61cf249884324cb87dee2fb918fa575ad712ee31fb98544c07aecf"
+   },
+   {
+    "bytes": 17410,
+    "path": "docs/RC22-RC30-QUALIFICATION-LEDGER.md",
+    "sha256": "4ce013d7b923aeb093abdb1f061c2e6f6804003f2380d27a0879d05035db8126"
+   },
+   {
+    "bytes": 3163,
+    "path": "docs/RC23-RECONCILIATION.md",
+    "sha256": "d364e8f2ccb5258ff08008b01821f2b54c661d6cdc8a975744fa3a3481168cb6"
+   },
+   {
+    "bytes": 3818,
+    "path": "docs/RC23-WORKLOAD-AUTHORIZATION.md",
+    "sha256": "060d1bfaaf3544ffd8701d50ed5db2674d98efa9e6237944a0648e3c12a0a1b7"
+   },
+   {
+    "bytes": 5546,
+    "path": "docs/RC24-WORKLOADS.md",
+    "sha256": "a18cc910b8507ab462bd882383842a74c95294c3ffdad514069312677535ea4c"
+   },
+   {
+    "bytes": 3336,
+    "path": "docs/RC25-ADMISSION.md",
+    "sha256": "731e870038f84aa5ea340e350bdb3f6ade887b6d75131b9162d90d6567dd6827"
+   },
+   {
+    "bytes": 1590,
+    "path": "docs/RC25-CHECKPOINTS.md",
+    "sha256": "99a2f07d9e2fceb09d9381d4f2386e89ce21093ab58760d725b0afa5586df049"
+   },
+   {
+    "bytes": 2998,
+    "path": "docs/REBRAND.md",
+    "sha256": "6fa20f377336ca06df07760c63f3ba36a6505a930216c1b97fd128ba5c34c518"
+   },
+   {
+    "bytes": 1760,
+    "path": "docs/RUNTIME-CANDIDATE.md",
+    "sha256": "94e1d2e6278a12ec8d5a1f6f810dc7365a0d5923069e495d778ae70c6ab36b8f"
+   },
+   {
+    "bytes": 6826,
+    "path": "docs/SOURCE-RECONCILIATION.md",
+    "sha256": "82660f56e0097ff7b66475adbabd993b80fde6c7f842737a6c047917d27d4dd0"
+   },
+   {
+    "bytes": 30265,
+    "path": "docs/STATUS.md",
+    "sha256": "8af86d1a24e86b7f3d61a20f78a7ebde646ded104f4644c1687e4d4cbe694d12"
+   },
+   {
+    "bytes": 3630,
+    "path": "docs/UNIFIED-LAYOUT.md",
+    "sha256": "46124505825a49ab1e8a8d6bebf66d332d01e2bd560e61bd00a2cc80e75e7c63"
+   },
+   {
+    "bytes": 771,
+    "path": "docs/a11y-report.json",
+    "sha256": "468d8afd3ecfc2d5c4ee16ac9d21866b0a412275d2479aa49b625b54c4e66719"
+   },
+   {
+    "bytes": 2160,
+    "path": "docs/container-images.json",
+    "sha256": "9c65316571f5962511156cc0e7cb879448526c3774d86b1e35f50480b6323f81"
+   },
+   {
+    "bytes": 303364,
+    "path": "docs/design-reference/App.tsx",
+    "sha256": "7f13675945ed4ed2dcce831fdb621a3c8d5be931ef0f46bf65e34dc196ccbe42"
+   },
+   {
+    "bytes": 9856,
+    "path": "docs/design-reference/README.md",
+    "sha256": "3da6585cd0687db9f3069139795f5fbf61efcd885aa11f8e48aae628dfe5840c"
+   },
+   {
+    "bytes": 835486,
+    "path": "docs/design-reference/assets/357d5425a26f29ad-image_15568719ca94.webp",
+    "sha256": "34ecddbf67ddc006e3bc0dac71bd6f23a2660867e87ff7fcbbd93b283527afac"
+   },
+   {
+    "bytes": 992778,
+    "path": "docs/design-reference/assets/4522cee79b0e20ef-image_949bb35688ea.webp",
+    "sha256": "eaf901a97ab3f2a9d3bd6dad18c4d57138c1c645d784986e1f92c3ef60ff8604"
+   },
+   {
+    "bytes": 1958,
+    "path": "docs/design-reference/index.css",
+    "sha256": "90d79f8cb7784c868af0a186c72eb5f06f4bb95e5f608ad1f9c1e8b91a200b89"
+   },
+   {
+    "bytes": 120431,
+    "path": "docs/design-reference/variants/agenticgit/App.tsx",
+    "sha256": "7a14d5bc4bd06c7f3ed9d0049a5cf004bf143969e8ae2c24fba42467fd9182cd"
+   },
+   {
+    "bytes": 2988,
+    "path": "docs/design-reference/variants/agenticgit/index.css",
+    "sha256": "15e8596a8d320f98e4071013f41f553e767c03fa02af4c23c58bbe28de8954b1"
+   },
+   {
+    "bytes": 85821,
+    "path": "docs/design-reference/variants/agentsec-asi/App.tsx",
+    "sha256": "3a185281dbf2dbf9a154cce7b681b84f835e0132d450a55fa5eddd4f405bb0f5"
+   },
+   {
+    "bytes": 4270,
+    "path": "docs/design-reference/variants/agentsec-asi/index.css",
+    "sha256": "051c6805aa2a8bcd1c91bd83df18e9d36f39ba4eb9a47d0502dca888d5e51209"
+   },
+   {
+    "bytes": 90044,
+    "path": "docs/design-reference/variants/agentsec/App.tsx",
+    "sha256": "98b8200966374bf5333b654501e30110a3b06be7e4f595e2287a5b325c33334e"
+   },
+   {
+    "bytes": 4270,
+    "path": "docs/design-reference/variants/agentsec/index.css",
+    "sha256": "051c6805aa2a8bcd1c91bd83df18e9d36f39ba4eb9a47d0502dca888d5e51209"
+   },
+   {
+    "bytes": 68927,
+    "path": "docs/design-reference/variants/blackboard/App.tsx",
+    "sha256": "93d1705ea6b2e1f8145a822aa4d45b765084c192c7f4a6db132c0d35bccbff1c"
+   },
+   {
+    "bytes": 2357,
+    "path": "docs/design-reference/variants/blackboard/index.css",
+    "sha256": "c419a8b26c771a7c006fa7ec896311848ca855864d0a55c645191a16373a6e26"
+   },
+   {
+    "bytes": 87566,
+    "path": "docs/design-reference/variants/bugython-unified/App.tsx",
+    "sha256": "11342ef1f47cdf1ae3f9d1fd554dbf718d7068799aa906774321f1dcb8dbd5b4"
+   },
+   {
+    "bytes": 529355,
+    "path": "docs/design-reference/variants/bugython-unified/assets/2cbc6244364f6d19-img-u7542917355010606295-1.webp",
+    "sha256": "44ba8e7b6642b755a696eee971c12ffaf0ad97d15b74be9de98e39bd90ee5ea4"
+   },
+   {
+    "bytes": 457714,
+    "path": "docs/design-reference/variants/bugython-unified/assets/3dd246b191c56bc5-img-u7542917355010606295-3.webp",
+    "sha256": "110b7662e86b2b3a869dff2e1a7a34a85b8c54284ada21fd19f93480186eab8d"
+   },
+   {
+    "bytes": 904781,
+    "path": "docs/design-reference/variants/bugython-unified/assets/47b02ab9f3e115f3-img-u7542917355010606295-2.webp",
+    "sha256": "97568657784cafacbbde5a355d2ee2cfb49ecd2f331aa048c8284666031b8613"
+   },
+   {
+    "bytes": 2150,
+    "path": "docs/design-reference/variants/bugython-unified/index.css",
+    "sha256": "8271bc4a3685c51070f5f85c4b02c1eca77c3bb06f129a997d4f5baeaf400f1b"
+   },
+   {
+    "bytes": 148970,
+    "path": "docs/design-reference/variants/colab-notebook/App.tsx",
+    "sha256": "50c1b6802f64f003a61888e10323da4461d02da033128e19051304a9b354201f"
+   },
+   {
+    "bytes": 1597,
+    "path": "docs/design-reference/variants/colab-notebook/index.css",
+    "sha256": "302f8a6ab08cebb5a05c8b37f46aa23af85ae6d59106a0ae9c0f46a60849ac4c"
+   },
+   {
+    "bytes": 143230,
+    "path": "docs/design-reference/variants/ultmax/App.tsx",
+    "sha256": "2afdff57d54bf322be233d5644c19eebef70183b4fb075bc6e4c538a5087e8a8"
+   },
+   {
+    "bytes": 478808,
+    "path": "docs/design-reference/variants/ultmax/assets/7b2311ef95582bd1-image_081b038a69e2.webp",
+    "sha256": "d874faf08c2cb54345bddee2aaa7d84cf6c6087a27ada18f4ae853874e7fe8ca"
+   },
+   {
+    "bytes": 576212,
+    "path": "docs/design-reference/variants/ultmax/assets/939bb562bb8a9ef7-image_5fcb571714ed.webp",
+    "sha256": "048274cc76fa0cf8fdfd445c12b737a998eda979ee2e535f0b1b8b4927685f79"
+   },
+   {
+    "bytes": 1213,
+    "path": "docs/design-reference/variants/ultmax/index.css",
+    "sha256": "49a6ba5a93538202fd142cac14b30ae041f39ec793b5b6b1bf721fad7cb7972f"
+   },
+   {
+    "bytes": 304388,
+    "path": "docs/design-reference/variants/unified-platform/bugython-unified-platform-4.html.txt",
+    "sha256": "af0b9b1f51eabaf8a83ede5d54521d3b83209a48839956d3df463a13c393ee04"
+   },
+   {
+    "bytes": 320035,
+    "path": "docs/design-reference/variants/unified-platform/bugython-unified-platform-combined.html",
+    "sha256": "9d1028de47fe7c5562bbce112fef51bccbe81bac504489402e32c5c7b4088b66"
+   },
+   {
+    "bytes": 145393,
+    "path": "docs/design-reference/variants/unified-platform/bugython-unified-platform.html",
+    "sha256": "840c210214fb263174cab1b9814586eb6ce25b5fe04fe2408a3ab1ab6ec07a74"
+   },
+   {
+    "bytes": 261639,
+    "path": "docs/design-reference/variants/unified-platform/bugython-unified-platform_1.html",
+    "sha256": "fc3bb77ffb07e4c9443ae80f7932b1aa4e88826d0338bc2770e95c1314f602d4"
+   },
+   {
+    "bytes": 319343,
+    "path": "docs/design-reference/variants/unified-platform/bugython-unified-platform_2_1.html",
+    "sha256": "bc8e2554f8481192b948f50dc6eac23186ca07e61f85e6bce4daf5fa1344e42d"
+   },
+   {
+    "bytes": 1703,
+    "path": "docs/external-artifacts.json",
+    "sha256": "6796ac3c5f4b375ee50116ced364a8992e1a8430c49548db2657c921591b83b7"
+   },
+   {
+    "bytes": 27386,
+    "path": "docs/feature-inventory.json",
+    "sha256": "60ed47622619d11427e79828f1efecdad8e650905e121e06deeff2204c2c318f"
+   },
+   {
+    "bytes": 665,
+    "path": "docs/history/ARCHITECTURE.md",
+    "sha256": "7e0ab803581e10f984aaa3d088526cf7cb4098a38d3cfd8e35e778f1ce246d48"
+   },
+   {
+    "bytes": 1495,
+    "path": "docs/history/AUDIT-LEDGER.md",
+    "sha256": "15d2c8bd30fa1ba4fa5493483569ded0637c1562cee7f7226522e5508e4dc54d"
+   },
+   {
+    "bytes": 1194,
+    "path": "docs/history/AUDIT-REMEDIATION.md",
+    "sha256": "2e1711aaf28ee92315cc8e8a011145ee2822ba31a1c17155f4cc3347a247c197"
+   },
+   {
+    "bytes": 1884,
+    "path": "docs/history/README-workflow-archive.md",
+    "sha256": "0468e1ecdc031a72e09e65cc79765140196cccf9ac2fcb34782d8a1a35d8b038"
+   },
+   {
+    "bytes": 200,
+    "path": "docs/history/ROADMAP.md",
+    "sha256": "51f66b9884b39eebf9471566b9a112c952421e0e36cd3421e6210254499e35e4"
+   },
+   {
+    "bytes": 502,
+    "path": "docs/history/SECURITY-FIXES.md",
+    "sha256": "ed4998a382df9f0116994bb08e9fd8f08bce4c52df0a161f601ea2c8c2d580ec"
+   },
+   {
+    "bytes": 495,
+    "path": "docs/history/input-sha256.txt",
+    "sha256": "938788c3848acb3af90366ff7dfc0322daa9cd518c19c196fe2d3054393ad3c0"
+   },
+   {
+    "bytes": 20447,
+    "path": "docs/module-reconciliation.json",
+    "sha256": "6e2380c4523146c305f1880d176233ccd0e94abd9b88e465e336eb24231f151c"
+   },
+   {
+    "bytes": 126484,
+    "path": "docs/openapi.json",
+    "sha256": "b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30"
+   },
+   {
+    "bytes": 687960,
+    "path": "docs/sbom.cdx.json",
+    "sha256": "b55816d4fc0707bd29f44dfafa84f74895af7864e3ad7e1945940ebe3a7d1512"
+   },
+   {
+    "bytes": 530,
+    "path": "fixtures/idor-invoice/app.py",
+    "sha256": "9c87d1ad31f49e28fdfe6426fbe9a9b26c7372d7c7e88cc0e20b0af7063f9147"
+   },
+   {
+    "bytes": 532,
+    "path": "fixtures/jwt-alg-confusion/verify.js",
+    "sha256": "963bf2bf3ce022122f7a9a2bfb354809ced8302b9108fb2c789a10d8ab894a86"
+   },
+   {
+    "bytes": 453,
+    "path": "fixtures/xss-reflected/index.html",
+    "sha256": "5ef8a0c647d60f1365044d0207f26886cf2989bf816dc19e24ad712bde71398c"
+   },
+   {
+    "bytes": 262,
+    "path": "hunter/bugbountython.py",
+    "sha256": "146cf931485e53e4bce015bfcf25d9e622fb3b2dfeac72a7485aa71b36301d72"
+   },
+   {
+    "bytes": 6675,
+    "path": "hunter/bugython.py",
+    "sha256": "fc2ef724b1d998cdf269e59c643c475eddc1a525a8174c1c74154f151ba93193"
+   },
+   {
+    "bytes": 3282,
+    "path": "integrations/hackasandbox/README.md",
+    "sha256": "0ae0244a8889e486c1ed7b505ca96d6ad25c071f5574cae8543ca51f06f66bb3"
+   },
+   {
+    "bytes": 41585,
+    "path": "integrations/hackasandbox/source-manifest.json",
+    "sha256": "9bca230c3273bc7899e4d11a879f3f4e32ecd7f93863e00a5153899740b5034e"
+   },
+   {
+    "bytes": 16,
+    "path": "integrations/hackasandbox/source/.github/CODEOWNERS",
+    "sha256": "f13f027da5943df3360f4c1cdee834707aa67967c8d0c67e1bbea0af8b8bdf8f"
+   },
+   {
+    "bytes": 335,
+    "path": "integrations/hackasandbox/source/.github/ISSUE_TEMPLATE/bug.yml",
+    "sha256": "95206e6812aec1402410aeb9c340f618939542f043376347ecd0f8375e5308c2"
+   },
+   {
+    "bytes": 225,
+    "path": "integrations/hackasandbox/source/.github/dependabot.yml",
+    "sha256": "3d1c717ca90a2868cfe91d469d4eb8c3c711bb938695c51a3ad479e2f1c4cc1e"
+   },
+   {
+    "bytes": 214,
+    "path": "integrations/hackasandbox/source/.github/pull_request_template.md",
+    "sha256": "454805792ac9c1aa59ed48def2f7459a7f6e77f69c21424d95fe08cc6b1f7db9"
+   },
+   {
+    "bytes": 3518,
+    "path": "integrations/hackasandbox/source/.github/workflows/pages.yml",
+    "sha256": "29f3bdf79cc5f909f3654fe26f32d961257b1b74c33ba052a1433b9be75bf629"
+   },
+   {
+    "bytes": 5941,
+    "path": "integrations/hackasandbox/source/.github/workflows/qualification.yml",
+    "sha256": "b2284864525723eb9e5f180ce4c7bd8f53ae9c462366b0a88c22d5a759d196c0"
+   },
+   {
+    "bytes": 771,
+    "path": "integrations/hackasandbox/source/.gitignore",
+    "sha256": "f002f4070ed5e0e035505a17791fa281cd67595800d421ec1a800b8c082f2afc"
+   },
+   {
+    "bytes": 45,
+    "path": "integrations/hackasandbox/source/.npmrc",
+    "sha256": "a3909ac0447c469fda12c57374993be70f47ce73e49fd3124678c7c047f2214d"
+   },
+   {
+    "bytes": 2077,
+    "path": "integrations/hackasandbox/source/.openai/catalog-refresh.md",
+    "sha256": "2efb8fc5930a8480873d5419d0bd5da1e00d030c275dbb433ae63856ceba294a"
+   },
+   {
+    "bytes": 66,
+    "path": "integrations/hackasandbox/source/.openai/hosting.json",
+    "sha256": "a9a029ab4edf1f3b9c97efe2a88cb6b18ce33ca0e295b45ada648482c4ccd0b7"
+   },
+   {
+    "bytes": 409,
+    "path": "integrations/hackasandbox/source/CODE_OF_CONDUCT.md",
+    "sha256": "5f0c216e986ad9211ef3c02011dd0bde833dacfecb029ac0c4fb1480a71462be"
+   },
+   {
+    "bytes": 1128,
+    "path": "integrations/hackasandbox/source/CONTRIBUTING.md",
+    "sha256": "c71c50e35f68a0d7a93692dea1d282784e943c6d32f0ba40bd55284306c3b262"
+   },
+   {
+    "bytes": 10934,
+    "path": "integrations/hackasandbox/source/DEVELOPMENT.md",
+    "sha256": "6a8169063d2b024fcbe791837621e0f2bd9863968b5d654d2a0975e76e2ad7f8"
+   },
+   {
+    "bytes": 1082,
+    "path": "integrations/hackasandbox/source/LICENSE",
+    "sha256": "7e39a64435ef9011e7a1a3565116e949f4854f7ab99da08aaf14a415c68086d2"
+   },
+   {
+    "bytes": 6787,
+    "path": "integrations/hackasandbox/source/README.md",
+    "sha256": "ded2a5fd8851c0bed6ec40d6d8a87eae626f2b4f314f9223519befc552763076"
+   },
+   {
+    "bytes": 8991,
+    "path": "integrations/hackasandbox/source/RELEASE.md",
+    "sha256": "ea353e4be5bd2b116593131725bb01fc5d19d64f776816b149386579056d83c4"
+   },
+   {
+    "bytes": 1256,
+    "path": "integrations/hackasandbox/source/SECURITY.md",
+    "sha256": "bac4f44f22b955a8940d1b73b9a744bcd4564e69bc56b9c6c81e554c52954500"
+   },
+   {
+    "bytes": 321,
+    "path": "integrations/hackasandbox/source/SUPPORT.md",
+    "sha256": "95089a0e4c51c1b3ba6759bab216a5945e6584831d6e9ce2c284d3ef3d165431"
+   },
+   {
+    "bytes": 3365,
+    "path": "integrations/hackasandbox/source/THIRD_PARTY_NOTICES.md",
+    "sha256": "1d51fc67519b75a5c1646bc62f03d3ecae0d3b865890d2aecd4cbcdee0c1cecd"
+   },
+   {
+    "bytes": 1598,
+    "path": "integrations/hackasandbox/source/app/api/ai/route.ts",
+    "sha256": "d591494aea6831132368177775a24b838f9d49c858d1f3a9276141a0af5d494f"
+   },
+   {
+    "bytes": 1562,
+    "path": "integrations/hackasandbox/source/app/api/feed/route.ts",
+    "sha256": "cedf31f6e6f27f27b77314b939c9ab12c5029f8b9ff7bb19fc9c43bf8fa6a772"
+   },
+   {
+    "bytes": 6241,
+    "path": "integrations/hackasandbox/source/app/api/hub/route.ts",
+    "sha256": "a6cadd6c4f884a550a99911e641a721fd4c60196c32caa49fa689b70b4f11fb5"
+   },
+   {
+    "bytes": 1271,
+    "path": "integrations/hackasandbox/source/app/api/models/route.ts",
+    "sha256": "899dcfeb8f8ed9f291fce5a5a5ba262a5dc0fbfa8f6c24e9dc970317e0198360"
+   },
+   {
+    "bytes": 1330,
+    "path": "integrations/hackasandbox/source/app/api/refresh/route.ts",
+    "sha256": "93e707968ffe62307cc49ecc8b9bb8d4dabdf4c82cd6cf98f53f8bc63b8258d6"
+   },
+   {
+    "bytes": 1245,
+    "path": "integrations/hackasandbox/source/app/api/updates/feed/route.ts",
+    "sha256": "5a4f09015d62e9f4b0292e9767bc73cb022cfa8b41a4c3866153355e1b20374b"
+   },
+   {
+    "bytes": 309,
+    "path": "integrations/hackasandbox/source/app/api/updates/route.ts",
+    "sha256": "6cdc29f6fa56c2a8f5efd697f5901932a0fb63c92bf841ca1b86fc0bb322cb9f"
+   },
+   {
+    "bytes": 2550,
+    "path": "integrations/hackasandbox/source/app/chatgpt-auth.ts",
+    "sha256": "4265a2e7c2dcb3a6f4b7026f762bf5b6e4caec76cc13c0a45987ee9a9f2e42cc"
+   },
+   {
+    "bytes": 1859,
+    "path": "integrations/hackasandbox/source/app/developer-tools.tsx",
+    "sha256": "ee6cdb107e85414a1102de5173f86ae3adc72315dcc92c46759593525a5aabf1"
+   },
+   {
+    "bytes": 8274,
+    "path": "integrations/hackasandbox/source/app/fresh-updates.tsx",
+    "sha256": "602f6a3208ebf9697bf85a6806961555d5df827633803b954476dafe9f2a7613"
+   },
+   {
+    "bytes": 57004,
+    "path": "integrations/hackasandbox/source/app/globals.css",
+    "sha256": "d38a5980af941ef4e0acf3ae96f021c412fabb0b860c3c9cdca091a48b78e76c"
+   },
+   {
+    "bytes": 9248,
+    "path": "integrations/hackasandbox/source/app/hacksandbox.tsx",
+    "sha256": "1ca86c07b2cdd3511124ae7e3a600447d480dd8be871cc8cf9a9b0a550ae54f5"
+   },
+   {
+    "bytes": 45985,
+    "path": "integrations/hackasandbox/source/app/hub.tsx",
+    "sha256": "c0d62b0a9d0b1803a28d29be6dade4965dd861e54f507c26650d8b72cb616b44"
+   },
+   {
+    "bytes": 7898,
+    "path": "integrations/hackasandbox/source/app/launchpad.tsx",
+    "sha256": "75f6f7bfbc2ae7d11a8ef017a2093f2bea7c3cb016d7866cf01eff584bd088ab"
+   },
+   {
+    "bytes": 475,
+    "path": "integrations/hackasandbox/source/app/layout.tsx",
+    "sha256": "0a9018a9c5af0168802da70a053eae1b19e7d07eaeabe163b967a071c68e03a7"
+   },
+   {
+    "bytes": 1862,
+    "path": "integrations/hackasandbox/source/app/mcp/route.ts",
+    "sha256": "07fd9f8958f0463d8b4ac635084c6549dfd8bdef80d011a64bd08b3b5367d282"
+   },
+   {
+    "bytes": 71,
+    "path": "integrations/hackasandbox/source/app/page.tsx",
+    "sha256": "5abbc472a228eb10a30278aa3ad8918a053ee70f593e4d3d5d5f6c1490278b0c"
+   },
+   {
+    "bytes": 16908,
+    "path": "integrations/hackasandbox/source/app/platform-additions.tsx",
+    "sha256": "edb9336a415f4f5772f14664459062028402e8bcead90f09a04372e46c60f8ba"
+   },
+   {
+    "bytes": 99,
+    "path": "integrations/hackasandbox/source/cloudflare-env.d.ts",
+    "sha256": "8b0eca84aa3364cc7ccc43cc3af6beb88dd34ebd410de08690bf094ce39fbcb0"
+   },
+   {
+    "bytes": 420,
+    "path": "integrations/hackasandbox/source/components.json",
+    "sha256": "31f4ca67a4a62572571003d3d5aac85ee6fbfca67a192924bac6b168d95e98fd"
+   },
+   {
+    "bytes": 1082,
+    "path": "integrations/hackasandbox/source/components/connector-error.tsx",
+    "sha256": "2d0d04559952ce9c9a327cca499f4b99f35d885cccfce375230e116695d3f155"
+   },
+   {
+    "bytes": 2048,
+    "path": "integrations/hackasandbox/source/components/ui/accordion.tsx",
+    "sha256": "a4f153089ba886dfcf73fac26b5c01ca933fa12fbe88df6fb723912bfffdfbb0"
+   },
+   {
+    "bytes": 5439,
+    "path": "integrations/hackasandbox/source/components/ui/alert-dialog.tsx",
+    "sha256": "9a8d950f2b9b4352d5ebb762fb44d5c28c2d353aa29712071973656a8736e311"
+   },
+   {
+    "bytes": 1614,
+    "path": "integrations/hackasandbox/source/components/ui/alert.tsx",
+    "sha256": "2cc59b5f7bda91c1670884b1bf46bfc8a2a6f226cef184f5762acc037188885b"
+   },
+   {
+    "bytes": 274,
+    "path": "integrations/hackasandbox/source/components/ui/aspect-ratio.tsx",
+    "sha256": "b1c157886236782cb92d8fbcd4749532aaf6d8aabefd6e157ca40358f902f407"
+   },
+   {
+    "bytes": 6002,
+    "path": "integrations/hackasandbox/source/components/ui/attachment.tsx",
+    "sha256": "ae8a25dd1a896d3964e3ef54d97e51221b418cde287dfd794428b89951c5c790"
+   },
+   {
+    "bytes": 2916,
+    "path": "integrations/hackasandbox/source/components/ui/avatar.tsx",
+    "sha256": "58a846bf1617b94b9681921db9b8461d0145f311424663d11678a06b6153cb34"
+   },
+   {
+    "bytes": 1776,
+    "path": "integrations/hackasandbox/source/components/ui/badge.tsx",
+    "sha256": "46a0de5224f6a5d5d63d45246534288518dce888f031064bff925bbc7fe6ad97"
+   },
+   {
+    "bytes": 2350,
+    "path": "integrations/hackasandbox/source/components/ui/breadcrumb.tsx",
+    "sha256": "d4c0831bba2212e778248f54a6ace6ef378df8bba4616d1abf27787a31eabae5"
+   },
+   {
+    "bytes": 4699,
+    "path": "integrations/hackasandbox/source/components/ui/bubble.tsx",
+    "sha256": "870cc0c5cfc8a515053f7e41e706a6bd017a909b45f1305fd3b164a52cc4483b"
+   },
+   {
+    "bytes": 2202,
+    "path": "integrations/hackasandbox/source/components/ui/button-group.tsx",
+    "sha256": "784c89d8ee683e1bc972ae69e6ea8225a7f63abe22aa1b5fc3423ae8a2a399c0"
+   },
+   {
+    "bytes": 2392,
+    "path": "integrations/hackasandbox/source/components/ui/button.tsx",
+    "sha256": "cc36af0f8b5019c33cc039fbf03bb952a513072b15b55b53c592b78af3e5f4c4"
+   },
+   {
+    "bytes": 7832,
+    "path": "integrations/hackasandbox/source/components/ui/calendar.tsx",
+    "sha256": "3855fbe0d3f8ad3a4b93071f98b76a9f6782d46ec8b05f5d2ddbee1e4e39bc84"
+   },
+   {
+    "bytes": 1987,
+    "path": "integrations/hackasandbox/source/components/ui/card.tsx",
+    "sha256": "c48dd3b96be90a7066f1aebf294f0af9d00ebcdc367d5d4aca55429ade570c1c"
+   },
+   {
+    "bytes": 5556,
+    "path": "integrations/hackasandbox/source/components/ui/carousel.tsx",
+    "sha256": "b7ea0dda3903d972c186f739e23da61f547bc83b5a0bf13b16856577846d5fc3"
+   },
+   {
+    "bytes": 10614,
+    "path": "integrations/hackasandbox/source/components/ui/chart.tsx",
+    "sha256": "45aa5ea4a386f4fb5b8869ff4bab3a08cf89255190ee322043baf84c3e950b6a"
+   },
+   {
+    "bytes": 1214,
+    "path": "integrations/hackasandbox/source/components/ui/checkbox.tsx",
+    "sha256": "b23ab9d4deeedf2ac8f512c368361ede681aa383437ef48563a6f9b7dbe95f27"
+   },
+   {
+    "bytes": 795,
+    "path": "integrations/hackasandbox/source/components/ui/collapsible.tsx",
+    "sha256": "c6598e5584f4258b5d9fefadbc5ad6a66888ad58729f4b634a0bb2d9c513188b"
+   },
+   {
+    "bytes": 9158,
+    "path": "integrations/hackasandbox/source/components/ui/combobox.tsx",
+    "sha256": "2d68e78b2dc7e38a085f222dede60a80b4f8229a6e91732c484605e204d46735"
+   },
+   {
+    "bytes": 4818,
+    "path": "integrations/hackasandbox/source/components/ui/command.tsx",
+    "sha256": "361193df1e3d64a9e9b5048f045264782fcb387aab3f00f2b805fdcbf538b16a"
+   },
+   {
+    "bytes": 8268,
+    "path": "integrations/hackasandbox/source/components/ui/context-menu.tsx",
+    "sha256": "2cf1fcf59df0649a3e2a126d1df2f639145f6b6bf5689ee54af1f40ab1245017"
+   },
+   {
+    "bytes": 4303,
+    "path": "integrations/hackasandbox/source/components/ui/dialog.tsx",
+    "sha256": "dce39c6adc47d997bd2567f8b7a72f466b0134715105cd42f9194007b8ecdb14"
+   },
+   {
+    "bytes": 506,
+    "path": "integrations/hackasandbox/source/components/ui/direction.tsx",
+    "sha256": "84ae2ad658207f0e0f367978e5508cd8027cd00c29c41d3d13db21a708c3d1e6"
+   },
+   {
+    "bytes": 4255,
+    "path": "integrations/hackasandbox/source/components/ui/drawer.tsx",
+    "sha256": "cb6eaf58eb0757ca91af284e5d925b89a42ad7eb19cb3f44c575a3487aa9350f"
+   },
+   {
+    "bytes": 8418,
+    "path": "integrations/hackasandbox/source/components/ui/dropdown-menu.tsx",
+    "sha256": "98f0dcdae38225b73734aceeb9213dd751fea2c72ea520df31003cd133deac8a"
+   },
+   {
+    "bytes": 2396,
+    "path": "integrations/hackasandbox/source/components/ui/empty.tsx",
+    "sha256": "ae95bdcf367a076ae02e7925f14522a148798f72d9651749c6d55497dba584c0"
+   },
+   {
+    "bytes": 6159,
+    "path": "integrations/hackasandbox/source/components/ui/field.tsx",
+    "sha256": "ba67d76f017ac059fc86cf8c344e0b2991c4322d3619e125498c19b87f6eefbd"
+   },
+   {
+    "bytes": 3757,
+    "path": "integrations/hackasandbox/source/components/ui/form.tsx",
+    "sha256": "315b46bb75ab7d1c6061b5d750aa4bedf6e7a455e15e2d7f9182f053d5972b1e"
+   },
+   {
+    "bytes": 1526,
+    "path": "integrations/hackasandbox/source/components/ui/hover-card.tsx",
+    "sha256": "f5d8df42c59370ec14d61bcc54f7d68e9bb7dfa0d6a872b2f7cffc2aafbf23b8"
+   },
+   {
+    "bytes": 5065,
+    "path": "integrations/hackasandbox/source/components/ui/input-group.tsx",
+    "sha256": "6afbd58fea4c438e6252dc4568bddc122e84ababead4ad5cee50ace01100c9a0"
+   },
+   {
+    "bytes": 2254,
+    "path": "integrations/hackasandbox/source/components/ui/input-otp.tsx",
+    "sha256": "161946daa89f0eda2575b9271c0494e35807c4ffb55598a49f67160c17fec299"
+   },
+   {
+    "bytes": 962,
+    "path": "integrations/hackasandbox/source/components/ui/input.tsx",
+    "sha256": "8c4612a7c41319ac5049daa3b34b080f9784b6245c17780eb87c127e58e473db"
+   },
+   {
+    "bytes": 4486,
+    "path": "integrations/hackasandbox/source/components/ui/item.tsx",
+    "sha256": "6e2144d6d87142dbbe56d568810bf546318c8aa661447ebb0d76ebbf382cb45f"
+   },
+   {
+    "bytes": 862,
+    "path": "integrations/hackasandbox/source/components/ui/kbd.tsx",
+    "sha256": "6088c3a5432338b1719c17e9b5d0e1fa74fd1f66060f248fc88909d33a82cd13"
+   },
+   {
+    "bytes": 606,
+    "path": "integrations/hackasandbox/source/components/ui/label.tsx",
+    "sha256": "a476e41f08b9de5bd447de66a33d8bc2ad18f2fa6b96c064778bab4b6f439f4c"
+   },
+   {
+    "bytes": 1864,
+    "path": "integrations/hackasandbox/source/components/ui/marker.tsx",
+    "sha256": "3d798763f094b2bb5e7ade2d5cd1b9bab498bc8ca7fd4cfaf4e5835bdedc34a0"
+   },
+   {
+    "bytes": 8389,
+    "path": "integrations/hackasandbox/source/components/ui/menubar.tsx",
+    "sha256": "9243af8afcea03703398ccd1c2a8c0a87ad6cbaf2bd272fb609f5b79fe46aebb"
+   },
+   {
+    "bytes": 3992,
+    "path": "integrations/hackasandbox/source/components/ui/message-scroller.tsx",
+    "sha256": "bb7660a248e4e9589c3816c7c1c199ea1381a70d2c8476ae895b567a7a4d86cf"
+   },
+   {
+    "bytes": 2232,
+    "path": "integrations/hackasandbox/source/components/ui/message.tsx",
+    "sha256": "9d2952bf3b641081f09aa2739535e6bbd1be0a4946789752a2c20d8aaef43185"
+   },
+   {
+    "bytes": 1995,
+    "path": "integrations/hackasandbox/source/components/ui/native-select.tsx",
+    "sha256": "007516b111fca8c98a6c40c94ab91bb68cc5b52afce1ed1f5e510c3d86e7347c"
+   },
+   {
+    "bytes": 6658,
+    "path": "integrations/hackasandbox/source/components/ui/navigation-menu.tsx",
+    "sha256": "889d358a77de88e9cb6f39ea4895ea4c76eaf01d731b74e44f1c41e97a78a044"
+   },
+   {
+    "bytes": 2717,
+    "path": "integrations/hackasandbox/source/components/ui/pagination.tsx",
+    "sha256": "374ad135c3d4ff3ec080a0009cd9745cdd0e12faa89d2b0e86074f11e5127fd1"
+   },
+   {
+    "bytes": 2357,
+    "path": "integrations/hackasandbox/source/components/ui/popover.tsx",
+    "sha256": "31c350309ff5d3034e6ecf1b0eda75ba8855bdbf987fc7ad6d71f0ef07c5a447"
+   },
+   {
+    "bytes": 755,
+    "path": "integrations/hackasandbox/source/components/ui/progress.tsx",
+    "sha256": "c8c26e8f5f041c3cdf4915347dc1d9c022f9448f149990fadcaf303e952fa57d"
+   },
+   {
+    "bytes": 1460,
+    "path": "integrations/hackasandbox/source/components/ui/radio-group.tsx",
+    "sha256": "fe5ce39636d0818c2bf9c4eebddff893d1225fa2c81b5fa4bb8cbb39a8c913ce"
+   },
+   {
+    "bytes": 1815,
+    "path": "integrations/hackasandbox/source/components/ui/resizable.tsx",
+    "sha256": "bc63958467aa00557c551bb0d96a5ae4c965c1e1ba2380e595949d933b132f7c"
+   },
+   {
+    "bytes": 1639,
+    "path": "integrations/hackasandbox/source/components/ui/scroll-area.tsx",
+    "sha256": "8bd9d986b2844c9a87de825c6de4787b6739b36c3dc9a05ccf3eb107160e4043"
+   },
+   {
+    "bytes": 6353,
+    "path": "integrations/hackasandbox/source/components/ui/select.tsx",
+    "sha256": "0b796a108a4eb5ba52d9ad938b7aea36dc56ae66c703a6d0a23dbc24f96daff3"
+   },
+   {
+    "bytes": 694,
+    "path": "integrations/hackasandbox/source/components/ui/separator.tsx",
+    "sha256": "6da346505c8629a4668420d2a5ca48891383bbe0b0ceb14163537c671879427e"
+   },
+   {
+    "bytes": 4188,
+    "path": "integrations/hackasandbox/source/components/ui/sheet.tsx",
+    "sha256": "63863cf2df8f8973e52b3459ac9bdbf81be1262dbc70eb53d5271ffb03488e16"
+   },
+   {
+    "bytes": 21526,
+    "path": "integrations/hackasandbox/source/components/ui/sidebar.tsx",
+    "sha256": "4a8d73e7730a2b1fcecfca31299ed26db65c2307b84197a59c6ec7c01c7ad28e"
+   },
+   {
+    "bytes": 276,
+    "path": "integrations/hackasandbox/source/components/ui/skeleton.tsx",
+    "sha256": "ba48dd5be5a6a1378bd4e011028654b5bf419f1e7d20ee4b9f8330c1264e7239"
+   },
+   {
+    "bytes": 1991,
+    "path": "integrations/hackasandbox/source/components/ui/slider.tsx",
+    "sha256": "0e37484f4b416e79ac18c655cac961aefacf6e67085cfc2b320ea8af545635a3"
+   },
+   {
+    "bytes": 1034,
+    "path": "integrations/hackasandbox/source/components/ui/sonner.tsx",
+    "sha256": "13ccc9b0fe4248e622f83a1d3b2f0566b72b5e04162d7d0c8db8945ecc71b55f"
+   },
+   {
+    "bytes": 331,
+    "path": "integrations/hackasandbox/source/components/ui/spinner.tsx",
+    "sha256": "3e6e6e8d37fb4069f8e43e55318f8db06fbc36e6c8be0096da3c9337c1c798b9"
+   },
+   {
+    "bytes": 1408,
+    "path": "integrations/hackasandbox/source/components/ui/switch.tsx",
+    "sha256": "386d4d4deb39f34126f9700fe9bf5393d238485dd94018bba9d154dda84c62ae"
+   },
+   {
+    "bytes": 2478,
+    "path": "integrations/hackasandbox/source/components/ui/table.tsx",
+    "sha256": "20e5a7f224959c6b75802995706a97e9da171f693d4b6b1b436388fcd9df96f3"
+   },
+   {
+    "bytes": 3782,
+    "path": "integrations/hackasandbox/source/components/ui/tabs.tsx",
+    "sha256": "865d0194331b9b2be36723fa79d3575dc83078b4cb941cafee87cb72fc2cff46"
+   },
+   {
+    "bytes": 759,
+    "path": "integrations/hackasandbox/source/components/ui/textarea.tsx",
+    "sha256": "253cdeb487c73beaaccdf47fc163e36e7d5b7ae6ddf09a4f64998a109a112979"
+   },
+   {
+    "bytes": 2308,
+    "path": "integrations/hackasandbox/source/components/ui/toggle-group.tsx",
+    "sha256": "69f643e889e933f05c1439084480d8646f66a161c7d1cf0730ee926382ade35e"
+   },
+   {
+    "bytes": 1565,
+    "path": "integrations/hackasandbox/source/components/ui/toggle.tsx",
+    "sha256": "ba4d0b0a2b2fee75dc36dfc19e32082e721024b919050c97fd5dc70faa924e16"
+   },
+   {
+    "bytes": 1830,
+    "path": "integrations/hackasandbox/source/components/ui/tooltip.tsx",
+    "sha256": "a0784eb77831a799fad7991df4f1b666f876201565a80175e1aa68733574a2e4"
+   },
+   {
+    "bytes": 423,
+    "path": "integrations/hackasandbox/source/db/index.ts",
+    "sha256": "dc7610b00b918e0ffff1360a63626f16655ced3064b2eaf96095a4101fb14bcd"
+   },
+   {
+    "bytes": 711,
+    "path": "integrations/hackasandbox/source/db/schema.ts",
+    "sha256": "67686b7ddda44336ed848e7ec19eb4cc716281d2eb565e902c69d36f9fe4754b"
+   },
+   {
+    "bytes": 586562,
+    "path": "integrations/hackasandbox/source/docs/sbom.cdx.json",
+    "sha256": "6b18022a40b889097bc54755190ef432c8501fd2cb4547c64529dc916b31d499"
+   },
+   {
+    "bytes": 651,
+    "path": "integrations/hackasandbox/source/docs/schema/README.md",
+    "sha256": "7a8f6589944ed75d1e6524aa68821f73da884139921aca229578f0dfaa7f267a"
+   },
+   {
+    "bytes": 164708,
+    "path": "integrations/hackasandbox/source/docs/schema/bom-1.5.schema.json",
+    "sha256": "2d956c1d05c092695457a91f3b5c57c749793c013ec224a0935807cfc8ae4480"
+   },
+   {
+    "bytes": 8058,
+    "path": "integrations/hackasandbox/source/docs/schema/jsf-0.82.schema.json",
+    "sha256": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae"
+   },
+   {
+    "bytes": 63418,
+    "path": "integrations/hackasandbox/source/docs/schema/spdx.schema.json",
+    "sha256": "4b345e2329f209f34e960ae2a8e7cb46a166907e6a45e94978565925dc47b359"
+   },
+   {
+    "bytes": 416,
+    "path": "integrations/hackasandbox/source/docs/test-evidence.json",
+    "sha256": "7fa7a7503e0612c574c3c438f94b9a05c3f73cbbd59bd6edd160e0576451b2e7"
+   },
+   {
+    "bytes": 5817,
+    "path": "integrations/hackasandbox/source/docs/wiki/AUDIT.md",
+    "sha256": "ea02c27edb2d42b94b711f558822d700000ca97376b1f926e633cb002c1530a6"
+   },
+   {
+    "bytes": 1852,
+    "path": "integrations/hackasandbox/source/docs/wiki/Discovery.md",
+    "sha256": "11a31928421638d1ea1dc7e98b99f8e7a04271ef782c63df1b4b0189a48bf857"
+   },
+   {
+    "bytes": 3676,
+    "path": "integrations/hackasandbox/source/docs/wiki/Feeds.md",
+    "sha256": "c5766a5a3680f56a199dc2005ec9b4d18e02ef7529b772c7a9ec289ad8806730"
+   },
+   {
+    "bytes": 3148,
+    "path": "integrations/hackasandbox/source/docs/wiki/Home.md",
+    "sha256": "f0029df18aa3a7cdc5b8797e30cc06c52b298d24196263060e1ae0248628bf8c"
+   },
+   {
+    "bytes": 2139,
+    "path": "integrations/hackasandbox/source/docs/wiki/Provenance.md",
+    "sha256": "dfd920d42bdde7dac5dfe99c90791a5573cc53a1f71d286d84d3789a0eba261f"
+   },
+   {
+    "bytes": 148,
+    "path": "integrations/hackasandbox/source/drizzle.config.ts",
+    "sha256": "af081f7384aaeb0082cf422e29f139d137ca2f6a57c69b2c37b9fb1f8479867b"
+   },
+   {
+    "bytes": 156,
+    "path": "integrations/hackasandbox/source/drizzle/0000_lyrical_madripoor.sql",
+    "sha256": "3a127da7adeb4d317b301afc10e44ce9bb3e7d620862abf99dd74b49a9cf2f3d"
+   },
+   {
+    "bytes": 252,
+    "path": "integrations/hackasandbox/source/drizzle/0001_panoramic_hitman.sql",
+    "sha256": "7c8679f8b49a1a0fa9c485106f86442b115a57889e64b045a4afadae8e6854eb"
+   },
+   {
+    "bytes": 223,
+    "path": "integrations/hackasandbox/source/drizzle/0002_old_giant_girl.sql",
+    "sha256": "2177913249c23d0cd0f0353efe0f7b08629963c2638be49cbfec2992c9b40de4"
+   },
+   {
+    "bytes": 1382,
+    "path": "integrations/hackasandbox/source/drizzle/meta/0000_snapshot.json",
+    "sha256": "8be1b8ff0b8e638a3892bab6c58c6a39ad94f1b19643ab90d48ce092fe1b9f35"
+   },
+   {
+    "bytes": 2866,
+    "path": "integrations/hackasandbox/source/drizzle/meta/0001_snapshot.json",
+    "sha256": "81615ebebbc2cdb109ead35dec53e937647c533fd7f4668eec1e8cdc7f1b2d00"
+   },
+   {
+    "bytes": 3431,
+    "path": "integrations/hackasandbox/source/drizzle/meta/0002_snapshot.json",
+    "sha256": "7d10b836e539df971a7a6e380549192bad3ef15e8520a5167d9d0f03a8810587"
+   },
+   {
+    "bytes": 493,
+    "path": "integrations/hackasandbox/source/drizzle/meta/_journal.json",
+    "sha256": "3e82e32b0f9bd04d2f14e7d5caed7b0ed49b53265c0bda08b71c721656bd4143"
+   },
+   {
+    "bytes": 791,
+    "path": "integrations/hackasandbox/source/eslint.config.mjs",
+    "sha256": "eeda7faabe9560fa9fdb26675b0011fa78461ca7061989732f5da9245b87e315"
+   },
+   {
+    "bytes": 1700,
+    "path": "integrations/hackasandbox/source/examples/d1/app/api/notes/route.ts",
+    "sha256": "a3d4a74fd53b7bf53e2df41f169d9d9d44a8b22aeb6d92f4e754956079af8909"
+   },
+   {
+    "bytes": 370,
+    "path": "integrations/hackasandbox/source/examples/d1/db/schema.ts",
+    "sha256": "d89eabd95716ce404f5f7ca2a254220435be8ddce7c899d7ef461ff22ec80454"
+   },
+   {
+    "bytes": 1082,
+    "path": "integrations/hackasandbox/source/hacksandbox/LICENSE",
+    "sha256": "7e39a64435ef9011e7a1a3565116e949f4854f7ab99da08aaf14a415c68086d2"
+   },
+   {
+    "bytes": 8409,
+    "path": "integrations/hackasandbox/source/hacksandbox/README.md",
+    "sha256": "026a83e9092b139be92e73d954102ea922cf18a051ba7b7da3b573e4a80fb60d"
+   },
+   {
+    "bytes": 2749,
+    "path": "integrations/hackasandbox/source/hacksandbox/compute.py",
+    "sha256": "3c1140648c25b0494641fdb116e0bdcd1ac9a2ecac7c99e8d32618e549038858"
+   },
+   {
+    "bytes": 12280,
+    "path": "integrations/hackasandbox/source/hacksandbox/core.py",
+    "sha256": "65fa21646ac4176d7461d3b6a8cb8bbbd95d5137a51cf09f58d23b3f9b45f494"
+   },
+   {
+    "bytes": 13904,
+    "path": "integrations/hackasandbox/source/hacksandbox/server.py",
+    "sha256": "3fe7f187931188e3322085d9577c482945ffc83c378376081a5a5e546214713b"
+   },
+   {
+    "bytes": 7958,
+    "path": "integrations/hackasandbox/source/hacksandbox/static/app.js",
+    "sha256": "f6b454b5c8be73a2fb82e5503ac55822d3bdd22ffde12c10a8de6344a7967121"
+   },
+   {
+    "bytes": 3917,
+    "path": "integrations/hackasandbox/source/hacksandbox/static/index.html",
+    "sha256": "b56d2016ffd3ebe4132a9bf9c930c3e39c891538ef98b3277b0f3c00a4842620"
+   },
+   {
+    "bytes": 2429,
+    "path": "integrations/hackasandbox/source/hacksandbox/static/style.css",
+    "sha256": "650b9ff63905f411919fa5aa8380dc88f0a2af62cfc0133f10ad0d85e9b9f5a3"
+   },
+   {
+    "bytes": 202,
+    "path": "integrations/hackasandbox/source/hacksandbox/template/package.json",
+    "sha256": "0c8226e7d52e7f7552d55e8b6ade51b97efce2d5ae9263eb8bb3b921d51e481f"
+   },
+   {
+    "bytes": 2368,
+    "path": "integrations/hackasandbox/source/hacksandbox/template/server.mjs",
+    "sha256": "612cf30a54f458a880717430049b1f279665d1a9d9d885b29f407740f5a92849"
+   },
+   {
+    "bytes": 381,
+    "path": "integrations/hackasandbox/source/hacksandbox/template/server.test.mjs",
+    "sha256": "852e9c6fc5f078931d4388a2519222cc1e07e54022712201eb9cd2db2b4ba4c2"
+   },
+   {
+    "bytes": 4799,
+    "path": "integrations/hackasandbox/source/hacksandbox/tests/test_compute.py",
+    "sha256": "3f57e64cc8a329ca4234d091f4a37ab31d19ac22e425d5ac52e2099a0e15d07f"
+   },
+   {
+    "bytes": 7494,
+    "path": "integrations/hackasandbox/source/hacksandbox/tests/test_platform.py",
+    "sha256": "4894cd6175c509f3e95570c72f136de3fe2f29d7815501fdbecc54b0c0d45db3"
+   },
+   {
+    "bytes": 565,
+    "path": "integrations/hackasandbox/source/hooks/use-mobile.ts",
+    "sha256": "ad0936f84f1df79d3697bfbff9c18f8ad58431c1cbaf2359c6a853b0fcc9f28b"
+   },
+   {
+    "bytes": 6944,
+    "path": "integrations/hackasandbox/source/lib/catalog.ts",
+    "sha256": "b22a40feb0674e8419a31646b7766450cb121349491d6e95eb0fdd49f1f88765"
+   },
+   {
+    "bytes": 612,
+    "path": "integrations/hackasandbox/source/lib/connector-context.ts",
+    "sha256": "bbddff68689cb0f6926fecd4b8b96f12f2054277c296e97b0df07d4ad5ece24e"
+   },
+   {
+    "bytes": 5362,
+    "path": "integrations/hackasandbox/source/lib/connector-contract.mts",
+    "sha256": "e1a7b24a8793af34b595690d9b1300c897c7321c14f215cedf58ad95799d7c3e"
+   },
+   {
+    "bytes": 2717,
+    "path": "integrations/hackasandbox/source/lib/connector-errors.mts",
+    "sha256": "a22edf13d6873ae832c4a2a0d579fc666c73ec996ef0722d39172649d38f0871"
+   },
+   {
+    "bytes": 433,
+    "path": "integrations/hackasandbox/source/lib/connector-preview.d.ts",
+    "sha256": "abd69a94f7f61f1359063bb557574faae35e8ff5a028cc4c04b9ee248ef52642"
+   },
+   {
+    "bytes": 416,
+    "path": "integrations/hackasandbox/source/lib/connectors.ts",
+    "sha256": "1c93d747e384c8e17e3e3dd5361b24412babf5eba2a11d2ae7a75f4e0924112c"
+   },
+   {
+    "bytes": 2795,
+    "path": "integrations/hackasandbox/source/lib/feed-sources.ts",
+    "sha256": "a75421f461988ba7869ceafa439cf607f50119adeb1b6a15046dcb59ba92f7f0"
+   },
+   {
+    "bytes": 1783,
+    "path": "integrations/hackasandbox/source/lib/hub-events.ts",
+    "sha256": "9704c301bed88e3cfdc525df96923abea963479693a29af308b9eeb08995ce42"
+   },
+   {
+    "bytes": 4490,
+    "path": "integrations/hackasandbox/source/lib/model-routing.ts",
+    "sha256": "205f289c133a55a67ff0a441968fddd2dd38fc90143cbc08955074cccec59038"
+   },
+   {
+    "bytes": 2650,
+    "path": "integrations/hackasandbox/source/lib/repository-showcase.json",
+    "sha256": "a653c2206f09ee41721e07a09b08695a2b491d331775178bce373cfb5616137e"
+   },
+   {
+    "bytes": 10778,
+    "path": "integrations/hackasandbox/source/lib/sponsor-challenges.json",
+    "sha256": "41377e3c826c029ad580dcaf75ebe9507a7f976c0144ff6971de3253b8bfc7c6"
+   },
+   {
+    "bytes": 13702,
+    "path": "integrations/hackasandbox/source/lib/starter-library.json",
+    "sha256": "9563c33087cc3c21841e197ef8f1a52fc42c0b1dbebc75a73c4f655fe2f9d77a"
+   },
+   {
+    "bytes": 2410,
+    "path": "integrations/hackasandbox/source/lib/sync-core.ts",
+    "sha256": "1e426c0e9a28f231fe0170ae015fc4694ae7a9b1ee8e0e2d54283c2625fdb4ad"
+   },
+   {
+    "bytes": 4192,
+    "path": "integrations/hackasandbox/source/lib/sync-service.ts",
+    "sha256": "52602302e6d778903238dda4dc724cb3ff372d9e4580213ce3fdd866e3992acd"
+   },
+   {
+    "bytes": 4390,
+    "path": "integrations/hackasandbox/source/lib/update-feeds.ts",
+    "sha256": "31f39e62679d0d7a07c93b1cf96ab55d4f9180f6908702b44db074b7490412b0"
+   },
+   {
+    "bytes": 2359,
+    "path": "integrations/hackasandbox/source/lib/updates-service.ts",
+    "sha256": "6f3238e9bdb6fc543258e9fa5db98d2e9094ca638fed0a7c14e6999ceefc7b5f"
+   },
+   {
+    "bytes": 177,
+    "path": "integrations/hackasandbox/source/lib/utils.ts",
+    "sha256": "53f3d3d070f0a9082934da25b875f9499855c2b0693868dd28be8c23d8730f68"
+   },
+   {
+    "bytes": 1541,
+    "path": "integrations/hackasandbox/source/lib/validation.ts",
+    "sha256": "8095b2437d275f768f690c8087eb033e8691e5e580097f0d58902873192d310f"
+   },
+   {
+    "bytes": 1533,
+    "path": "integrations/hackasandbox/source/lib/workspace-store.ts",
+    "sha256": "c2cadae219a82cd74fea47c04c807e67813810e7116bfe40b442a13d09c6c8d3"
+   },
+   {
+    "bytes": 133,
+    "path": "integrations/hackasandbox/source/next.config.ts",
+    "sha256": "614bce25b089c3f19b1e17a6346c74b858034040154c6621e7d35303004767cc"
+   },
+   {
+    "bytes": 2873,
+    "path": "integrations/hackasandbox/source/package.json",
+    "sha256": "4b5a733510a85cc1676bd0ff137c32d5362d0c9e3bf6474edba51ee506a06c2e"
+   },
+   {
+    "bytes": 361671,
+    "path": "integrations/hackasandbox/source/pnpm-lock.yaml",
+    "sha256": "c02d77fb42ffc7465d86d89b39ba00fc0897c444b2a9bacfdaf5fd6acfdf6ef6"
+   },
+   {
+    "bytes": 736,
+    "path": "integrations/hackasandbox/source/pnpm-workspace.yaml",
+    "sha256": "4a69dc93a75ff4a33f54c2853d5317c8e7374faab592f3472b5164257bff8066"
+   },
+   {
+    "bytes": 6242,
+    "path": "integrations/hackasandbox/source/portal/launchpad-render.mjs",
+    "sha256": "923947335b51b72e67cd5b55b28c45d1594df093854f6f9dade805ae2c6cef09"
+   },
+   {
+    "bytes": 11208,
+    "path": "integrations/hackasandbox/source/portal/launchpad.css",
+    "sha256": "e15b12717d9262dd5474b869c81b16c5fe0740246e31e188c10bd8685f616054"
+   },
+   {
+    "bytes": 3104,
+    "path": "integrations/hackasandbox/source/portal/sponsor-browser.mjs",
+    "sha256": "237596a807f44f04b325e91d6c84a4466bac5d9148f2182263d5a1e31daf4e66"
+   },
+   {
+    "bytes": 499,
+    "path": "integrations/hackasandbox/source/portal/sponsor-utils.d.mts",
+    "sha256": "ab47cf4e6a7c1c616e6d76647800e97f591117415178db7b5b41f51f217572d9"
+   },
+   {
+    "bytes": 2106,
+    "path": "integrations/hackasandbox/source/portal/sponsor-utils.mjs",
+    "sha256": "60bfff93ec0551eaf396b99e7c834c973f8a3d0958da9bf78516dab294baf0a9"
+   },
+   {
+    "bytes": 69,
+    "path": "integrations/hackasandbox/source/portal/tools.d.mts",
+    "sha256": "7087cae7355158b122ac345258b7ab5980e187e394c5ae62e4f50aef13a1d9ca"
+   },
+   {
+    "bytes": 1788,
+    "path": "integrations/hackasandbox/source/portal/tools.mjs",
+    "sha256": "4f4369fe1e10ce6680fef66bab95d9a1afeaebd6ac3c26235a90168d76791b50"
+   },
+   {
+    "bytes": 94,
+    "path": "integrations/hackasandbox/source/postcss.config.mjs",
+    "sha256": "dfac7ac2d86d326a0e5adb024e7943c181393ed17a5fcb8f0315b24c7da6ddde"
+   },
+   {
+    "bytes": 273,
+    "path": "integrations/hackasandbox/source/public/favicon.svg",
+    "sha256": "013785f9f37d0e8edde5285178aecd254ea7e207d9da97b2ce9783d6080e6f3b"
+   },
+   {
+    "bytes": 8409,
+    "path": "integrations/hackasandbox/source/public/hacksandbox/README.md",
+    "sha256": "026a83e9092b139be92e73d954102ea922cf18a051ba7b7da3b573e4a80fb60d"
+   },
+   {
+    "bytes": 23914,
+    "path": "integrations/hackasandbox/source/public/hacksandbox/hacksandbox-selfhost.tar.gz",
+    "sha256": "cb6695ee31a736a04aa26f432fae37fc553d32a6dcffd3b5028d601706f27005"
+   },
+   {
+    "bytes": 282,
+    "path": "integrations/hackasandbox/source/public/hacksandbox/manifest.json",
+    "sha256": "56378d817f5cfc9adbf9566f4f39b8ebec3e6da7a4393b091f98efe5fa478eec"
+   },
+   {
+    "bytes": 3139,
+    "path": "integrations/hackasandbox/source/public/hacksandbox/template.json",
+    "sha256": "0ba09576b4313d722d1d07cc758b5332c8005705ca984d530dfca7dcf85214d9"
+   },
+   {
+    "bytes": 3619,
+    "path": "integrations/hackasandbox/source/public/openhack.mjs",
+    "sha256": "28282244e842a23054076fe1394fc12ba41fa16f73da41f9f1855961c61224bf"
+   },
+   {
+    "bytes": 13702,
+    "path": "integrations/hackasandbox/source/public/starter-sources/manifest.json",
+    "sha256": "9563c33087cc3c21841e197ef8f1a52fc42c0b1dbebc75a73c4f655fe2f9d77a"
+   },
+   {
+    "bytes": 56897,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/GoogleCloudPlatform--hackathon-toolkit.json",
+    "sha256": "8795a83a54403750692ce6994c8bf1e5fddd9653910b15e52a824cc280777ff5"
+   },
+   {
+    "bytes": 25473,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/Olanetsoft--awesome-hackathon-projects.json",
+    "sha256": "39f991c8b91e17581cc6399e4c63ffde02b9607b02a1bf408a6fae15b9a81256"
+   },
+   {
+    "bytes": 33262,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/dribdat--awesome-hackathon.json",
+    "sha256": "d78ce9f0a19939ddced431c7c498d49faeede657018d22a814e038e651cce34f"
+   },
+   {
+    "bytes": 64349,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/github--hackathons.json",
+    "sha256": "65ec6819d78b6fc5be560d51a82980ee9c9beb7fff37110872abcbf0e03709c2"
+   },
+   {
+    "bytes": 37381,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/jetthoughts--vuejs-rails-starterkit.json",
+    "sha256": "13448ce387a68c5009ea9f0d3a7d5d044c1ca0e583e32d79955e881795887ebe"
+   },
+   {
+    "bytes": 40820,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/kriasoft--graphql-starter-kit.json",
+    "sha256": "31e350d1dc0f70ef98779b6c6b6c39b8ed9ac8599d00c281ba35672b7abfd892"
+   },
+   {
+    "bytes": 38253,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/lnxpy--hey.json",
+    "sha256": "0f9322e8c1bb6819957632ad9c79228437501c3a2d07e3648b9261beb4e5b459"
+   },
+   {
+    "bytes": 52604,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/nerdeveloper--hackathon-starter-kit.json",
+    "sha256": "7ac0c41bdcde91d75cde3413bce71909e8bac5eb2d51e04c28c86e607bc23fdf"
+   },
+   {
+    "bytes": 114323,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/techx--quill.json",
+    "sha256": "798cad94b2a0b897a35a2cf9999ac701d0c95babdfb236e1d615b2c3b91ebbc1"
+   },
+   {
+    "bytes": 65631,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/terrakok--kmp-web-wizard.json",
+    "sha256": "234d6a9e2fb23274fe6f3f90010e8d8611ab8abbe7239b63847e26ef02218059"
+   },
+   {
+    "bytes": 35880,
+    "path": "integrations/hackasandbox/source/public/starter-workspaces/unicodeveloper--laravel-hackathon-starter.json",
+    "sha256": "e259b56a3103dc00897fc12691d8e00504d59f1f0fd8cfd9dbe0e171329ff90d"
+   },
+   {
+    "bytes": 4060,
+    "path": "integrations/hackasandbox/source/repositories.json",
+    "sha256": "9477e8ce29aa01ca990066d6406672b344ab421a0033c81e6b1342e9f23b9ca0"
+   },
+   {
+    "bytes": 11208,
+    "path": "integrations/hackasandbox/source/scripts/build-pages.mjs",
+    "sha256": "31b3a910a12651e7e6c0f21f1ba4cbdb89ec2190e23c7607b9a623f95594f4cb"
+   },
+   {
+    "bytes": 661,
+    "path": "integrations/hackasandbox/source/scripts/build-verified.sh",
+    "sha256": "2ae5329ac860076070c9217a43106a15cb5ecf907a0f7baeb9ef903f76b53c68"
+   },
+   {
+    "bytes": 1225,
+    "path": "integrations/hackasandbox/source/scripts/check-pages.mjs",
+    "sha256": "8fd9f1948c1da08553ea58c2c63d8016ac0b171d6b3d51c43e09cf6d8d3c35bc"
+   },
+   {
+    "bytes": 6855,
+    "path": "integrations/hackasandbox/source/scripts/connector-preview/connector-preview-session.mjs",
+    "sha256": "57224ad185a25115a14fccc68d3217e55b199260c3dd98a2c807beffec1a0a9b"
+   },
+   {
+    "bytes": 7793,
+    "path": "integrations/hackasandbox/source/scripts/connector-preview/host-binding.mjs",
+    "sha256": "9e44ab6864133a5c82f834a5904ebb7d6104cb783c24efba3c0fe1a161182cea"
+   },
+   {
+    "bytes": 1781,
+    "path": "integrations/hackasandbox/source/scripts/connector-preview/protocol.mjs",
+    "sha256": "111e062ebf08d3f180130f5bc3dcb3c1414c1d7be3c032c9d675a61c0c7513a8"
+   },
+   {
+    "bytes": 618,
+    "path": "integrations/hackasandbox/source/scripts/connector-preview/worker.mjs",
+    "sha256": "bd9c98fc68f29d975fe10508dfc9029bb681dc5789a62861d5c938bdea2064bb"
+   },
+   {
+    "bytes": 624,
+    "path": "integrations/hackasandbox/source/scripts/execution-profile.mjs",
+    "sha256": "2e71116f4d2b70cff8bb70436f8dd5c709ec7ff62893424530f404e0193d3630"
+   },
+   {
+    "bytes": 1685,
+    "path": "integrations/hackasandbox/source/scripts/install-ci.mjs",
+    "sha256": "4a5a92d60a08d0ba54effd8373da2da06284312c55b767287c68a0bec7200da7"
+   },
+   {
+    "bytes": 6783,
+    "path": "integrations/hackasandbox/source/scripts/install-ci.sh",
+    "sha256": "10d8764a61be50351dc3496e13588270de7956f0aa5f1189c49cabb2d89fe5c0"
+   },
+   {
+    "bytes": 9015,
+    "path": "integrations/hackasandbox/source/scripts/install-pnpm.sh",
+    "sha256": "a684c02c2b493dfbf262a66252a5cd36f81ca995a4024761728662ae63aa40c0"
+   },
+   {
+    "bytes": 7025,
+    "path": "integrations/hackasandbox/source/scripts/npm-install.mjs",
+    "sha256": "9715c6a32d1d4a0289ef6376a0e819c3b6a6416b8a9877733d9fb4339ce626b6"
+   },
+   {
+    "bytes": 1109,
+    "path": "integrations/hackasandbox/source/scripts/package-hacksandbox.py",
+    "sha256": "e320a8b403c767ef8be6b69282683b4a66301628203304e3269c6527b7848be9"
+   },
+   {
+    "bytes": 2602,
+    "path": "integrations/hackasandbox/source/scripts/package-source.py",
+    "sha256": "d6951cb59159ccb15ad7daed6c746f606ef507d969f6d4dc777cc3b71a1341da"
+   },
+   {
+    "bytes": 10633,
+    "path": "integrations/hackasandbox/source/scripts/pnpm-install.mjs",
+    "sha256": "a83164e344c1947053def83b546be8115deaa827314bbaead7afe6b6451c5cdf"
+   },
+   {
+    "bytes": 5913,
+    "path": "integrations/hackasandbox/source/scripts/qualification/browser.mjs",
+    "sha256": "5c123af20283c98324b51a11564f033d81f0b19e6759f17cb6be4f3abaf9618d"
+   },
+   {
+    "bytes": 3735,
+    "path": "integrations/hackasandbox/source/scripts/qualification/recovery.mjs",
+    "sha256": "2a63cef9f41d530868e541946c2e3b0b4283c2b526a0b8527fd03b5725379317"
+   },
+   {
+    "bytes": 6053,
+    "path": "integrations/hackasandbox/source/scripts/qualification/rootless.mjs",
+    "sha256": "fc9605dcd2f405611ffc4955bf92bee9714903527442fd4140979ef4ece487eb"
+   },
+   {
+    "bytes": 993,
+    "path": "integrations/hackasandbox/source/scripts/run-framework.mjs",
+    "sha256": "9bf9f41a29314cabe0238b8e9c540ec3f7b5a6adafc7c8fb6c3940722d061dca"
+   },
+   {
+    "bytes": 11659,
+    "path": "integrations/hackasandbox/source/scripts/sbom.mjs",
+    "sha256": "f0dd5fb58ce66029bccd8b25297a95f0cb71276429aff2969dc5e546e2c075d7"
+   },
+   {
+    "bytes": 522,
+    "path": "integrations/hackasandbox/source/scripts/sites-env.mjs",
+    "sha256": "21d7bde6acb9f716287e652c1b0e43ae4803d79be367ca2192fcba14740b5338"
+   },
+   {
+    "bytes": 1600,
+    "path": "integrations/hackasandbox/source/scripts/sites-env.sh",
+    "sha256": "d18af7b222db748c9de257d5955b9d7f77ec350dab6321f114f0bc44c20388ac"
+   },
+   {
+    "bytes": 4043,
+    "path": "integrations/hackasandbox/source/scripts/test-evidence.mjs",
+    "sha256": "1a4b288097f64b1b3593e1c5c919569e64292beeaf07c7be22b69534f5d72967"
+   },
+   {
+    "bytes": 791,
+    "path": "integrations/hackasandbox/source/scripts/tool-environment.mjs",
+    "sha256": "6da99286e0eb7905595ca851e68983bedf94a0f93814819d61f2b1f3a0342ba2"
+   },
+   {
+    "bytes": 4438,
+    "path": "integrations/hackasandbox/source/scripts/vendor-manifest.mjs",
+    "sha256": "2fbd3ff999dae741dbc66f51755adeed9f5003d9c8bd88aaf1e01b29845d199f"
+   },
+   {
+    "bytes": 7211,
+    "path": "integrations/hackasandbox/source/scripts/vite/connector-preview-plugin.mjs",
+    "sha256": "a6a9fe2086e302f94a3f91e3c1a68a45bb3aa07d4a79faf01b14732191eb4e80"
+   },
+   {
+    "bytes": 1063,
+    "path": "integrations/hackasandbox/source/scripts/vite/sites-vite-plugin.LICENSE",
+    "sha256": "7de1e115d165f176e68f962acdb809b5ab8d8ae78d3981e0701392b2ac50c713"
+   },
+   {
+    "bytes": 7185,
+    "path": "integrations/hackasandbox/source/scripts/vite/sites-vite-plugin.ts",
+    "sha256": "07af20e7097d9ed1d76f7c446d02997550b8fc5ca89668b249e25eabd62c6834"
+   },
+   {
+    "bytes": 37525,
+    "path": "integrations/hackasandbox/source/sovereign/AUDIT.md",
+    "sha256": "6c721d3ae593f78c8e700f874cc2217e5dfaae9754fdeb7cb346f44a24ed2660"
+   },
+   {
+    "bytes": 22573,
+    "path": "integrations/hackasandbox/source/sovereign/README.md",
+    "sha256": "712c850815e1e4ded4f7953dd4ee01cc0b32d469157e1207425d6aa76482206c"
+   },
+   {
+    "bytes": 15839,
+    "path": "integrations/hackasandbox/source/sovereign/backup.mjs",
+    "sha256": "3209a3e9129bc6ca986e5f1b64d0d3c223fbeaf73b9722cedf0f6b7492f51ed6"
+   },
+   {
+    "bytes": 8223,
+    "path": "integrations/hackasandbox/source/sovereign/builder.css",
+    "sha256": "5e7d3bfddd9ebd9e3427a0f2dc41ff79558257d531cbb5f40acc573dc67b2c2e"
+   },
+   {
+    "bytes": 4589,
+    "path": "integrations/hackasandbox/source/sovereign/builder.html",
+    "sha256": "279559471282e1dd497269f7f0b953093e63620481fbeea12b10714f11496bf1"
+   },
+   {
+    "bytes": 8594,
+    "path": "integrations/hackasandbox/source/sovereign/builder.mjs",
+    "sha256": "a3392e5e9cd4d66ff6c49eef9532bef349751f8ba1c5575cf7694b71068834ba"
+   },
+   {
+    "bytes": 4624,
+    "path": "integrations/hackasandbox/source/sovereign/business.mjs",
+    "sha256": "fd0c57a823fd0a09dff60bd4b02bbc2a8cabf068dce78740d6c10f2687abc75d"
+   },
+   {
+    "bytes": 6511,
+    "path": "integrations/hackasandbox/source/sovereign/console.html",
+    "sha256": "742126e4f4c68da9addbe9b1a9e647853170e521cfdeee5d577384acf9844de4"
+   },
+   {
+    "bytes": 6060,
+    "path": "integrations/hackasandbox/source/sovereign/console.mjs",
+    "sha256": "bbb072dd7a51af1846b7fb1c8f7f28986dd891a49478c61abe47208690f95699"
+   },
+   {
+    "bytes": 5012,
+    "path": "integrations/hackasandbox/source/sovereign/container-agent.mjs",
+    "sha256": "da7ee7b1c329aa4830a95d79517ba57d425c4b61a56da9b2e9b3c11d138780c5"
+   },
+   {
+    "bytes": 26218,
+    "path": "integrations/hackasandbox/source/sovereign/core.mjs",
+    "sha256": "a079a402b1a4b3cbe37f19c4047054d523330762339aae6aae1a23ce121abfe9"
+   },
+   {
+    "bytes": 2114,
+    "path": "integrations/hackasandbox/source/sovereign/inference.mjs",
+    "sha256": "f215d4204ce3a9d7f6457578b1d72322d37cf70941a3a595f7538dbc23707539"
+   },
+   {
+    "bytes": 1464,
+    "path": "integrations/hackasandbox/source/sovereign/job.mjs",
+    "sha256": "a228415d50ddfc2d50f5bfa5b80d0268472fc3fccdf30ef5e92463d552d0c1bc"
+   },
+   {
+    "bytes": 961,
+    "path": "integrations/hackasandbox/source/sovereign/k8s/boundaries.yaml",
+    "sha256": "dd8a281a42d4097414d2d5c31f24dedf78564fb31189ce23a9ccbb8877167ed5"
+   },
+   {
+    "bytes": 1683,
+    "path": "integrations/hackasandbox/source/sovereign/local-assets.mjs",
+    "sha256": "29466ff26d5f2e41a7dff644c7dfa50d5e05bb0193a2341b741e48552b21e7ec"
+   },
+   {
+    "bytes": 5243,
+    "path": "integrations/hackasandbox/source/sovereign/manage.mjs",
+    "sha256": "7576e5d10ac260101cb388f7200db8c8bbcb797cc1652c65c2759183f4d5f2b7"
+   },
+   {
+    "bytes": 2266,
+    "path": "integrations/hackasandbox/source/sovereign/opencode.mjs",
+    "sha256": "ed431fdec85670c190fd99d526f8b034ef033c44d79883ac1324e7b31c77020b"
+   },
+   {
+    "bytes": 12980,
+    "path": "integrations/hackasandbox/source/sovereign/pg-migrate.mjs",
+    "sha256": "b376187ba971d99f2298bbaac2c7dc188ec082eefe3ef135ad76f209a8680b2f"
+   },
+   {
+    "bytes": 554,
+    "path": "integrations/hackasandbox/source/sovereign/preview.mjs",
+    "sha256": "c67158bce7facde81e8bea645521bbba1ffa5a2c908bdbc08c7f62cd014b7633"
+   },
+   {
+    "bytes": 1730,
+    "path": "integrations/hackasandbox/source/sovereign/security.mjs",
+    "sha256": "1e7ae5768254677e883bbfedfc253f1a6861bd3139b77c210ddd5a45c9b0741e"
+   },
+   {
+    "bytes": 14531,
+    "path": "integrations/hackasandbox/source/sovereign/server.mjs",
+    "sha256": "41190b020018a0c709c098b4efafeda51f3c0399205b3a193e5f57d2f687be57"
+   },
+   {
+    "bytes": 12490,
+    "path": "integrations/hackasandbox/source/sovereign/tests/control.test.mjs",
+    "sha256": "de3e42405bd48d8c92a3e80f0b2748e99534c810a56178187a049979a67c8dbd"
+   },
+   {
+    "bytes": 43718,
+    "path": "integrations/hackasandbox/source/sovereign/tests/hardening.test.mjs",
+    "sha256": "17cf54099658d55c175e72b47b3bd6efd9a9671cf5f1e45dd790b06687f61de7"
+   },
+   {
+    "bytes": 1260,
+    "path": "integrations/hackasandbox/source/sovereign/tests/jolt.test.mjs",
+    "sha256": "f474c0b80ec800cdbec2e4babc5f54d406b3a601aa7bbdfad09683ad33cca025"
+   },
+   {
+    "bytes": 5923,
+    "path": "integrations/hackasandbox/source/sovereign/tests/modules.test.mjs",
+    "sha256": "71212eab4de758634287ef71d85a32b25f1490719ea6cec5477c3a21ea02c68b"
+   },
+   {
+    "bytes": 13757,
+    "path": "integrations/hackasandbox/source/sovereign/tests/postgres.test.mjs",
+    "sha256": "ff3fb900b1c08bb5b7c06405ebbfc9735ac7f6754cc5d3ec4651b833603f4bdc"
+   },
+   {
+    "bytes": 4952,
+    "path": "integrations/hackasandbox/source/sovereign/tests/workspaces.test.mjs",
+    "sha256": "bbdd81297375a671d1e365ef0f119a1f1af0ca00a148c43327b96fccd027d5fc"
+   },
+   {
+    "bytes": 2281,
+    "path": "integrations/hackasandbox/source/sovereign/verification.mjs",
+    "sha256": "59c0a1aaf4339659d31e6b645569ddac8ec1b72183248f3fcdcf04e6970bc4dc"
+   },
+   {
+    "bytes": 1477,
+    "path": "integrations/hackasandbox/source/sovereign/verify.mjs",
+    "sha256": "28d0dcff31be20e3877667effb80b7634d51eb2ab833ff89cfd54e798092e293"
+   },
+   {
+    "bytes": 1031,
+    "path": "integrations/hackasandbox/source/sovereign/webllm.mjs",
+    "sha256": "87f6ab81a220e1c1a6fa419371dac37a25a9b0eb5eb57e5f4b3132c81b3073e9"
+   },
+   {
+    "bytes": 11792,
+    "path": "integrations/hackasandbox/source/sovereign/worker.mjs",
+    "sha256": "a9e47a78ef8b81bc9f6717390c0a7c9e168c030a7ccef555d4d4a911263bbd20"
+   },
+   {
+    "bytes": 8542,
+    "path": "integrations/hackasandbox/source/sovereign/workspaces.mjs",
+    "sha256": "8236f060c0f84332fa1d3d74a66b70adae2545a6054126b469bd803a57ee80ea"
+   },
+   {
+    "bytes": 2504,
+    "path": "integrations/hackasandbox/source/sovereign/zkvm/README.md",
+    "sha256": "bcacebbbe68c31fe267f353adb57caa96108809c13754262f699b6c9474a08c5"
+   },
+   {
+    "bytes": 3097,
+    "path": "integrations/hackasandbox/source/sovereign/zkvm/adapters/jolt.ts",
+    "sha256": "3b950afe2556af06f7bfed9613375e990287d5b44d63d0b12a7bc91891f505c7"
+   },
+   {
+    "bytes": 5240,
+    "path": "integrations/hackasandbox/source/tests/api-boundaries.test.mjs",
+    "sha256": "c7526c39d846cec563821ceb53e7886c11e5101cb7278b84696d0ff23c48a6b9"
+   },
+   {
+    "bytes": 3308,
+    "path": "integrations/hackasandbox/source/tests/browser-smoke.mjs",
+    "sha256": "ea7b181557d30d58b40c480225297589ff7f22e29bd66346f9723717a35a7846"
+   },
+   {
+    "bytes": 1759,
+    "path": "integrations/hackasandbox/source/tests/concurrent-quota.test.mjs",
+    "sha256": "9a3e0be39cd734a041e3ea99bca135434efaa7cb964338509db1869533674440"
+   },
+   {
+    "bytes": 1809,
+    "path": "integrations/hackasandbox/source/tests/feed.test.mjs",
+    "sha256": "51d9086eb4d82b250870377c19ef03d0bb63248b55f6075500ed6523eae71bc6"
+   },
+   {
+    "bytes": 3732,
+    "path": "integrations/hackasandbox/source/tests/hub-events.test.mjs",
+    "sha256": "5389c14e7d22c6459d066e956b04ad3f62fd91014a6830f83ec0496487892bdb"
+   },
+   {
+    "bytes": 1128,
+    "path": "integrations/hackasandbox/source/tests/portal.test.mjs",
+    "sha256": "792dbc39b417ea57af500e06eb7160acd5f9f3261ed1486e2115e5f32721fabf"
+   },
+   {
+    "bytes": 3020,
+    "path": "integrations/hackasandbox/source/tests/routing.test.mjs",
+    "sha256": "931cbb7781840641e8a49688b1de87f5e089b7955c9ca06221b769fb47a9203d"
+   },
+   {
+    "bytes": 1958,
+    "path": "integrations/hackasandbox/source/tests/sbom-schema.test.mjs",
+    "sha256": "d1648c626d18d91ed7794d87b954324adc4a53a900c285d2df589ec87b9c5d92"
+   },
+   {
+    "bytes": 6593,
+    "path": "integrations/hackasandbox/source/tests/sbom.test.mjs",
+    "sha256": "0a6b1b18ae12d6101bd11801c34a6dcbe4cea3abbf18ca464859c37dc65b7f7e"
+   },
+   {
+    "bytes": 1893,
+    "path": "integrations/hackasandbox/source/tests/sponsors.test.mjs",
+    "sha256": "50659c3c5122a8e0b53380115acc4bab8bc6e6b7064696c6775bde5a8ee15142"
+   },
+   {
+    "bytes": 1525,
+    "path": "integrations/hackasandbox/source/tests/starter-snapshots.test.mjs",
+    "sha256": "87145db54e0e653f6e152f130faa60547632e3bca99a56fca1b16f9c2b9329a1"
+   },
+   {
+    "bytes": 5427,
+    "path": "integrations/hackasandbox/source/tests/update-feeds.test.mjs",
+    "sha256": "edb626f9b78825685e7b6b6ee843a9dbf7699b392d22ed73fc05ec4c79ce2f5f"
+   },
+   {
+    "bytes": 3468,
+    "path": "integrations/hackasandbox/source/tests/updates-storage.test.mjs",
+    "sha256": "2ff40317cb0146991241507fc70f4f3f62498c683abb79b73c12445c077f7db9"
+   },
+   {
+    "bytes": 1974,
+    "path": "integrations/hackasandbox/source/tests/validation.test.mjs",
+    "sha256": "72daaeab9b479db287aed760520a069a298a3ecfaf02005efbed4768c7dd27b6"
+   },
+   {
+    "bytes": 2418,
+    "path": "integrations/hackasandbox/source/tests/vendor.test.mjs",
+    "sha256": "8c494d6ab036fbad966b423c6c92661106ac171b7510dfd566990553e0b3c710"
+   },
+   {
+    "bytes": 893,
+    "path": "integrations/hackasandbox/source/tsconfig.json",
+    "sha256": "a4c1cc83b63ef9d39641d3babaefffa063dccbbc93338e18017b5013d713163e"
+   },
+   {
+    "bytes": 1751,
+    "path": "integrations/hackasandbox/source/vendor/SOURCES.json",
+    "sha256": "6efb3fe023e694f6a926e4fc8225f88e175a33c38d807c9b3ad8126c303559eb"
+   },
+   {
+    "bytes": 11341,
+    "path": "integrations/hackasandbox/source/vendor/cyclonedx-1.5/LICENSE",
+    "sha256": "6c29f22a4a7385285c6f579ec9f33c5e989f00739d6b257243a0b082ec9447ae"
+   },
+   {
+    "bytes": 164769,
+    "path": "integrations/hackasandbox/source/vendor/cyclonedx-1.5/bom-1.5.schema.json",
+    "sha256": "067f7824b08653839ea050ae9e09ca48375eadc2652b0e2a299476e7db90335b"
+   },
+   {
+    "bytes": 8058,
+    "path": "integrations/hackasandbox/source/vendor/cyclonedx-1.5/jsf-0.82.schema.json",
+    "sha256": "8bae002c25e723db7ee1f26afde680ae1a2b1a8f6b4b4b0fd65dc3becb090aae"
+   },
+   {
+    "bytes": 12322,
+    "path": "integrations/hackasandbox/source/vendor/cyclonedx-1.5/spdx.schema.json",
+    "sha256": "4f6e2b05c05d26a4f2dc5879fbc2fca94b0a28db46289d0c51345621b71cfbfc"
+   },
+   {
+    "bytes": 2550,
+    "path": "integrations/hackasandbox/source/vendor/manifest.json",
+    "sha256": "a9e64d74bb00f71f834245b4e231b2b3f283c714995dad3b9250ae7bf35f3d00"
+   },
+   {
+    "bytes": 1063,
+    "path": "integrations/hackasandbox/source/vendor/shadcn-tailwind-4.13.0.LICENSE.md",
+    "sha256": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f"
+   },
+   {
+    "bytes": 16041,
+    "path": "integrations/hackasandbox/source/vendor/shadcn-tailwind-4.13.0.css",
+    "sha256": "bc7d83425702955b4cb67cb14ede9d603f9d912376d57a2d81d661094d2a782a"
+   },
+   {
+    "bytes": 2673,
+    "path": "integrations/hackasandbox/source/vite.config.ts",
+    "sha256": "22ff558b1636d251e076f74c1697c7166079861667af10922d6bc505cb8f8290"
+   },
+   {
+    "bytes": 1303,
+    "path": "integrations/hackasandbox/source/worker/index.ts",
+    "sha256": "a0a10229cdda6f5fdb32234e3539007412233bb4938a671866c9295a44a3bdb6"
+   },
+   {
+    "bytes": 164511,
+    "path": "legacy/App.tsx",
+    "sha256": "39aa43b225ffd099cd6a02cd5b548bb09008d9151b57e81cfd68cf6985a4c916"
+   },
+   {
+    "bytes": 835486,
+    "path": "legacy/assets/357d5425a26f29ad-image_15568719ca94.webp",
+    "sha256": "34ecddbf67ddc006e3bc0dac71bd6f23a2660867e87ff7fcbbd93b283527afac"
+   },
+   {
+    "bytes": 992778,
+    "path": "legacy/assets/4522cee79b0e20ef-image_949bb35688ea.webp",
+    "sha256": "eaf901a97ab3f2a9d3bd6dad18c4d57138c1c645d784986e1f92c3ef60ff8604"
+   },
+   {
+    "bytes": 1958,
+    "path": "legacy/index.css",
+    "sha256": "4fe94499ae3735439cadbdb09c2e1df5c6feaa3753a67dcd955f3f6a3d0be900"
+   },
+   {
+    "bytes": 1008,
+    "path": "packages/osrp/OSRP-SPEC.md",
+    "sha256": "70ae6b1725a5d2c84e4d40e83d226b1e5d89b86f96dbd08360de5d11ad15e2db"
+   },
+   {
+    "bytes": 6085,
+    "path": "packages/osrp/docs/openapi.json",
+    "sha256": "2ad914f45249bf00ebd04e1092d9b2d1ef53128263aa0978bad85a8495a57969"
+   },
+   {
+    "bytes": 343,
+    "path": "packages/osrp/manifests/design-tokens.json",
+    "sha256": "f9158bea8f87e3524e7b86a7f79637106e7e0f95e33955e9b04548615cd72e1a"
+   },
+   {
+    "bytes": 2029,
+    "path": "packages/osrp/manifests/domains.json",
+    "sha256": "baaf5d4385707fecdae387e1b061a3f840b306b948fda31380b0232e5931c2a7"
+   },
+   {
+    "bytes": 874,
+    "path": "packages/osrp/manifests/engines.json",
+    "sha256": "f9062c1a1646b53b1364a1c245dea959b8dab9cd6e9521db7d40ad18eb6914c7"
+   },
+   {
+    "bytes": 2660,
+    "path": "packages/osrp/manifests/gaps.json",
+    "sha256": "4e7674f6996858ca364cf325de95f3abc6892eba884350160f53889a2c1b54e2"
+   },
+   {
+    "bytes": 12910,
+    "path": "packages/osrp/manifests/modules.json",
+    "sha256": "00aedb137221891335f47aef9a1ef5725b6c5234ef184b7552d263c560d81802"
+   },
+   {
+    "bytes": 2415,
+    "path": "packages/osrp/mcp/server.py",
+    "sha256": "b2ee0ada0fbf5db4f4664ae72dc467b91b917cc320e64f7948b4da2ad8d31428"
+   },
+   {
+    "bytes": 200,
+    "path": "packages/osrp/mcp/tools.json",
+    "sha256": "c09156c1947d575b05df8a05ff8f441f0a40291bd1dfc37e7d5b8a740868b290"
+   },
+   {
+    "bytes": 23,
+    "path": "packages/osrp/osrp/__init__.py",
+    "sha256": "fdc22baf725e8092ec4eb18e392a66e34839f146426349341a2a43bde25faa8f"
+   },
+   {
+    "bytes": 2185,
+    "path": "packages/osrp/osrp/cli.py",
+    "sha256": "52f75197a1407e48ff851116b8ee434bb667d904e18706386805ddb894c2a1e6"
+   },
+   {
+    "bytes": 1772,
+    "path": "packages/osrp/osrp/cvss4.py",
+    "sha256": "1920e34605fa1ca1a23a242e725d29b6197fcc166b63e30e2999fd0a5396e6c3"
+   },
+   {
+    "bytes": 1859,
+    "path": "packages/osrp/osrp/jcs.py",
+    "sha256": "1e625842382876224efd4a3347e18e106c6112bc4563459991b70b97f095afc1"
+   },
+   {
+    "bytes": 9419,
+    "path": "packages/osrp/osrp/receipt.py",
+    "sha256": "4ef32df8003456f39be29248593b5687b1a4eb92139127910ac03ef4ee6e31ea"
+   },
+   {
+    "bytes": 9419,
+    "path": "packages/osrp/osrp/receipt_1.py",
+    "sha256": "4ef32df8003456f39be29248593b5687b1a4eb92139127910ac03ef4ee6e31ea"
+   },
+   {
+    "bytes": 3724,
+    "path": "packages/osrp/osrp/test_blueprint.py",
+    "sha256": "e4aa6ec1b453a1cedebf0d2a21ad1881f96b35ed3d16c8890eb24c09dd44b94d"
+   },
+   {
+    "bytes": 4788,
+    "path": "packages/osrp/osrp/test_osrp.py",
+    "sha256": "77f64e52db8fe79e1cb61d09b69f2afde16982d78b68efcc60f5a6bd7d115b17"
+   },
+   {
+    "bytes": 4208,
+    "path": "packages/osrp/osrp/trust.py",
+    "sha256": "b13bdccae2e9e3b66d28c4a26e1187832dcec008362f02fa11096057c0a255f9"
+   },
+   {
+    "bytes": 332,
+    "path": "packages/osrp/package.json",
+    "sha256": "148d745755154988d071e0918461f728f3e922de60a53cff4faca3eea9501108"
+   },
+   {
+    "bytes": 4453,
+    "path": "packages/osrp/protocol/test-vectors.json",
+    "sha256": "a9f7000c0cd04710eafd89ee7633984537340cc196aefecc26eb0dcda3846b3d"
+   },
+   {
+    "bytes": 960,
+    "path": "packages/osrp/release/sbom.cdx.json",
+    "sha256": "ee0e050a4fb53f1e700408204617f016ef80a83f46d1916a378902a00ee985b2"
+   },
+   {
+    "bytes": 599,
+    "path": "packages/osrp/schemas/osrp-receipt.schema.json",
+    "sha256": "6877ee0bfb770a13385b7e8d023d0c5508a12e5c210f86798efa2a4faa52877c"
+   },
+   {
+    "bytes": 297,
+    "path": "packages/osrp/schemas/replay-package.schema.json",
+    "sha256": "53373c591bb1c7e2a95c87a52fb29897508524d76df15c81a471e11f9c572bb8"
+   },
+   {
+    "bytes": 603,
+    "path": "packages/osrp/schemas/scope-policy.schema.json",
+    "sha256": "41792bb8ae83decc4e4a0e0fae151d04f6eea9276fdfb09ecf4fb6a0c284ac6d"
+   },
+   {
+    "bytes": 214,
+    "path": "packages/sdk/python/bugbountython_sdk.py",
+    "sha256": "580b0557c7f44274092e09bc50cbca02223a60c2c47ea0bbba3054fc5736d5ba"
+   },
+   {
+    "bytes": 32772,
+    "path": "packages/sdk/python/bugython_sdk.py",
+    "sha256": "3b860aaf3f8403704682afbc1671ee0d2a5adb2df0225092637f4647f0f9d236"
+   },
+   {
+    "bytes": 32356,
+    "path": "packages/sdk/typescript/index.ts",
+    "sha256": "1be8c69b45db6acd63eb442ed9d413139f65e29b2f593ea7564ea3afd3811af5"
+   },
+   {
+    "bytes": 350,
+    "path": "requirements-dev.txt",
+    "sha256": "f0ab7cd9e769e002ed99b52252b4865868e4955f4097f784042db42bd1903a23"
+   },
+   {
+    "bytes": 187,
+    "path": "requirements.txt",
+    "sha256": "0a2901a4c856b3ea68bc631aa6a9f7e34a210f5e8a2c5007bb7c131484e43897"
+   },
+   {
+    "bytes": 670,
+    "path": "runtime-wheels-linux-x86_64.txt",
+    "sha256": "eba076372762b564d4f945eb87c87f90a1e23248071f7d310782dddd7cbf123a"
+   },
+   {
+    "bytes": 1402,
+    "path": "scripts/archive_paths.py",
+    "sha256": "de03266d868d8d5912d6a8ebd2ea0d0c923f0f852ec3b0af08aa18c7d425927a"
+   },
+   {
+    "bytes": 4882,
+    "path": "scripts/build_release.py",
+    "sha256": "ece406f665170511dd01feaaccbd0358acfb7c5b019cd6eb6ccd6a36f5e1c0e0"
+   },
+   {
+    "bytes": 159,
+    "path": "scripts/build_web.sh",
+    "sha256": "a5228ef8ada8c5745f0561fa7e7ae0d9f0f6c2d7633645ebf1e29f544b2d65ac"
+   },
+   {
+    "bytes": 3601,
+    "path": "scripts/check_image_evidence.py",
+    "sha256": "c35bab4ebeff0583b875c8e23f75869f674083af8131b1db445d67137ff61e0c"
+   },
+   {
+    "bytes": 2880,
+    "path": "scripts/gen_feature_inventory.py",
+    "sha256": "4111d0703137299127fc888cb55b07df238171297925ed355991df73ff3b8cdd"
+   },
+   {
+    "bytes": 6866,
+    "path": "scripts/gen_module_reconciliation.py",
+    "sha256": "f363c801b1a214733137cf2fdc92403b1b72e78cee65c46c805b34fa7f94689a"
+   },
+   {
+    "bytes": 23643,
+    "path": "scripts/gen_openapi.py",
+    "sha256": "d14c0319a57d7f873cc3334d940aaef78e4d9241971196b46fa2bf30c74ba420"
+   },
+   {
+    "bytes": 14564,
+    "path": "scripts/gen_sbom.py",
+    "sha256": "699af9acebd47ddd17cd9c7073b5b1fdc97af77def2ecfea365b9a20e02ae0b5"
+   },
+   {
+    "bytes": 7451,
+    "path": "scripts/gen_sdk.py",
+    "sha256": "74c0d84434143ff279331c8fe5ca44fb0d068e0debf8330a2e85d3aa81663636"
+   },
+   {
+    "bytes": 3633,
+    "path": "scripts/gen_workload_catalog.py",
+    "sha256": "4126bf4f6763f08a8a5bc88d3e907321794d132c5f95eac5f6354264bdbc3f56"
+   },
+   {
+    "bytes": 6263,
+    "path": "scripts/provenance.py",
+    "sha256": "31b794cad28f58654c3720cf4151f727247f44420c4a8b9c7055cfce61d49e0e"
+   },
+   {
+    "bytes": 4587,
+    "path": "scripts/qualify_images.sh",
+    "sha256": "7f4d56df48068df3fa74070a0635fc6a25c5fbfef2089190c0e188081dd05fcc"
+   },
+   {
+    "bytes": 10467,
+    "path": "scripts/runtime_bundle.py",
+    "sha256": "ccb161f20487242f47c843dee3f21930893a8be18591cbb7286bc33b6e3ace78"
+   },
+   {
+    "bytes": 739,
+    "path": "scripts/start-runtime.sh",
+    "sha256": "65323df57a08fbe8f4994f6127c10b2289bc8ad004fce90bc3d8a2d3c5c0f530"
+   },
+   {
+    "bytes": 353,
+    "path": "scripts/start.sh",
+    "sha256": "04b9422cc1f2c1f2821039a474beef8f8089856adfa5ee656eb5b63bb53e1de4"
+   },
+   {
+    "bytes": 2155,
+    "path": "scripts/verify_all.sh",
+    "sha256": "9f9009d81070e0d7d49967beba2ecede03d2bb4ac0f2099b4687d6451b4a4432"
+   },
+   {
+    "bytes": 4765,
+    "path": "scripts/verify_container_pins.py",
+    "sha256": "58270db5c365ff26a526073fdafd64a5255a7bf94ba2d2bc7310ae9260611928"
+   },
+   {
+    "bytes": 8042,
+    "path": "scripts/verify_release_archive.py",
+    "sha256": "5d2744ad6f5044cf1f9784420eeac354eaaf5b8245cc117bbfdc066ed4e6436e"
+   },
+   {
+    "bytes": 2891,
+    "path": "scripts/verify_runtime_pair.py",
+    "sha256": "60d65e0cdc8cccee4c55b4b71cf31b89cc54b94963272d69f92781833da25701"
+   },
+   {
+    "bytes": 7202,
+    "path": "tests/a11y_audit.py",
+    "sha256": "2538d6dc8b7ac7e58574daf06ffa02c9dcb895b930af9a70b2c649338b5ff70a"
+   },
+   {
+    "bytes": 9732,
+    "path": "tests/a11y_manual_review.py",
+    "sha256": "4160a3132e6fc92529864a7a15c8c95ed5c03eed7ca0fb284897a61c790990d5"
+   },
+   {
+    "bytes": 23787,
+    "path": "tests/backup_restore.py",
+    "sha256": "7add9ba1b2d059a7e1f1c5b9420c666ed38059b8524e108c526e5dad7d4f57b1"
+   },
+   {
+    "bytes": 9571,
+    "path": "tests/crash_recovery.py",
+    "sha256": "3013b933ca832b315f97196bb41e9be7859b5062a719ae757b218f27196ccb27"
+   },
+   {
+    "bytes": 2291,
+    "path": "tests/e2e_browser.py",
+    "sha256": "92c63e0242bd3d58a9b65f8077b5a0dcc4c5b0afafcc749ef0eeb0a8d050e251"
+   },
+   {
+    "bytes": 23863,
+    "path": "tests/e2e_spa.py",
+    "sha256": "63d8e0b3230988d4ae42235498d7fc0c4c80e9128e103009f143dfe638d8cc7c"
+   },
+   {
+    "bytes": 12339,
+    "path": "tests/hsx_integration.py",
+    "sha256": "f8e85fedc31d0da53441c002a03c5c48b7c3d8619ef8b3892086077ccfd5e465"
+   },
+   {
+    "bytes": 13960,
+    "path": "tests/integration_smoke.py",
+    "sha256": "7a68cad3889644dba58839ba2c4ddda7da89d3c382c5afc644152ea1e8b234bb"
+   },
+   {
+    "bytes": 10865,
+    "path": "tests/perf_benchmark.py",
+    "sha256": "8098fbcee26204f225b09a64471c185c60f5c91076bc7bb0ad575f4522114f55"
+   },
+   {
+    "bytes": 2743,
+    "path": "tests/pg_suite.py",
+    "sha256": "a7bb25b876b8461bd0493730f49464eba0b82b6ce6d112e14d9d691f9bbd0765"
+   },
+   {
+    "bytes": 4324,
+    "path": "tests/preflight_cross_repo.py",
+    "sha256": "6afbab55800b12bf12cd817801ee667b95a5f23f2696181dbcac147106ab1e4f"
+   },
+   {
+    "bytes": 5591,
+    "path": "tests/sandbox_cross_repo.py",
+    "sha256": "a56db368ece09f7c89d60fd57e37299370f5205a9f90fb68a5f8f9701459545e"
+   },
+   {
+    "bytes": 4669,
+    "path": "tests/sdk_smoke.py",
+    "sha256": "619155b9ac65c6414327b953c6682cdbd3688b56db8f18abd482d4d8b9259069"
+   },
+   {
+    "bytes": 1840,
+    "path": "tests/session_contract.test.mjs",
+    "sha256": "83baa3c8e6826ec42e8ef9493b1d9d6d81049ac730a0234ff9b563872a6129d1"
+   }
+  ],
+  "files_digest": "bb9a99fda84a6296f593810fbe4d2435043d429609ea7eac9e482e8b3245e40f",
+  "kid": "6ecd94f94b68fa6a",
+  "product": "Bugython Ultimate 4.0 MAX PRO",
+  "sbom_sha256": "b55816d4fc0707bd29f44dfafa84f74895af7864e3ad7e1945940ebe3a7d1512",
+  "schema": "bugython.provenance.v1",
+  "v": 2,
+  "version": "4.0.0-maxpro"
+ },
+ "public_key": "6ecd94f94b68fa6a248d22427762598b03bc39a93e08f11dc8366c3030c92dbd",
+ "sha256": "af33465e8480aaaf9ab2d9bcf7c9e84aa66faeb04a69908e4b9a5bd3d606bdda",
+ "signature": "c5d03404f87518c49c2ac98de5010451a68fbe57441835856eff7d6ca8bbbf228354a4a15ed8618b5e4de5f9a34295c1fb59b204c7490eefd6881fa73cd49601",
+ "signing": "Ed25519"
+}

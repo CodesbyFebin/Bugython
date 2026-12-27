@@ -1,0 +1,5 @@
+# test-only extras (not needed to run the server)
+pgserver==0.1.4        # bundled PostgreSQL binaries for tests/pg_suite.py
+playwright==1.66.1     # tests/e2e_spa.py and tests/a11y_audit.py
+cyclonedx-bom==9.0.2   # scripts/gen_sbom.py + apps/api/test_sbom.py schema validation
+# npm: cd apps/web && npm i ; npm i axe-core  (for tests/a11y_audit.py)

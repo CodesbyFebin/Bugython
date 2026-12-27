@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --sf-bg:#0A0A0A;
+  --sf-surface-1:#111111;
+  --sf-surface-2:#171717;
+  --sf-surface-3:#1E1E1E;
+  --sf-border:#2A2A2A;
+  --sf-border-strong:#FFFFFF;
+  --sf-text:#FFFFFF;
+  --sf-text-muted:#B0B0B0;
+  --sf-text-dim:#888888;
+  --sf-hazard:#FFE600;
+  --sf-hazard-ink:#0A0A0A;
+  --sf-alert:#FF2A2A;
+  --sf-alert-text:#FF2A2A;
+  --sf-ok:#FFFFFF;
+  --sf-focus:#FFE600;
+  --sf-grid:rgba(255,255,255,.045);
+  --sf-tint:rgba(255,255,255,.03);
+  --sf-scrim:rgba(0,0,0,.72);
+}
+[data-theme="light"]{
+  --sf-bg:#F5F5F2;
+  --sf-surface-1:#FFFFFF;
+  --sf-surface-2:#FAFAF8;
+  --sf-surface-3:#F0F0EC;
+  --sf-border:#D8D8D2;
+  --sf-border-strong:#0A0A0A;
+  --sf-text:#0A0A0A;
+  --sf-text-muted:#55554F;
+  --sf-text-dim:#6B6B63;
+  --sf-hazard:#FFE600;
+  --sf-hazard-ink:#0A0A0A;
+  --sf-alert:#FF2A2A;
+  --sf-alert-text:#B30000;
+  --sf-ok:#0A0A0A;
+  --sf-focus:#6B5B00;
+  --sf-grid:rgba(0,0,0,.05);
+  --sf-tint:rgba(0,0,0,.025);
+  --sf-scrim:rgba(10,10,10,.55);
+}
+*{box-sizing:border-box}
+html,body{background:var(--sf-bg);color:var(--sf-text);font-family:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--sf-focus);outline-offset:2px;border-radius:4px}
+::selection{background:var(--sf-hazard);color:var(--sf-hazard-ink)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--sf-border);border-radius:999px}
+::-webkit-scrollbar-track{background:transparent}
+.grid-bg{background-image:linear-gradient(var(--sf-grid) 1px,transparent 1px),linear-gradient(90deg,var(--sf-grid) 1px,transparent 1px);background-size:64px 64px}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes shimmer{0%{opacity:.45}50%{opacity:1}100%{opacity:.45}}
+.anim-slide{animation:slideUp .22s ease both}
+.blink{animation:blink 1s infinite}
+.skeleton{animation:shimmer 1.2s ease-in-out infinite}
+.eyebrow{font-family:"Geist Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--sf-text-dim);display:inline-flex;align-items:center;gap:6px}
+.eyebrow::before{content:"";width:5px;height:5px;border-radius:999px;background:var(--sf-hazard);flex-shrink:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;animation:none!important}
+@media print{*{background:transparent!important;color:#000!important}}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OSRP Receipt Envelope",
+  "type": "object",
+  "required": [
+    "payload",
+    "receipt_hash",
+    "signature_hex"
+  ],
+  "properties": {
+    "receipt_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signature_hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "osrp_version",
+        "receipt_type",
+        "receipt_id",
+        "issued_at",
+        "prev_hash",
+        "issuer"
+      ]
+    }
+  }
+}

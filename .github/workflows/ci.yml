@@ -1,0 +1,220 @@
+name: ci
+
+on:
+  push:
+    branches: [main, feat/ultimate-4.0-max-rc21, integration/rc34-reconcile-pr3-pr4]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bugython-ci-yml-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-sqlite:
+    name: api tests (SQLite) + protocol + OpenAPI
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 Git objects. Test the exact source head,
+      # rather than the provider's synthetic PR merge commit. No write token.
+      - name: Checkout exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: install
+        run: pip install -r requirements.txt cyclonedx-bom==9.0.2 pgserver==0.1.4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Build SPA for full-stack smoke test
+        run: bash scripts/build_web.sh
+      - name: Web dependency advisories (fail on high or critical)
+        run: cd apps/web && npm audit --audit-level=high
+      - name: api tests (SQLite, includes the OpenAPI, SDK and SBOM tests)
+        run: python3 -m unittest discover -s apps/api -v
+      - name: Check immutable container references and metadata
+        run: python3 scripts/verify_container_pins.py
+      - name: Combined source SBOM schema and inventory are in sync
+        run: python3 scripts/gen_sbom.py --check
+      - name: OpenAPI spec is in sync with the routes
+        run: python3 scripts/gen_openapi.py && git diff --exit-code docs/openapi.json
+      - name: Static module inventory is in sync
+        run: python3 scripts/gen_feature_inventory.py && git diff --exit-code docs/feature-inventory.json
+      - name: Module reconciliation with the design reference is in sync
+        run: python3 scripts/gen_module_reconciliation.py --check
+      - name: generated SDK is in sync with the spec
+        run: python3 scripts/gen_sdk.py && git diff --exit-code packages/sdk
+      - name: osrp protocol tests
+        run: cd packages/osrp && python3 -m unittest discover -s osrp
+      - name: verifier tests
+        run: cd apps/verifier && python3 -m unittest discover -s osrp
+      - name: integration smoke test
+        run: python3 tests/integration_smoke.py
+      - name: SDK smoke test (generated client)
+        run: python3 tests/sdk_smoke.py
+      - name: crash-recovery drill
+        run: python3 tests/crash_recovery.py --require-postgres
+
+  postgres:
+    name: PostgreSQL 16 + backup/restore
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 Git objects. Test the exact source head,
+      # rather than the provider's synthetic PR merge commit. No write token.
+      - name: Checkout exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: install (bundled PostgreSQL via pgserver)
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Build SPA for full-stack smoke test
+        run: bash scripts/build_web.sh
+      - name: api tests on PostgreSQL 16
+        run: python3 tests/pg_suite.py
+      - name: backup and restore (SQLite + PostgreSQL)
+        run: python3 tests/backup_restore.py --require-postgres
+
+  web:
+    name: build + ${{ matrix.browser }} e2e + accessibility
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      # This repository uses SHA-256 Git objects. Test the exact source head,
+      # rather than the provider's synthetic PR merge commit. No write token.
+      - name: Checkout exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: session identity and bounded transport regression
+        run: node --experimental-strip-types --test tests/session_contract.test.mjs
+      - name: build the SPA
+        run: bash scripts/build_web.sh
+      - name: python deps
+        run: pip install -r requirements.txt playwright==1.66.1
+      - name: install browser
+        run: python3 -m playwright install --with-deps "${{ matrix.browser }}"
+      - name: browser e2e (${{ matrix.browser }})
+        run: python3 tests/e2e_spa.py
+      - name: accessibility audit (axe-core, 207 page audits)
+        run: python3 tests/a11y_audit.py
+
+  hackasandbox-source:
+    name: pinned HackaSandbox source and control-plane tests
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 Git objects. Test the exact source head,
+      # rather than the provider's synthetic PR merge commit. No write token.
+      - name: Checkout exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Verify imported upstream bytes
+        run: python3 apps/api/hackasandbox.py
+      - name: Test provenance fail-closed behavior
+        run: python3 -m unittest discover -s apps/api -p test_hackasandbox.py -v
+      - name: Upstream control-plane tests (no live workload)
+        working-directory: integrations/hackasandbox/source
+        run: node --experimental-strip-types --test sovereign/tests/{control,hardening,jolt,modules,workspaces}.test.mjs
+
+  hackasandbox-contract:
+    name: Pinned HackaSandbox read-only contract
+    runs-on: ubuntu-latest
+    steps:
+      # This repository uses SHA-256 Git objects. Test the exact source head,
+      # rather than the provider's synthetic PR merge commit. No write token.
+      - name: Checkout exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CodesbyFebin/HackAsandboX
+          ref: 144c9b5bb22e0ed04205dcc1abf7fc2e72048f8e
+          path: hackasandbox-contract
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: HACKASANDBOX_CHECKOUT="$PWD/hackasandbox-contract" python tests/sandbox_cross_repo.py
+      # Independent evidence verifier only: the authoritative runtime pin above is unchanged.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CodesbyFebin/HackAsandboX
+          ref: 1fcaeb444082cc33632b7782e1eb10d827ba4f89
+          path: hackasandbox-preflight-verifier
+          persist-credentials: false
+      - run: test "$(git -C hackasandbox-preflight-verifier rev-parse HEAD)" = "1fcaeb444082cc33632b7782e1eb10d827ba4f89"
+      - run: HACKASANDBOX_PREFLIGHT_CHECKOUT="$PWD/hackasandbox-preflight-verifier" python tests/preflight_cross_repo.py

@@ -1,0 +1,67 @@
+{
+ "catalog_digest": "317a7d44b36019409e34c2d5d98b9ab86b0a69986b80f7801b5060f0b2db605d",
+ "schema": "bugython.workloads.v1",
+ "workloads": [
+  {
+   "budget_seconds": 120,
+   "capabilities": [
+    "read",
+    "test"
+   ],
+   "description": "An in-memory invoice lookup without an ownership check. Defensive exercise: show the fixed ownership check.",
+   "files": [
+    {
+     "path": "app.py",
+     "sha256": "9c87d1ad31f49e28fdfe6426fbe9a9b26c7372d7c7e88cc0e20b0af7063f9147"
+    }
+   ],
+   "id": "idor-invoice",
+   "module": "security",
+   "name": "IDOR invoice API fixture",
+   "network": "deny",
+   "path": "fixtures/idor-invoice",
+   "source_digest": "c41fd398983c8c21b1452b8b4e3c2fe5ace22569f43844f1faf9c0263ce7ce00"
+  },
+  {
+   "budget_seconds": 180,
+   "capabilities": [
+    "read",
+    "test",
+    "local-security-check"
+   ],
+   "description": "A JWT verifier that trusts the token's alg header. Defensive exercise: pin the algorithm and the key.",
+   "files": [
+    {
+     "path": "verify.js",
+     "sha256": "963bf2bf3ce022122f7a9a2bfb354809ced8302b9108fb2c789a10d8ab894a86"
+    }
+   ],
+   "id": "jwt-alg-confusion",
+   "module": "security",
+   "name": "JWT alg-confusion fixture",
+   "network": "deny",
+   "path": "fixtures/jwt-alg-confusion",
+   "source_digest": "2860631420d5f9b2d93d0c6ddbabeb79e65010c9d9b4786a50880201a55e2aa4"
+  },
+  {
+   "budget_seconds": 120,
+   "capabilities": [
+    "read",
+    "test"
+   ],
+   "description": "A static page that writes a query parameter into innerHTML. Defensive exercise: prove the fix escapes the output.",
+   "files": [
+    {
+     "path": "index.html",
+     "sha256": "5ef8a0c647d60f1365044d0207f26886cf2989bf816dc19e24ad712bde71398c"
+    }
+   ],
+   "id": "xss-reflected",
+   "module": "security",
+   "name": "Reflected XSS fixture",
+   "network": "deny",
+   "path": "fixtures/xss-reflected",
+   "source_digest": "93f042dbdb828ebd968dc14bbf798fc2a3a756867b7d475b021ea39247fb492b"
+  }
+ ]
+}

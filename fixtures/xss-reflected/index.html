@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- Educational fixture: a deliberately vulnerable page. Local only, no network, no real data. -->
+<html lang="en"><head><meta charset="utf-8"><title>Reflected XSS fixture</title></head>
+<body>
+<h1>Search</h1>
+<p id="out"></p>
+<script>
+  // BUG (on purpose): the query parameter is written into the page as HTML.
+  document.getElementById("out").innerHTML = new URLSearchParams(location.search).get("q") || "";
+</script>
+</body></html>

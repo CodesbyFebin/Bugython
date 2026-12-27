@@ -1,0 +1,125 @@
+{
+  "count": 20,
+  "gaps": [
+    {
+      "id": "G01",
+      "gap": "Evidence portability",
+      "response": "OSRP",
+      "status": "core"
+    },
+    {
+      "id": "G02",
+      "gap": "Difficult reproduction",
+      "response": "ReplayLab",
+      "status": "manifest"
+    },
+    {
+      "id": "G03",
+      "gap": "Inconsistent evidence quality",
+      "response": "Evidence schemas",
+      "status": "core"
+    },
+    {
+      "id": "G04",
+      "gap": "AI submission noise",
+      "response": "Evidence gate",
+      "status": "core"
+    },
+    {
+      "id": "G05",
+      "gap": "Disputed judging",
+      "response": "DisputeCourt",
+      "status": "core-partial"
+    },
+    {
+      "id": "G06",
+      "gap": "Ambiguous authorization",
+      "response": "ScopeGuard",
+      "status": "core"
+    },
+    {
+      "id": "G07",
+      "gap": "Weak finding-to-fix linkage",
+      "response": "RegressionGuard",
+      "status": "core-partial"
+    },
+    {
+      "id": "G08",
+      "gap": "Fragmented achievements",
+      "response": "SkillPassport",
+      "status": "partial"
+    },
+    {
+      "id": "G09",
+      "gap": "Education disconnected",
+      "response": "Academy and CampusLeague",
+      "status": "partial"
+    },
+    {
+      "id": "G10",
+      "gap": "High enterprise entry costs",
+      "response": "Self-hosted",
+      "status": "partial"
+    },
+    {
+      "id": "G11",
+      "gap": "Sensitive hosted AI",
+      "response": "Local-first AI",
+      "status": "verifier-offline"
+    },
+    {
+      "id": "G12",
+      "gap": "Unaccountable AI",
+      "response": "AgentGovernance",
+      "status": "core-partial"
+    },
+    {
+      "id": "G13",
+      "gap": "Fragmented domains",
+      "response": "Unified schema",
+      "status": "core"
+    },
+    {
+      "id": "G14",
+      "gap": "Unreliable AI comparisons",
+      "response": "ModelBench",
+      "status": "roadmap"
+    },
+    {
+      "id": "G15",
+      "gap": "Nonportable reputation",
+      "response": "TrustGraph",
+      "status": "partial"
+    },
+    {
+      "id": "G16",
+      "gap": "Weak recruitment evidence",
+      "response": "TalentHub",
+      "status": "roadmap"
+    },
+    {
+      "id": "G17",
+      "gap": "Language barriers",
+      "response": "Multilingual education",
+      "status": "i18n-seed"
+    },
+    {
+      "id": "G18",
+      "gap": "Connectivity barriers",
+      "response": "Offline PWA",
+      "status": "roadmap"
+    },
+    {
+      "id": "G19",
+      "gap": "Opaque rewards",
+      "response": "RewardLedger",
+      "status": "core"
+    },
+    {
+      "id": "G20",
+      "gap": "Tool fragmentation",
+      "response": "SDK MCP CI",
+      "status": "partial"
+    }
+  ]
+}

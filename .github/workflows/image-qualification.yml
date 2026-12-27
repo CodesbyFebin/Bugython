@@ -1,0 +1,43 @@
+name: Installed image qualification
+on:
+  push:
+    branches: [feat/ultimate-4.0-max-rc21]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bugython-image-qualification-yml-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    name: Immutable images, installed SBOMs and vulnerability gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out exact SHA-256 source commit
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init --object-format=sha256 .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install cyclonedx-bom==9.0.2
+      - name: Qualify built web and application runtime images
+        run: bash scripts/qualify_images.sh "$RUNNER_TEMP/bugython-image-evidence"
+      - name: Retain available exact-head evidence, including negative results
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: bugython-installed-image-evidence
+          path: ${{ runner.temp }}/bugython-image-evidence/
+          if-no-files-found: error
