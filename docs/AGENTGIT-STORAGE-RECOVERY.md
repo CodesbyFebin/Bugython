@@ -24,7 +24,7 @@ python3 scripts/git_storage_backup.py verify --archive /backup/agentgit.tar.gz
 python3 scripts/git_storage_backup.py restore --archive /backup/agentgit.tar.gz --root /data/agentgit
 ```
 
-Restore refuses to overwrite a non-empty Git root. After restoring, start Bugython and verify repository visibility, branch refs, file reads, and the repository audit chain. The CI recovery test creates a real bare repository, commits a feature branch, archives and removes the volume, restores it, and verifies the original refs and Git objects.
+Restore refuses to overwrite a non-empty Git root. After restoring, start Bugython and verify repository visibility, branch refs, file reads, and the repository audit chain. The API recovery test creates a real bare repository, commits a feature branch, archives and removes the volume, restores it, and verifies the original refs and Git objects. The PostgreSQL backup/restore scenario now also backs up a tenant database and matching Git volume, restores the database into a new PostgreSQL database and the Git volume to the same absolute path, then verifies the repository membership, branch, file, commit and event chain.
 
 ## Important boundary
 
