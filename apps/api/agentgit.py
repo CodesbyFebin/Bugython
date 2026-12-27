@@ -7,7 +7,11 @@ hosting; external remotes are not configured by this module.
 import hashlib, json, os, re, shutil, subprocess, tempfile, time, uuid
 import app
 
-ROOT=os.environ.get("BUGYTHON_GIT_ROOT",os.path.join(os.environ.get("BUGYTHON_DATA_DIR","/data"),"agentgit"))
+_db_path=os.environ.get("BUGYTHON_DB","")
+_default_git_root=(os.path.join(os.path.dirname(os.path.abspath(_db_path)),"agentgit")
+                   if _db_path and "://" not in _db_path
+                   else os.path.join(os.path.dirname(os.path.abspath(__file__)),"git-data"))
+ROOT=os.environ.get("BUGYTHON_GIT_ROOT",_default_git_root)
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
 CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT,source_sha TEXT,target_sha TEXT);
