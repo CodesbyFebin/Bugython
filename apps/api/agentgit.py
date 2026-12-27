@@ -8,7 +8,6 @@ import hashlib, json, os, re, shutil, subprocess, tempfile, time, uuid
 import app
 
 ROOT=os.environ.get("BUGYTHON_GIT_ROOT",os.path.join(os.path.dirname(os.path.abspath(__file__)),"git-data"))
-READY=False
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
 CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT);
@@ -19,12 +18,11 @@ CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
 CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
 """
 def _ensure(store):
- global READY
- if READY:return
+ if getattr(store,"_ag_ready",False):return
  os.makedirs(ROOT,mode=0o700,exist_ok=True)
  if not getattr(store,"is_pg",False):
   store.db.executescript(SCHEMA);store.db.commit()
- READY=True
+ store._ag_ready=True
 def _git(args,cwd=None,timeout=20):
  env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1"}
  p=subprocess.run(["git"]+args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
