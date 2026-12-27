@@ -193,3 +193,34 @@ CREATE INDEX IF NOT EXISTS notebook_cells_nb ON notebook_cells(notebook_id, pos)
 ALTER TABLE notebook_cells ADD COLUMN IF NOT EXISTS lang TEXT DEFAULT 'python';
 CREATE TABLE IF NOT EXISTS notebook_receipts(id SERIAL PRIMARY KEY, notebook_id INTEGER, seq INTEGER,
     hash TEXT, prev TEXT, actor TEXT, action TEXT, detail TEXT, ts DOUBLE PRECISION);
+
+
+-- Blackboard collaborative workspace (tenant-scoped, RC integration)
+CREATE TABLE IF NOT EXISTS bb_boards(
+ id BIGSERIAL PRIMARY KEY, tenant TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL,
+ owner_id INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_members(
+ board_id BIGINT NOT NULL, user_id INTEGER NOT NULL, role TEXT NOT NULL,
+ created DOUBLE PRECISION NOT NULL, PRIMARY KEY(board_id,user_id));
+CREATE TABLE IF NOT EXISTS bb_regions(
+ id BIGSERIAL PRIMARY KEY, board_id BIGINT NOT NULL, tenant TEXT NOT NULL, name TEXT NOT NULL,
+ premise TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, acl TEXT NOT NULL,
+ created_by INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_contributions(
+ id TEXT PRIMARY KEY, board_id BIGINT NOT NULL, region_id BIGINT NOT NULL, tenant TEXT NOT NULL,
+ author_id INTEGER NOT NULL, agent TEXT NOT NULL, content TEXT NOT NULL, source TEXT NOT NULL,
+ model TEXT NOT NULL, tokens INTEGER NOT NULL DEFAULT 0, cost_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+ supersedes TEXT, state TEXT NOT NULL DEFAULT 'active', reason TEXT, created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_tasks(
+ id TEXT PRIMARY KEY, board_id BIGINT NOT NULL, tenant TEXT NOT NULL, title TEXT NOT NULL,
+ description TEXT NOT NULL, assignee TEXT NOT NULL, state TEXT NOT NULL, created_by INTEGER NOT NULL,
+ created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_events(
+ id BIGSERIAL PRIMARY KEY, board_id BIGINT NOT NULL, tenant TEXT NOT NULL, seq INTEGER NOT NULL,
+ prev_hash TEXT NOT NULL, hash TEXT NOT NULL, actor_id INTEGER NOT NULL, event TEXT NOT NULL,
+ detail TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, UNIQUE(board_id,seq));
+CREATE INDEX IF NOT EXISTS bb_boards_tenant ON bb_boards(tenant,updated);
+CREATE INDEX IF NOT EXISTS bb_regions_board ON bb_regions(board_id,id);
+CREATE INDEX IF NOT EXISTS bb_contribs_region ON bb_contributions(board_id,region_id,created);
+CREATE INDEX IF NOT EXISTS bb_tasks_board ON bb_tasks(board_id,created);
+CREATE INDEX IF NOT EXISTS bb_events_board ON bb_events(board_id,seq);
