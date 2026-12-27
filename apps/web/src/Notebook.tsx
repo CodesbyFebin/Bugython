@@ -79,6 +79,27 @@ export function Notebook({ me }: { me: { email: string; role: string; tenant: st
     setDrafts(p => { const n = { ...p }; delete n[c.id]; return n; });
     setNotice("Cell saved.");
   }
+  async function createStarterPack() {
+    setBusy(true); setErr(null); setNotice(null);
+    try {
+      const doc = await api<NotebookDoc>("/notebooks", { title: "Bugython Kaggle + Colab Starter Lab" });
+      const cells: { kind: "markdown" | "code"; lang: Lang; source: string }[] = [
+        { kind: "markdown", lang: "python", source: "# Bugython Kaggle + Colab Lab\n\n**Attack · Defend · Secure** using safe, data-first workflows. Import this notebook into Kaggle or Colab to use a hosted Python runtime.\n\n- Python/Bash execution inside Bugython preview is simulated.\n- Hosted Kaggle/Colab execution happens only after you export and import this notebook there.\n- Use only datasets and targets you are authorized to access.\n- Never print, upload or commit secret values." },
+        { kind: "code", lang: "python", source: "# 1. Detect the hosted notebook runtime and available hardware\nimport os, platform\nPLATFORM = 'kaggle' if os.path.exists('/kaggle') else 'colab' if os.path.exists('/content') else 'local'\nprint('platform:', PLATFORM)\nprint('python:', platform.python_version())\ntry:\n    import torch\n    print('torch:', torch.__version__)\n    print('cuda available:', torch.cuda.is_available())\n    if torch.cuda.is_available(): print('gpu:', torch.cuda.get_device_name(0))\nexcept ImportError:\n    print('torch is not installed')" },
+        { kind: "code", lang: "python", source: "# 2. Proof ledger — deterministic SHA-256 chain for notebook actions\nimport hashlib, json, time\nclass ProofLedger:\n    def __init__(self): self.events=[]; self.previous='0'*64\n    def seal(self, actor, action, detail=''):\n        seq=len(self.events)+1\n        body={'seq':seq,'actor':actor,'action':action,'detail':detail,'ts':time.time(),'prev':self.previous}\n        digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(',',':')).encode()).hexdigest()\n        body['sha256']=digest; self.events.append(body); self.previous=digest\n        return body\nledger=ProofLedger()\nprint(ledger.seal('notebook','runtime_boot',PLATFORM))" },
+        { kind: "code", lang: "python", source: "# 3. ATTACK research — inspect an explicitly supplied dataset, not a network target\nfrom pathlib import Path\nimport pandas as pd\nDATA_PATH = Path('/kaggle/input/port-audit-logs/audit.csv') if PLATFORM == 'kaggle' else Path('/content/drive/MyDrive/port-audit-logs/audit.csv')\nif DATA_PATH.exists():\n    df=pd.read_csv(DATA_PATH)\n    print(df.head())\n    print('rows:',len(df))\nelse:\n    print('Dataset not attached. Add an authorized CSV dataset, then update DATA_PATH.')" },
+        { kind: "code", lang: "python", source: "# 4. DEFEND — summarize supplied authentication logs\nfrom pathlib import Path\nLOG_PATH=Path('/kaggle/input/auth-log-samples/auth.log') if PLATFORM == 'kaggle' else Path('/content/drive/MyDrive/auth-log-samples/auth.log')\nif LOG_PATH.exists():\n    lines=LOG_PATH.read_text(errors='replace').splitlines()\n    failed=[line for line in lines if 'Failed password' in line]\n    print('log lines:',len(lines),'failed-login events:',len(failed))\nelse:\n    print('Attach an authorized authentication-log sample before analysis.')" },
+        { kind: "code", lang: "python", source: "# 5. SECURE — verify file integrity without exposing its contents\nfrom pathlib import Path\nimport hashlib\ndef sha256_file(path):\n    h=hashlib.sha256()\n    with open(path,'rb') as f:\n        for block in iter(lambda:f.read(1024*1024),b''): h.update(block)\n    return h.hexdigest()\nprint('SHA-256 helper ready; pass only an artifact you are authorized to inspect.')" },
+        { kind: "code", lang: "python", source: "# 6. Secrets hygiene — report variable names only, never values\nimport os\nsecret_markers=('TOKEN','SECRET','PASSWORD','API_KEY','PRIVATE_KEY')\nnames=sorted(k for k in os.environ if any(m in k.upper() for m in secret_markers))\nprint('Potential secret variable names:',names)\nprint('Secret values were not read or printed.')" },
+        { kind: "markdown", lang: "python", source: "## Export and run\n\n1. Export this notebook from Bugython.\n2. Import it into Kaggle Notebooks or Google Colab.\n3. Attach authorized datasets and verify their provenance.\n4. Select an available hosted runtime/accelerator.\n5. Run cells in the hosted notebook and export results and evidence separately.\n\n**Proof over Promises.**" }
+      ];
+      for (const cell of cells) await api("/notebooks/" + doc.id + "/cells", cell);
+      setOpenId(doc.id); setDrafts({}); list.reload();
+      setNotice("Starter notebook created with platform detection, data-first ATTACK/DEFEND/SECURE examples and a proof-ledger template.");
+    } catch (e: any) { setErr(e?.message || "Starter notebook creation failed"); }
+    finally { setBusy(false); }
+  }
+
   async function exportIpynb() {
     if (!cur) return;
     await act(async () => {
@@ -137,6 +158,7 @@ export function Notebook({ me }: { me: { email: string; role: string; tenant: st
       <div className="row">
         <input aria-label="New notebook title" placeholder="New notebook title" value={newTitle} onChange={e => setNewTitle(e.target.value)} />
         <button className="primary" disabled={busy} onClick={() => act(() => create(newTitle || "Untitled Bugython Lab"))}>+ New notebook</button>
+        <button disabled={busy} onClick={createStarterPack}>Load Kaggle + Colab starter pack</button>
         <button disabled={busy} onClick={() => fileRef.current?.click()}>Import .ipynb</button>
         <input ref={fileRef} type="file" accept=".ipynb,application/x-ipynb+json,application/json" hidden onChange={e => importIpynb(e.target.files?.[0])} />
       </div>
