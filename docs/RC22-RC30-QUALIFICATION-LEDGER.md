@@ -27,7 +27,7 @@ These entries describe implementation, NOT production certification.
 | J05 | Worker outcome independence | UI explicitly says `Worker-reported`; bytes do not certify runtime claims. | Open |
 | J06 | Tenant-project mapping cardinality | One tenant/project per installation. | Open |
 | J07 | Actual educational container jobs | No Bugython jobs execute; generic worker explicitly rejects Bugython prefix. | Open |
-| J08 | Combined CycloneDX SBOM | `docs/sbom.cdx.json` regenerated and schema-validated (CycloneDX 1.6, **975 components**): Python + npm dependencies of Bugython, the vendored HackaSandbox source component and its 850 pnpm-lock packages (deduped by purl). No container image digests, no native/model dependencies. | Partial |
+| J08 | Combined CycloneDX SBOM | `docs/sbom.cdx.json` (CycloneDX 1.6, schema-validated, **980 components**): Python + npm of Bugython, the vendored HackaSandbox source and its 850 pnpm packages (deduped by purl), 3 container base images and the pinned SmolLM2-135M GGUF model + llama.cpp build. The Dockerfile images are tag-pinned, not digest-pinned — open. No vulnerability/licence scan. | Partial |
 | J09 | Signed reproducible provenance | `scripts/provenance.py` signs a file manifest with the Bugython Ed25519 key and verifies it offline; `scripts/build_release.py` writes a deterministic ZIP (same tree → same hash). External signer custody / timestamp authority still open. | Partial |
 | J10 | HTML reference corrupted | Existing functional green-accent UI retained; exact reference implementation unavailable. | Open |
 | J11 | Legacy report branded 3.1 | Historic 3.1 report retained as historical evidence, not mislabelled 4.0 results. | Open |

@@ -347,3 +347,12 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
 - `scripts/gen_sbom.py` now parses the vendored `integrations/hackasandbox/source/pnpm-lock.yaml`
   and adds its packages (deduped by purl against Bugython's own npm SBOM).
 - `docs/sbom.cdx.json`: **975 components**, all unique purls, validated against the CycloneDX 1.6 schema.
+
+## RC29 slice — containers and the pinned model in the SBOM
+
+- `docs/sbom.cdx.json`: **980 components** — adds the three container base images
+  (`python:3.12-slim`, `node:20-slim`, HackaSandbox `node:24-bookworm-slim`), the pinned
+  `SmolLM2-135M-Instruct-Q4_K_M.gguf` (SHA-256 `2e8040ce…`, HuggingFace revision
+  `09816acd…`) and the `llama.cpp` b13717 build, both taken from the HackaSandbox
+  qualification workflow.
+- **Open finding:** the Bugython Dockerfile pins image *tags*, not digests.
