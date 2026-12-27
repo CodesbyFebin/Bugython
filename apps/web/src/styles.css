@@ -250,3 +250,11 @@ a { color: #22d3ee; }
 .lanecard { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 12px; }
 .lanecard .k { font-size: 11px; letter-spacing: .14em; color: var(--cyan); font-weight: 700; }
 .lanecard .v { font-size: 20px; font-weight: 800; color: var(--emerald); }
+
+/* Operator bar and boot notice from the PR #3 RC30.5 line (kept in the reconciliation) */
+.operator-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+.operator-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; }
+.replay-boot { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 8px; padding: 4px 10px; font-size: 12px; }
+.replay-boot:disabled { opacity: .6; }
+.boot-notice { min-height: 1.2em; font-size: 12px; color: var(--muted); }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }

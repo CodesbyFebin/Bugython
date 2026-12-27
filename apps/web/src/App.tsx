@@ -228,7 +228,26 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
 function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () => void }) {
   const [open, setOpen] = useState(true);
   const [q, setQ] = useState("");
+  const [replaying, setReplaying] = useState(false);
+  const [bootNotice, setBootNotice] = useState("");
   const mod = byRoute(route);
+
+  /* Replay Boot: re-checks the current session against the API. An unreachable API or a
+     rejected token clears the local session instead of leaving the interface up. */
+  async function replayBoot() {
+    setReplaying(true);
+    setBootNotice("");
+    try {
+      const fresh = await api<Me>("/me");
+      if (!fresh || !fresh.email || !fresh.tenant || !fresh.role) throw new Error("malformed session response");
+      setBootNotice("Session verified");
+    } catch (e: any) {
+      setBootNotice("Session could not be verified");
+      onLogout();
+    } finally {
+      setReplaying(false);
+    }
+  }
 
   const filtered = useMemo(
     () => MODULES.filter((m) => (m.name + " " + m.suite).toLowerCase().includes(q.toLowerCase())),
@@ -344,8 +363,13 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
       </aside>
 
       <div className="main">
+        <div className="boot-notice" role="status">{bootNotice}</div>
         <header className="topbar">
           <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : unified ? `Unified · ${unified.label}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
+          <span className="operator-state"><span className="operator-pulse" aria-hidden="true" /> OPERATOR <strong>{replaying ? "VERIFYING" : "ONLINE"}</strong></span>
+          <button className="replay-boot" onClick={replayBoot} disabled={replaying} aria-label="Replay boot and verify current session">
+            <span aria-hidden="true">↻</span> {replaying ? "VERIFYING…" : "REPLAY BOOT"}
+          </button>
           <div className="who">
             <span className="pill">{me.role}</span>
             <span className="muted">{me.email}</span>
@@ -364,7 +388,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub: string }) {
   return (
-    <div className="statcard">
+    <div className="statcard card">
       <div className="k">{label}</div>
       <div className="v">{value}</div>
       <div className="muted small">{sub}</div>
@@ -389,7 +413,7 @@ function Dashboard({ me }: { me: Me }) {
       {stats.err && <p className="error" role="alert">{stats.err}</p>}
       {stats.loading && <p className="muted">Loading…</p>}
       {d && (
-        <div className="dashgrid">
+        <div className="dashgrid dashboard-metrics">
           <StatCard label="CHALLENGES" value={d.challenges} sub="in this tenant" />
           <StatCard label="SUBMISSIONS" value={d.total_submissions} sub={`${d.submissions?.validated || 0} validated`} />
           <StatCard label="POINTS ISSUED" value={d.ledger_points} sub={`${d.ledger_entries} ledger entries`} />

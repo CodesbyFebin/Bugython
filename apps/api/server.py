@@ -14,7 +14,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(HERE, "..", "web", "dist")
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json",
-        ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon"}
+        ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon",
+        ".webmanifest": "application/manifest+json; charset=utf-8"}
 
 
 def rows(sql, *a):
@@ -27,7 +28,7 @@ class Web(app.Handler):
     # ---- static SPA (only files inside DIST) ----
     def serve_static(self, path):
         rel = path.lstrip("/") or "index.html"
-        if rel.startswith("assets/") or rel == "index.html" or rel.endswith((".svg", ".webp", ".png", ".ico")):
+        if rel.startswith("assets/") or rel == "index.html" or rel.endswith((".svg", ".webp", ".png", ".ico", ".webmanifest")):
             full = os.path.realpath(os.path.join(DIST, rel))
             if not full.startswith(os.path.realpath(DIST) + os.sep) or not os.path.isfile(full):
                 return False
