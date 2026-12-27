@@ -54,15 +54,31 @@ test, and runs the whole `apps/api` suite:
 ```
 python3 tests/pg_suite.py
 → PostgreSQL: postgresql://postgres:@/postgres?host=/tmp/bb-pgdata
-→ Ran 74 tests in ~47s   OK
+→ Exact test counts and skipped IDs are emitted by the runner
 ```
 
-All 74 tests pass against PostgreSQL as well as SQLite.
+The previously verified exact-head CI on `ba2600a` ran 233 tests on
+both backends (233 SQLite passes, 221 PostgreSQL passes and 12 skips).
+This RC30.1 review moved the backend-independent database-name validation
+out of the SQLite setup, so it must now run on PostgreSQL too. The runner
+rejects any skip outside the explicit 11-test SQLite-only inventory.
+
+| SQLite-only tests | Count | PostgreSQL coverage |
+| --- | ---: | --- |
+| `test_backup.Recovery` | 5 | Encrypted pg_dump round-trip, checkpoints, stale/tampered refusal and rollback |
+| `test_backup_enc.Encrypted` | 4 | Encrypted dump and keyring, wrong passphrase, truncated input, overwrite refusal |
+| `test_recovery_i.Interrupted` | 2 | Multi-tenant checkpoints and PostgreSQL backend termination; SQLite rename protocol is file-specific |
+
+The hosted recovery and backup drills now require pgserver explicitly;
+a missing dependency or a broken import inside either scenario fails CI.
+The earlier 12-check crash report omitted PostgreSQL because the SQLite job
+had not installed pgserver. Neither a skipped backend nor a successful
+local test is a substitute for the complete hosted drill.
 
 ## Limits (honest)
 
 - One connection per process; no connection pool.
-- No backup/restore or crash-recovery test yet.
+- Backup/restore and crash-recovery drills use ephemeral test databases, not production disaster-recovery infrastructure.
 - One schema file, no migration ladder on the PostgreSQL side (the sqlite
   `user_version` migrations stay sqlite-only).
 - The bundled `pgserver` binaries are for tests; production needs a normal

@@ -32,7 +32,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: install
-        run: pip install -r requirements.txt cyclonedx-bom==9.0.2
+        run: pip install -r requirements.txt cyclonedx-bom==9.0.2 pgserver==0.1.4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -59,7 +59,7 @@ jobs:
       - name: SDK smoke test (generated client)
         run: python3 tests/sdk_smoke.py
       - name: crash-recovery drill
-        run: python3 tests/crash_recovery.py
+        run: python3 tests/crash_recovery.py --require-postgres
 
   postgres:
     name: PostgreSQL 16 + backup/restore
@@ -92,7 +92,7 @@ jobs:
       - name: api tests on PostgreSQL 16
         run: python3 tests/pg_suite.py
       - name: backup and restore (SQLite + PostgreSQL)
-        run: python3 tests/backup_restore.py
+        run: python3 tests/backup_restore.py --require-postgres
 
   web:
     name: build + ${{ matrix.browser }} e2e + accessibility

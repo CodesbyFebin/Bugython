@@ -10,7 +10,7 @@ Covers the G-series findings from the backup review:
 
 Usage: python3 tests/backup_restore.py
 """
-import json, os, shutil, sqlite3, sys, tempfile, time
+import json, os, shutil, sqlite3, subprocess, sys, tempfile, time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -370,6 +370,21 @@ def postgres_scenario():
     check("postgres: altered manifest rejected", _expect_raises(lambda: backup.verify_backup(out, BAK)))
     open(man, "w", encoding="utf-8").write(original)
 
+    # Backend-specific counterparts to the SQLite-only encrypted-file tests.
+    cp = ("sp@x.io", ev["count"], ev["head"])
+    check("postgres: wrong passphrase rejected before DB creation",
+          _expect_raises(lambda: backup.restore_postgres(url, out, "bb_badpw", "incorrect passphrase",
+                                                         expect=cp, key_base=os.path.join(d, "badpw-key"))))
+    corrupt = os.path.join(d, "corrupt")
+    shutil.copytree(out, corrupt)
+    with open(os.path.join(corrupt, "db.dump.enc"), "r+b") as damaged:
+        damaged.truncate(64)
+    check("postgres: truncated encrypted dump rejected before DB creation",
+          _expect_raises(lambda: backup.restore_postgres(url, corrupt, "bb_corrupt", BAK,
+                                                         expect=cp, key_base=os.path.join(d, "corrupt-key"))))
+    with psycopg.connect(backup._with_db(url, "postgres")) as c:
+        absent = c.execute("SELECT COUNT(*) FROM pg_database WHERE datname IN ('bb_badpw','bb_corrupt')").fetchone()[0]
+    check("postgres: invalid encrypted inputs leave no target database", absent == 0)
     check("postgres: bad database name rejected",
           _expect_raises(lambda: backup.restore_postgres(url, out, "a; DROP DATABASE x", BAK)))
     # I01 / I02: a PostgreSQL restore needs a checkpoint and a keyring target
@@ -390,6 +405,15 @@ def postgres_scenario():
     app.KEY_PATH = rkey
     verify_quarantined(s2, preflight, rep, "postgres")
     verify_restored(s2, ev, "postgres")
+    before_overwrite = s2.export("sp@x.io")["events"]
+    check("postgres: restore refuses to replace an existing database",
+          _expect_raises(lambda: backup.restore_postgres(url, out, "bb_restore", BAK,
+                                                         expect=cp, key_base=os.path.join(d, "overwrite-key")),
+                         subprocess.CalledProcessError))
+    after_overwrite = s2.export("sp@x.io")["events"]
+    check("postgres: refused overwrite preserves restored signed chain",
+          after_overwrite == before_overwrite and app.verify_events(after_overwrite, None,
+          len(before_overwrite), before_overwrite[-1]["sha256"]))
 
     # a failed restore drops the database it created (no half-restored database left behind)
     check("postgres: failed restore raises",
@@ -408,10 +432,16 @@ def postgres_scenario():
 def main():
     sqlite_scenario()
     multi_tenant_scenario()
+    # A missing optional local dependency may be reported; an ImportError
+    # inside a running scenario is a real failure, never a skipped scenario.
     try:
+        import pgserver
+    except ModuleNotFoundError as exc:
+        if exc.name != "pgserver" or "--require-postgres" in sys.argv[1:]:
+            raise
+        print("SKIP postgres scenario: pgserver not installed (local optional mode)")
+    else:
         postgres_scenario()
-    except ImportError:
-        print("SKIP postgres scenario: pgserver not installed")
     failed = [n for n, ok in checks if not ok]
     print(f"\n{len(checks) - len(failed)}/{len(checks)} backup/restore checks passed")
     return 1 if failed else 0

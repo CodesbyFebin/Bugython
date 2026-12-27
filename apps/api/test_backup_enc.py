@@ -77,12 +77,14 @@ class Encrypted(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.restore("s", pw="a different passphrase")
 
-    def test_database_name_is_validated(self):
-        with self.assertRaises(ValueError):
-            backup.restore_postgres("postgresql://x/y", self.d, "a; DROP DATABASE y", PW)
-
 
 class PostgresKeyringFormat(unittest.TestCase):
+    def test_database_name_is_validated(self):
+        # This validation is backend-independent and must not be skipped by PgStore.
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "invalid database name"):
+                backup.restore_postgres("postgresql://x/y", directory, "a; DROP DATABASE y", PW)
+
     def test_v3_encrypted_ring_and_v2_historical_compatibility(self):
         import io
         raw = b'{"synthetic_test_keyring":"historical evidence"}'

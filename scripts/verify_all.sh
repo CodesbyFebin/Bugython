@@ -19,14 +19,16 @@ python3 "$ROOT/tests/integration_smoke.py" 2>&1 | tail -2
 echo "== SDK smoke test (generated client against a live server)"
 python3 "$ROOT/tests/sdk_smoke.py" 2>&1 | tail -1
 echo "== crash-recovery drill"
-python3 "$ROOT/tests/crash_recovery.py" 2>&1 | tail -1
+recovery_args=()
+if [ "${1:-}" = "--full" ]; then recovery_args+=(--require-postgres); fi
+python3 "$ROOT/tests/crash_recovery.py" "${recovery_args[@]}" 2>&1 | tail -1
 echo "== browser e2e (needs playwright + chromium)"
 if python3 -c "import playwright" 2>/dev/null; then python3 "$ROOT/tests/e2e_spa.py" 2>&1 | tail -2; else echo "skipped: playwright not installed"; fi
 if [ "${1:-}" = "--full" ]; then
   echo "== PostgreSQL suite (needs pip install pgserver)"
   python3 "$ROOT/tests/pg_suite.py" 2>&1 | tail -2
   echo "== backup and restore (SQLite + PostgreSQL)"
-  python3 "$ROOT/tests/backup_restore.py" 2>&1 | tail -1
+  python3 "$ROOT/tests/backup_restore.py" --require-postgres 2>&1 | tail -1
   echo "== accessibility audit (needs playwright + axe-core)"
   python3 "$ROOT/tests/a11y_audit.py" 2>&1 | tail -4
   echo "== accessibility manual review (needs playwright + chromium)"

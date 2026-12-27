@@ -221,10 +221,16 @@ def server_killed_and_restarted():
 def main():
     sqlite_mid_transaction()
     sqlite_mid_backup()
+    # A missing optional local dependency may be reported; an ImportError
+    # inside a running scenario is a real failure, never a skipped scenario.
     try:
+        import pgserver
+    except ModuleNotFoundError as exc:
+        if exc.name != "pgserver" or "--require-postgres" in sys.argv[1:]:
+            raise
+        print("SKIP postgres scenario: pgserver not installed (local optional mode)")
+    else:
         postgres_backend_killed()
-    except ImportError:
-        print("SKIP postgres scenario: pgserver not installed")
     server_killed_and_restarted()
     failed = [n for n, ok in checks if not ok]
     print(f"\n{len(checks) - len(failed)}/{len(checks)} crash-recovery checks passed")
