@@ -5,6 +5,7 @@ import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
 import { KaliWorkspace, CompeteWorkspace, ToolScanner } from "./Agentsec";
 import { BlackboardWorkspace } from "./Blackboard";
+import { AgentGitWorkspace } from "./AgentGit";
 
 /* Unified application workspaces: security operations, agent workspaces and trust/governance. */
 
@@ -303,52 +304,7 @@ const FORGE_MODELS = [
   { name: "Eval-2.0", vendor: "Open", tokens: "128k", score: 93, desc: "Benchmarks & regression" },
 ];
 
-function Forge() {
-  const ev = useLoad<EventLog>(() => api("/events"), []);
-  const ck = useLoad<{ checkpoints: Ckpt[] }>(() => api("/checkpoints"), []);
-  const events = (ev.data?.events || []).slice(-12).reverse();
-  return (
-    <div>
-      <h2>AGENTGIT</h2>
-      <p className="muted small">
-        Agentic development workspace. This view currently exposes Bugython signed events and checkpoints; real Git hosting and pull-request operations remain to be connected.
-        The chain comes from <code>GET /events</code> (sponsor, judge and admin only); anchors from <code>GET /checkpoints</code>.
-      </p>
-      {ev.err && <p className="muted small">Event chain: {ev.err}</p>}
-      {ck.err && <p className="error" role="alert">{ck.err}</p>}
-      <div className="cards">
-        <div className="card"><div className="k">Events (commits)</div><div className="v">{ev.data?.count ?? "…"}</div></div>
-        <div className="card"><div className="k">Chain head</div><div className="v">{(ev.data?.head || "…").slice(0, 8)}</div></div>
-        <div className="card"><div className="k">Anchors (checkpoints)</div><div className="v">{ck.data ? ck.data.checkpoints.length : "…"}</div></div>
-      </div>
-      {events.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
-          <table>
-            <thead><tr><th>Seq</th><th>Type</th><th>Tenant</th><th>Hash</th></tr></thead>
-            <tbody>{events.map((e) => (
-              <tr key={e.sha256}>
-                <td>{e.payload?.seq}</td>
-                <td>{e.payload?.type}</td>
-                <td>{e.payload?.tenant}</td>
-                <td><code>{e.sha256.slice(0, 12)}…</code></td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
-      <h3 style={{ marginTop: 14 }}>Reference model catalogue <span className="muted small">(static reference data; not connected to live model providers)</span></h3>
-      <div className="cards">
-        {FORGE_MODELS.map((m) => (
-          <div className="card" key={m.name}>
-            <div className="k">{m.vendor} · {m.tokens}</div>
-            <div><b>{m.name}</b></div>
-            <div className="muted small">{m.desc} · score {m.score}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+function Forge({ me }: { me: Me }) { return <AgentGitWorkspace me={me} />; }
 
 type AgentAction = { id: number; agent: string; action: string; subject: string; state: string; note?: string; created: number };
 
@@ -395,7 +351,7 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "proof" && <Proof />}
       {view === "lab" && <Notebook me={me} />}
       {view === "platform" && <Platform />}
-      {view === "forge" && <Forge />}
+      {view === "forge" && <Forge me={me} />}
       {view === "board" && <Board me={me} />}
       {view === "modules" && <ModulesView />}
     </section>
