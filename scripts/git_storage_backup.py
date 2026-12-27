@@ -75,7 +75,8 @@ def make_manifest(root):
 
 def safe_name(name):
     p = PurePosixPath(name)
-    return not p.is_absolute() and all(x not in ("", ".", "..") for x in p.parts)
+    return (not p.is_absolute() and "\\" not in name and "\x00" not in name
+            and ":" not in name and all(x not in ("", ".", "..") for x in p.parts))
 
 
 def inspect_archive(archive, target):
@@ -108,13 +109,15 @@ def inspect_archive(archive, target):
             raise ValueError("archive digest mismatch: " + rel)
     _, _, repos = inventory(root)
     if repos != manifest.get("repositories"):
-        raise ValueError("Git repository refs do not match the signed-off manifest inventory")
+        raise ValueError("Git repository refs do not match the recorded manifest inventory")
     return manifest, root
 
 
 def backup(root, out):
     manifest = make_manifest(root)
     out = Path(out).resolve()
+    if out.exists():
+        raise ValueError("backup output already exists; refusing overwrite")
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="bugython-git-backup-") as td:
         stage = Path(td) / "volume"
@@ -125,6 +128,10 @@ def backup(root, out):
             for p in sorted(stage.rglob("*")):
                 tf.add(p, arcname=p.relative_to(stage).as_posix(), recursive=False)
         os.replace(tmp, out)
+    with tempfile.TemporaryDirectory(prefix="bugython-git-backup-verify-") as td:
+        checked, _ = inspect_archive(out, td)
+        if checked != manifest:
+            raise ValueError("created archive does not match the source manifest")
     print(json.dumps({"archive": str(out), "sha256": sha256(out), "files": manifest["file_count"],
                       "repositories": manifest["repo_count"], "format": FORMAT}, indent=2))
 
@@ -137,7 +144,10 @@ def verify(archive):
 
 
 def restore(archive, root):
-    root = Path(root).resolve()
+    requested_root = Path(root)
+    if requested_root.is_symlink():
+        raise ValueError("restore destination must not be a symlink")
+    root = requested_root.resolve()
     if root.exists() and any(root.iterdir()):
         raise ValueError("restore destination must be absent or empty; refusing overwrite")
     root.parent.mkdir(parents=True, exist_ok=True)
