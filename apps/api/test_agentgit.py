@@ -15,12 +15,15 @@ class AgentGitTests(base.Sec):
  def test_create_branch_commit_and_pull_request(self):
   st,r=self.q("/agentgit/repos",{"name":"demo-repo","description":"Git integration test"},self.h)
   self.assertEqual(st,201); rid=r["id"]
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/files",{"branch":"main","path":"bad.txt","content":"direct push"},self.h)[0],403)
   st,b=self.q("/agentgit/repos/"+rid+"/branches",t=self.h)
   self.assertEqual(st,200);self.assertIn("main",b["branches"])
   st,br=self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature/test","from":"main"},self.h)
   self.assertEqual(st,201)
   st,commit=self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature/test","path":"src/hello.txt","content":"hello from real git\n","message":"Add hello file"},self.h)
   self.assertEqual(st,201);self.assertEqual(len(commit["commit"]),40)
+  st,filedata=self.q("/agentgit/repos/"+rid+"/file/feature/test/src/hello.txt",t=self.h)
+  self.assertEqual(st,200);self.assertEqual(filedata["content"],"hello from real git\\n")
   st,log=self.q("/agentgit/repos/"+rid+"/commits",t=self.h)
   self.assertEqual(st,200);self.assertTrue(any(x["sha"]==commit["commit"] for x in log["commits"]))
   st,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Add hello","source_branch":"feature/test","target_branch":"main"},self.h)
