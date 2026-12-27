@@ -164,7 +164,7 @@ def main():
         expect(page.locator(".notice")).to_contain_text("Agent identity registered")
         page.get_by_role("button", name="tools", exact=True).click()
         page.get_by_label("Tool name").fill("search_docs")
-        page.get_by_label("Description").fill("Search indexed documents read-only.")
+        page.get_by_label("Description").last.fill("Search indexed documents read-only.")
         page.get_by_label("Input schema JSON").fill('{"type":"object","properties":{"query":{"type":"string"}}}')
         page.get_by_role("button", name="Register tool description").click()
         expect(page.locator(".notice")).to_contain_text("Tool description stored")
