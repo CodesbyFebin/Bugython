@@ -136,3 +136,15 @@ select { max-width: 100%; }
 .unified-views { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
 .unified-views .nav-link { font-size: 11px; letter-spacing: .08em; padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; }
 .unified-views .nav-link.active { border-color: var(--emerald); }
+
+
+/* Unified workspace information architecture */
+.workspace-nav { display: flex; flex-direction: column; gap: .85rem; margin: .5rem 0 1rem; }
+.workspace-nav-group { min-width: 0; }
+.workspace-nav-group .pillar-name { margin: 0 0 .35rem; }
+.workspace-nav-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+.workspace-nav-links .nav-link { min-width: 0; border: 1px solid transparent; }
+.workspace-nav-links .nav-link.active { border-color: var(--emerald); }
+@media (max-width: 760px) {
+  .workspace-nav-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
