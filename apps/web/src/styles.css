@@ -218,3 +218,11 @@ a { color: #22d3ee; }
 @media (prefers-reduced-motion: reduce) {
   .app, .lab-workspace, * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+
+/* Agentsec workspaces */
+.agentsec-workspace { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.agentsec-workspace .lab-hero { background: radial-gradient(ellipse at 82% 0%, rgba(255,176,0,.09), transparent 56%), linear-gradient(180deg,#05170b,#010502); }
+.agentsec-workspace textarea { width: 100%; min-height: 150px; font-family: ui-monospace, monospace; line-height: 1.5; }
+.agentsec-workspace .field { margin: 8px 0; }
+.agentsec-workspace .item-head { align-items: center; }
