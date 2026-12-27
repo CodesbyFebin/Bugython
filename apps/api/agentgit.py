@@ -136,15 +136,30 @@ def _log(repo,branch):
  branch=_safe_branch(branch or repo["default_branch"])
  out=_git(["--git-dir",repo["path"],"log",branch,"-30","--format=%H%x09%an%x09%aI%x09%s"])
  return 200,{"commits":[{"sha":x.split("\t",3)[0],"author":x.split("\t",3)[1],"date":x.split("\t",3)[2],"message":x.split("\t",3)[3]} for x in out.splitlines() if len(x.split("\t",3))==4]}
+def _branch_sha(repo,branch):
+ return _git(["--git-dir",repo["path"],"rev-parse","--verify","refs/heads/"+_safe_branch(branch)])
+
 def _create_pull(store,user,repo,d):
  title=str(d.get("title") or "").strip()[:160];src=_safe_branch(d.get("source_branch"));dst=_safe_branch(d.get("target_branch") or repo["default_branch"])
  if not title or src==dst:raise ValueError("pull request title and distinct branches required")
- _git(["--git-dir",repo["path"],"rev-parse","--verify","refs/heads/"+src]);_git(["--git-dir",repo["path"],"rev-parse","--verify","refs/heads/"+dst])
+ source_sha=_branch_sha(repo,src);target_sha=_branch_sha(repo,dst)
  pid=str(uuid.uuid4());now=time.time()
  with store.db:
-  store.db.execute("INSERT INTO ag_pulls(id,repo_id,tenant,title,source_branch,target_branch,state,created_by,created) VALUES(?,?,?,?,?,?,?,?,?)",(pid,repo["id"],user["tenant"],title,src,dst,"open",user["id"],now))
-  _event(store,user,repo["id"],"PULL_REQUEST_OPENED",pid+" "+src+" -> "+dst)
- return 201,{"id":pid,"title":title,"source_branch":src,"target_branch":dst,"state":"open","created":now}
+  store.db.execute("INSERT INTO ag_pulls(id,repo_id,tenant,title,source_branch,target_branch,state,created_by,created,source_sha,target_sha) VALUES(?,?,?,?,?,?,?,?,?,?,?)",(pid,repo["id"],user["tenant"],title,src,dst,"open",user["id"],now,source_sha,target_sha))
+  _event(store,user,repo["id"],"PULL_REQUEST_OPENED",pid+" "+src+"@"+source_sha+" -> "+dst+"@"+target_sha)
+ return 201,{"id":pid,"title":title,"source_branch":src,"target_branch":dst,"source_sha":source_sha,"target_sha":target_sha,"state":"open","created":now}
+
+def _refresh_pull(store,user,repo,pid):
+ pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?"+store.fu(),(pid,repo["id"],user["tenant"])).fetchone()
+ if not pull:raise ValueError("unknown pull request")
+ if pull["state"]!="open":raise ValueError("only an open pull request can be refreshed")
+ source_sha=_branch_sha(repo,pull["source_branch"]);target_sha=_branch_sha(repo,pull["target_branch"])
+ with store.db:
+  store.db.execute("UPDATE ag_pulls SET source_sha=?,target_sha=? WHERE id=?",(source_sha,target_sha,pid))
+  store.db.execute("DELETE FROM ag_reviews WHERE pull_id=?",(pid,))
+  _event(store,user,repo["id"],"PULL_REQUEST_REFRESHED",pid+" "+source_sha+" -> "+target_sha+"; previous reviews cleared")
+ return 200,{"id":pid,"source_sha":source_sha,"target_sha":target_sha,"reviews_cleared":True}
+
 def _pulls(store,user,repo):
  rows=store.db.execute("SELECT * FROM ag_pulls WHERE repo_id=? AND tenant=? ORDER BY created DESC",(repo["id"],user["tenant"])).fetchall()
  out=[]
