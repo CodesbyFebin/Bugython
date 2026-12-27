@@ -235,3 +235,19 @@ select { max-width: 100%; }
 @media (max-width: 420px) {
   .dashboard-metrics .card { padding: .6rem; }
 }
+
+
+/* RC30.3 operator bar: status is derived from the authenticated session;
+   Replay Boot performs a real /me round-trip and never simulates a boot delay. */
+.operator-bar { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; min-width: 0; }
+.operator-state { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: 11px; letter-spacing: .08em; white-space: nowrap; }
+.operator-state strong { color: var(--accent-text); font-weight: 800; }
+.operator-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-text); box-shadow: 0 0 8px var(--accent-text); }
+.replay-boot { border-radius: 0; border-color: var(--line-bright); color: var(--accent-text); background: transparent; font-size: 11px; font-weight: 800; letter-spacing: .1em; white-space: nowrap; padding: .55rem .8rem; }
+.replay-boot:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent-text); }
+.boot-notice { grid-column: 1 / -1; padding: .45rem 1rem; border-bottom: 1px solid var(--line); color: var(--notice-text); background: var(--surface); font-size: 12px; }
+@media (max-width: 760px) {
+  .operator-bar { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  .operator-bar .who { width: auto; flex: 1 1 100%; }
+  .operator-state { margin-right: auto; }
+}
