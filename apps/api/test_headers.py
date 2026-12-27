@@ -1,5 +1,7 @@
 """Security headers: CSP, nosniff, frame denial, referrer, permissions, HSTS."""
+import json
 import os
+import urllib.request
 import test_security as base
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -27,6 +29,15 @@ class Headers(base.Sec):
         h = self.raw("/")
         for k in NEEDED:
             self.assertTrue(h.get(k), "missing " + k)
+
+
+    def test_public_pwa_manifest_has_correct_mime_type(self):
+        with urllib.request.urlopen("http://127.0.0.1:%d/manifest.webmanifest" % self.srv.server_port) as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers.get_content_type(), "application/manifest+json")
+            manifest = json.loads(response.read())
+        self.assertEqual(manifest["name"], "Bugython Ultimate 4.0 MAX PRO")
+        self.assertEqual(manifest["display"], "standalone")
 
     def test_csp_allows_the_built_spa(self):
         """script-src 'self' only works if the built page has no inline script."""
