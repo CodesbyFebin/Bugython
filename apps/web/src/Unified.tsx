@@ -1,38 +1,30 @@
+import { AgentGitWorkspace } from "./AgentGit";
+import { BlackboardWorkspace } from "./Blackboard";
 import { useMemo, useState } from "react";
-import { api, type Me, type Challenge, type Submission, type EventLog } from "./api";
+import { api, type Me, type Challenge, type Submission, type EventLog, type LeaderRow } from "./api";
 import { Notebook } from "./Notebook";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
-import { KaliWorkspace, CompeteWorkspace, ToolScanner } from "./Agentsec";
-import { BlackboardWorkspace } from "./Blackboard";
-import { AgentGitWorkspace } from "./AgentGit";
 
-/* Unified application workspaces: security operations, agent workspaces and trust/governance. */
+/* The Unified layout (design reference `variants/bugython-unified`): six views —
+   COMMAND, ATTACK, DEFEND, SECURE, PROOF, MODULES — over the same 40 modules. */
 
-export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "forge" | "board" | "modules" | "kali" | "compete";
+export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "kali" | "compete" | "platform" | "forge" | "board" | "modules";
 
-export type UnifiedGroup = "OPERATIONS" | "WORKSPACES" | "GOVERNANCE";
-
-export const UNIFIED_GROUPS: { id: UnifiedGroup; label: string; description: string }[] = [
-  { id: "OPERATIONS", label: "Security operations", description: "Command, attack, defend and secure" },
-  { id: "WORKSPACES", label: "Agent workspaces", description: "Collaborative knowledge and agentic development" },
-  { id: "GOVERNANCE", label: "Trust & administration", description: "Platform health, evidence and module catalog" },
-];
-
-export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string; group: UnifiedGroup }[] = [
-  { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map", group: "OPERATIONS" },
-  { id: "attack", label: "ATTACK", blurb: "Arena and Academy — hunt within an authorized scope", group: "OPERATIONS" },
-  { id: "defend", label: "DEFEND", blurb: "Remediate and Guard — triage, fix and lock scope", group: "OPERATIONS" },
-  { id: "secure", label: "SECURE", blurb: "Proof and Rewards — receipts, replay and the ledger", group: "OPERATIONS" },
-  { id: "bounty", label: "BOUNTY", blurb: "Findings and their status, from live submissions", group: "OPERATIONS" },
-  { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection", group: "GOVERNANCE" },
-  { id: "board", label: "BLACKBOARD", blurb: "Collaborative agent workspace — tenant agent actions and decisions", group: "WORKSPACES" },
-  { id: "forge", label: "AGENTGIT", blurb: "Agentic development — Bugython signed events and checkpoints", group: "WORKSPACES" },
-  { id: "lab", label: "LAB", blurb: "Kaggle and Colab notebook authoring, dataset templates and proof ledger", group: "WORKSPACES" },
-  { id: "kali", label: "KALI", blurb: "Authorized local tooling catalogue and tenant audit checklist", group: "WORKSPACES" },
-  { id: "compete", label: "COMPETE", blurb: "Kaggle competition workbench and guarded notebook submission templates", group: "WORKSPACES" },
-  { id: "platform", label: "PLATFORM", blurb: "Health, version and verified capability boundaries", group: "GOVERNANCE" },
-  { id: "modules", label: "MODULES", blurb: "All 62 modules across 12 suites and 7 workspaces", group: "GOVERNANCE" },
+export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] = [
+  { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map" },
+  { id: "attack", label: "ATTACK", blurb: "Arena and Academy — hunt within an authorized scope" },
+  { id: "defend", label: "DEFEND", blurb: "Remediate and Guard — triage, fix and lock scope" },
+  { id: "secure", label: "SECURE", blurb: "Proof and Rewards — receipts, replay and the ledger" },
+  { id: "bounty", label: "BOUNTY", blurb: "Findings and their status, from live submissions" },
+  { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection" },
+  { id: "lab", label: "LAB", blurb: "The notebook — simulated kernel, no code executed" },
+  { id: "kali", label: "KALI", blurb: "Tool readiness catalogue from the Colab build" },
+  { id: "compete", label: "COMPETE", blurb: "Leaderboard and challenge pools from the live database" },
+  { id: "platform", label: "PLATFORM", blurb: "Health, version and what this build does not do yet" },
+  { id: "forge", label: "FORGE", blurb: "Agent git — the signed receipt chain is the commit log" },
+  { id: "board", label: "BOARD", blurb: "Blackboard — agent actions proposed, decided and receipted" },
+  { id: "modules", label: "MODULES", blurb: "All 40 modules, 8 suites, 4 pillars" },
 ];
 
 const AGENTS = [
@@ -304,11 +296,179 @@ const FORGE_MODELS = [
   { name: "Eval-2.0", vendor: "Open", tokens: "128k", score: 93, desc: "Benchmarks & regression" },
 ];
 
-function Forge({ me }: { me: Me }) { return <AgentGitWorkspace me={me} />; }
+function Forge() {
+  const ev = useLoad<EventLog>(() => api("/events"), []);
+  const ck = useLoad<{ checkpoints: Ckpt[] }>(() => api("/checkpoints"), []);
+  const events = (ev.data?.events || []).slice(-12).reverse();
+  return (
+    <div>
+      <h2>FORGE</h2>
+      <p className="muted small">
+        The AgenticGit model on real data: every signed event is a commit, a checkpoint is an anchor.
+        The chain comes from <code>GET /events</code> (sponsor, judge and admin only); anchors from <code>GET /checkpoints</code>.
+      </p>
+      {ev.err && <p className="muted small">Event chain: {ev.err}</p>}
+      {ck.err && <p className="error" role="alert">{ck.err}</p>}
+      <div className="cards">
+        <div className="card"><div className="k">Events (commits)</div><div className="v">{ev.data?.count ?? "…"}</div></div>
+        <div className="card"><div className="k">Chain head</div><div className="v">{(ev.data?.head || "…").slice(0, 8)}</div></div>
+        <div className="card"><div className="k">Anchors (checkpoints)</div><div className="v">{ck.data ? ck.data.checkpoints.length : "…"}</div></div>
+      </div>
+      {events.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>Seq</th><th>Type</th><th>Tenant</th><th>Hash</th></tr></thead>
+            <tbody>{events.map((e) => (
+              <tr key={e.sha256}>
+                <td>{e.payload?.seq}</td>
+                <td>{e.payload?.type}</td>
+                <td>{e.payload?.tenant}</td>
+                <td><code>{e.sha256.slice(0, 12)}…</code></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      <h3 style={{ marginTop: 14 }}>Model registry <span className="muted small">(catalogue from the AgenticGit reference — not live)</span></h3>
+      <div className="cards">
+        {FORGE_MODELS.map((m) => (
+          <div className="card" key={m.name}>
+            <div className="k">{m.vendor} · {m.tokens}</div>
+            <div><b>{m.name}</b></div>
+            <div className="muted small">{m.desc} · score {m.score}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 type AgentAction = { id: number; agent: string; action: string; subject: string; state: string; note?: string; created: number };
 
-function Board({ me }: { me: Me }) { return <BlackboardWorkspace me={me} />; }
+const BB_PLANES = [
+  { n: 1, t: "Interface", d: "Top bar, board, shell, CLI. Everything a human or agent touches." },
+  { n: 2, t: "Storage", d: "SQLite / Postgres / Mongo. Append-only log, snapshots, erasure." },
+  { n: 3, t: "Compute", d: "Supervisor + agents. Rules mandatory, LLM optional." },
+  { n: 4, t: "Control", d: "CAS, ACL, gate, termination. No write without a check." },
+  { n: 5, t: "Board Substrate", d: "Regions, premises, seq, supersede. The shared truth." },
+  { n: 6, t: "Collaboration", d: "A2A tasks, presence, claims. No silent overwrites." },
+  { n: 7, t: "Memory", d: "Working / Episodic / Semantic / Parametric. Cite or re-read." },
+  { n: 8, t: "Cognition", d: "Hypotheses → evidence → critique → decision. In that order." },
+];
+const BB_MODES = [
+  { m: "Notebook", store: "File + SQLite", conc: "push-to-claim + file locks", sup: "Single-loop, rules-first" },
+  { m: "Server", store: "SQLite / Postgres", conc: "CAS + WebSocket", sup: "Hybrid loop" },
+  { m: "Swarm", store: "Hashtag files", conc: "hashtag files + metric tokens", sup: "Many loops, token budget" },
+  { m: "Cluster", store: "Partitioned boards", conc: "gRPC + partitioned boards", sup: "Partitioned supervisors" },
+];
+
+function Board() {
+  const { data, err, loading } = useLoad<AgentAction[]>(() => api("/agents"), []);
+  return (
+    <div>
+      <h2>BOARD</h2>
+      <p className="muted small">
+        The blackboard on real data: an agent proposes, a human decides, the decision is receipted.
+        From <code>GET /agents</code> — the agent action log of this tenant.
+      </p>
+      {err && <p className="error" role="alert">{err}</p>}
+      {loading && <p className="muted">Loading…</p>}
+      {data && data.length === 0 && <p className="muted">No agent actions yet — AgentGovernance (<a href="#/agentgovernance">#/agentgovernance</a>) creates them.</p>}
+      {data && data.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>#</th><th>Agent</th><th>Action</th><th>Subject</th><th>State</th><th>When</th></tr></thead>
+            <tbody>{data.map((a) => (
+              <tr key={a.id}>
+                <td>{a.id}</td><td>{a.agent}</td><td>{a.action}</td>
+                <td>{a.subject}</td><td>{a.state}</td><td>{fmtTime(a.created)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      <h3 style={{ marginTop: 14 }}>Eight planes <span className="muted small">(catalogue from the Blackboard reference — not live)</span></h3>
+      <div className="cards">
+        {BB_PLANES.map((p) => (
+          <div className="card" key={p.n}><div className="k">P{p.n}</div><div><b>{p.t}</b></div><div className="muted small">{p.d}</div></div>
+        ))}
+      </div>
+      <h3 style={{ marginTop: 14 }}>Four deployment modes <span className="muted small">(reference)</span></h3>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th>Mode</th><th>Store</th><th>Concurrency</th><th>Supervisor</th></tr></thead>
+          <tbody>{BB_MODES.map((m) => (
+            <tr key={m.m}><td><b>{m.m}</b></td><td>{m.store}</td><td>{m.conc}</td><td>{m.sup}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const KALI_TOOLS = [
+  ["nmap", "port/service scan", "7.94"], ["whatweb", "web fingerprint", "0.5.5"], ["nikto", "web server audit", "2.5.0"],
+  ["sslscan", "TLS audit", "2.1.3"], ["dig", "DNS lookup", "9.18"], ["curl", "HTTP client", "8.5.0"],
+  ["jq", "JSON processor", "1.7.1"], ["semgrep", "static analysis", "1.66"], ["bandit", "python security lint", "1.7.8"],
+  ["pip-audit", "dependency audit", "2.7.3"], ["gitleaks", "secret scan", "8.18"],
+];
+
+function Kali() {
+  return (
+    <div>
+      <h2>KALI</h2>
+      <p className="muted small">
+        The tool readiness catalogue from the Colab build. It is a <b>catalogue</b>: no Kali tool is installed or
+        run by Bugython. The notebook's bash simulator answers the same list with "kali readiness check complete".
+      </p>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th>Tool</th><th>Purpose</th><th>Version in the reference</th></tr></thead>
+          <tbody>{KALI_TOOLS.map(([n, p, v]) => (
+            <tr key={n}><td><code>{n}</code></td><td>{p}</td><td>{v}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p className="muted small" style={{ marginTop: 10 }}>
+        Scope stays 127.0.0.1 only — a scan to any other target is refused in the notebook simulator.
+      </p>
+    </div>
+  );
+}
+
+function Compete() {
+  const lb = useLoad<LeaderRow[]>(() => api("/leaderboard"), []);
+  const ch = useLoad<Challenge[]>(() => api("/challenges"), []);
+  return (
+    <div>
+      <h2>COMPETE</h2>
+      <p className="muted small">Leaderboard from <code>GET /leaderboard</code> (validated findings) and the live challenge pools from <code>GET /challenges</code>.</p>
+      {lb.err && <p className="error" role="alert">{lb.err}</p>}
+      {lb.loading && <p className="muted">Loading…</p>}
+      {lb.data && lb.data.length === 0 && <p className="muted">No validated findings yet.</p>}
+      {lb.data && lb.data.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>#</th><th>Hunter</th><th>Points</th><th>Validated</th><th>Earned</th></tr></thead>
+            <tbody>{lb.data.map((r, i) => (
+              <tr key={r.email}><td>{i + 1}</td><td>{r.email}</td><td>{r.points}</td><td>{r.validated}</td><td>{fmtMoney(r.earned)}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      <h3 style={{ marginTop: 14 }}>Challenge pools</h3>
+      <div className="cards">
+        {(ch.data || []).map((c) => (
+          <div className="card" key={c.id}>
+            <div className="k">{c.track} · {c.status}</div>
+            <div><b>{c.title}</b></div>
+            <div className="muted small">{fmtMoney(c.pool_inr)} pool · deadline {fmtTime(c.deadline)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function ModulesView() {
   const [q, setQ] = useState("");
@@ -336,6 +496,11 @@ function ModulesView() {
   );
 }
 
+function LocalGit({me,initialTab}: {me:Me; initialTab?: "commits"|"branches"|"files"|"pulls"|"events"|"members"}) {
+  const status=useLoad<{enabled:boolean;mode:string}>(()=>api("/agentgit/status"),[]);
+  return status.data?.enabled ? <AgentGitWorkspace me={me} initialTab={initialTab} /> :
+    <p className="muted">Local Git workspace is disabled by default pending production storage and resource qualification.</p>;
+}
 export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
   const meta = UNIFIED_VIEWS.find((v) => v.id === view)!;
   return (
@@ -344,28 +509,34 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "command" && <Command me={me} />}
       {view === "attack" && <Attack />}
       {view === "defend" && <><h2>DEFEND</h2><SuiteBlocks pillar="DEFEND" /></>}
-      {view === "secure" && <><h2>SECURE</h2><ToolScanner me={me} /><SuiteBlocks pillar="SECURE" /></>}
-      {view === "kali" && <KaliWorkspace me={me} />}
-      {view === "compete" && <CompeteWorkspace me={me} />}
+      {view === "secure" && <><h2>SECURE</h2><SuiteBlocks pillar="SECURE" /></>}
       {view === "bounty" && <Bounty />}
       {view === "proof" && <Proof />}
       {view === "lab" && <Notebook me={me} />}
+      {view === "kali" && <Kali />}
+      {view === "compete" && <Compete />}
       {view === "platform" && <Platform />}
-      {view === "forge" && <Forge me={me} />}
-      {view === "board" && <Board me={me} />}
+      {view === "forge" && <><Forge /><LocalGit me={me} /></>}
+      {view === "board" && <><Board /><BlackboardWorkspace me={me} /></>}
       {view === "modules" && <ModulesView />}
     </section>
   );
 }
 
 
-/** Dedicated module routes for the added Agentsec/Blackboard/AgentGit capabilities.
- * Each route lands on the functional workspace that owns the capability. */
-export function UnifiedModuleWorkspace({ mod, me }: { mod: (typeof MODULES)[number]; me: Me }) {
-  const title = <div className="item"><p className="k">{mod.suite}</p><h2>{mod.name}</h2><p className="muted small">{mod.what}</p><span className="pill warn">PARTIAL INTEGRATION · SEE CAPABILITY BOUNDARY</span></div>;
-  if (mod.suite === "Bugython Forge") { const tab = mod.id === "forgeevidence" || mod.id === "merkle" || mod.id === "keyscli" ? "events" : mod.id === "registry" ? "members" : "commits"; return <>{title}<AgentGitWorkspace key={mod.id} me={me} initialTab={tab} /></>; }
-  if (mod.suite === "Bugython Boards") { const tab = mod.id === "controlshell" ? "tasks" : mod.id === "memoryplane" ? "memory" : mod.id === "xrayaudit" ? "snapshots" : mod.id === "mcpplayground" ? "tools" : mod.id === "handoffs" ? "handoffs" : mod.id === "agents" ? "agents" : "regions"; return <>{title}<BlackboardWorkspace key={mod.id} me={me} initialTab={tab} /></>; }
-  if (mod.suite === "Bugython Kali") return <>{title}<KaliWorkspace me={me} /></>;
-  if (mod.suite === "Bugython Compete") return <>{title}<CompeteWorkspace me={me} /></>;
-  return <>{title}<p className="muted">Open the owning workspace from the primary navigation for the full workflow.</p></>;
+// Additional declared routes are navigation entry points, not production qualification.
+// Reuse the exact authenticated, tenant-scoped workspaces; no extra execution capability.
+export function UnifiedModuleWorkspace({mod,me}: {mod:(typeof MODULES)[number]; me:Me}) {
+  const title=<div className="item"><p className="k">{mod.suite}</p><h2>{mod.name}</h2><p className="muted small">{mod.what}</p><span className="pill warn">Partial integration</span></div>;
+  if(mod.suite==="Bugython Forge") {
+    const tab=mod.id==="registry"?"members": ["forgeevidence","merkle","keyscli"].includes(mod.id)?"events":"commits";
+    return <>{title}<LocalGit me={me} initialTab={tab}/></>;
+  }
+  if(mod.suite==="Bugython Boards") {
+    const tab=mod.id==="controlshell"?"tasks":mod.id==="memoryplane"?"memory":mod.id==="xrayaudit"?"snapshots":mod.id==="mcpplayground"?"tools":mod.id==="a2ahandoffs"?"handoffs":mod.id==="agentregistry"?"agents":"regions";
+    return <>{title}<BlackboardWorkspace key={mod.id} me={me} initialTab={tab}/></>;
+  }
+  if(mod.suite==="Bugython Kali") return <>{title}<Kali/></>;
+  if(mod.suite==="Bugython Compete") return <>{title}<Compete/><p className="muted">External training and submission are not enabled. Notebook source may be exported for manual review.</p><a href="#/lab">Open notebook</a></>;
+  return <>{title}<p className="muted">Open the owning workspace from the primary navigation.</p></>;
 }

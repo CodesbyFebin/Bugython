@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   api, setToken, hasToken,
   type Me, type Challenge, type Submission, type Stats, type LedgerRow, type EventLog, type LeaderRow,
 } from "./api";
+import { isSessionIdentity, sameSessionIdentity, sessionDeadline } from "./session";
 import { MODULES, SUITES, SUITE_SUBTITLE, PILLARS, byRoute, type ModuleDef } from "./modules";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { TeamSpace, ComplianceCenter, DisclosureCenter, DisputeCourt, ProofVault, ReplayLab, TrustGraph, Hackbot, Arena2, ModelBench } from "./PagesExt";
@@ -10,8 +11,7 @@ import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, Spons
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
 import { ExecutionCenter } from "./ExecutionCenter";
 import { Notebook } from "./Notebook";
-import { BootOverlay, BOOT_KEY } from "./Boot";
-import { Unified, UnifiedModuleWorkspace, UNIFIED_VIEWS, UNIFIED_GROUPS, type UnifiedView } from "./Unified";
+import { Unified, UnifiedModuleWorkspace, UNIFIED_VIEWS, type UnifiedView } from "./Unified";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
 
@@ -99,7 +99,16 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
       setToken(null); setMfaToken(r.mfa_token); setPassword(""); setMfaCode(""); return;
     }
     if (!r.token) throw new Error("No authenticated session was returned");
-    setToken(r.token); onLogin(await api<Me>("/me"));
+    setToken(r.token);
+    const deadline = sessionDeadline();
+    try {
+      const session = await api<unknown>("/me", undefined, deadline.signal);
+      if (!isSessionIdentity(session)) throw new Error("Invalid authenticated session");
+      onLogin(session);
+    } catch (error) {
+      setToken(null);
+      throw error;
+    } finally { deadline.dispose(); }
   }
   async function submitMfa(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr(null);
@@ -226,28 +235,65 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
 /* ------------------------------------------------------------------ shell */
 
 function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () => void }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 760px)").matches);
   const [q, setQ] = useState("");
   const [replaying, setReplaying] = useState(false);
-  const [bootNotice, setBootNotice] = useState("");
-  const mod = byRoute(route);
+  const [bootNotice, setBootNotice] = useState<string | null>(null);
+  const replayRequest = useRef<ReturnType<typeof sessionDeadline> | null>(null);
+  const navToggle = useRef<HTMLButtonElement>(null);
 
-  /* Replay Boot: re-checks the current session against the API. An unreachable API or a
-     rejected token clears the local session instead of leaving the interface up. */
+  // A selected mobile route must not leave focus in a closed menu. Preserve
+  // normal desktop navigation and modified/middle-click link behavior.
+  function closeMobileNavigation(e: React.MouseEvent<HTMLElement>) {
+    const link = e.target instanceof Element ? e.target.closest('a[href^="#/"]') : null;
+    if (!link || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
+        || !window.matchMedia("(max-width: 760px)").matches) return;
+    setOpen(false);
+    requestAnimationFrame(() => document.getElementById("main-content")?.focus());
+  }
+
+  function dismissMobileNavigation(e: React.KeyboardEvent<HTMLElement>) {
+    if (e.key !== "Escape" || !window.matchMedia("(max-width: 760px)").matches) return;
+    e.preventDefault();
+    setOpen(false);
+    navToggle.current?.focus();
+  }
+  useEffect(() => () => {
+    replayRequest.current?.cancel();
+    replayRequest.current = null;
+  }, []);
+
+  function signOut() {
+    replayRequest.current?.cancel();
+    replayRequest.current = null;
+    onLogout();
+  }
+
   async function replayBoot() {
+    if (replayRequest.current) return;
+    const deadline = sessionDeadline();
+    replayRequest.current = deadline;
     setReplaying(true);
-    setBootNotice("");
+    setBootNotice(null);
     try {
-      const fresh = await api<Me>("/me");
-      if (!fresh || !fresh.email || !fresh.tenant || !fresh.role) throw new Error("malformed session response");
-      setBootNotice("Session verified");
-    } catch (e: any) {
-      setBootNotice("Session could not be verified");
-      onLogout();
+      const session = await api<unknown>("/me", undefined, deadline.signal);
+      if (replayRequest.current !== deadline) return;
+      if (deadline.signal.aborted || !sameSessionIdentity(me, session)) {
+        signOut();
+        return;
+      }
+      setBootNotice("Session verified · workspace ready");
+    } catch {
+      if (replayRequest.current === deadline) signOut();
     } finally {
-      setReplaying(false);
+      deadline.dispose();
+      if (replayRequest.current === deadline) {
+        replayRequest.current = null;
+        setReplaying(false);
+      }
     }
   }
+  const mod = byRoute(route);
 
   const filtered = useMemo(
     () => MODULES.filter((m) => (m.name + " " + m.suite).toLowerCase().includes(q.toLowerCase())),
@@ -259,7 +305,8 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   switch (route) {
     case "dashboard": page = <Dashboard me={me} />; break;
     case "command": case "attack": case "defend": case "secure": case "bounty":
-    case "proof": case "lab": case "platform": case "forge": case "board": case "modules": case "kali": case "compete":
+    case "proof": case "lab": case "kali": case "compete":
+    case "platform": case "forge": case "board": case "modules":
       page = <Unified view={route as UnifiedView} me={me} />; break;
     case "execution": page = <ExecutionCenter me={me} />; break;
     case "notebook": page = <Notebook me={me} />; break;
@@ -306,35 +353,65 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
     default: page = mod ? <UnifiedModuleWorkspace mod={mod} me={me} /> : <NotFound route={route} />;
   }
 
+  const workspaces = [
+    { route: "dashboard", name: "Dashboard", mark: "▦" },
+    { route: "attack", name: "Hunt", mark: "◎" },
+    { route: "defend", name: "Defend", mark: "◇" },
+    { route: "secure", name: "Secure", mark: "◈" },
+    { route: "board", name: "Blackboard", mark: "▤" },
+    { route: "modules", name: "Catalog", mark: "▥" },
+    { route: "receipts", name: "Receipts", mark: "▧" },
+    { route: "agentgovernance", name: "Agents", mark: "◉" },
+  ];
+  const primaryRoutes = new Set(workspaces.map(w => w.route));
+
   return (
     <div className={`app ${open ? "" : "nav-closed"}`}>
-      <aside className="sidebar" aria-label="Workspace navigation">
+      <a className="skip-link" href="#main-content" onClick={(e) => {
+        e.preventDefault();
+        const main = document.getElementById("main-content");
+        main?.focus();
+        main?.scrollIntoView({ block: "start" });
+      }}>Skip to content</a>
+      <header className="topbar">
         <div className="brand">
-          <button className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"}>☰</button>
-          <span className="brand-name">Bugython</span>
-          <span className="brand-tag">Discover. Verify. Defend.</span>
+          <button ref={navToggle} className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={open} aria-controls="workspace-navigation">☰</button>
+          <a className="brand-name" href="#/dashboard"><span aria-hidden="true">✳</span> BUGYTHON</a>
+          <span className="brand-tag">PROOF OVER PROMISES</span>
         </div>
-        <input className="search" placeholder="Search modules" aria-label="Search modules"
-          value={q} onChange={(e) => setQ(e.target.value)} />
-        <nav aria-label="Module navigation">
-          <div className="workspace-nav" aria-label="Primary workspaces">
-            {UNIFIED_GROUPS.map((group) => (
-              <section key={group.id} className="workspace-nav-group" aria-label={group.label}>
-                <div className="pillar-name">{group.label}</div>
-                <div className="workspace-nav-links">
-                  {UNIFIED_VIEWS.filter((v) => v.group === group.id).map((v) => (
-                    <a key={v.id} className={`nav-link ${route === v.id ? "active" : ""}`} href={`#/${v.id}`}
-                      aria-current={route === v.id ? "page" : undefined}>
-                      {v.label}
-                    </a>
-                  ))}
-                </div>
-              </section>
+        <div className="operator-bar">
+          <span className="operator-state"><span className="operator-pulse" aria-hidden="true" /> OPERATOR <strong>{replaying ? "VERIFYING" : "ONLINE"}</strong></span>
+          <button className="replay-boot" onClick={replayBoot} disabled={replaying} aria-label="Replay boot and verify current session">
+            <span aria-hidden="true">↻</span> {replaying ? "VERIFYING…" : "REPLAY BOOT"}
+          </button>
+          <span className="who">
+            <span className="pill ok">{me.role} · signed in</span>
+            <span className="muted">{me.email}</span>
+            <button className="ghost" onClick={signOut}>Sign out</button>
+          </span>
+        </div>
+      </header>
+      <aside className="sidebar" aria-label="Workspace navigation" id="workspace-navigation" hidden={!open}>
+        <nav aria-label="Module navigation" onClick={closeMobileNavigation} onKeyDown={dismissMobileNavigation}>
+          <div className="primary-views" aria-label="Primary workspaces">
+            {[{ label: "Operate", items: workspaces.slice(0, 4) }, { label: "Prove", items: workspaces.slice(4) }].map(group => (
+              <div className="workspace-group" key={group.label} role="group" aria-label={group.label}>
+                <div className="suite-name">{group.label}</div>
+                {group.items.map(w => <a key={w.route} className={`nav-link ${route === w.route ? "active" : ""}`} href={`#/${w.route}`} aria-current={route === w.route ? "page" : undefined}><span className="nav-mark" aria-hidden="true">{w.mark}</span>{w.name}</a>)}
+              </div>
             ))}
           </div>
-          <a className={`nav-link ${route === "dashboard" ? "active" : ""}`} href="#/dashboard">Dashboard</a>
-          <a className={`nav-link ${route === "execution" ? "active" : ""}`} href="#/execution">Execution (HackaSandbox)</a>
-          <a className={`nav-link ${route === "notebook" ? "active" : ""}`} href="#/notebook">Notebook (simulated)</a>
+          <div className="suite-name">More workspaces</div>
+          <div className="unified-views" aria-label="Unified views">
+            {UNIFIED_VIEWS.filter(v => !primaryRoutes.has(v.id)).map((v) => (
+              <a key={v.id} className={`nav-link ${route === v.id ? "active" : ""}`} href={`#/${v.id}`} aria-current={route === v.id ? "page" : undefined}>{v.label}</a>
+            ))}
+          </div>
+          <a className={`nav-link ${route === "execution" ? "active" : ""}`} href="#/execution" aria-current={route === "execution" ? "page" : undefined}>Execution (HackaSandbox)</a>
+          <a className={`nav-link ${route === "notebook" ? "active" : ""}`} href="#/notebook" aria-current={route === "notebook" ? "page" : undefined}>Notebook (simulated)</a>
+          <div className="suite-name module-directory-label">Module directory</div>
+          <input className="search" placeholder="Search modules" aria-label="Search modules"
+            value={q} onChange={(e) => setQ(e.target.value)} />
           {PILLARS.map((pillar) => {
             const blocks = pillar.suites.map((suite) => {
               const list = filtered.filter((m) => m.suite === suite);
@@ -343,7 +420,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
                 <div key={suite} className="suite">
                   <div className="suite-name" title={SUITE_SUBTITLE[suite]}>{suite}</div>
                   {list.map((m) => (
-                    <a key={m.id} className={`nav-link ${route === m.route ? "active" : ""}`} href={`#/${m.route}`}>
+                    <a key={m.id} className={`nav-link ${route === m.route ? "active" : ""}`} href={`#/${m.route}`} aria-current={route === m.route && !primaryRoutes.has(m.route) ? "page" : undefined}>
                       <span className={`dot ${m.status}`} aria-hidden="true" />
                       {m.name}
                     </a>
@@ -364,19 +441,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
       <div className="main">
         <div className="boot-notice" role="status">{bootNotice}</div>
-        <header className="topbar">
-          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : unified ? `Unified · ${unified.label}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
-          <span className="operator-state"><span className="operator-pulse" aria-hidden="true" /> OPERATOR <strong>{replaying ? "VERIFYING" : "ONLINE"}</strong></span>
-          <button className="replay-boot" onClick={replayBoot} disabled={replaying} aria-label="Replay boot and verify current session">
-            <span aria-hidden="true">↻</span> {replaying ? "VERIFYING…" : "REPLAY BOOT"}
-          </button>
-          <div className="who">
-            <span className="pill">{me.role}</span>
-            <span className="muted">{me.email}</span>
-            <button className="ghost" onClick={onLogout}>Sign out</button>
-          </div>
-        </header>
-        <a className="skip-link" href="#main-content">Skip to content</a>
+        <div className="crumb route-crumb">{mod ? `${mod.suite} · ${mod.name}` : unified ? `Unified · ${unified.label}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
         <main id="main-content" className="content" tabIndex={-1}>{page}</main>
         <footer className="stamp">Bugython Ultimate 4.0 MAX PRO · powered by HackaSandbox · build 4.0.0-maxpro-dev · 2026-12-26</footer>
       </div>
@@ -386,74 +451,46 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
 /* ------------------------------------------------------------------ pages */
 
-function StatCard({ label, value, sub }: { label: string; value: string | number; sub: string }) {
-  return (
-    <div className="statcard card">
-      <div className="k">{label}</div>
-      <div className="v">{value}</div>
-      <div className="muted small">{sub}</div>
-    </div>
-  );
-}
-
-/* The dashboard layout of the Bugython Boot template — stat cards, three agent lanes, a
-   receipts table — but every figure is read from the API. The template's 1,937 / 1,248 /
-   3-of-3 were hard-coded; none of that is repeated here. */
 function Dashboard({ me }: { me: Me }) {
-  const stats = useLoad<Stats>(() => api("/stats"), []);
-  const ck = useLoad<{ checkpoints: { id: number; count: number; head: string; created: number }[] }>(() => api("/checkpoints"), []);
-  const ev = useLoad<EventLog>(() => api("/events"), []);
-  const d = stats.data;
-  const anchors = ck.data?.checkpoints?.length ?? 0;
-  const events = (ev.data?.events || []).slice(-6).reverse();
+  const { data, err, loading } = useLoad<Stats>(() => api("/stats"), []);
+  const canReadEvents = ["sponsor", "judge", "admin"].includes(me.role);
+  const recent = useLoad<EventLog | null>(() => canReadEvents ? api<EventLog>("/events?limit=5") : Promise.resolve(null), [canReadEvents]);
   return (
-    <section>
+    <section className="dashboard">
       <h2>Dashboard</h2>
-      <p className="muted">Signed in as <b>{me.email}</b> ({me.role}) · tenant <code>{me.tenant}</code>. Every figure below is read from the live database.</p>
-      {stats.err && <p className="error" role="alert">{stats.err}</p>}
-      {stats.loading && <p className="muted">Loading…</p>}
-      {d && (
-        <div className="dashgrid dashboard-metrics">
-          <StatCard label="CHALLENGES" value={d.challenges} sub="in this tenant" />
-          <StatCard label="SUBMISSIONS" value={d.total_submissions} sub={`${d.submissions?.validated || 0} validated`} />
-          <StatCard label="POINTS ISSUED" value={d.ledger_points} sub={`${d.ledger_entries} ledger entries`} />
-          <StatCard label="CHECKPOINT ANCHORS" value={anchors} sub={anchors ? "signed chain anchors" : "none yet"} />
+      <p className="muted">Signed in as <b>{me.email}</b> ({me.role}). Live database records.</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      {loading && <p className="muted" role="status">Loading workspace records…</p>}
+      {data && (
+        <div className="dashboard-metrics">
+          <div className="card"><div className="k">Challenges</div><div className="v">{data.challenges}</div><div className="small muted">Challenge records</div></div>
+          <div className="card"><div className="k">Submissions</div><div className="v">{data.total_submissions}</div><div className="small muted">Reports recorded</div></div>
+          <div className="card"><div className="k">Validated</div><div className="v">{data.submissions.validated || 0}</div><div className="small muted">Judge decisions</div></div>
+          <div className="card"><div className="k">Points issued</div><div className="v">{data.ledger_points}</div><div className="small muted">Ledger records only</div></div>
         </div>
       )}
-      {d && (
-        <div className="lanes">
-          <div className="lanecard"><div className="k">ATTACK · HUNT</div><div className="muted small">{d.challenges} challenges · {d.total_submissions} submissions</div><div className="v">{d.total_submissions}</div></div>
-          <div className="lanecard"><div className="k">DEFEND · TRIAGE</div><div className="muted small">{d.submissions?.validated || 0} validated · {Object.keys(d.submissions || {}).length} states in use</div><div className="v">{d.submissions?.validated || 0}</div></div>
-          <div className="lanecard"><div className="k">SECURE · PROOF</div><div className="muted small">{anchors} checkpoint anchors · ledger {fmtMoney(d.ledger_total_inr)}</div><div className="v">{anchors}</div></div>
-        </div>
-      )}
-      <h3>Recent proof receipts</h3>
-      {ev.err ? (
-        <p className="muted small">The tenant event chain is readable by sponsor, judge and admin accounts: {ev.err}</p>
-      ) : events.length === 0 ? (
-        <p className="muted small">No events in the chain yet.</p>
-      ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table>
-            <thead><tr><th>Seq</th><th>Type</th><th>Tenant</th><th>Hash</th><th>Status</th></tr></thead>
-            <tbody>{events.map((e) => (
-              <tr key={e.sha256}>
-                <td>{e.payload?.seq}</td>
-                <td>{e.payload?.type}</td>
-                <td>{e.payload?.tenant}</td>
-                <td><code>{e.sha256.slice(0, 10)}…</code></td>
-                <td><span className="pill ok">signed</span></td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      )}
+      <div className="dashboard-workspaces">
+        <a className="card workspace-card" href="#/attack"><h3>Attack / Hunt</h3><p className="muted small">Authorized challenges and educational labs.</p><div className="small">Execution disabled</div></a>
+        <a className="card workspace-card" href="#/defend"><h3>Defend</h3><p className="muted small">Scope, triage, remediation and regression.</p><div className="small">Review controls</div></a>
+        <a className="card workspace-card" href="#/secure"><h3>Secure</h3><p className="muted small">Receipts, evidence and recorded rewards.</p><div className="small">{data ? `${data.ledger_entries} ledger entries · ${fmtMoney(data.ledger_total_inr)} recorded` : "Ledger unavailable"}</div></a>
+      </div>
+      <section className="dashboard-receipts" aria-label="Recent proof receipts">
+        <div className="item-head"><h3>Recent proof receipts</h3>{canReadEvents && <a href="#/receipts">Receipt registry</a>}</div>
+        {!canReadEvents ? <p className="muted small">Tenant receipt access is restricted to sponsor, judge and admin accounts.</p> :
+         recent.err ? <p role="alert" className="error">Could not load receipts: {recent.err}</p> :
+         recent.loading ? <p role="status" className="muted">Loading receipt records…</p> :
+         recent.data && <>
+            <p className="muted small">{recent.data.count} recorded events · independent verification required</p>
+            {recent.data.events.length === 0 ? <p className="muted">No receipt records yet.</p> :
+             <table className="table receipt-table"><thead><tr><th scope="col">Hash (SHA-256)</th><th scope="col">Action</th><th scope="col">Sequence</th><th scope="col">Status</th></tr></thead><tbody>
+              {recent.data.events.slice().reverse().map(e => <tr key={e.sha256}><td className="mono" title={e.sha256}>{e.sha256.slice(0,12)}…{e.sha256.slice(-6)}</td><td>{String(e.payload.type)}</td><td>{String(e.payload.seq)}</td><td><span className="pill">Recorded</span></td></tr>)}
+             </tbody></table>}
+          </>}
+      </section>
+      <div className="catalog-strip"><a href="#/modules">Catalog</a> · {MODULES.length} declared product modules · {SUITES.length} suites · {PILLARS.length} pillars · execution disabled</div>
       <SecurityPanel me={me} />
       <h3>What works in this build</h3>
-      <p className="muted small">
-        Wired modules have real server-side workflows. Modules marked <span className="dot not-implemented" /> are declared
-        routes with no working workflow yet — they say so on the page instead of showing fake data.
-      </p>
+      <p className="muted small">Wired modules have real server-side workflows; functional and release qualification are tracked separately.</p>
       <div className="chips">
         {MODULES.filter((m) => m.status === "wired").map((m) => (
           <a key={m.id} className="chip wired" href={`#/${m.route}`}>{m.name}</a>
@@ -958,23 +995,36 @@ function NotFound({ route }: { route: string }) {
 export default function App() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
-  const [showBoot, setShowBoot] = useState(() => {
-    try { return sessionStorage.getItem(BOOT_KEY) !== "1"; } catch { return false; }
-  });
   const route = useHashRoute();
 
   useEffect(() => {
     if (!hasToken()) { setReady(true); return; }
-    api<Me>("/me").then(setMe).catch(() => setToken(null)).finally(() => setReady(true));
+    const deadline = sessionDeadline();
+    let active = true;
+    api<unknown>("/me", undefined, deadline.signal).then(session => {
+      if (!isSessionIdentity(session) || deadline.signal.aborted) throw new Error("Invalid session");
+      if (active) setMe(session);
+    }).catch(() => { if (active) setToken(null); }).finally(() => {
+      deadline.dispose();
+      if (active) setReady(true);
+    });
+    return () => { active = false; deadline.cancel(); };
   }, []);
 
-  async function logout() {
-    try { await api("/logout", {}); } catch { /* ignore */ }
+  function logout() {
+    const deadline = sessionDeadline();
+    // api() captures the current Authorization header before its first await.
+    // Clear local authentication immediately even if remote revocation hangs.
+    const revoke = api("/logout", {}, deadline.signal);
     setToken(null); setMe(null); location.hash = "#/dashboard";
+    void revoke.catch(() => { /* server revocation is best-effort when offline */ })
+      .finally(deadline.dispose);
   }
 
-  if (!ready) return <div className="boot">Loading…</div>;
+  if (!ready) return <main className="boot"><section className="boot-panel">
+    <h1>Bugython</h1><p className="muted">Ultimate 4.0 MAX PRO</p>
+    <p role="status">Loading workspace · checking your session…</p>
+  </section></main>;
   if (!me) return <Login onLogin={setMe} />;
-  if (showBoot) return <BootOverlay onDone={() => setShowBoot(false)} />;
   return <Shell me={me} route={route} onLogout={logout} />;
 }

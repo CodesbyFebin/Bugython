@@ -1,30 +1,3 @@
-# Bugython — status and qualification record
-
-## Unified integration branch status — 2026-12-27
-
-Branch: `feat/unified-blackboard-agentgit` · Draft PR #4 · unmerged and undeployed.
-
-The product now declares 62 unique module routes across 12 suites and seven pillars. The original 40 Bugython modules remain. The 22 added modules are partial integrations backed by the following actual services:
-
-- **Blackboard:** tenant boards, membership roles, region ACLs, contributions/quarantine, human decisions, tasks with atomic fenced leases, ACL-filtered search, immutable SHA-256 snapshots, full event-chain verification, persistent agent registry, MCP tool-description catalog with quarantine/review, and A2A handoff queue with human-controlled transitions. Agent execution and live MCP invocation remain disabled.
-- **AgentGit:** local bare Git repositories, branches, commits, file reads/writes, protected default branch, owner-managed same-tenant reader/reviewer/writer memberships, portable Git bundle export, pull requests/diffs pinned to source/target SHAs, stale-review rejection and refresh, independent reviews, owner-gated Git merges, and full repository event-chain verification. Merge evidence is appended to the signed Bugython event chain.
-- **LAB:** tenant notebooks and Jupyter import/export; Kaggle CLI and Colab upload ZIP packages with preview outputs stripped, source digest manifest and workspace receipt ledger. Bugython execution remains simulated. Kaggle API tokens remain user-managed locally; Colab remote execution is not exposed as an API.
-- **KALI:** tool catalogue, guarded install-review templates and acknowledgement receipts; no binary probe, scan or install is executed.
-- **COMPETE:** official competition links, training/submission templates and `SUBMIT=False` API guard; no fabricated scores or actual Kaggle submission.
-- **SECURE:** static MCP/tool-description heuristic scanner; it does not intercept live tool calls or enforce D4.
-
-OpenAPI includes the Kaggle/Colab external-export endpoint; counts are generated from the checked-in specification. Static inventory and module reconciliation are regenerated for 62 unique routes; Agent Registry and A2A Handoffs are product additions beyond the uploaded 60-module reference.
-
-**Qualification is pending:** latest exact-head CI is queued. Do not claim green CI, cross-browser qualification, accessibility sign-off, PostgreSQL backup/restore or production readiness until fresh runs on the exact PR head pass. Manual Kaggle/Colab import and persistent Git-volume recovery checks also remain.
-
-### Explicit integration boundaries
-
-- AgentGit is local Git hosting inside Bugython, not GitHub.com; external GitHub OAuth, remote sync, smart HTTP, hosted CI and full upstream AgentGit SDK/multi-agent lease parity remain open.
-- Blackboard autonomous agent/model orchestration, external MCP invocation, real A2A transport and autonomous supervisor remain open; the current task queue, agent registry and handoff records are persistent but do not execute or invoke agents.
-- No arbitrary code execution, Kali scanning/installation, Kaggle upload, production deployment, release, database migration or execution enablement is authorized by this PR.
-
----
-
 # Status, scorecard and blockers
 
 Date: 2026-12-26. This is a self-assessment from evidence in this repo, not an
@@ -294,7 +267,7 @@ Git history were not touched. See `docs/REBRAND.md`. Test count 108 → 113.
 - **Accessibility manual review** (`tests/a11y_manual_review.py` →
   `docs/ACCESSIBILITY-MANUAL-REVIEW.md`): 14 scripted manual checks; 3 findings fixed
   (unlabelled `<nav>`, no skip link, no live regions for messages); 14/14 now pass.
-- OpenAPI 165 paths / 185 operations, SDK regenerated (109 methods); test count 124 → 138.
+- OpenAPI 101 paths / 109 operations, SDK regenerated (109 methods); test count 124 → 138.
 
 ## Fourteenth slice — Bugython 4.0 × HackaSandbox
 
@@ -504,3 +477,7 @@ A new commit after this status section update will trigger a new exact-head run 
 - Production-like combined database/keyring and any separately used Git object-store recovery drill.
 
 **Release: NO-GO.** No 100/100 claim, production deployment, merge, tag or public release.
+
+## RC34 integration
+
+See RC34-RECONCILIATION.md for the exact branch reconciliation and current gates. Historical PR4 documents are not current qualification evidence.

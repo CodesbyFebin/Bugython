@@ -86,64 +86,6 @@ class Notebooks(base.Sec):
         self.assertEqual(code["execution_count"], 1)
         self.assertEqual(code["outputs"][0]["output_type"], "display_data")
 
-    def test_kaggle_external_package_has_cli_metadata_and_no_simulated_outputs(self):
-        import base64, io, json, zipfile
-        nb = self.make()
-        cell = self.add(nb["id"], "print('hosted execution only')")
-        self.q("/notebooks/%d/cells/%d/run" % (nb["id"], cell["id"]), {}, self.h)
-        self.add(nb["id"], "console.log('preserve JavaScript as text')", lang="javascript")
-        self.add(nb["id"], "echo preserve-bash-as-text", lang="bash")
-        st, pack = self.q("/notebooks/%d/external-export" % nb["id"],
-                          {"provider":"kaggle"}, self.h)
-        self.assertEqual(st, 200)
-        self.assertEqual(pack["execution_status"], "not_executed")
-        raw = base64.b64decode(pack["base64"])
-        with zipfile.ZipFile(io.BytesIO(raw)) as z:
-            self.assertIn("notebook.ipynb", z.namelist())
-            self.assertIn("kernel-metadata.json", z.namelist())
-            self.assertIn("kaggle_kernel.sh", z.namelist())
-            self.assertIn("proof_ledger.jsonl", z.namelist())
-            notebook = json.loads(z.read("notebook.ipynb"))
-            meta = json.loads(z.read("kernel-metadata.json"))
-            readme = z.read("README.md").decode()
-            self.assertEqual(meta["id"], "YOUR_KAGGLE_USERNAME/bugython-notebook")
-            self.assertTrue(notebook["metadata"]["bugython"]["preview_outputs_removed"])
-            self.assertEqual(pack["manifest"]["non_python_cells_as_markdown"], 2)
-            fenced = [x for x in notebook["cells"] if x.get("metadata", {}).get("bugython_original_language")]
-            self.assertEqual({x["metadata"]["bugython_original_language"] for x in fenced}, {"javascript", "bash"})
-            code = [x for x in notebook["cells"] if x["cell_type"]=="code"][0]
-            self.assertIsNone(code["execution_count"])
-            self.assertEqual(code["outputs"], [])
-            self.assertIn("bash kaggle_kernel.sh push .", readme)
-            self.assertIn("0600", readme)
-            self.assertIn("kaggle kernels push", z.read("kaggle_kernel.sh").decode())
-            self.assertNotIn("kaggle.json", z.namelist())
-
-    def test_colab_external_package_is_uploadable_and_does_not_claim_execution(self):
-        import base64, io, json, zipfile
-        nb = self.make()
-        st, pack = self.q("/notebooks/%d/external-export" % nb["id"],
-                          {"provider":"colab"}, self.h)
-        self.assertEqual(st, 200)
-        self.assertFalse(pack["manifest"]["remote_execution_performed"])
-        with zipfile.ZipFile(io.BytesIO(base64.b64decode(pack["base64"]))) as z:
-            self.assertIn("notebook.ipynb", z.namelist())
-            self.assertNotIn("kernel-metadata.json", z.namelist())
-            readme = z.read("README.md").decode()
-            self.assertIn("File -> Upload notebook", readme)
-            self.assertIn("no official remote Colab execution API", readme)
-            notebook = json.loads(z.read("notebook.ipynb"))
-            self.assertTrue(notebook["metadata"]["bugython"]["preview_outputs_removed"])
-
-    def test_external_export_rejects_unknown_provider_and_cross_tenant_access(self):
-        nb = self.make()
-        self.assertEqual(self.q("/notebooks/%d/external-export" % nb["id"],
-                                {"provider":"unknown"}, self.h)[0], 400)
-        self.s.create_user("other-notebook@x.io", base.PW, "hunter")
-        other = self.s.login("other-notebook@x.io", base.PW)
-        self.assertEqual(self.q("/notebooks/%d/external-export" % nb["id"],
-                                {"provider":"kaggle"}, other)[0], 400)
-
     def test_restart_clears_outputs_and_run_counts(self):
         nb = self.make()
         c = self.add(nb["id"], "print('hi')")
@@ -189,30 +131,6 @@ class Notebooks(base.Sec):
         self.assertEqual(rows[0]["prev"], rows[1]["hash"])   # chained
         self.assertEqual(rows[1]["prev"], "GENESIS")
 
-    def test_custom_workspace_receipts_are_tenant_scoped_and_hash_chained(self):
-        nb = self.make()
-        st, first = self.q("/notebooks/%d/receipts" % nb["id"],
-                           {"action": "KALI_CHECK", "detail": "nmap v7.94 catalog acknowledged; scope=127.0.0.1"},
-                           self.h)
-        self.assertEqual(st, 201)
-        self.assertEqual(first["receipt"]["action"], "KALI_CHECK")
-        self.assertEqual(first["receipt"]["prev"], "GENESIS")
-        st, second = self.q("/notebooks/%d/receipts" % nb["id"],
-                            {"action": "TOOL_SCAN", "detail": "search_documents CLEAN"},
-                            self.h)
-        self.assertEqual(st, 201)
-        self.assertEqual(second["receipt"]["prev"], first["receipt"]["hash"])
-        st, rows = self.q("/notebooks/%d/receipts" % nb["id"], t=self.h)
-        self.assertEqual(st, 200)
-        self.assertEqual(rows["receipts"][0]["action"], "TOOL_SCAN")
-        self.assertEqual(rows["receipts"][0]["prev"], rows["receipts"][1]["hash"])
-        self.assertEqual(self.q("/notebooks/%d/receipts" % nb["id"],
-                                {"action": "bad action", "detail": "no"}, self.h)[0], 400)
-        self.s.create_user("audit-other@x.io", base.PW, "sponsor")
-        other = self.s.login("audit-other@x.io", base.PW)
-        self.assertEqual(self.q("/notebooks/%d/receipts" % nb["id"],
-                                {"action": "KALI_CHECK", "detail": "cross tenant"}, other)[0], 400)
-
     def test_tenant_isolation_and_auth(self):
         nb = self.make()
         self.s.create_user("o@x.io", base.PW, "sponsor")
@@ -227,7 +145,7 @@ class Notebooks(base.Sec):
         import base64, hashlib, io, json, zipfile
         nb=self.make()
         py=self.add(nb["id"],"print('local fixture')")
-        self.add(nb["id"],"echo harmless",lang="bash")
+        bash=self.add(nb["id"],"echo harmless",lang="bash")
         self.q("/notebooks/%d/cells/%d/run"%(nb["id"],py["id"]),{},self.h)
         path="/notebooks/%d/external-export"%nb["id"]
         for provider in ("kaggle","colab"):
@@ -241,17 +159,13 @@ class Notebooks(base.Sec):
                 manifest=json.loads(archive.read("bugython_external_manifest.json"))
                 self.assertEqual(hashlib.sha256(data).hexdigest(),manifest["notebook_sha256"])
                 self.assertFalse(manifest["remote_execution_performed"])
-                self.assertEqual(len({c["id"] for c in doc["cells"]}),len(doc["cells"]))
+                self.assertEqual([c["id"] for c in doc["cells"]],["cell-%s"%nb["cells"][0]["id"],"cell-%s"%py["id"],"cell-%s"%bash["id"]])
                 code=[c for c in doc["cells"] if c["cell_type"]=="code"]
                 self.assertEqual(len(code),1)
                 self.assertEqual(code[0]["outputs"],[])
                 self.assertIsNone(code[0]["execution_count"])
-                if provider=="colab":
-                    self.assertNotIn("kaggle_kernel.sh",archive.namelist())
-                    self.assertNotIn("kernel-metadata.json",archive.namelist())
-                else:
-                    self.assertIn("kaggle_kernel.sh",archive.namelist())
-                    self.assertIn("kernel-metadata.json",archive.namelist())
+                self.assertNotIn("kaggle_kernel.sh",archive.namelist())
+                self.assertEqual("kernel-metadata.json" in archive.namelist(),provider=="kaggle")
         self.assertEqual(self.q(path,{"provider":"unknown"},self.h)[0],400)
 
     def test_external_export_is_tenant_scoped_for_admin_and_requires_auth(self):

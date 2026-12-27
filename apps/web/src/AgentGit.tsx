@@ -7,7 +7,7 @@ type RepoMember={user_id:number;email:string;role:string;created:number};
 type Pull={id:string;title:string;source_branch:string;target_branch:string;source_sha?:string;target_sha?:string;created_by:number;state:string;merged_commit?:string;reviews:{reviewer_id:number;decision:string;comment:string;created:number}[]};
 export function AgentGitWorkspace({me,initialTab="commits"}:{me:Me;initialTab?:"commits"|"branches"|"files"|"pulls"|"events"|"members"}){
  const repos=useLoad<{repositories:Repo[]}>(()=>api("/agentgit/repos"),[]);
- const [rid,setRid]=useState<string|null>(null),[tab,setTab]=useState(initialTab),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ const [rid,setRid]=useState<string|null>(null),[tab,setTab]=useState<string>(initialTab),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const path=rid?"/agentgit/repos/"+rid:null;
  const repoPath=path||"";
  const [fileForm,setFileForm]=useState({branch:"feature-new-work",path:"src/README.md",content:"# Bugython repository\\n\\nTenant-scoped Git repository.\\n",message:"Update README"});
@@ -36,7 +36,7 @@ export function AgentGitWorkspace({me,initialTab="commits"}:{me:Me;initialTab?:"
   }catch(e:any){setError(e?.message||"Bundle export failed");}
   finally{setBusy(false);}
  }
- return <section className="agentsec-workspace">
+ return <section className="agentsec-workspace local-git-workspace">
   <div className="lab-hero"><div><p className="k">BUGYTHON · AGENTIC DEVELOPMENT</p><h2>AGENTGIT</h2><p className="muted">Real local Git repositories, branches, commits, pull requests, reviews and owner-gated merges. Default branch is protected.</p></div><div className="lab-status"><span className="pill ok">TENANT {me.tenant}</span><span className="pill">LOCAL GIT ENGINE</span></div></div>
   {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="notice" role="status">{notice}</p>}
   <div className="grid2"><div className="item"><h3>CREATE REPOSITORY</h3><label className="field">Name<input value={repoForm.name} onChange={e=>setRepoForm({...repoForm,name:e.target.value})}/></label><label className="field">Description<textarea rows={2} value={repoForm.description} onChange={e=>setRepoForm({...repoForm,description:e.target.value})}/></label><button className="primary" disabled={busy||!repoForm.name.trim()} onClick={()=>act(async()=>{const r=await api<Repo>("/agentgit/repos",repoForm);setRid(r.id);setFileForm(f=>({...f,branch:r.default_branch}));setBranchForm({name:"feature-new-work",from:r.default_branch});setPullForm(p=>({...p,source_branch:"feature-new-work",target_branch:r.default_branch}));setRepoForm({name:"",description:""});},"Local Git repository created with initial commit.")}>Create repository</button></div>

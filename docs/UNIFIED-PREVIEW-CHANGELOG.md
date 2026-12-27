@@ -1,3 +1,5 @@
+> Historical PR4 design/review record. Not evidence of current RC34 support or release qualification. See RC34-RECONCILIATION.md for current boundaries.
+
 # Unified preview change log
 
 - Workspace navigation groups security operations, agent workspaces and trust/administration.

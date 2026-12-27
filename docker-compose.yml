@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    environment: ["BUGYTHON_KEY_PASS=${BUGYTHON_KEY_PASS:?set a key passphrase}", "BUGYTHON_DATA_DIR=/data", "BUGYTHON_GIT_ROOT=/data/agentgit"]
+    environment: ["BUGYTHON_KEY_PASS=${BUGYTHON_KEY_PASS:?set a key passphrase}"]
     ports: ["127.0.0.1:8787:8787"]
     volumes: ["data:/data"]
 volumes:

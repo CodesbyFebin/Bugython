@@ -6,7 +6,7 @@ module packs). `apps/api/test_openapi.py` fails if the spec and the code drift.
 
 Usage: python3 scripts/gen_openapi.py
 """
-import json, os
+import json, re, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "openapi.json")
@@ -264,7 +264,6 @@ op("post", "/checkpoints", "evidence", "Create and sign a checkpoint for the cur
 op("post", "/checkpoints/{id}/verify", "evidence", "Verify a checkpoint against the live chain (rollback / rewrite detection)", "auth")
 
 
-# ---------------------------------------------------------------- Blackboard collaboration and task governance
 op("get", "/blackboard/boards", "collaboration", "List my tenant's boards", "auth")
 op("post", "/blackboard/boards", "collaboration", "Create a tenant-scoped board", "auth",
    {"name": (S, True), "description": (S, False)})
@@ -297,7 +296,19 @@ op("post", "/blackboard/boards/{id}/snapshots", "collaboration", "Create a SHA-2
 op("get", "/blackboard/boards/{id}/snapshots/{snapshot_id}", "collaboration", "Verify a board snapshot digest", "auth")
 op("get", "/blackboard/boards/{id}/events", "collaboration", "List board event chain", "auth")
 
-# ---------------------------------------------------------------- AgentGit local Git repositories
+
+# RC31 data-only collaboration registries
+op("get", "/blackboard/boards/{id}/events/verify", "collaboration", "Verify local board chain (owner)", "auth")
+op("get", "/blackboard/boards/{id}/agents", "collaboration", "Declared agent metadata only", "auth")
+op("post", "/blackboard/boards/{id}/agents", "collaboration", "Register agent metadata; no action execution", "auth", {"name": (S, True)})
+op("get", "/blackboard/boards/{id}/tools", "collaboration", "Declared tool metadata only", "auth")
+op("post", "/blackboard/boards/{id}/tools", "collaboration", "Propose tool metadata; no invocation", "auth", {"name": (S, True), "description": (S, True)})
+op("post", "/blackboard/boards/{id}/tools/{tool_id}/decision", "collaboration", "Human tool metadata decision", "auth", {"state": (S, True)})
+op("get", "/blackboard/boards/{id}/handoffs", "collaboration", "List data-only handoff records", "auth")
+op("post", "/blackboard/boards/{id}/handoffs", "collaboration", "Propose data-only handoff", "auth", {"from_agent": (S, True), "to_agent": (S, True), "message": (S, True)})
+op("post", "/blackboard/boards/{id}/handoffs/{handoff_id}/decision", "collaboration", "Human handoff state transition", "auth", {"state": (S, True)})
+op("post", "/notebooks/{id}/external-export", "learning", "Export source-only, unexecuted notebook package", "auth", {"provider": (S, True)})
+
 op("get", "/agentgit/repos", "source-control", "List tenant-local Git repositories", "auth")
 op("post", "/agentgit/repos", "source-control", "Create a tenant-private local bare Git repository", "auth",
    {"name": (S, True), "description": (S, False)})
@@ -318,6 +329,15 @@ op("post", "/agentgit/repos/{id}/pulls/{pull_id}/review", "source-control", "Rec
 op("post", "/agentgit/repos/{id}/pulls/{pull_id}/merge", "source-control", "Merge an approved pull request into the protected target branch", "auth",
    {"strategy": (S, False)})
 
+op("get", "/agentgit/status", "source-control", "Local Git opt-in status", "auth")
+op("get", "/agentgit/repos/{id}/members", "source-control", "List repository members", "auth")
+op("post", "/agentgit/repos/{id}/members", "source-control", "Grant a same-tenant repository role", "auth", {"email": (S, True), "role": (S, True)})
+op("post", "/agentgit/repos/{id}/members/{user_id}/remove", "source-control", "Revoke repository membership", "auth")
+op("get", "/agentgit/repos/{id}/bundle", "source-control", "Export local Git bundle (no remote)", "auth")
+op("get", "/agentgit/repos/{id}/events", "source-control", "List local repository audit records", "auth")
+op("get", "/agentgit/repos/{id}/events/verify", "source-control", "Verify local repository hash chain", "auth")
+op("post", "/agentgit/repos/{id}/pulls/{pull_id}/refresh", "source-control", "Refresh exact local branch snapshot and invalidate reviews", "auth")
+
 # ---------------------------------------------------------------- RC28 educational notebooks (simulated kernel)
 op("get", "/notebooks", "learning", "Notebooks of my tenant", "auth")
 op("get", "/notebooks/catalog", "learning", "Runtimes, datasets and models (educational samples)", "auth")
@@ -330,39 +350,6 @@ op("post", "/notebooks/{id}/cells/{cid}/run", "learning", "Run one code cell (si
 op("post", "/notebooks/{id}/run", "learning", "Run every code cell (simulated kernel)", "auth", {"score": (S, False)})
 op("get", "/notebooks/{id}/export", "learning", "Export the notebook as nbformat 4.5 (.ipynb)", "auth")
 op("post", "/notebooks/{id}/restart", "learning", "Restart the simulated kernel (clears outputs)", "auth")
-
-# ---------------------------------------------------------------- receipt protocol v1 (blueprint prompts 1-10)
-op("get", "/receipts/types", "evidence", "Receipt event types of protocol v1", "auth")
-op("get", "/receipts", "evidence", "Recent receipts of my tenant (index)", "auth")
-op("get", "/receipts/{id}", "evidence", "One receipt with its signed payload", "auth")
-op("get", "/receipts/export", "evidence", "Export my tenant's receipts as a verifiable bundle", "auth")
-op("post", "/receipts/verify", "evidence", "Verify a receipt bundle offline-style (signatures + links)", "auth",
-   {"bundle": (O, True)})
-op("post", "/receipts/anchor", "evidence", "Compute and store a Merkle anchor over my receipts", "auth")
-op("get", "/receipts/anchors", "evidence", "Merkle anchors of my tenant", "auth")
-op("post", "/identity/agents", "governance", "Issue an agent identity", "auth",
-   {"name": (S, True), "model": (S, False), "tools": (O, False), "expires_in_seconds": (I, False)})
-op("get", "/identity/agents", "governance", "Agent identities of my tenant", "auth")
-op("get", "/identity/agents/{id}", "governance", "One agent identity", "auth")
-op("post", "/identity/agents/{id}/delegate", "governance", "Delegate a child agent identity", "auth",
-   {"name": (S, True), "tools": (O, False), "expires_in_seconds": (I, False)})
-op("post", "/identity/agents/{id}/revoke", "governance", "Revoke an agent identity", "auth", {"reason": (S, False)})
-op("post", "/scope/tokens", "governance", "Issue a signed scope token", "auth",
-   {"targets": (O, True), "tool_classes": (O, False), "budget_cap": (N, False), "expires_in_seconds": (I, False)})
-op("get", "/scope/tokens", "governance", "Scope tokens of my tenant", "auth")
-op("get", "/scope/tokens/{id}", "governance", "One scope token", "auth")
-op("post", "/scope/authorize", "governance", "Authorize a tool call against a scope token", "auth",
-   {"token_id": (S, True), "target": (S, True), "tool": (S, True), "cost": (N, False)})
-op("post", "/mcp/servers", "ai", "Register an MCP server with pinned tool descriptions", "auth",
-   {"name": (S, True), "tools": (O, True), "url": (S, False)})
-op("get", "/mcp/tools", "ai", "Registered MCP tools", "auth")
-op("post", "/mcp/tools/{id}/check", "ai", "Check a tool description against its pinned hash", "auth",
-   {"description": (S, True)})
-op("post", "/imports/sarif", "remediation", "Import SARIF findings as receipts", "auth", {"sarif": (O, True)})
-op("get", "/asi/pack", "ai", "OWASP ASI01-ASI10 test pack", "auth")
-op("post", "/asi/evaluate", "ai", "Record an ASI test result and score", "auth",
-   {"agent_ref": (S, True), "test_id": (S, True), "passed": (B, True)})
-op("get", "/compliance/pack", "governance", "Compliance evidence pack (dpdp, certin, eu-ai-act)", "auth")
 op("get", "/notebooks/{id}/receipts", "learning", "Hash-chained receipts of the notebook", "auth")
 
 
@@ -384,6 +371,9 @@ def build():
         }
         if e["desc"]:
             o["description"] = e["desc"]
+        path_params = re.findall(r"\{([^{}]+)\}", e["path"])
+        if path_params:
+            o["parameters"] = [{"name": p, "in": "path", "required": True, "schema": {"type": "string"}} for p in path_params]
         if e["auth"] is None:
             o["security"] = []
         elif e["auth"] != "auth":
@@ -399,31 +389,12 @@ def build():
                 o["responses"]["201"] = {"description": "Created", "content": {"application/json": {"schema": {"type": "object"}}}}
         item[e["method"]] = o
 
-    # External notebook package (POST /notebooks/{id}/external-export): a richer schema than
-    # the generic op() builder produces, so it is attached verbatim.
-    paths["/notebooks/{id}/external-export"] = {"post": {
-        "summary": "Prepare a Kaggle CLI or Google Colab upload package",
-        "tags": ["notebooks"], "operationId": "post_notebooks_external_export",
-        "requestBody": {"required": True, "content": {"application/json": {"schema": {
-            "type": "object",
-            "properties": {"provider": {"type": "string", "enum": ["kaggle", "colab"]}},
-            "required": ["provider"]}}}},
-        "responses": {
-            "200": {"description": "External notebook package created; no remote execution is performed",
-                    "content": {"application/json": {"schema": {"type": "object", "properties": {
-                        "filename": {"type": "string"}, "content_type": {"type": "string"},
-                        "base64": {"type": "string"}, "bytes": {"type": "integer"},
-                        "execution_status": {"type": "string", "enum": ["not_executed"]}}}}}},
-            "400": {"$ref": "#/components/responses/BadRequest"},
-            "401": {"$ref": "#/components/responses/Unauthorized"},
-            "403": {"$ref": "#/components/responses/Forbidden"}}}}
-
     return {
         "openapi": "3.1.0",
         "info": {
             "title": "Bugython Ultimate 4.0 MAX PRO API",
             "version": "4.0.0-maxpro",
-            "description": "The Verifiable Cybersecurity OS — authenticated JSON API for the 60-module unified application. "
+            "description": "The Verifiable Cybersecurity OS — authenticated JSON API for the 40 module workflows. "
                            "Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`.",
         },
         "servers": [{"url": "http://127.0.0.1:8787", "description": "local server"}],

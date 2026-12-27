@@ -1,8 +1,10 @@
+> Historical PR4 design/review record. Not evidence of current RC34 support or release qualification. See RC34-RECONCILIATION.md for current boundaries.
+
 # Standalone HTML design review and safe React adoption
 
-**Reviewed:** 28 December 2026  
-**Product:** Bugython Ultimate 4.0 MAX PRO  
-**Target:** existing unified SPA on draft PR #4  
+**Reviewed:** 28 December 2026
+**Product:** Bugython Ultimate 4.0 MAX PRO
+**Target:** existing unified SPA on draft PR #4
 **Decision:** adopt the visual language and information architecture; do not embed or execute the standalone document as the application.
 
 ## 1. Input identity and comparison

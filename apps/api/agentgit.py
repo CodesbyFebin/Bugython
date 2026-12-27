@@ -6,12 +6,16 @@ hosting; external remotes are not configured by this module.
 """
 import hashlib, json, os, re, shutil, subprocess, tempfile, time, uuid
 import app
+from urllib.parse import unquote
 
 _db_path=os.environ.get("BUGYTHON_DB","")
 _default_git_root=(os.path.join(os.path.dirname(os.path.abspath(_db_path)),"agentgit")
                    if _db_path and "://" not in _db_path
                    else os.path.join(os.path.dirname(os.path.abspath(__file__)),"git-data"))
 ROOT=os.environ.get("BUGYTHON_GIT_ROOT",_default_git_root)
+
+def enabled():
+    return os.environ.get("BUGYTHON_LOCAL_GIT") == "1" and bool(shutil.which("git"))
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
 CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT,source_sha TEXT,target_sha TEXT);
@@ -56,7 +60,7 @@ def _verify_events(store,user,repo):
 def _clone(repo):
  d=tempfile.mkdtemp(prefix="bugython-git-")
  try:
-  _git(["clone",repo["path"],d],timeout=30)
+  _git(["clone","--no-local","--no-recurse-submodules",repo["path"],d],timeout=30)
   return d
  except Exception:
   shutil.rmtree(d,ignore_errors=True);raise
@@ -77,8 +81,8 @@ def _safe_branch(s):
  if len(s)>120 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*",s) or ".." in s or s.endswith("/") or "//" in s: raise ValueError("invalid branch name")
  return s
 def _safe_path(s):
- s=str(s or "").replace("\\","/")
- if not s or len(s)>240 or s.startswith("/") or any(x in ("",".","..") for x in s.split("/")) or ".git" in s.split("/"): raise ValueError("invalid relative file path")
+ s=str(s or "")
+ if not s or len(s)>240 or s.startswith("/") or any(ord(c)<32 for c in s) or "\\" in s or ":" in s or any(x in ("",".","..") or x.casefold().rstrip(" .")==".git" or x.endswith((" ",".")) for x in s.split("/")): raise ValueError("invalid relative file path")
  return s
 def _ensure(store):
  if getattr(store,"_ag_ready",False):return
@@ -93,8 +97,8 @@ def _ensure(store):
   store.db.commit()
  store._ag_ready=True
 def _git(args,cwd=None,timeout=20,strip=True):
- env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_TEMPLATE_DIR":os.path.join(ROOT,"empty-template"),"GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"core.hooksPath","GIT_CONFIG_VALUE_0":"/dev/null"}
- p=subprocess.run(["git"]+args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
+ env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_TEMPLATE_DIR":os.path.join(ROOT,"empty-template"),"GIT_CONFIG_COUNT":"3","GIT_CONFIG_KEY_0":"core.hooksPath","GIT_CONFIG_VALUE_0":"/dev/null","GIT_CONFIG_KEY_1":"protocol.allow","GIT_CONFIG_VALUE_1":"never","GIT_CONFIG_KEY_2":"protocol.file.allow","GIT_CONFIG_VALUE_2":"always","GIT_LITERAL_PATHSPECS":"1"}
+ p=subprocess.run([shutil.which("git") or "git"]+args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
  if p.returncode: raise ValueError((p.stderr.strip() or "git command failed")[:1200])
  return p.stdout.strip() if strip else p.stdout
 def _repo(store,user,rid,write=False):
@@ -105,7 +109,11 @@ def _repo(store,user,rid,write=False):
  role="admin" if user["role"]=="admin" else "owner" if int(r["owner_id"])==int(user["id"]) else (member["role"] if member else None)
  if role is None: raise PermissionError("repository membership required")
  if write and role not in ("admin","owner","writer"): raise PermissionError("repository writer permission required")
- out=dict(r);out["member_role"]=role
+ out=dict(r)
+ expected=os.path.join(os.path.abspath(ROOT),hashlib.sha256(user["tenant"].encode()).hexdigest()[:24],rid+".git")
+ if not re.fullmatch(r"[0-9a-f-]{36}",rid) or os.path.abspath(out["path"])!=expected or os.path.realpath(expected)!=expected or not os.path.isdir(expected):
+  raise ValueError("repository storage unavailable; restore and verify the configured Git root")
+ out["path"]=expected;out["member_role"]=role
  return out
 def _list_repos(store,user):
  if user["role"]=="admin":
@@ -118,10 +126,14 @@ def _create_repo(store,user,d):
  desc=str(d.get("description") or "").strip()
  if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}",name): raise ValueError("repository name must be 1-80 safe characters")
  if len(desc)>2000: raise ValueError("description too long")
+ if store.db.execute("SELECT COUNT(*) FROM ag_repos WHERE tenant=?",(user["tenant"],)).fetchone()[0]>=20:raise ValueError("local repository count limit reached")
+ if store.db.execute("SELECT 1 FROM ag_repos WHERE tenant=? AND name=?",(user["tenant"],name)).fetchone():raise ValueError("repository name already exists")
  rid=str(uuid.uuid4()); tenant=hashlib.sha256(user["tenant"].encode()).hexdigest()[:24]
- base=os.path.join(ROOT,tenant);os.makedirs(base,mode=0o700,exist_ok=True)
+ base=os.path.join(os.path.abspath(ROOT),tenant)
+ if os.path.realpath(base)!=base:raise ValueError("repository root must not contain symlinks")
+ os.makedirs(base,mode=0o700,exist_ok=True)
  path=os.path.join(base,rid+".git"); now=time.time()
- _git(["init","--bare",path])
+ _git(["init","--bare","--object-format=sha1",path])
  with tempfile.TemporaryDirectory(prefix="bugython-init-") as work:
   _git(["clone",path,work])
   _git(["config","user.name","Bugython Workspace"],cwd=work)
@@ -154,8 +166,8 @@ def _read_file(repo,branch,path):
 def _pull_diff(store,user,repo,pid):
  pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?",(pid,repo["id"],user["tenant"])).fetchone()
  if not pull:raise ValueError("unknown pull request")
- out=_git(["--git-dir",repo["path"],"diff","--no-ext-diff","--no-color",pull["target_branch"]+"..."+pull["source_branch"],"--stat"])
- patch=_git(["--git-dir",repo["path"],"diff","--no-ext-diff","--no-color",pull["target_branch"]+"..."+pull["source_branch"]],strip=False)
+ out=_git(["--git-dir",repo["path"],"diff","--no-ext-diff","--no-textconv","--no-color",pull["target_branch"]+"..."+pull["source_branch"],"--stat"])
+ patch=_git(["--git-dir",repo["path"],"diff","--no-ext-diff","--no-textconv","--no-color",pull["target_branch"]+"..."+pull["source_branch"]],strip=False)
  return 200,{"stat":out[:12000],"patch":patch[:60000],"truncated":len(patch)>60000}
 def _write_file(store,user,repo,d):
  branch=_safe_branch(d.get("branch") or repo["default_branch"])
@@ -264,8 +276,11 @@ def _merge(store,user,repo,pid,d):
  pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?",(pid,repo["id"],user["tenant"])).fetchone()
  if not pull:raise ValueError("unknown pull request")
  if pull["state"]!="open":raise ValueError("pull request is not open")
- review=store.db.execute("SELECT decision FROM ag_reviews WHERE pull_id=? ORDER BY created DESC LIMIT 1",(pid,)).fetchone()
+ review=store.db.execute("SELECT decision,reviewer_id FROM ag_reviews WHERE pull_id=? AND tenant=? ORDER BY created DESC,id DESC LIMIT 1",(pid,user["tenant"])).fetchone()
  if not review or review["decision"]!="approved":raise PermissionError("latest pull request review must be approved")
+ reviewer=store.db.execute("SELECT u.role AS user_role,m.role AS member_role FROM users u LEFT JOIN ag_members m ON m.user_id=u.id AND m.repo_id=? AND m.tenant=u.tenant WHERE u.id=? AND u.tenant=?",(repo["id"],review["reviewer_id"],user["tenant"])).fetchone()
+ if not reviewer or store._disabled(review["reviewer_id"]) or (reviewer["user_role"]!="admin" and reviewer["member_role"] not in ("owner","writer","reviewer")):
+  raise PermissionError("reviewer no longer has review permission; obtain current review")
  if user["role"]!="admin" and int(repo["owner_id"])!=int(user["id"]):raise PermissionError("repository owner permission required to merge")
  if not pull["source_sha"] or not pull["target_sha"]:raise ValueError("pull request lacks a pinned review snapshot; refresh it first")
  if _branch_sha(repo,pull["source_branch"])!=pull["source_sha"] or _branch_sha(repo,pull["target_branch"])!=pull["target_sha"]:
@@ -298,6 +313,7 @@ def _merge(store,user,repo,pid,d):
   return 200,{"state":"merged","commit":sha,"strategy":strategy,"receipt":"Bugython event chain appended"}
  finally:_cleanup(work)
 def dispatch(method,path,user,d=None):
+ if not enabled():return 503,{"error":"Local Git workspace is disabled; explicit local-only qualification opt-in required"}
  store=app.STORE;_ensure(store);d=d or {};p=[x for x in path.strip("/").split("/") if x]
  try:
   if p==["agentgit","repos"] and method=="GET":return _list_repos(store,user)
@@ -315,7 +331,7 @@ def dispatch(method,path,user,d=None):
    if len(p)==4 and p[3]=="events" and method=="GET":return _events(store,user,repo)
    if len(p)==5 and p[3]=="events" and p[4]=="verify" and method=="GET":return _verify_events(store,user,repo)
    if len(p)==5 and p[3]=="files" and method=="GET":return _tree(repo,p[4])
-   if len(p)>=6 and p[3]=="file" and method=="GET":return _read_file(repo,p[4],"/".join(p[5:]))
+   if len(p)>=6 and p[3]=="file" and method=="GET":return _read_file(repo,p[4],unquote("/".join(p[5:])))
    if len(p)==6 and p[3]=="pulls" and p[5]=="diff" and method=="GET":return _pull_diff(store,user,repo,p[4])
    if len(p)==4 and p[3]=="files" and method=="POST":return _write_file(store,user,repo,d)
    if len(p)==4 and p[3]=="pulls" and method=="GET":return _pulls(store,user,repo)

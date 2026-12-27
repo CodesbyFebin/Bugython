@@ -1,3 +1,5 @@
+> Historical PR4 design/review record. Not evidence of current RC34 support or release qualification. See RC34-RECONCILIATION.md for current boundaries.
+
 # RC32 archive reconciliation and RC33 qualification — 28 December 2026
 
 ## RC32 artifact identity

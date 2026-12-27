@@ -1,3 +1,5 @@
+> Historical PR4 design/review record. Not evidence of current RC34 support or release qualification. See RC34-RECONCILIATION.md for current boundaries.
+
 # Bugython Unified — functional workspace implementation
 
 This document distinguishes implemented server-backed behavior from preview/reference-only capabilities. It is not a production-readiness claim.

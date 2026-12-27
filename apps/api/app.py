@@ -47,6 +47,8 @@ def sign(payload):
         return hashlib.sha256(raw).hexdigest(), key.sign(raw).hex()
 def verify_receipt(receipt, pubkey=None):
     try:
+        # Historical envelopes may omit the label, but an explicit unknown scheme is invalid.
+        if "signing" in receipt and receipt["signing"] != "Ed25519": return False
         trusted=pubkey.split(",") if pubkey else [k["pub"] for k in keys.load(KEY_PATH)["keys"].values() if not k["revoked"]]
         p=receipt["payload"]
         legacy=json.dumps(p,sort_keys=True,separators=(",",":"),ensure_ascii=False)   # RC4.3 form
@@ -67,32 +69,34 @@ def verify_chain(chain, pubkey=None, head=None):
         if not verify_receipt(r,pubkey): return False
         if i and (r["payload"]["tenant"]!=chain[0]["payload"]["tenant"] or (r["payload"].get("chain")=="tenant" and r["payload"]["prev_hash"]!=chain[i-1]["sha256"])): return False
     return head is None or chain[-1]["sha256"]==head
+LEGACY_EVENT_TYPES = frozenset(("authorization","enrollment","submission","decision","remediation","regression","credential_issued","agentgit_merge"))
+def valid_event_type(payload):
+    """Versioned extension: legacy signed bytes retain their exact semantics."""
+    schema = payload.get("event_schema")
+    if schema is None:
+        return payload.get("type") in LEGACY_EVENT_TYPES
+    return (schema == "bugython.event.v1" and payload.get("type") == "program_created"
+            and type(payload.get("actor_id")) is int and payload["actor_id"] > 0
+            and isinstance(payload.get("challenge"), str) and bool(payload["challenge"])
+            and isinstance(payload.get("subject_sha256"), str)
+            and re.fullmatch(r"[0-9a-f]{64}", payload["subject_sha256"]) is not None)
+
 def verify_events(events, pubkey, count, head):
-    """Complete only against a count and head obtained separately from the export."""
-    try:
-        if not events or len(events)!=count or events[-1]["sha256"]!=head: return False
-        prev="GENESIS"; seen={"authorization":set(),"submission":set()}
-        for i,r in enumerate(events,1):
-            p=r["payload"]
-            if not verify_receipt(r,pubkey) or p.get("v")!=2 or p["seq"]!=i or p["prev_event"]!=prev or p["tenant"]!=events[0]["payload"]["tenant"]: return False
-            if p["type"] not in ("authorization","enrollment","submission","decision","remediation","regression","credential_issued"): return False
-            if p["type"]=="submission" and p["authorization_sha256"] not in seen["authorization"]: return False
-            if p["type"]=="decision" and not p.get("before_event_log") and p["submission_sha256"] not in seen["submission"]: return False
-            for field,kind in (("decision_sha256","decision"),("remediation_sha256","remediation")):
-                if field in p and p[field] not in seen.get(kind,()): return False
-            seen.setdefault(p["type"],set()).add(r["sha256"]); prev=r["sha256"]
-        return True
-    except Exception: return False
-def verify_events_iter(events, pubkey, count, head):
+    """Retain the legacy public verifier contract; use the same streaming validator."""
+    try: return verify_events_iter(iter(events), pubkey, count, head)
+    except TypeError: return False
+def verify_events_iter(events, pubkey, count, head, expected_tenant=None):
     """verify_events over any iterator (e.g. Store.iter_events): the chain is never materialised."""
     try:
+        if type(count) is not int or count < 1: return False
         prev="GENESIS"; seen={"authorization":set(),"submission":set()}
-        n=0; tenant=None; last=None
+        n=0; tenant=expected_tenant; last=None
         for r in events:
             n+=1; p=r["payload"]
+            if n > count or type(p.get("seq")) is not int or not isinstance(p.get("tenant"), str) or not p["tenant"]: return False
             if tenant is None: tenant=p["tenant"]
             if not verify_receipt(r,pubkey) or p.get("v")!=2 or p["seq"]!=n or p["prev_event"]!=prev or p["tenant"]!=tenant: return False
-            if p["type"] not in ("authorization","enrollment","submission","decision","remediation","regression","credential_issued"): return False
+            if not valid_event_type(p): return False
             if p["type"]=="submission" and p["authorization_sha256"] not in seen["authorization"]: return False
             if p["type"]=="decision" and not p.get("before_event_log") and p["submission_sha256"] not in seen["submission"]: return False
             for field,kind in (("decision_sha256","decision"),("remediation_sha256","remediation")):
@@ -190,6 +194,12 @@ class Store:
                 "decisions":q("SELECT d.receipt FROM decisions d JOIN submissions s ON s.id=d.submission_id WHERE s.tenant=? ORDER BY s.id")}
     def emit(self, tenant, body):
         """Sign a receipt and append it to the tenant's event log; caller holds the transaction."""
+        # The newest event row is not a stable lock target (including an empty
+        # chain). Acquire one transaction-scoped lock per tenant before reading
+        # the head. SQLite callers already hold the write transaction.
+        if self.is_pg:
+            lock_id = int.from_bytes(hashlib.sha256(b"bugython:event-chain:v1\0"+tenant.encode("utf-8")).digest()[:8], "big", signed=True)
+            self.db.execute("SELECT pg_advisory_xact_lock(?)", (lock_id,))
         last=self.db.execute("SELECT seq,sha FROM events WHERE tenant=? ORDER BY seq DESC LIMIT 1"+self.fu(),(tenant,)).fetchone()
         body.update(tenant=tenant,seq=last["seq"]+1 if last else 1,prev_event=last["sha"] if last else "GENESIS")
         digest,sig=sign(body)
@@ -317,6 +327,10 @@ class Store:
         with self.db:
             self.db.execute("INSERT INTO challenges VALUES(?,?,?,?,?,?,?,?,?)",(cid,user["tenant"],user["email"],title,track,scope,pool_inr,time.time()+hours*3600,"pending"))
             self.db.execute("INSERT INTO audit(actor,action,detail,created) VALUES(?,?,?,?)",(str(user["id"]),"challenge_created",cid,time.time()))
+            if env("RECEIPT_EVENTS_V1", "0") == "1":
+                subject={"challenge":cid,"title":title,"track":track,"scope":scope,"pool_inr":pool_inr,"hours":hours}
+                self.emit(user["tenant"], {"type":"program_created","event_schema":"bugython.event.v1",
+                    "challenge":cid,"actor_id":user["id"],"subject_sha256":hashlib.sha256(canonical(subject).encode()).hexdigest()})
         return cid
     def join(self, user, cid):
         ch=self.db.execute("SELECT * FROM challenges WHERE id=? AND status='live' AND deadline>?",(cid,time.time())).fetchone()

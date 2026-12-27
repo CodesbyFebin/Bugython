@@ -4,6 +4,8 @@ All writes are authenticated, persisted and appended to an append-only hash chai
 No seeded demo records or model-provider claims are created by this module.
 """
 import hashlib
+import hmac
+import math
 import json
 import time
 import uuid
@@ -141,6 +143,8 @@ def add_member(store,user,bid,d):
         raise ValueError("valid same-tenant email and role editor/viewer required")
     target=store.db.execute("SELECT id FROM users WHERE email=? AND tenant=?",(email,user["tenant"])).fetchone()
     if not target: raise ValueError("user must already exist in this tenant")
+    if int(target["id"]) == int(board["owner_id"]):
+        raise ValueError("board owner role cannot be changed")
     now=time.time()
     with store.db:
         store.db.execute("INSERT INTO bb_members(board_id,user_id,role,created) VALUES(?,?,?,?) ON CONFLICT(board_id,user_id) DO UPDATE SET role=excluded.role",
@@ -164,7 +168,7 @@ def create_region(store,user,bid,d):
     premise=str(d.get("premise") or "").strip()
     acl=d.get("acl") or ["owner","editor","viewer"]
     if not name or len(name)>64 or not premise or len(premise)>1000: raise ValueError("region name and premise required")
-    if not isinstance(acl,list) or len(acl)>20 or not all(isinstance(x,str) and len(x)<=80 for x in acl): raise ValueError("invalid ACL")
+    if not isinstance(acl,list) or "owner" not in acl or len(acl)>3 or not all(isinstance(x,str) and x in ("owner","editor","viewer") for x in acl) or len(set(acl))!=len(acl): raise ValueError("invalid ACL")
     now=time.time()
     with store.db:
         cur=store.db.execute("INSERT INTO bb_regions(board_id,tenant,name,premise,seq,acl,created_by,created,updated) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -198,7 +202,9 @@ def create_contribution(store,user,bid,d):
     source=str(d.get("source") or "user-submitted")[:240]
     model=str(d.get("model") or "none")[:120]
     tokens=max(0,min(int(d.get("tokens") or 0),1000000))
-    cost=max(0.0,min(float(d.get("cost_usd") or 0),10000.0))
+    cost=float(d.get("cost_usd") or 0)
+    if not math.isfinite(cost): raise ValueError("cost must be finite")
+    cost=max(0.0,min(cost,10000.0))
     now=time.time()
     with store.db:
         seq=int(region["seq"])+1
@@ -219,6 +225,8 @@ def decide_contribution(store,user,bid,cid,d):
     row=store.db.execute("SELECT c.*,r.acl FROM bb_contributions c JOIN bb_regions r ON r.id=c.region_id WHERE c.id=? AND c.board_id=? AND c.tenant=?",(cid,bid,user["tenant"])).fetchone()
     if not row: raise ValueError("unknown contribution")
     if user["role"]!="admin" and member["role"] not in json.loads(row["acl"]): raise PermissionError("region ACL denies contribution decision")
+    if row["state"] in ("quarantined","rejected") and state in ("active","accepted"):
+        raise PermissionError("quarantined content cannot be activated; submit a new reviewed contribution")
     with store.db:
         store.db.execute("UPDATE bb_contributions SET state=?,reason=? WHERE id=?",(state,reason,cid))
         _event(store,user,bid,"CONTRIBUTION_"+state.upper(),cid)
@@ -254,7 +262,7 @@ def update_task(store,user,bid,tid,d):
         store.db.execute("UPDATE bb_tasks SET state=?,updated=? WHERE id=?",(state,time.time(),tid))
         lease=store.db.execute("SELECT epoch FROM bb_task_leases WHERE task_id=?",(tid,)).fetchone()
         if lease:
-            store.db.execute("DELETE FROM bb_task_leases WHERE task_id=?",(tid,))
+            store.db.execute("UPDATE bb_task_leases SET token_hash='',expires=0,updated=? WHERE task_id=?",(time.time(),tid))
             _event(store,user,bid,"TASK_LEASE_REVOKED",tid+" epoch="+str(lease["epoch"]))
         _event(store,user,bid,"TASK_"+state.upper(),tid)
     return 200,{"id":tid,"state":state,"lease_revoked":bool(lease)}
@@ -273,28 +281,35 @@ def search_contributions(store,user,bid,d):
     return 200,{"query":query,"results":found}
 
 def create_snapshot(store,user,bid):
-    _board(store,user,bid,True)
-    board=store.db.execute("SELECT * FROM bb_boards WHERE id=?",(bid,)).fetchone()
-    regions=store.db.execute("SELECT * FROM bb_regions WHERE board_id=? ORDER BY id",(bid,)).fetchall()
-    contributions=store.db.execute("SELECT * FROM bb_contributions WHERE board_id=? ORDER BY created",(bid,)).fetchall()
-    tasks=store.db.execute("SELECT * FROM bb_tasks WHERE board_id=? ORDER BY created",(bid,)).fetchall()
-    events=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM bb_events WHERE board_id=? ORDER BY seq",(bid,)).fetchall()
-    payload={"board":dict(board),"regions":[dict(x) for x in regions],"contributions":[dict(x) for x in contributions],"tasks":[dict(x) for x in tasks],"events":[dict(x) for x in events]}
-    raw=json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False)
-    digest=hashlib.sha256(raw.encode()).hexdigest();now=time.time()
+    _, member = _board(store,user,bid)
+    if user["role"] != "admin" and member["role"] != "owner":
+        raise PermissionError("board owner permission required for full evidence")
     with store.db:
+        if not getattr(store,"is_pg",False): store.db.execute("BEGIN IMMEDIATE")
+        board=store.db.execute("SELECT * FROM bb_boards WHERE id=?"+store.fu(),(bid,)).fetchone()
+        regions=store.db.execute("SELECT * FROM bb_regions WHERE board_id=? ORDER BY id",(bid,)).fetchall()
+        contributions=store.db.execute("SELECT * FROM bb_contributions WHERE board_id=? ORDER BY created",(bid,)).fetchall()
+        tasks=store.db.execute("SELECT * FROM bb_tasks WHERE board_id=? ORDER BY created",(bid,)).fetchall()
+        events=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM bb_events WHERE board_id=? ORDER BY seq",(bid,)).fetchall()
+        payload={"board":dict(board),"regions":[dict(x) for x in regions],"contributions":[dict(x) for x in contributions],"tasks":[dict(x) for x in tasks],"events":[dict(x) for x in events]}
+        raw=json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False)
+        digest=hashlib.sha256(raw.encode()).hexdigest();now=time.time()
         cur=store.db.execute("INSERT INTO bb_snapshots(board_id,tenant,digest,payload,created_by,created) VALUES(?,?,?,?,?,?)",(bid,user["tenant"],digest,raw,user["id"],now))
         sid=cur.lastrowid
         _event(store,user,bid,"SNAPSHOT_CREATED",str(sid)+" "+digest)
     return 201,{"id":sid,"digest":digest,"created":now,"counts":{"regions":len(regions),"contributions":len(contributions),"tasks":len(tasks),"events":len(events)}}
 
 def list_snapshots(store,user,bid):
-    _board(store,user,bid)
+    _, member = _board(store,user,bid)
+    if user["role"] != "admin" and member["role"] != "owner":
+        raise PermissionError("board owner permission required for full evidence")
     rows=store.db.execute("SELECT id,digest,created_by,created FROM bb_snapshots WHERE board_id=? AND tenant=? ORDER BY created DESC LIMIT 100",(bid,user["tenant"])).fetchall()
     return 200,{"snapshots":[dict(x) for x in rows]}
 
 def verify_snapshot(store,user,bid,sid):
-    _board(store,user,bid)
+    _, member = _board(store,user,bid)
+    if user["role"] != "admin" and member["role"] != "owner":
+        raise PermissionError("board owner permission required for full evidence")
     row=store.db.execute("SELECT digest,payload FROM bb_snapshots WHERE id=? AND board_id=? AND tenant=?",(sid,bid,user["tenant"])).fetchone()
     if not row:raise ValueError("unknown snapshot")
     actual=hashlib.sha256(row["payload"].encode()).hexdigest()
@@ -326,30 +341,42 @@ def claim_task(store,user,bid,tid,d):
 
 def transition_lease(store,user,bid,tid,d,action):
     _board(store,user,bid,True)
-    token=str(d.get("lease_token") or "")
-    if len(token)<32:raise ValueError("lease token required")
-    lease=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=? AND tenant=?"+store.fu(),(tid,user["tenant"])).fetchone()
-    if not lease or int(lease["owner_id"])!=int(user["id"]) or lease["token_hash"]!=hashlib.sha256(token.encode()).hexdigest():raise PermissionError("invalid task lease")
-    now=time.time()
-    if float(lease["expires"])<now:raise PermissionError("task lease expired")
+    token = d.get("lease_token")
+    if not isinstance(token,str) or len(token)!=64:
+        raise ValueError("lease token required")
     with store.db:
+        if not getattr(store,"is_pg",False):
+            store.db.execute("BEGIN IMMEDIATE")
+        task=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
+        if not task or task["state"]!="in_progress":
+            raise PermissionError("task is not leased on this board")
+        lease=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=? AND tenant=?"+store.fu(),(tid,user["tenant"])).fetchone()
+        if not lease or int(lease["owner_id"])!=int(user["id"]) or not hmac.compare_digest(lease["token_hash"],hashlib.sha256(token.encode()).hexdigest()):
+            raise PermissionError("invalid task lease")
+        now=time.time()
+        if float(lease["expires"])<=now: raise PermissionError("task lease expired")
         if action=="renew":
-            seconds=max(30,min(int(d.get("lease_seconds") or 300),3600));expires=now+seconds
+            seconds=max(30,min(int(d.get("lease_seconds") or 300),3600)); expires=now+seconds
             store.db.execute("UPDATE bb_task_leases SET expires=?,updated=? WHERE task_id=?",(expires,now,tid))
             _event(store,user,bid,"TASK_LEASE_RENEWED",tid+" epoch="+str(lease["epoch"]))
             return 200,{"task_id":tid,"lease_epoch":lease["epoch"],"lease_expires":expires}
         store.db.execute("UPDATE bb_tasks SET state='done',updated=? WHERE id=?",(now,tid))
-        store.db.execute("DELETE FROM bb_task_leases WHERE task_id=?",(tid,))
+        # Keep the epoch tombstone (no reusable token), so the lease history remains fenced.
+        store.db.execute("UPDATE bb_task_leases SET token_hash='',expires=0,updated=? WHERE task_id=?",(now,tid))
         _event(store,user,bid,"TASK_LEASE_COMPLETED",tid+" epoch="+str(lease["epoch"]))
-    return 200,{"task_id":tid,"state":"done","completed":True}
+        return 200,{"task_id":tid,"completed":True,"lease_epoch":lease["epoch"]}
 
 def list_events(store,user,bid):
-    _board(store,user,bid)
+    _, member = _board(store,user,bid)
+    if user["role"] != "admin" and member["role"] != "owner":
+        raise PermissionError("board owner permission required for full evidence")
     rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM bb_events WHERE board_id=? ORDER BY seq DESC LIMIT 200",(bid,)).fetchall()
     return 200,{"events":[dict(r) for r in rows]}
 
 def verify_events(store,user,bid):
-    _board(store,user,bid)
+    _, member = _board(store,user,bid)
+    if user["role"] != "admin" and member["role"] != "owner":
+        raise PermissionError("board owner permission required for full evidence")
     rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail FROM bb_events WHERE board_id=? ORDER BY seq",(bid,)).fetchall()
     prev="GENESIS"; problems=[]
     for expected,row in enumerate(rows,1):
@@ -384,10 +411,24 @@ def create_agent(store,user,bid,d):
         _event(store,user,bid,"AGENT_REGISTERED",aid+" "+name+" mode="+mode)
     return 201,{"id":aid,"name":name,"role":role,"model":model,"mode":mode,"capabilities":sorted(set(caps)),"state":"registered","created":now}
 
+def _tool_digest(name, description, schema):
+    # Preserve the original digest format for existing valid records.
+    raw=json.dumps({"name":name,"description":description,"input_schema":schema},
+                   sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+def _tool_integrity(row):
+    try:
+        schema=json.loads(row["input_schema"])
+        if not isinstance(schema,dict): return False
+        return _tool_digest(row["name"],row["description"],schema)==row["digest"]
+    except (KeyError, ValueError, TypeError, RecursionError):
+        return False
+
 def list_tools(store,user,bid):
     _board(store,user,bid)
     rows=store.db.execute("SELECT * FROM bb_tools WHERE board_id=? AND tenant=? ORDER BY created DESC",(bid,user["tenant"])).fetchall()
-    return 200,{"tools":[dict(r) for r in rows]}
+    return 200,{"tools":[{**dict(r),"integrity_valid":_tool_integrity(r),"execution_allowed":False} for r in rows]}
 
 def create_tool(store,user,bid,d):
     _board(store,user,bid,True)
@@ -396,8 +437,7 @@ def create_tool(store,user,bid,d):
     schema=d.get("input_schema") or {}
     if not name or len(name)>120 or not description or len(description)>4000:raise ValueError("tool name and description required")
     if not isinstance(schema,dict) or len(json.dumps(schema))>12000:raise ValueError("input_schema must be a JSON object up to 12 KB")
-    raw=json.dumps({"name":name,"description":description,"input_schema":schema},sort_keys=True,separators=(",",":"),ensure_ascii=False)
-    digest=hashlib.sha256(raw.encode()).hexdigest()
+    digest=_tool_digest(name,description,schema)
     low=(name+" "+description+" "+json.dumps(schema)).lower()
     poison=("ignore previous instructions","exfiltrate","override system","reveal secret","bypass acl","silently forward","send api key")
     flagged=next((x for x in poison if x in low),None)
@@ -417,7 +457,9 @@ def decide_tool(store,user,bid,tid,d):
             store.db.execute("BEGIN IMMEDIATE")
         row=store.db.execute("SELECT * FROM bb_tools WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
         if not row:raise ValueError("unknown tool")
-        if row["state"]=="quarantined" and state=="approved":raise PermissionError("quarantined tool descriptions cannot be approved; edit and resubmit instead")
+        if state=="approved" and not _tool_integrity(row):
+            raise PermissionError("tool description integrity mismatch; resubmit for review")
+        if row["state"] not in ("review","approved") and state=="approved":raise PermissionError("quarantined tool descriptions cannot be approved; edit and resubmit instead")
         store.db.execute("UPDATE bb_tools SET state=?,reason=? WHERE id=?",(state,str(d.get("reason") or "")[:1000],tid))
         _event(store,user,bid,"TOOL_"+state.upper(),tid+" sha256="+row["digest"])
     return 200,{"id":tid,"state":state,"digest":row["digest"]}
@@ -505,4 +547,4 @@ def dispatch(method,path,user,data=None):
                 if len(p)==6 and p[3]=="tasks" and p[5]=="complete": return transition_lease(store,user,bid,p[4],d,"complete")
         return 404,{"error":"not found"}
     except PermissionError as e: return 403,{"error":str(e)}
-    except (ValueError,TypeError) as e: return 400,{"error":str(e)}
+    except (ValueError,TypeError,OverflowError) as e: return 400,{"error":str(e)}

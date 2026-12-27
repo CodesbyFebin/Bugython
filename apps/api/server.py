@@ -7,15 +7,14 @@ Serves the built React SPA (apps/web/dist) and the JSON API on one origin.
 import getpass, os, sys, threading
 from http.server import ThreadingHTTPServer
 import re
-import protocol, app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission, checkpoints, notebooks, blackboard, agentgit
+import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission, checkpoints, notebooks, blackboard, agentgit
 
 LOCK = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(HERE, "..", "web", "dist")
 MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-        ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json",
-        ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon",
-        ".webmanifest": "application/manifest+json; charset=utf-8"}
+        ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json; charset=utf-8",
+        ".webp": "image/webp", ".png": "image/png", ".ico": "image/x-icon"}
 
 
 def rows(sql, *a):
@@ -28,7 +27,7 @@ class Web(app.Handler):
     # ---- static SPA (only files inside DIST) ----
     def serve_static(self, path):
         rel = path.lstrip("/") or "index.html"
-        if rel.startswith("assets/") or rel == "index.html" or rel.endswith((".svg", ".webp", ".png", ".ico", ".webmanifest")):
+        if rel.startswith("assets/") or rel in ("index.html", "manifest.webmanifest") or rel.endswith((".svg", ".webp", ".png", ".ico")):
             full = os.path.realpath(os.path.join(DIST, rel))
             if not full.startswith(os.path.realpath(DIST) + os.sep) or not os.path.isfile(full):
                 return False
@@ -81,18 +80,16 @@ class Web(app.Handler):
                 return self.send_json(*execution_admission.dispatch("GET", p, u))
             if p.startswith("/checkpoints"):                # RC25/RC27 signed rollback-detection checkpoints
                 return self.send_json(*checkpoints.dispatch("GET", p, u))
-            if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/")) or p.startswith("/compliance/pack"):
-                from urllib.parse import parse_qs
-                qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} if "?" in self.path else {}
-                return self.send_json(*protocol.dispatch("GET", p, u, qs))
             if p.startswith("/notebooks"):                  # RC28 educational notebooks (simulated kernel)
                 return self.send_json(*notebooks.dispatch("GET", p, u))
-            if p.startswith("/blackboard/"):
-                return self.send_json(*blackboard.dispatch("GET", p, u))
+            if p == "/agentgit/status":
+                return self.send_json(200, {"enabled":agentgit.enabled(),"mode":"local-only","remoteExecution":False})
             if p.startswith("/agentgit/"):
                 from urllib.parse import parse_qs
-                qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} if "?" in self.path else {}
-                return self.send_json(*agentgit.dispatch("GET", p, u, qs))
+                query = {k:v[0] for k,v in parse_qs(self.path.split("?",1)[1]).items()} if "?" in self.path else {}
+                return self.send_json(*agentgit.dispatch("GET", p, u, query))
+            if p.startswith("/blackboard/"):
+                return self.send_json(*blackboard.dispatch("GET", p, u))
             if p == "/me":
                 return self.send_json(200, {"id": u["id"], "email": u["email"], "role": u["role"], "tenant": u["tenant"],
                                             "email_verified": emailverify.is_verified(app.STORE, u["id"])})
@@ -181,10 +178,33 @@ class Web(app.Handler):
         return self.send_json(404, {"error": "not found"})
 
     def do_POST(self):
-        p = self.path.split("?")[0]
-        limit = 600000 if p.startswith("/agentgit/repos/") and p.endswith("/files") else 65536
-        if int(self.headers.get("Content-Length") or 0) > limit:
+        if int(self.headers.get("Content-Length") or 0) > 65536:
             return self.send_json(413, {"error": "request too large"})
+        p = self.path.split("?")[0]
+        if p.startswith("/agentgit/"):
+            with LOCK:
+                try:
+                    user = self.auth()
+                    if not user:
+                        return self.send_json(401, {"error": "authentication required"})
+                    data = self.body()
+                    if not isinstance(data, dict):
+                        raise ValueError("JSON object required")
+                    return self.send_json(*agentgit.dispatch("POST",p,user,data))
+                except ValueError as e:
+                    return self.send_json(400, {"error":str(e)})
+        if p.startswith("/blackboard/"):
+            with LOCK:
+                try:
+                    user = self.auth()
+                    if not user:
+                        return self.send_json(401, {"error": "authentication required"})
+                    data = self.body()
+                    if not isinstance(data, dict):
+                        raise ValueError("JSON object required")
+                    return self.send_json(*blackboard.dispatch("POST", p, user, data))
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
         if p.startswith("/notebooks"):                      # RC28 educational notebooks (simulated kernel)
             with LOCK:
                 try:
@@ -195,26 +215,6 @@ class Web(app.Handler):
                     return self.send_json(*notebooks.dispatch("POST", p, user, data))
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
-        if p.startswith("/blackboard/"):
-            with LOCK:
-                try:
-                    data = self.body()
-                    user = self.auth()
-                    if not user:
-                        return self.send_json(401, {"error": "authentication required"})
-                    return self.send_json(*blackboard.dispatch("POST", p, user, data))
-                except ValueError as e:
-                    return self.send_json(400, {"error": str(e)})
-        if p.startswith("/agentgit/"):
-            with LOCK:
-                try:
-                    data = self.body()
-                    user = self.auth()
-                    if not user:
-                        return self.send_json(401, {"error": "authentication required"})
-                    return self.send_json(*agentgit.dispatch("POST", p, user, data))
-                except ValueError as e:
-                    return self.send_json(400, {"error": str(e)})
         if p.startswith("/checkpoints"):                    # RC25/RC27 signed rollback-detection checkpoints
             with LOCK:
                 try:
@@ -223,16 +223,6 @@ class Web(app.Handler):
                     if not user:
                         return self.send_json(401, {"error": "authentication required"})
                     return self.send_json(*checkpoints.dispatch("POST", p, user, data))
-                except ValueError as e:
-                    return self.send_json(400, {"error": str(e)})
-        if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/")):
-            with LOCK:
-                try:
-                    data = self.body()
-                    user = self.auth()
-                    if not user:
-                        return self.send_json(401, {"error": "authentication required"})
-                    return self.send_json(*protocol.dispatch("POST", p, user, data))
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
         if p.startswith("/execution-admission"):            # RC25 single-use leased admission

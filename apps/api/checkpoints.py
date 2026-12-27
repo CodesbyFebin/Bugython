@@ -15,7 +15,7 @@ verify() answers three things:
 
 Nothing here changes the chain; a checkpoint is evidence, not a lock.
 """
-import json, time
+import hashlib, json, time
 
 import app
 
@@ -39,7 +39,33 @@ def _ready(store):
 
 
 def _events(store, tenant):
-    return store.export(tenant)["events"]
+    """Read one ordered snapshot and check storage metadata as well as signatures."""
+    rows = store.db.execute("SELECT seq,sha,receipt FROM events WHERE tenant=? ORDER BY seq", (tenant,)).fetchall()
+    events = []
+    for i, row in enumerate(rows, 1):
+        try:
+            r = json.loads(row["receipt"])
+            if row["seq"] != i or r["sha256"] != row["sha"] or r["payload"]["tenant"] != tenant:
+                return events, len(rows), False
+            events.append(r)
+        except (ValueError, TypeError, KeyError):
+            return events, len(rows), False
+    valid = not events or app.verify_events(events, None, len(events), events[-1]["sha256"])
+    return events, len(rows), valid
+
+
+
+def merkle_root(hashes):
+    """Same binary hash-tree convention as the standalone OSRP verifier."""
+    if not hashes:
+        return hashlib.sha256(b"").hexdigest()
+    level = [bytes.fromhex(h) for h in hashes]
+    while len(level) > 1:
+        if len(level) % 2:
+            level.append(level[-1])
+        level = [hashlib.sha256(level[i] + level[i+1]).digest()
+                 for i in range(0, len(level), 2)]
+    return level[0].hex()
 
 
 def _row(store, user, cid):
@@ -61,11 +87,12 @@ def create(store, user, d):
     if user["role"] not in ("sponsor", "judge", "admin"):
         raise PermissionError("tenant staff required")
     tenant = user["tenant"]
-    ev = _events(store, tenant)
-    count = len(ev)
+    ev, count, valid = _events(store, tenant)
+    if not valid:
+        raise ValueError("cannot checkpoint an invalid event chain")
     head = ev[-1]["sha256"] if ev else "GENESIS"
     payload = {"type": "checkpoint", "tenant": tenant, "count": count, "head": head,
-               "created": int(time.time())}
+               "created": int(time.time()), "merkle_root": merkle_root([r["sha256"] for r in ev])}
     digest, sig = app.sign(payload)
     receipt = {"payload": payload, "sha256": digest, "signature": sig, "signing": "Ed25519"}
     with store.db:
@@ -88,24 +115,40 @@ def verify(store, user, cid):
     _ready(store)
     r = _row(store, user, cid)
     problems = []
-    receipt = json.loads(r["receipt"]) if r["receipt"] else None
+    try:
+        receipt = json.loads(r["receipt"]) if r["receipt"] else None
+    except (ValueError, TypeError):
+        receipt = None
     if not receipt:
-        problems.append("checkpoint has no signature")
+        problems.append("checkpoint has no valid signature envelope")
     elif not app.verify_receipt(receipt):
         problems.append("checkpoint signature is invalid")
-    elif (receipt["payload"].get("count") != r["count"] or receipt["payload"].get("head") != r["head"]
-          or receipt["payload"].get("tenant") != r["tenant"]):
+    elif (receipt["payload"].get("type") != "checkpoint"
+          or type(receipt["payload"].get("count")) is not int
+          or receipt["payload"]["count"] < 0
+          or receipt["payload"].get("count") != r["count"]
+          or receipt["payload"].get("head") != r["head"]
+          or receipt["payload"].get("tenant") != r["tenant"]
+          or (r["count"] == 0 and r["head"] != "GENESIS")):
         problems.append("the signed payload does not match the stored checkpoint")
-    ev = _events(store, r["tenant"])
+    ev, live_count, valid_chain = _events(store, r["tenant"])
     behind = None
-    if len(ev) < r["count"]:
-        problems.append("rollback: the live chain has %d events, the checkpoint recorded %d" % (len(ev), r["count"]))
-    elif r["count"] and ev[r["count"] - 1]["sha256"] != r["head"]:
-        problems.append("rewritten: the event at position %d no longer matches the checkpointed head" % r["count"])
-    else:
-        behind = len(ev) - r["count"]
+    if not valid_chain:
+        problems.append("rewritten or invalid live chain: receipt, link or storage metadata failed verification")
+    if type(r["count"]) is not int or r["count"] < 0:
+        problems.append("invalid stored checkpoint count")
+    elif live_count < r["count"]:
+        problems.append("rollback: the live chain has %d events, the checkpoint recorded %d" % (live_count, r["count"]))
+    elif valid_chain:
+        if r["count"] and ev[r["count"] - 1]["sha256"] != r["head"]:
+            problems.append("rewritten: the event at position %d no longer matches the checkpointed head" % r["count"])
+        elif not problems:
+            if "merkle_root" in receipt["payload"] and merkle_root([e["sha256"] for e in ev[:r["count"]]]) != receipt["payload"]["merkle_root"]:
+                problems.append("checkpoint Merkle root mismatch")
+            else:
+                behind = live_count - r["count"]
     return 200, {"valid": not problems, "problems": problems, "count": r["count"],
-                 "live_count": len(ev), "behind": behind}
+                 "live_count": live_count, "behind": behind}
 
 
 def dispatch(method, path, user, data=None):

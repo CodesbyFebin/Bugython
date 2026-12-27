@@ -19,7 +19,7 @@ Endpoints (prefix `/notebooks`, any signed-in user, tenant-scoped):
     POST /notebooks/<id>/run              run every code cell in order (simulated)
     POST /notebooks/<id>/restart          clear every stored output and run count
 """
-import base64, hashlib, io, json, os, time, zipfile
+import base64, hashlib, io, json, time, zipfile
 
 import app
 import notebook_kernel as kernel
@@ -56,7 +56,7 @@ def _ready(store):
 
 def _nb(store, user, nid):
     r = store.db.execute("SELECT * FROM notebooks WHERE id=?", (nid,)).fetchone()
-    if not r or (user["role"] != "admin" and r["tenant"] != user["tenant"]):
+    if not r or r["tenant"] != user["tenant"]:
         raise ValueError("unknown notebook")
     return dict(r)
 
@@ -202,29 +202,6 @@ def list_receipts(store, user, nid):
                  "simulated_kernel": True}
 
 
-def record_receipt(store, user, nid, d):
-    """Append a tenant-scoped, hash-chained workspace action receipt."""
-    _ready(store)
-    _nb(store, user, nid)
-    action = str(d.get("action") or "").strip().upper()
-    detail = str(d.get("detail") or "").strip()
-    if not action or len(action) > 48 or not all(c.isalnum() or c == "_" for c in action):
-        raise ValueError("action must be 1-48 uppercase letters, digits or underscores")
-    if not detail or len(detail) > 1000:
-        raise ValueError("detail must be 1-1000 characters")
-    actor = str(user.get("email") or user.get("id") or "authenticated-user")[:254]
-    with store.db:
-        digest = _receipt(store, nid, actor, action, detail)
-        _touch(store, nid)
-        row = store.db.execute(
-            "SELECT seq, hash, prev, actor, action, detail, ts FROM notebook_receipts WHERE notebook_id=? AND hash=?",
-            (nid, digest),
-        ).fetchone()
-    return 201, {"receipt": {"seq": row["seq"], "hash": row["hash"], "prev": row["prev"],
-                              "actor": row["actor"], "action": row["action"],
-                              "detail": row["detail"], "ts": row["ts"]}}
-
-
 def export_ipynb(store, user, nid):
     """nbformat 4.5 export. Outputs are the simulated ones; the metadata says so."""
     _ready(store)
@@ -258,9 +235,8 @@ def export_ipynb(store, user, nid):
 def external_export(store,user,nid,d):
     """Prepare a portable Kaggle CLI or Colab upload package; never executes remotely."""
     _ready(store)
-    row=_nb(store,user,nid)
-    if row["tenant"]!=user["tenant"]: raise ValueError("unknown notebook")   # export never crosses tenants
     nb=get_notebook(store,user,nid)[1]
+    if not isinstance(d,dict): raise ValueError("JSON object required")
     provider=str(d.get("provider") or "").lower()
     if provider not in ("kaggle","colab"): raise ValueError("provider must be kaggle or colab")
     notebook={"nbformat":4,"nbformat_minor":5,
@@ -283,48 +259,33 @@ def external_export(store,user,nid,d):
             notebook["cells"].append({"id":cid,"cell_type":"markdown","metadata":{"bugython_original_language":lang},"source":fenced})
             converted_non_python+=1
     raw=json.dumps(notebook,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+    if len(raw) > 12 * 1024 * 1024:
+        raise ValueError("notebook source exceeds 12 MB")
+    # The receipt window is explicitly bounded and not an independent complete chain.
     receipts=list_receipts(store,user,nid)[1]["receipts"]
     ledger="".join(json.dumps(r,sort_keys=True,separators=(",",":"))+"\n" for r in reversed(receipts))
     manifest={"format":"bugython-external-notebook-v1","provider":provider,"notebook_id":nid,
-              "notebook_sha256":hashlib.sha256(raw).hexdigest(),"receipt_count":len(receipts),
+              "notebook_sha256":hashlib.sha256(raw).hexdigest(),"receipt_count":len(receipts),"receipt_window_limit":200,"receipt_window_start":receipts[-1]["seq"] if receipts else None,
               "receipt_head":receipts[0]["hash"] if receipts else "GENESIS",
               "preview_outputs_removed":True,"non_python_cells_as_markdown":converted_non_python,"remote_execution_performed":False}
-    readme="\n".join([
-      "# Bugython external notebook package",
-      "",
-      "This package contains notebook source and Bugython workspace receipts. It does not contain executed outputs, credentials, datasets or model weights.",
-      "",
-      "## Kaggle",
-      "1. Extract this archive locally and edit kernel-metadata.json: replace YOUR_KAGGLE_USERNAME in id.",
-      "2. Install the official Kaggle CLI: python -m pip install kaggle.",
-      "3. Configure your own Kaggle API token in ~/.kaggle/kaggle.json with file mode 0600; never put it in this archive.",
-      "4. Run bash kaggle_kernel.sh push .; check with bash kaggle_kernel.sh status USERNAME/SLUG.",
-      "5. Download output with bash kaggle_kernel.sh output USERNAME/SLUG outputs.",
-      "",
-      "## Google Colab",
-      "1. Open https://colab.research.google.com/ and choose File -> Upload notebook.",
-      "2. Upload notebook.ipynb, select an available runtime, and run cells in your own Google account.",
-      "3. Save/download the executed notebook separately. There is no official remote Colab execution API; Bugython never uploads or runs the notebook for you.",
-      "",
-      "## Evidence",
-      "bugython_external_manifest.json fingerprints the source and records that no remote execution has yet been performed.",
-      "proof_ledger.jsonl contains Bugython workspace receipts, not provider attestations.",
-      ""])
-    files={"notebook.ipynb":raw,"proof_ledger.jsonl":ledger.encode(),
-           "bugython_external_manifest.json":(json.dumps(manifest,sort_keys=True,indent=2)+"\n").encode(),
-           "README.md":readme.encode(),"requirements.txt":b"# Add only dependencies required by your notebook.\n"}
-    if provider=="kaggle":
-        helper=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..","scripts","kaggle_kernel.sh"))
-        if os.path.isfile(helper):
-            with open(helper,"rb") as fh: files["kaggle_kernel.sh"]=fh.read()
-        meta={"id":"YOUR_KAGGLE_USERNAME/bugython-notebook","title":nb["title"][:50],
-              "code_file":"notebook.ipynb","language":"python","kernel_type":"notebook",
-              "is_private":True,"enable_gpu":False,"enable_internet":False,
-              "dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
-        files["kernel-metadata.json"]=(json.dumps(meta,indent=2)+"\n").encode()
+    readme = ("Bugython external notebook source package. No remote execution has been performed.\n"
+              "Review source and remove sensitive data before manually uploading to your own provider.\n"
+              "The ledger contains workspace records, not provider attestations.\n")
+    files = {"notebook.ipynb": raw, "proof_ledger.jsonl": ledger.encode(),
+             "bugython_external_manifest.json": (json.dumps(manifest, sort_keys=True, indent=2)+"\n").encode(),
+             "README.md": readme.encode()}
+    if provider == "kaggle":
+        meta = {"id":"YOUR_KAGGLE_USERNAME/bugython-notebook","title":nb["title"][:50],
+                "code_file":"notebook.ipynb","language":"python","kernel_type":"notebook",
+                "is_private":True,"enable_gpu":False,"enable_internet":False,
+                "dataset_sources":[],"competition_sources":[],"kernel_sources":[]}
+        files["kernel-metadata.json"] = (json.dumps(meta, indent=2)+"\n").encode()
     stream=io.BytesIO()
     with zipfile.ZipFile(stream,"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-        for name,data in files.items(): z.writestr(name,data)
+        for name,data in sorted(files.items()):
+            info = zipfile.ZipInfo(name, (1980,1,1,0,0,0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info,data)
     packed=stream.getvalue()
     if len(packed)>12*1024*1024: raise ValueError("external notebook package exceeds 12 MB")
     return 200,{"filename":"bugython-"+provider+"-notebook-"+str(nid)+".zip",
@@ -387,14 +348,12 @@ def dispatch(method, path, user, data=None):
                 return create_notebook(store, user, data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "cells":
                 return add_cell(store, user, int(parts[1]), data or {})
-            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "receipts":
-                return record_receipt(store, user, int(parts[1]), data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "run":
                 return run_all(store, user, int(parts[1]), data or {})
-            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "restart":
-                return restart(store, user, int(parts[1]), data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "external-export":
                 return external_export(store, user, int(parts[1]), data or {})
+            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "restart":
+                return restart(store, user, int(parts[1]), data or {})
             if len(parts) == 4 and parts[0] == "notebooks" and parts[2] == "cells":
                 return edit_cell(store, user, int(parts[1]), int(parts[3]), data or {})
             if len(parts) == 5 and parts[0] == "notebooks" and parts[2] == "cells":

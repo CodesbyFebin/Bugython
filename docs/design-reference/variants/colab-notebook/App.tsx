@@ -269,49 +269,6 @@ function LogBox({ lines, color }: { lines:string[]; color?:string }) {
     {lines.length ? lines.map((l,i)=><div key={i} className="whitespace-pre-wrap [overflow-wrap:anywhere]">{l}</div>) : <div className="text-[var(--faint)]">— log empty —</div>}</div>;
 }
 const syncHash = (t:string) => { let h=0x811c9dc5; for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);} return (h>>>0).toString(16).padStart(8,"0").repeat(8); };
-/* 20s boot timeline: [time s, tag, text, modules-loaded?] — single source of truth */
-type BootLine = { t: number; tag: "OK" | ".." | "LOAD"; text: string; mod?: number };
-const BOOT_TL: BootLine[] = [
-  { t: 0, tag: "..", text: "Bugython BIOS v2.0 — POST starting" },
-  { t: .3, tag: "OK", text: "CPU check: 8 cores · virtualization ON" },
-  { t: .6, tag: "..", text: "memory test: 8192 MB …" },
-  { t: .9, tag: "..", text: "memory test: 16384 MB …" },
-  { t: 1.2, tag: "OK", text: "memory test: 32768 MB OK" },
-  { t: 1.45, tag: "OK", text: "GPU Tesla T4 detected · 15 GB VRAM" },
-  { t: 1.65, tag: "OK", text: "storage: proof_ledger mounted (append-only)" },
-  { t: 1.85, tag: "OK", text: "network: loopback 127.0.0.1 · scope lock ON" },
-  { t: 1.98, tag: "OK", text: "keyboard / terminal OK" },
-  { t: 2.3, tag: "LOAD", text: "kernel: bugython-os 2.0 loading …" },
-  { t: 2.7, tag: "OK", text: "python 3.11.9 runtime ready" },
-  { t: 3.1, tag: "OK", text: "sha256 engine ready" },
-  { t: 3.5, tag: "OK", text: "proof ledger: genesis 0000000000000000 sealed" },
-  { t: 3.75, tag: "OK", text: "chain verify: VALID" },
-  { t: 3.95, tag: "OK", text: "secrets vault sealed (names only, values never printed)" },
-  ...LAYERS.slice(1).map((l, i): BootLine => ({ t: 4.15 + i * .29, tag: "LOAD", text: `layer ${l} loaded · ${180 + ((i * 67) % 240)}ms` })),
-  ...MODULE_SUITES.map(([suite, , mods], i): BootLine => ({ t: 8.2 + i * .4, tag: "LOAD", mod: (i + 1) * 5, text: `${suite}: ${mods.map((m) => m[0]).join(" · ")} (${(i + 1) * 5}/60)` })),
-  { t: 13.2, tag: "OK", text: "hunter MIMIC deployed · ASI01 ASI09" },
-  { t: 13.6, tag: "OK", text: "hunter RUGPULL deployed · ASI04 ASI02" },
-  { t: 14, tag: "OK", text: "hunter SUDO deployed · ASI03 ASI02" },
-  { t: 14.4, tag: "OK", text: "hunter SHELLGHOST deployed · ASI05 ASI08" },
-  { t: 14.8, tag: "..", text: "SPECTRE / ECHO standby" },
-  { t: 15.1, tag: "OK", text: "ASI coverage computed: 8/10 deployed" },
-  { t: 15.4, tag: "OK", text: "target DEVLOOP locked · hot ASI02 ASI04 ASI05" },
-  { t: 15.7, tag: "OK", text: "gates armed: D1 provenance · D4 hash pinning · D7 signed receipts" },
-  { t: 15.95, tag: "..", text: "gates D2 D3 D5 D6 standby" },
-  { t: 16.2, tag: "OK", text: "sandbox 🔴 ATTACK isolated · secrets stripped" },
-  { t: 16.5, tag: "OK", text: "sandbox 🔵 DEFEND read-only input mount" },
-  { t: 16.8, tag: "OK", text: "sandbox 🟢 SECURE append-only ledger" },
-  { t: 17.2, tag: "OK", text: "kali: 11 tools indexed · install guard ON" },
-  { t: 17.6, tag: "OK", text: "huntstrong: datasets + competitions loaded" },
-  { t: 18, tag: "OK", text: "forge: merkle root anchored · registry pinned" },
-  { t: 18.25, tag: "OK", text: "blackboard: 6 regions · CAS + ACL + poisoning gate online" },
-  { t: 18.45, tag: "OK", text: "notebook: Kaggle / Colab runtime ready · JS real exec" },
-  { t: 18.7, tag: "..", text: "final integrity check …" },
-  { t: 19.2, tag: "OK", text: "receipts chain VALID · layers 13 · modules 60/60" },
-  { t: 19.6, tag: "OK", text: "ACCESS GRANTED — entering COMMAND dashboard" },
-];
-const BOOT_CHECKS: [string, number][] = [["POST",2],["Kernel",4],["Layers",8],["Modules",13],["Hunters",15.1],["Gates",16],["Sandboxes",17],["Proof",19.2]];
-const bootPhaseLabel = (s: number) => s < 2 ? "POST" : s < 4 ? "KERNEL" : s < 8 ? "LAYERS" : s < 13 ? "MODULES" : s < 16 ? "HUNTERS + GATES" : s < 18.5 ? "SYSTEMS" : "FINALE";
 
 /* ================= simulators ================= */
 function simPython(src: string, ctx: { platform: string; accel: string; secrets: string[] }): string {
@@ -557,20 +514,6 @@ export default function App() {
   const [moduleSearch, setModuleSearch] = useState("");
   const [moduleRole, setModuleRole] = useState("All roles");
   const [dirty, setDirty] = useState(false);
-  /* ---- boot overlay ---- */
-  const [reducedMotion] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-  /* mount-only initial state = session flag: shows on load/reload, never on view change/rerender */
-  const [bootPhase, setBootPhase] = useState<"booting"|"leaving"|"done">("booting");
-  const [bootElapsed, setBootElapsed] = useState(() => reducedMotion ? 20 : 0);
-  const bootLogRef = useRef<HTMLDivElement>(null);
-  const bootEnteredRef = useRef(false);
-  const [bootPref, setBootPref] = useState(true);
-  const bootTouchedRef = useRef(false);
-  const bootLeaveTimer = useRef<any>(null);
-  const rainCols = useMemo(() => Array.from({ length: 18 }, (_, i) => ({
-    left: `${(i * 5.1 + 1) % 92}%`, delay: `${-(i * 1.37) % 9}s`, dur: `${7 + (i % 5) * 1.6}s`,
-    text: "01<>{}[]#$%&*+=/\\|;:ASI0100110".split("").sort(() => ((i * 7) % 3) - 1).join("").repeat(2),
-  })), []);
   const ledgerRef = useRef<Receipt[]>([]); ledgerRef.current = ledger;
   const recordIdRef = useRef<string | null>(null);
   const loadedRef = useRef(false);
@@ -635,7 +578,6 @@ export default function App() {
           if (Array.isArray(v.commits)) setCommits(v.commits);
           if (v.board) setBoard(v.board);
           if (v.program) setProgram(v.program);
-          if (typeof v.bootOnStartup === "boolean") { setBootPref(v.bootOnStartup); if (!v.bootOnStartup && !bootTouchedRef.current) setBootPhase("done"); }
           setPersistMsg("saved notebook restored ✓");
         } else setPersistMsg("new notebook — edits save automatically");
       } catch { setPersistMsg("preview mode — saving activates when published"); }
@@ -652,7 +594,7 @@ export default function App() {
       ledger: ledger.slice(-40),
       secretNames: secrets.map((s) => s.name),
       report, deployed, targetId, gates, bounties, yourScore, kaliReady,
-      commits: commits.slice(0,12), board, program, bootOnStartup: bootPref,
+      commits: commits.slice(0,12), board, program,
     };
     if (JSON.stringify(value).length > 14500) value = { ...value, ledger: ledger.slice(-12), cells: value.cells.map((c: Cell) => ({ ...c, output: c.output?.slice(0, 250) })) };
     return value;
@@ -682,7 +624,7 @@ export default function App() {
     const t = setTimeout(() => { persist(); }, 1600);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cells, platform, accel, ledger, secrets, nbName, report, deployed, targetId, gates, bounties, yourScore, kaliReady, commits, board, program, bootPref]);
+  }, [cells, platform, accel, ledger, secrets, nbName, report, deployed, targetId, gates, bounties, yourScore, kaliReady, commits, board, program]);
 
   /* ---------- timers / meters ---------- */
   useEffect(() => {
@@ -1025,45 +967,6 @@ export default function App() {
     setBoard((b) => { const n = { ...b }; for (const [r, content] of adds) n[r] = [...(n[r] || []), { seq: (n[r] || []).length + 1, agent: "supervisor", content }]; return n; });
     seal("blackboard", "supervisor_run", "3 contributions"); showToast("Supervisor added 3 contributions ✓");
   }
-
-  /* ---------- boot sequence ---------- */
-  const bootLinesShown = BOOT_TL.filter((l) => l.t <= bootElapsed);
-  const bootPct = Math.min(100, Math.round(bootElapsed / 20 * 100));
-  const bootModules = bootLinesShown.reduce((n, l) => Math.max(n, l.mod || 0), 0);
-  const bootFinale = bootElapsed >= 18.5;
-  const bootWord = (() => {
-    const word = "BUGYTHON";
-    if (reducedMotion || (bootElapsed >= 1.5 && bootElapsed < 18.5) || bootElapsed >= 19.3) return word;
-    const reveal = Math.floor((bootElapsed < 1.5 ? bootElapsed / 1.5 : (bootElapsed - 18.5) / .8) * word.length);
-    const glyphs = "!<>-_/[]{}=+*^?#01", tick = Math.floor(bootElapsed * 10);
-    return word.split("").map((c, i) => i < reveal ? c : glyphs[(tick * 7 + i * 13) % glyphs.length]).join("");
-  })();
-  function enterBoot(skipped = false) {
-    if (bootPhase !== "booting" || bootEnteredRef.current) return;
-    bootEnteredRef.current = true; bootTouchedRef.current = true;
-    setBootPhase("leaving"); setLayer("COMMAND");
-    seal("boot", "BOOT", `20s POST · layers=13 modules=60${skipped ? " · skipped" : ""} · [boot] Bugython Unified v2 online — proof over promises`);
-    setHuntLog((l) => ["[boot] Bugython Unified v2 online — proof over promises", ...l]);
-    showToast("[boot] Bugython Unified v2 online — proof over promises");
-    bootLeaveTimer.current = setTimeout(() => setBootPhase("done"), reducedMotion ? 0 : 600);
-  }
-  function replayBoot() { bootTouchedRef.current = true; bootEnteredRef.current = false; clearTimeout(bootLeaveTimer.current); setBootElapsed(reducedMotion ? 20 : 0); setBootPhase("booting"); }
-  useEffect(() => {
-    if (bootPhase !== "booting") return;
-    const t = setInterval(() => setBootElapsed((s) => Math.min(20, +(s + .1).toFixed(2))), 100);
-    return () => clearInterval(t);
-  }, [bootPhase]);
-  useEffect(() => { if (bootPhase === "booting" && bootElapsed >= 20) enterBoot(false); // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bootPhase, bootElapsed]);
-  useEffect(() => { const el = bootLogRef.current; if (el) el.scrollTop = el.scrollHeight; }, [bootElapsed, bootPhase]);
-  useEffect(() => {
-    if (bootPhase !== "booting") return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); enterBoot(true); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bootPhase]);
-  useEffect(() => () => clearTimeout(bootLeaveTimer.current), []);
 
   function renderLayer() {
     const head = (
@@ -1492,7 +1395,6 @@ export default function App() {
           <button className={btn} onClick={async () => { await seal("notebook", "save_version", nbName); persist(true); }}><Save size={12} /> Save Version</button>
           <button className={btnGreen} onClick={runAll}><Play size={12} /> Run All</button>
           <button className={btn} onClick={restart}><RotateCcw size={12} /> Restart Runtime</button>
-          <button className={btn} onClick={replayBoot} title="Replay boot sequence">↺ BOOT</button>
 
           <div className="flex items-center gap-2 ml-auto">
             <span className="text-[11px] text-[var(--muted)] hidden md:inline">{persistMsg}</span>
@@ -1549,72 +1451,7 @@ export default function App() {
         <span>gates armed <b className="text-[var(--blue)]">{gates.length}/7</b></span>
       </div>
 
-      {toast && <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] max-w-[92vw] border border-[var(--green-dim)] bg-black/95 text-[var(--green)] text-xs px-3 py-2 rounded-sm shadow-[0_0_24px_rgba(0,255,65,.35)] [overflow-wrap:anywhere]">{toast}</div>}
-
-      {/* ===== boot overlay ===== */}
-      {bootPhase !== "done" && (
-        <div role="dialog" aria-label="Bugython boot sequence"
-          className={`boot-overlay ${bootPhase === "leaving" ? "leaving" : ""} ${reducedMotion ? "" : "flicker"} fixed inset-0 z-[80] overflow-y-auto overflow-x-clip pt-[max(1rem,var(--safe-area-inset-top))] pb-16`}>
-          {!reducedMotion && <div aria-hidden className="boot-rain fixed inset-0 overflow-hidden pointer-events-none">{rainCols.map((c, i) => <span key={i} style={{ left: c.left, animationDelay: c.delay, animationDuration: c.dur }}>{c.text}</span>)}</div>}
-          <div aria-hidden className="boot-scan fixed inset-0 pointer-events-none" />
-          <div aria-hidden className="boot-vignette fixed inset-0 pointer-events-none" />
-          <div className="relative min-h-full flex items-center justify-center px-3 py-6">
-            <div className="w-full max-w-[880px] min-w-0">
-              <div className="text-center">
-                <div className={`${reducedMotion ? "" : "boot-glitch"} font-bold leading-none`} style={{ fontSize: "clamp(2rem,9vw,4.2rem)", letterSpacing: ".08em" }}>🐛 {bootWord}</div>
-                <p className="mt-2 text-[11px] sm:text-xs tracking-[.45em] text-[var(--green-soft)]">UNIFIED PLATFORM v2</p>
-                <p className="mt-1.5 text-xs sm:text-sm text-[var(--muted)]">Agents hunt agents. Proof over promises.<span className="cursor-blink"> ▊</span></p>
-              </div>
-              <div className="grid sm:grid-cols-[minmax(0,1fr)_140px] gap-3 mt-5 items-start">
-              <div ref={bootLogRef} className="border border-[var(--line)] bg-black/70 rounded-sm p-3 sm:p-4 h-[300px] sm:h-[340px] overflow-y-auto overflow-x-clip">
-                {bootLinesShown.map((line, i) => (
-                  <p key={i} className="boot-line text-[10.5px] sm:text-[11.5px] leading-relaxed [overflow-wrap:anywhere]">
-                    <span className="text-[var(--faint)]">[{line.t.toFixed(3).padStart(6)}]</span>{" "}
-                    <span style={{ color: line.tag === "OK" ? "#00ff66" : line.tag === "LOAD" ? "#33eaff" : "var(--orange)" }}>[{line.tag === ".." ? " .. " : line.tag}]</span>{" "}
-                    <span className="text-[var(--green-soft)]">{line.text}</span>
-                  </p>
-                ))}
-                {bootLinesShown.length === 0 && <p className="text-[11px] text-[var(--muted)]">initializing<span className="cursor-blink"> ▊</span></p>}
-                {bootFinale && (
-                  <div className="text-center mt-4 pb-2">
-                    <p className={`${reducedMotion ? "" : "boot-glitch"} font-bold`} style={{ fontSize: "clamp(1.4rem,6vw,2.4rem)", letterSpacing: ".18em" }}>ACCESS GRANTED</p>
-                    <button className="boot-enter mt-3 border border-[#00ff66] bg-[rgba(0,255,102,.14)] hover:bg-[rgba(0,255,102,.28)] text-[#00ff66] font-bold text-sm px-5 py-2.5 rounded-sm"
-                      onClick={() => enterBoot(bootElapsed < 20)}>▶ ENTER BUGYTHON</button>
-                  </div>
-                )}
-              </div>
-              <div className="flex flex-wrap sm:flex-col gap-x-4 gap-y-1.5 text-[11px] border border-[var(--line-dim)] bg-black/50 rounded-sm p-2.5">
-                {BOOT_CHECKS.map(([name, at]) => { const done = bootElapsed >= at; return (
-                  <span key={name} style={{ color: done ? "#00ff66" : "var(--faint)" }}>{done ? "☑" : "☐"} {name}</span>); })}
-              </div>
-              </div>
-              <div className="flex items-center gap-2.5 mt-3">
-                <div className="flex-1 flex gap-[2px]" aria-hidden>
-                  {Array.from({ length: 40 }, (_, i) => (
-                    <span key={i} className="h-3 flex-1 min-w-0" style={i < bootPct / 2.5 ? { background: "#00ff66", boxShadow: "0 0 6px rgba(0,255,102,.7)" } : { background: "#06280f", border: "1px solid var(--line-dim)" }} />
-                  ))}
-                </div>
-                <span className="text-xs font-bold w-12 text-right">{bootPct}%</span>
-              </div>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[11px] text-[var(--muted)]">
-                <span className="text-[#33eaff] font-bold">{bootPhaseLabel(bootElapsed)}</span>
-                <span>{bootElapsed.toFixed(1)}s / 20.0s</span>
-                <span>MODULES <b className="text-[#00ff66]">{bootModules}/60</b></span>
-                <span>LAYERS <b className="text-[#00ff66]">{bootElapsed >= 8 ? 13 : Math.max(0, Math.floor((bootElapsed - 4) / .29))}/13</b></span>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 mt-4 text-[11px] text-[var(--muted)]" onClick={(e) => e.stopPropagation()}>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input type="checkbox" checked={bootPref} onChange={(e) => { bootTouchedRef.current = true; setBootPref(e.target.checked); showToast(e.target.checked ? "Boot on startup: ON" : "Boot on startup: OFF — replay anytime with ↺ BOOT"); }} />
-                  Boot on startup
-                </label>
-                <span className="hidden sm:inline">Esc / Enter to skip</span>
-              </div>
-            </div>
-          </div>
-          <button className="fixed bottom-4 right-4 z-[85] border border-[var(--line)] bg-black/90 hover:border-[#00ff66] text-[#00ff66] text-[11px] font-bold px-3 py-2 rounded-sm"
-            onClick={() => enterBoot(true)}>SKIP BOOT ≫</button>
-        </div>
-      )}
+      {toast && <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] max-w-[92vw] border border-[var(--green-dim)] bg-black/95 text-[var(--green)] text-xs px-3 py-2 rounded-sm shadow-[0_0_24px_rgba(0,255,65,.35)] [overflow-wrap:anywhere]">{toast}</div>}
 
       <div className="flex flex-col lg:flex-row items-stretch">
         {/* ===== left sidebar ===== */}

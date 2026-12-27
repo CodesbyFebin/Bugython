@@ -3,7 +3,7 @@
  "info": {
   "title": "Bugython Ultimate 4.0 MAX PRO API",
   "version": "4.0.0-maxpro",
-  "description": "The Verifiable Cybersecurity OS \u2014 authenticated JSON API for the 60-module unified application. Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`."
+  "description": "The Verifiable Cybersecurity OS \u2014 authenticated JSON API for the 40 module workflows. Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`."
  },
  "servers": [
   {
@@ -5264,7 +5264,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/exec/jobs/{id}/cancel": {
@@ -5295,6 +5305,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "description": "Required role: sponsor.",
     "requestBody": {
      "required": true,
@@ -5337,6 +5357,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "description": "Required role: judge.",
     "requestBody": {
      "required": true,
@@ -5386,6 +5416,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "description": "Required role: judge.",
     "requestBody": {
      "required": true,
@@ -5428,6 +5468,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -5559,7 +5609,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/execution-admission/{id}/staging": {
@@ -5589,7 +5649,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/execution-admission/admit": {
@@ -5677,6 +5747,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "description": "Required role: sponsor.",
     "requestBody": {
      "required": true,
@@ -5726,6 +5806,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "description": "Required role: sponsor.",
     "requestBody": {
      "required": true,
@@ -5779,6 +5869,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "description": "Required role: sponsor.",
     "requestBody": {
      "required": true,
@@ -5821,6 +5921,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "description": "Required role: sponsor.",
     "requestBody": {
      "required": true,
@@ -5974,6 +6084,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6093,7 +6213,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    },
    "post": {
     "summary": "Add or update a same-tenant board member",
@@ -6122,6 +6252,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6173,7 +6313,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    },
    "post": {
     "summary": "Create a knowledge region",
@@ -6202,6 +6352,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6256,7 +6416,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    },
    "post": {
     "summary": "Create a contribution (suspicious instruction content is quarantined)",
@@ -6285,6 +6455,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6352,6 +6532,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "contribution_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6403,6 +6601,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6453,7 +6661,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    },
    "post": {
     "summary": "Create a board task",
@@ -6482,6 +6700,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6536,6 +6764,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6584,6 +6830,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6629,6 +6893,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6680,6 +6962,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "task_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6727,7 +7027,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    },
    "post": {
     "summary": "Create a SHA-256 board snapshot",
@@ -6756,6 +7066,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -6796,7 +7116,25 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "snapshot_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/blackboard/boards/{id}/events": {
@@ -6825,6 +7163,546 @@
      },
      "403": {
       "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/blackboard/boards/{id}/events/verify": {
+   "get": {
+    "summary": "Verify local board chain (owner)",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "get_blackboard_boards_id_events_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/blackboard/boards/{id}/agents": {
+   "get": {
+    "summary": "Declared agent metadata only",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "get_blackboard_boards_id_agents",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "summary": "Register agent metadata; no action execution",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "post_blackboard_boards_id_agents",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blackboard/boards/{id}/tools": {
+   "get": {
+    "summary": "Declared tool metadata only",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "get_blackboard_boards_id_tools",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "summary": "Propose tool metadata; no invocation",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "post_blackboard_boards_id_tools",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "description": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "description"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blackboard/boards/{id}/tools/{tool_id}/decision": {
+   "post": {
+    "summary": "Human tool metadata decision",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "post_blackboard_boards_id_tools_tool_id_decision",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tool_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "state": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "state"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blackboard/boards/{id}/handoffs": {
+   "get": {
+    "summary": "List data-only handoff records",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "get_blackboard_boards_id_handoffs",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "summary": "Propose data-only handoff",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "post_blackboard_boards_id_handoffs",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "from_agent": {
+          "type": "string"
+         },
+         "to_agent": {
+          "type": "string"
+         },
+         "message": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "from_agent",
+         "to_agent",
+         "message"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blackboard/boards/{id}/handoffs/{handoff_id}/decision": {
+   "post": {
+    "summary": "Human handoff state transition",
+    "tags": [
+     "collaboration"
+    ],
+    "operationId": "post_blackboard_boards_id_handoffs_handoff_id_decision",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "handoff_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "state": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "state"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notebooks/{id}/external-export": {
+   "post": {
+    "summary": "Export source-only, unexecuted notebook package",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks_id_external_export",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "provider": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "provider"
+        ]
+       }
+      }
      }
     }
    }
@@ -6935,7 +7813,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    },
    "post": {
     "summary": "Create a local Git branch",
@@ -6964,6 +7852,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7014,7 +7912,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/agentgit/repos/{id}/files/{branch}": {
@@ -7044,7 +7952,25 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "branch",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/agentgit/repos/{id}/file/{branch}/{path}": {
@@ -7074,7 +8000,33 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "branch",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "path",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/agentgit/repos/{id}/files": {
@@ -7105,6 +8057,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7163,7 +8125,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    },
    "post": {
     "summary": "Open a pull request between local branches",
@@ -7192,6 +8164,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7246,7 +8228,25 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pull_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/agentgit/repos/{id}/pulls/{pull_id}/review": {
@@ -7277,6 +8277,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pull_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7328,6 +8346,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pull_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7339,6 +8375,374 @@
           "type": "string"
          }
         }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/agentgit/status": {
+   "get": {
+    "summary": "Local Git opt-in status",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "get_agentgit_status",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/agentgit/repos/{id}/members": {
+   "get": {
+    "summary": "List repository members",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "get_agentgit_repos_id_members",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "summary": "Grant a same-tenant repository role",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "post_agentgit_repos_id_members",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email",
+         "role"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/agentgit/repos/{id}/members/{user_id}/remove": {
+   "post": {
+    "summary": "Revoke repository membership",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "post_agentgit_repos_id_members_user_id_remove",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/agentgit/repos/{id}/bundle": {
+   "get": {
+    "summary": "Export local Git bundle (no remote)",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "get_agentgit_repos_id_bundle",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/agentgit/repos/{id}/events": {
+   "get": {
+    "summary": "List local repository audit records",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "get_agentgit_repos_id_events",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/agentgit/repos/{id}/events/verify": {
+   "get": {
+    "summary": "Verify local repository hash chain",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "get_agentgit_repos_id_events_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/agentgit/repos/{id}/pulls/{pull_id}/refresh": {
+   "post": {
+    "summary": "Refresh exact local branch snapshot and invalidate reviews",
+    "tags": [
+     "source-control"
+    ],
+    "operationId": "post_agentgit_repos_id_pulls_pull_id_refresh",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "pull_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
        }
       }
      }
@@ -7475,7 +8879,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/notebooks/{id}/cells": {
@@ -7506,6 +8920,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7558,6 +8982,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7606,6 +9048,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7647,6 +9107,24 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "cid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7692,6 +9170,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7736,7 +9224,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
    }
   },
   "/notebooks/{id}/restart": {
@@ -7767,6 +9265,16 @@
       "$ref": "#/components/responses/Forbidden"
      }
     },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
     "requestBody": {
      "required": true,
      "content": {
@@ -7776,930 +9284,6 @@
         "properties": {}
        }
       }
-     }
-    }
-   }
-  },
-  "/receipts/types": {
-   "get": {
-    "summary": "Receipt event types of protocol v1",
-    "tags": [
-     "evidence"
-    ],
-    "operationId": "get_receipts_types",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/receipts": {
-   "get": {
-    "summary": "Recent receipts of my tenant (index)",
-    "tags": [
-     "evidence"
-    ],
-    "operationId": "get_receipts",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/receipts/{id}": {
-   "get": {
-    "summary": "One receipt with its signed payload",
-    "tags": [
-     "evidence"
-    ],
-    "operationId": "get_receipts_id",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/receipts/export": {
-   "get": {
-    "summary": "Export my tenant's receipts as a verifiable bundle",
-    "tags": [
-     "evidence"
-    ],
-    "operationId": "get_receipts_export",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/receipts/verify": {
-   "post": {
-    "summary": "Verify a receipt bundle offline-style (signatures + links)",
-    "tags": [
-     "evidence"
-    ],
-    "operationId": "post_receipts_verify",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "bundle": {
-          "type": "object"
-         }
-        },
-        "required": [
-         "bundle"
-        ]
-       }
-      }
-     }
-    }
-   }
-  },
-  "/receipts/anchor": {
-   "post": {
-    "summary": "Compute and store a Merkle anchor over my receipts",
-    "tags": [
-     "evidence"
-    ],
-    "operationId": "post_receipts_anchor",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {}
-       }
-      }
-     }
-    }
-   }
-  },
-  "/receipts/anchors": {
-   "get": {
-    "summary": "Merkle anchors of my tenant",
-    "tags": [
-     "evidence"
-    ],
-    "operationId": "get_receipts_anchors",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/identity/agents": {
-   "post": {
-    "summary": "Issue an agent identity",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "post_identity_agents",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "name": {
-          "type": "string"
-         },
-         "model": {
-          "type": "string"
-         },
-         "tools": {
-          "type": "object"
-         },
-         "expires_in_seconds": {
-          "type": "integer"
-         }
-        },
-        "required": [
-         "name"
-        ]
-       }
-      }
-     }
-    }
-   },
-   "get": {
-    "summary": "Agent identities of my tenant",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "get_identity_agents",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/identity/agents/{id}": {
-   "get": {
-    "summary": "One agent identity",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "get_identity_agents_id",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/identity/agents/{id}/delegate": {
-   "post": {
-    "summary": "Delegate a child agent identity",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "post_identity_agents_id_delegate",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "name": {
-          "type": "string"
-         },
-         "tools": {
-          "type": "object"
-         },
-         "expires_in_seconds": {
-          "type": "integer"
-         }
-        },
-        "required": [
-         "name"
-        ]
-       }
-      }
-     }
-    }
-   }
-  },
-  "/identity/agents/{id}/revoke": {
-   "post": {
-    "summary": "Revoke an agent identity",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "post_identity_agents_id_revoke",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "reason": {
-          "type": "string"
-         }
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/scope/tokens": {
-   "post": {
-    "summary": "Issue a signed scope token",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "post_scope_tokens",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "targets": {
-          "type": "object"
-         },
-         "tool_classes": {
-          "type": "object"
-         },
-         "budget_cap": {
-          "type": "number"
-         },
-         "expires_in_seconds": {
-          "type": "integer"
-         }
-        },
-        "required": [
-         "targets"
-        ]
-       }
-      }
-     }
-    }
-   },
-   "get": {
-    "summary": "Scope tokens of my tenant",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "get_scope_tokens",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/scope/tokens/{id}": {
-   "get": {
-    "summary": "One scope token",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "get_scope_tokens_id",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/scope/authorize": {
-   "post": {
-    "summary": "Authorize a tool call against a scope token",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "post_scope_authorize",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "token_id": {
-          "type": "string"
-         },
-         "target": {
-          "type": "string"
-         },
-         "tool": {
-          "type": "string"
-         },
-         "cost": {
-          "type": "number"
-         }
-        },
-        "required": [
-         "token_id",
-         "target",
-         "tool"
-        ]
-       }
-      }
-     }
-    }
-   }
-  },
-  "/mcp/servers": {
-   "post": {
-    "summary": "Register an MCP server with pinned tool descriptions",
-    "tags": [
-     "ai"
-    ],
-    "operationId": "post_mcp_servers",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "name": {
-          "type": "string"
-         },
-         "tools": {
-          "type": "object"
-         },
-         "url": {
-          "type": "string"
-         }
-        },
-        "required": [
-         "name",
-         "tools"
-        ]
-       }
-      }
-     }
-    }
-   }
-  },
-  "/mcp/tools": {
-   "get": {
-    "summary": "Registered MCP tools",
-    "tags": [
-     "ai"
-    ],
-    "operationId": "get_mcp_tools",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/mcp/tools/{id}/check": {
-   "post": {
-    "summary": "Check a tool description against its pinned hash",
-    "tags": [
-     "ai"
-    ],
-    "operationId": "post_mcp_tools_id_check",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "description": {
-          "type": "string"
-         }
-        },
-        "required": [
-         "description"
-        ]
-       }
-      }
-     }
-    }
-   }
-  },
-  "/imports/sarif": {
-   "post": {
-    "summary": "Import SARIF findings as receipts",
-    "tags": [
-     "remediation"
-    ],
-    "operationId": "post_imports_sarif",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "sarif": {
-          "type": "object"
-         }
-        },
-        "required": [
-         "sarif"
-        ]
-       }
-      }
-     }
-    }
-   }
-  },
-  "/asi/pack": {
-   "get": {
-    "summary": "OWASP ASI01-ASI10 test pack",
-    "tags": [
-     "ai"
-    ],
-    "operationId": "get_asi_pack",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    }
-   }
-  },
-  "/asi/evaluate": {
-   "post": {
-    "summary": "Record an ASI test result and score",
-    "tags": [
-     "ai"
-    ],
-    "operationId": "post_asi_evaluate",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
-     }
-    },
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "agent_ref": {
-          "type": "string"
-         },
-         "test_id": {
-          "type": "string"
-         },
-         "passed": {
-          "type": "boolean"
-         }
-        },
-        "required": [
-         "agent_ref",
-         "test_id",
-         "passed"
-        ]
-       }
-      }
-     }
-    }
-   }
-  },
-  "/compliance/pack": {
-   "get": {
-    "summary": "Compliance evidence pack (dpdp, certin, eu-ai-act)",
-    "tags": [
-     "governance"
-    ],
-    "operationId": "get_compliance_pack",
-    "responses": {
-     "200": {
-      "description": "OK",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object"
-        }
-       }
-      }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
      }
     }
    }
@@ -8731,79 +9315,17 @@
      "403": {
       "$ref": "#/components/responses/Forbidden"
      }
-    }
-   }
-  },
-  "/notebooks/{id}/external-export": {
-   "post": {
-    "summary": "Prepare a Kaggle CLI or Google Colab upload package",
-    "tags": [
-     "notebooks"
-    ],
-    "operationId": "post_notebooks_external_export",
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "type": "object",
-        "properties": {
-         "provider": {
-          "type": "string",
-          "enum": [
-           "kaggle",
-           "colab"
-          ]
-         }
-        },
-        "required": [
-         "provider"
-        ]
-       }
-      }
-     }
     },
-    "responses": {
-     "200": {
-      "description": "External notebook package created; no remote execution is performed",
-      "content": {
-       "application/json": {
-        "schema": {
-         "type": "object",
-         "properties": {
-          "filename": {
-           "type": "string"
-          },
-          "content_type": {
-           "type": "string"
-          },
-          "base64": {
-           "type": "string"
-          },
-          "bytes": {
-           "type": "integer"
-          },
-          "execution_status": {
-           "type": "string",
-           "enum": [
-            "not_executed"
-           ]
-          }
-         }
-        }
-       }
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
       }
-     },
-     "400": {
-      "$ref": "#/components/responses/BadRequest"
-     },
-     "401": {
-      "$ref": "#/components/responses/Unauthorized"
-     },
-     "403": {
-      "$ref": "#/components/responses/Forbidden"
      }
-    }
+    ]
    }
   }
  },

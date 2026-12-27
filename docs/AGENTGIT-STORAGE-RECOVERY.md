@@ -1,3 +1,5 @@
+> Historical PR4 design/review record. Not evidence of current RC34 support or release qualification. See RC34-RECONCILIATION.md for current boundaries.
+
 # AgentGit persistent volume recovery
 
 AgentGit's bare repositories live under `BUGYTHON_GIT_ROOT`. Docker Compose now sets this to `/data/agentgit`, inside the named `data` volume that also contains the Bugython SQLite database and signing-key material.

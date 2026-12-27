@@ -18,7 +18,14 @@ class TrustStore:
         self.keys={}
     def trust(self,public_key_hex,label="issuer",valid_from=0):
         import hashlib as h
-        key_id=h.sha256(bytes.fromhex(public_key_hex)).hexdigest()[:16]
+        raw=bytes.fromhex(public_key_hex)
+        if len(raw)!=32 or not isinstance(valid_from,int) or isinstance(valid_from,bool) or valid_from<0:
+            raise ValueError("invalid key or validity")
+        key_id=h.sha256(raw).hexdigest()[:16]
+        if key_id in self.keys:
+            if self.keys[key_id]["public_key_hex"]!=public_key_hex:
+                raise ValueError("key id collision")
+            return key_id  # pinning again must not clear revocation or rotation
         self.keys[key_id]={"public_key_hex":public_key_hex,"label":label,
             "valid_from":valid_from,"revoked_at":None,"superseded_at":None}
         return key_id
@@ -33,8 +40,19 @@ class TrustStore:
         if p.get("receipt_type")!="key_rotation": return False,["not a key rotation"]
         old_id=p["issuer"]["key_id"]
         if old_id not in self.keys: return False,["old key not trusted"]
-        new_id=self.trust(p["new_public_key_hex"],p.get("label","rotated issuer"),p["issued_at"])
-        self.keys[old_id]["superseded_at"]=p["issued_at"]
+        old=self.keys[old_id]
+        # A rotation cannot restore a revoked, reused or superseded trust identity.
+        if old["revoked_at"] is not None or old["superseded_at"] is not None:
+            return False,["old key is revoked or superseded"]
+        try:
+            if not self.verify_trusted(rotation_envelope)["trusted"]: return False,["old key not valid at issuance"]
+            new_pub=p["new_public_key_hex"]; raw=bytes.fromhex(new_pub)
+            if len(raw)!=32 or hashlib.sha256(raw).hexdigest()[:16] in self.keys:
+                return False,["new key is malformed or already has a trust history"]
+            new_id=self.trust(new_pub,p.get("label","rotated issuer"),p["issued_at"])
+        except (KeyError, TypeError, ValueError):
+            return False,["malformed rotation"]
+        old["superseded_at"]=p["issued_at"]
         return True,[new_id]
     def verify_trusted(self,envelope):
         ok,reasons=verify_receipt(envelope)

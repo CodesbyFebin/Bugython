@@ -194,8 +194,7 @@ ALTER TABLE notebook_cells ADD COLUMN IF NOT EXISTS lang TEXT DEFAULT 'python';
 CREATE TABLE IF NOT EXISTS notebook_receipts(id SERIAL PRIMARY KEY, notebook_id INTEGER, seq INTEGER,
     hash TEXT, prev TEXT, actor TEXT, action TEXT, detail TEXT, ts DOUBLE PRECISION);
 
-
--- Blackboard collaborative workspace (tenant-scoped, RC integration)
+-- RC31 tenant collaboration (metadata only).
 CREATE TABLE IF NOT EXISTS bb_boards(
  id BIGSERIAL PRIMARY KEY, tenant TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL,
  owner_id INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
@@ -227,21 +226,7 @@ CREATE INDEX IF NOT EXISTS bb_events_board ON bb_events(board_id,seq);
 
 
 -- AgentGit local bare repositories, pull requests, reviews and audit chain.
-CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
-CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT);
-ALTER TABLE ag_pulls ADD COLUMN IF NOT EXISTS source_sha TEXT;
-ALTER TABLE ag_pulls ADD COLUMN IF NOT EXISTS target_sha TEXT;
-CREATE TABLE IF NOT EXISTS ag_reviews(id BIGSERIAL PRIMARY KEY,pull_id TEXT NOT NULL,tenant TEXT NOT NULL,reviewer_id INTEGER NOT NULL,decision TEXT NOT NULL,comment TEXT NOT NULL,created DOUBLE PRECISION NOT NULL);
-CREATE TABLE IF NOT EXISTS ag_events(id BIGSERIAL PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,seq INTEGER NOT NULL,prev_hash TEXT NOT NULL,hash TEXT NOT NULL,actor_id INTEGER NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(repo_id,seq));
-CREATE TABLE IF NOT EXISTS ag_members(repo_id TEXT NOT NULL,tenant TEXT NOT NULL,user_id INTEGER NOT NULL,role TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,PRIMARY KEY(repo_id,user_id));
-CREATE INDEX IF NOT EXISTS ag_members_user ON ag_members(tenant,user_id);
-INSERT INTO ag_members(repo_id,tenant,user_id,role,created) SELECT id,tenant,owner_id,'owner',created FROM ag_repos ON CONFLICT(repo_id,user_id) DO NOTHING;
-CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
-CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
-CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
 
-
--- Blackboard snapshots and fenced task leases.
 CREATE TABLE IF NOT EXISTS bb_snapshots(id BIGSERIAL PRIMARY KEY,board_id BIGINT NOT NULL,tenant TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL);
 CREATE TABLE IF NOT EXISTS bb_task_leases(task_id TEXT PRIMARY KEY,tenant TEXT NOT NULL,owner_id INTEGER NOT NULL,token_hash TEXT NOT NULL,expires DOUBLE PRECISION NOT NULL,epoch INTEGER NOT NULL,updated DOUBLE PRECISION NOT NULL);
 CREATE INDEX IF NOT EXISTS bb_snapshots_board ON bb_snapshots(board_id,created);
@@ -265,3 +250,20 @@ CREATE TABLE IF NOT EXISTS bb_handoffs(
 CREATE INDEX IF NOT EXISTS bb_agents_board ON bb_agents(board_id,created);
 CREATE INDEX IF NOT EXISTS bb_tools_board ON bb_tools(board_id,created);
 CREATE INDEX IF NOT EXISTS bb_handoffs_board ON bb_handoffs(board_id,created);
+
+-- RC31 explicitly opt-in local Git metadata.
+CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
+CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT);
+ALTER TABLE ag_pulls ADD COLUMN IF NOT EXISTS source_sha TEXT;
+ALTER TABLE ag_pulls ADD COLUMN IF NOT EXISTS target_sha TEXT;
+CREATE TABLE IF NOT EXISTS ag_reviews(id BIGSERIAL PRIMARY KEY,pull_id TEXT NOT NULL,tenant TEXT NOT NULL,reviewer_id INTEGER NOT NULL,decision TEXT NOT NULL,comment TEXT NOT NULL,created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS ag_events(id BIGSERIAL PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,seq INTEGER NOT NULL,prev_hash TEXT NOT NULL,hash TEXT NOT NULL,actor_id INTEGER NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(repo_id,seq));
+CREATE TABLE IF NOT EXISTS ag_members(repo_id TEXT NOT NULL,tenant TEXT NOT NULL,user_id INTEGER NOT NULL,role TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,PRIMARY KEY(repo_id,user_id));
+CREATE INDEX IF NOT EXISTS ag_members_user ON ag_members(tenant,user_id);
+INSERT INTO ag_members(repo_id,tenant,user_id,role,created) SELECT id,tenant,owner_id,'owner',created FROM ag_repos ON CONFLICT(repo_id,user_id) DO NOTHING;
+CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
+CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
+CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
+
+
+-- Blackboard snapshots and fenced task leases.

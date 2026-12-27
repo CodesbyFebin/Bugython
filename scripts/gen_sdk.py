@@ -12,7 +12,7 @@ files; apps/api/test_sdk.py fails if the SDK and the spec drift apart.
 
 Usage: python3 scripts/gen_sdk.py
 """
-import hashlib, json, os, re
+import hashlib, json, keyword, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = os.path.join(ROOT, "docs", "openapi.json")
@@ -49,6 +49,7 @@ Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 import json
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 
 SPEC_SHA256 = "{digest}"
 
@@ -122,13 +123,15 @@ export class BugythonClient {
 '''
 
 
-def pyname(field):
-    """A parameter name Python accepts: keywords and odd identifiers get a trailing underscore."""
-    import keyword
-    n = field.replace("-", "_")
-    if keyword.iskeyword(n) or not n.isidentifier():
-        n += "_"
-    return n
+def parameter(field):
+    name = re.sub(r"[^A-Za-z0-9_]", "_", field)
+    if not name.isidentifier() or keyword.iskeyword(name) or name in ("self", "this", "class", "function", "var", "let", "const", "new", "delete", "default"):
+        name = name + "_" if name.isidentifier() else "field_" + name
+    return name
+
+
+def path_parameters(path):
+    return re.findall(r"\{([^{}]+)\}", path)
 
 
 def gen_python(spec, digest):
@@ -136,20 +139,26 @@ def gen_python(spec, digest):
     for method, path, op in ops(spec):
         name = op["operationId"]
         req, opt = body_schema(op)
-        req_pairs = [(pyname(p), p) for p in req]
-        opt_pairs = [(pyname(p), p) for p in opt]
-        params = ["self"] + [a for a, _ in req_pairs] + ["%s=None" % a for a, _ in opt_pairs]
+        req_pairs = [(parameter(p), p) for p in req]
+        opt_pairs = [(parameter(p), p) for p in opt]
+        path_pairs = [("path_" + parameter(p), p) for p in path_parameters(path)]
+        params = ["self"] + [a for a, _ in path_pairs + req_pairs] + ["%s=None" % a for a, _ in opt_pairs]
+        if len(params) != len(set(params)):
+            raise ValueError("ambiguous SDK parameter in " + name)
         sig = ", ".join(params)
         doc = (op.get("summary") or "").replace('"', "'")
+        route = repr(path)
+        for arg, original in path_pairs:
+            route += ".replace(" + repr("{" + original + "}") + ", quote(str(" + arg + "), safe=''))"
         lines = ['    def %s(%s):' % (name, sig), '        """%s (%s %s)"""' % (doc, method, path)]
         if method == "POST":
-            fields = ", ".join('"%s": %s' % (orig, a) for a, orig in req_pairs + opt_pairs)
-            lines.append('        out = self._request("POST", "%s", {%s})' % (path, fields))
+            fields = ", ".join('%s: %s' % (repr(orig), arg) for arg, orig in req_pairs + opt_pairs)
+            lines.append('        out = self._request("POST", %s, {%s})' % (route, fields))
         else:
-            lines.append('        out = self._request("GET", "%s")' % path)
+            lines.append('        out = self._request("GET", %s)' % route)
         if path == "/login" and method == "POST":
             lines.append('        if isinstance(out, dict) and out.get("token"):')
-            lines.append("            self.token = out[\"token\"]")
+            lines.append('            self.token = out["token"]')
         if path == "/logout" and method == "POST":
             lines.append("        self.token = None")
         lines.append("        return out")
@@ -158,22 +167,36 @@ def gen_python(spec, digest):
     return "\n".join(out)
 
 
+def ts_parameter(field):
+    name = parameter(field)
+    if name in {"package","interface","implements","private","protected","public","static","enum",
+                "arguments","eval","await","super","export","import","extends","debugger","with",
+                "switch","case","default","delete","typeof","instanceof","void","function","this","new"}:
+        name += "_"
+    return name
+
+
 def gen_ts(spec, digest):
     out = [TS_HEADER.replace("{digest}", digest)]
     for method, path, op in ops(spec):
         name = camel(op["operationId"])
         req, opt = body_schema(op)
-        params = req + ["%s?: any" % o for o in opt]
+        req_pairs = [(ts_parameter(p), p) for p in req]
+        opt_pairs = [(ts_parameter(p), p) for p in opt]
+        path_pairs = [("path_" + ts_parameter(p), p) for p in path_parameters(path)]
+        params = [a + ": string | number" for a, _ in path_pairs] + [a + ": any" for a, _ in req_pairs] + [a + "?: any" for a, _ in opt_pairs]
         sig = ", ".join(params)
         doc = (op.get("summary") or "").replace("*/", "")
+        route = json.dumps(path)
+        for arg, original in path_pairs:
+            route += ".replace(" + json.dumps("{" + original + "}") + ", encodeURIComponent(String(" + arg + ")))"
         lines = ["  /** %s (%s %s) */" % (doc, method, path)]
+        lines.append("  async %s(%s): Promise<any> {" % (name, sig))
         if method == "POST":
-            body = "{ " + ", ".join(req + opt) + " }" if (req or opt) else "{}"
-            lines.append("  async %s(%s): Promise<any> {" % (name, sig))
-            lines.append('    const out = await this.request("POST", "%s", %s);' % (path, body))
+            body = "{ " + ", ".join(json.dumps(orig) + ": " + arg for arg, orig in req_pairs + opt_pairs) + " }"
+            lines.append('    const out = await this.request("POST", %s, %s);' % (route, body))
         else:
-            lines.append("  async %s(%s): Promise<any> {" % (name, sig))
-            lines.append('    const out = await this.request("GET", "%s");' % path)
+            lines.append('    const out = await this.request("GET", %s);' % route)
         if path == "/login" and method == "POST":
             lines.append("    if (out && out.token) this.token = out.token;")
         if path == "/logout" and method == "POST":

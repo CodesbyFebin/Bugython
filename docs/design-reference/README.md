@@ -103,87 +103,39 @@ Python / JavaScript / Bash, ATTACK / DEFEND / SECURE sandbox consoles, datasets,
 secrets panel and a hash-chained receipt ledger. Merged into the Notebook feature: languages
 and receipts (see `docs/NOTEBOOK.md`); the sandbox consoles were not ported.
 
-## Variant received 2026-12-27 — `variants/unified-platform-react/`
+## Updates received 2026-12-27 (second upload)
 
-`Agentsec+Hacker+Green_4_.tar.gz` — the combined 13-view build split into React components:
+- `variants/unified-platform/bugython-unified-platform_1.html` (256 KB, 113 functions) adds the
+  **FORGE** and **BLACKBOARD** views to the 9-view prototype → 11 views, matching the SPA
+  (COMMAND, ATTACK, DEFEND, SECURE, BOUNTY, PROOF, LAB, PLATFORM, FORGE, BLACKBOARD, MODULES).
+  BLACKBOARD brings 8 planes, 4 deployment modes, regions, contributions, quarantine and cost.
+- `variants/colab-notebook/App.tsx` is now the 1,704-line build: Kali tool readiness, armed
+  gates, layers, module groups, MCP tools, targets and programs on top of the 1,043-line one.
 
-| File | Lines | What |
-| --- | ---: | --- |
-| `App.tsx` | 7 | entry — renders the uploaded app |
-| `assets/App.tsx` | 1,381 | the main app: views, hero art (CSS gradients, not the missing images), saved-data wiring |
-| `unified.tsx` | 1,233 | the subsystems — `LabView`, `KaliView`, `CompeteView`, `PlatformView`, `ForgeView`, `BlackboardView`, `sha256Hex`, `uid`, `Ctx` |
-| `index.css` | 57 | Tailwind layers + the same hacker-green tokens |
+## Updates received 2026-12-27 (third upload)
 
-The archive also carried `assets/bugython-unified-platform-combined_3.html` (320,035 bytes) — byte-identical to
-`variants/unified-platform/bugython-unified-platform-combined.html` apart from its header comment, and not
-referenced by the code — so it is not stored twice. Same rules as the other references: a records-API
-prototype, not the shipped SPA (which calls the Bugython REST API).
+- `variants/unified-platform/bugython-unified-platform_2_1.html` (312 KB, 150 functions) → **13 views**:
+  adds **KALI** (11-tool readiness catalogue) and **COMPETE** (competition boards). Its module
+  list also grows to **60 modules in 12 suites** (adds Forge, Boards, Kali, Compete suites).
+  The product's declared inventory stays 40 modules / 8 suites — the extra 20 are reference-only
+  and were **not** added to `modules.ts`.
+- `variants/colab-notebook/App.tsx` is now 1,781 lines: the 60-module registry, COMPETE, secrets
+  names-only simulation, an accelerator selector.
+- `Bugython+Kaggle+Colab+Notebook_1_.tar-2.gz` is byte-identical to `_1_` (same App.tsx SHA-256) — not stored twice.
 
-## Variants received 2026-12-27 — the Boot family and notebook build 3
+## Combined build — `variants/unified-platform/bugython-unified-platform-combined.html`
 
-| Folder | Source | Lines | What |
-| --- | --- | ---: | --- |
-| `variants/boot/` | `Bugython+Boot.tar.gz` | 640 | a 20-second boot overlay: 40 named subsystems (`kernel`, `receipt-chain`, `blackboard`, `mcp-bridge`, …) load on a fixed 6–14 s timeline, then "Boot runs once per session" |
-| `variants/boot-hunt/` | `Bugython+Boot_1_.tar.gz` | 501 | a hunt console with views COMMAND · HUNT · DEFEND · SECURE · AGENTS · TARGETS · FINDINGS · EVIDENCE · REPORTS over seed targets, findings, agents and receipts |
-| `variants/boot-standalone/` | `Bugython+Boot+Standalone.tar.gz` | 312 | the boot screen alone: cursor → wordmark → log → ready, with a fixed list of subsystem lines |
-| `variants/colab-notebook/` | `Bugython+Kaggle+Colab+Notebook_3_.tar.gz` | 1,944 | the notebook plus the boot timeline (`BOOT_CHECKS`, `BOOT_TL`, `enterBoot`, `replayBoot`) |
+The three 2026-12-27 uploads were two distinct builds plus one duplicate: `_1-2.html` is
+identical to `_1.html` (11 views, 50 modules) and `_2_1-2.html` is identical to `_2.html`
+(13 views, 60 modules). The 13-view build is a **strict superset** — every function and every
+top-level constant of the 11-view build is in it — so the combined file is that build with a
+merge header comment. Verified in Chromium: all 13 views render on click, 0 console errors,
+0 external requests, no horizontal overflow at 375 px.
 
-**A caveat on the Boot family:** they animate a fixed loading list — "loading 60 catalog entries",
-"mounting 40 module routes", "agent HUNT online" — with timers, not with real readiness. The
-shipped SPA reports real state from the API, so the boot timeline was **not** adopted: a splash
-that claims modules are online before the API answers is exactly the misleading demo behaviour
-the current priority removes.
+## User-supplied fourth revision
 
-## Update 2026-12-27 — `variants/unified-platform/bugython-unified-platform_3.html`
+`variants/unified-platform/bugython-unified-platform-4.html.txt` is preserved byte-for-byte as design evidence. SHA-256: `af0b9b1f51eabaf8a83ede5d54521d3b83209a48839956d3df463a13c393ee04`. It declares 60 modules / 12 suites / 6 pillars; all 40 product modules reconcile by name, suite and pillar. The 20 additional reference modules are proposals, not executed or qualified functionality. See [module reconciliation](../MODULE-RECONCILIATION.md). Earlier snapshots remain intact.
 
-285 KB, 156 functions, same 13 views and 60-module registry. The change is in **BLACKBOARD**:
-it now has membership roles (`owner`, `maintainer`, `writer`, `reviewer`, `observer`) with
-`bbAddMember`, contribution decisions (`bbDecide(contribId, decision, reviewer, note)`),
-`bbCreateTask`, `bbEvent`, `bbEmptyStore`, `bbFlash`. The earlier static catalogues
-(`BB_PLANES`, `BB_MODES`, `BB_ROADMAP`, `BB_TOOLS`, `BB_MEM_TIERS`, `BB_MODEL_RATES`) and the
-`bbClaim` / `bbCliRun` / `bbCost` / `bbErase` helpers were dropped, as were the Forge seed
-constants (`GIT_AGENTS`, `GIT_BRANCHES`, `GIT_COMMIT_SEEDS`). Still a records-API prototype.
+## Boot dashboard style adaptation
 
-## Update 2026-12-27 — `variants/unified-platform/bugython-unified-platform_4.html`
-
-297 KB, 166 functions, same 13 views and 60-module registry. Adds the **boot overlay** from the
-Boot family: `BOOT_MS = 20000`, a 40-entry `BOOT_MODULES` list (`kernel`, `receipt-chain`,
-`blackboard`, `mcp-bridge`, …), a BIOS-style `BOOT_LOG` with fixed timestamps (`0.05 s …`),
-`bootRun`, `bootRowHTML`, `bootPhaseFor`, `finish`, `tick`, `onKey`. It runs once per session
-(`sessionStorage` flag) and has a **skip** button. Still simulated: the rows are a timer, not a
-readiness probe. Same caveat as the Boot family — not adopted in the SPA, which shows real API state.
-
-## Adopted: the Boot template's boot screen and dashboard layout
-
-`Bugython+Boot_2_.tar.gz` (identical to `variants/boot/`) is the template the SPA now follows in two places,
-with every figure and line taken from the API:
-
-- **Boot overlay** (`apps/web/src/Boot.tsx`) — the template's boot screen, once per browser session and
-  skippable. Each line is a real call: `GET /health`, `/me`, `/stats`, `/checkpoints`, `/workloads`,
-  `/notebooks`; a line is `[OK]` only when the call succeeded and `[WARN]` with the error when it did not.
-  The template's fixed 20-second timeline and its invented numbers ("1,248 seals OK", "40 modules loaded")
-  were not carried over.
-- **Dashboard** (`Dashboard` in `apps/web/src/App.tsx`) — the template's stat cards, three lane cards and a
-  recent-receipts table, fed by `GET /stats`, `GET /checkpoints` and `GET /events`. The template's
-  "1,937 threats blocked", "1,248 receipts sealed" and "3/3 agents online" are hard-coded in its source and
-  are not used; the receipts table shows the real chain (sponsor/judge/admin) or says who can read it.
-
-## Update 2026-12-28 — `variants/unified-platform/bugython-unified-platform_6.html`
-
-318 KB, 174 functions, same 13 views. The boot overlay gained a navigation toggle
-(`bootMakeNavToggle`, `bootSyncNavToggles`), a phase/progress pair (`bootPhaseAt`,
-`bootProgressAt`) and animated counters with detail lines (`addRow`, `counterDetail`,
-`fmtNum`); the earlier per-module row helpers (`bootModuleStart`, `bootModuleDone`,
-`bootRowHTML`, `bootRowNode`, `bootPhaseFor`) were replaced. Still a simulated timeline —
-the SPA keeps the real-check boot overlay (`apps/web/src/Boot.tsx`).
-
-
-## Duplicate standalone design uploads reviewed 2026-12-28
-
-Two separately uploaded files, `bugython-standalone.html` and `bugython-standalone(1).html`, are byte-identical (325,831 bytes each; SHA-256 `e58271fb883c32a5364d38383b154a8a4d7540b6bea732168caa263491a98eb6`). They are not competing revisions and are not stored twice.
-
-The file contains the same 13-view unified-platform design family (174 named functions). It is a standalone browser prototype, not a REST-connected app: records are persisted in `localStorage`, there is no `fetch()` or XMLHttpRequest API adapter, JavaScript notebook execution uses `new Function`, Python/Bash kernels are simulated, and some hunt/boot behavior is demonstration-only.
-
-**Adoption decision:** retain it as a visual and information-architecture reference. The existing React SPA already uses the terminal-green visual language in `apps/web/src/styles.css` and implements the 13 workspace routes in `apps/web/src/Unified.tsx`. The authenticated REST application remains authoritative. Do not embed the HTML, import its localStorage data layer, or port dynamic code execution, simulated boot telemetry, or unsafe HTML insertion into the production shell.
-
-Detailed inventory and security rationale: `docs/STANDALONE-HTML-DESIGN-REVIEW.md`.
+The provided `Bugython+Boot (2).tar.gz` (SHA-256 `471ddbf1e6e207a98acf466543f7952b2953c84f7dc86f6dfc952e209822ce88`) and dashboard screenshot were used as visual references for the actual SPA. The template CSS SHA-256 is `97f7632d9b0c591e96f09c1e65c1706e8c854d82ab32b8be9babc565450372c8`. The phosphor palette, monospace typography, operator bar, workspace navigation, four KPI cards, three workspace panels and recent receipts table are adapted in `apps/web/src/{App.tsx,styles.css}`. The application uses its own authenticated database records, bounded tenant event API, real session loading, responsive controls and system light/dark preference. It does not replay the template's simulated hardware, execution, verification, agent or WAF logs. There is no 20-second artificial boot delay, external font fetch or newly enabled execution. All 40 declared routes, 13 unified views, authentication modes, settings and existing APIs remain intact. Browser and assistive-technology qualification are separate release gates.

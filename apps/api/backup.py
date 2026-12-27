@@ -124,8 +124,14 @@ def _verify(db, ring, expect=None, allow_unverified=False, every=False):
     """Shared verification over an open connection (sqlite3 or the PostgreSQL shim)."""
     allkeys = ",".join(k["pub"] for k in ring["keys"].values())   # revoked keys still prove old bytes
     chains = {}
-    for r in db.execute("SELECT tenant,receipt FROM events ORDER BY tenant,seq").fetchall():
-        chains.setdefault(r[0], []).append(json.loads(r[1]))     # r[0]/r[1] work on sqlite tuples and PG Rows
+    for r in db.execute("SELECT tenant,seq,sha,receipt FROM events ORDER BY tenant,seq").fetchall():
+        tenant, seq, sha, raw = r[0], r[1], r[2], r[3]
+        chain = chains.setdefault(tenant, [])
+        receipt = json.loads(raw)
+        if (seq != len(chain) + 1 or receipt.get("sha256") != sha
+                or receipt.get("payload", {}).get("tenant") != tenant):
+            raise ValueError("event storage metadata mismatch for " + tenant)
+        chain.append(receipt)
     for t, ev in chains.items():
         if not app.verify_events(ev, allkeys, len(ev), ev[-1]["sha256"]):
             raise ValueError("event log broken for " + t)

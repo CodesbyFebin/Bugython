@@ -6,12 +6,16 @@ import agentgit
 class AgentGitTests(base.Sec):
  def setUp(self):
   super().setUp()
+  self.old_flag=os.environ.get("BUGYTHON_LOCAL_GIT")
+  os.environ["BUGYTHON_LOCAL_GIT"]="1"
   self.old_root=agentgit.ROOT
   agentgit.ROOT=tempfile.mkdtemp(prefix="bugython-agentgit-test-")
  def tearDown(self):
   super().tearDown()
   shutil.rmtree(agentgit.ROOT,ignore_errors=True)
   agentgit.ROOT=self.old_root
+  if self.old_flag is None:os.environ.pop("BUGYTHON_LOCAL_GIT",None)
+  else:os.environ["BUGYTHON_LOCAL_GIT"]=self.old_flag
  def test_create_branch_commit_and_pull_request(self):
   st,r=self.q("/agentgit/repos",{"name":"demo-repo","description":"Git integration test"},self.h)
   self.assertEqual(st,201); rid=r["id"]
@@ -113,34 +117,6 @@ class AgentGitTests(base.Sec):
   other=self.s.login("other-tenant@x.io",base.PW)
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=other)[0],400)
 
- def test_git_volume_backup_restore_recovers_refs_and_objects(self):
-  _,repo=self.q("/agentgit/repos",{"name":"recovery-repo"},self.h);rid=repo["id"]
-  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature-recovery","from":"main"},self.h)
-  _,commit=self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-recovery","path":"proof/recovery.txt","content":"persistent Git volume recovery\n","message":"Add recovery proof"},self.h)
-  row=self.s.db.execute("SELECT path FROM ag_repos WHERE id=?",(rid,)).fetchone()
-  git_path=row["path"]
-  self.assertTrue(os.path.isdir(git_path))
-  root=agentgit.ROOT
-  archive=os.path.join(tempfile.gettempdir(),"bugython-git-recovery-"+rid+".tar.gz")
-  script=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..","scripts","git_storage_backup.py"))
-  try:
-   subprocess.run([sys.executable,script,"backup","--root",root,"--out",archive],check=True,capture_output=True,text=True)
-   subprocess.run([sys.executable,script,"verify","--archive",archive],check=True,capture_output=True,text=True)
-   shutil.rmtree(root)
-   subprocess.run([sys.executable,script,"restore","--archive",archive,"--root",root],check=True,capture_output=True,text=True)
-   self.s._ag_ready=False
-   st,branches=self.q("/agentgit/repos/"+rid+"/branches",t=self.h)
-   self.assertEqual(st,200);self.assertIn("feature-recovery",branches["branches"])
-   st,content=self.q("/agentgit/repos/"+rid+"/file/feature-recovery/proof/recovery.txt",t=self.h)
-   self.assertEqual(st,200);self.assertEqual(content["content"],"persistent Git volume recovery\n")
-   st,log=self.q("/agentgit/repos/"+rid+"/commits?branch=feature-recovery",None,self.h)
-   self.assertEqual(st,200);self.assertTrue(any(x["sha"]==commit["commit"] for x in log["commits"]))
-   self.assertEqual(subprocess.run(["git","--git-dir",git_path,"fsck","--full"],capture_output=True).returncode,0)
-   refused=subprocess.run([sys.executable,script,"restore","--archive",archive,"--root",root],capture_output=True,text=True)
-   self.assertNotEqual(refused.returncode,0)
-  finally:
-   if os.path.exists(archive):os.unlink(archive)
-
  def test_repository_bundle_exports_a_real_git_bundle(self):
   _,r=self.q("/agentgit/repos",{"name":"bundle-repo"},self.h);rid=r["id"]
   st,out=self.q("/agentgit/repos/"+rid+"/bundle",t=self.h)
@@ -160,6 +136,51 @@ class AgentGitTests(base.Sec):
   st,bad=self.q("/agentgit/repos/"+rid+"/events/verify",t=self.h)
   self.assertEqual(st,200);self.assertFalse(bad["valid"])
   self.assertTrue(any("digest mismatch" in p for p in bad["problems"]))
+
+ def test_disabled_by_default_and_path_metadata_rejected(self):
+  os.environ.pop("BUGYTHON_LOCAL_GIT",None)
+  try:
+   self.assertFalse(self.q("/agentgit/status",t=self.h)[1]["enabled"])
+   self.assertEqual(self.q("/agentgit/repos",{"name":"disabled"},self.h)[0],503)
+  finally:os.environ["BUGYTHON_LOCAL_GIT"]="1"
+  _,r=self.q("/agentgit/repos",{"name":"path-check"},self.h);rid=r["id"]
+  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature","from":"main"},self.h)
+  for name in (".GIT/config",".git/config","src/../escape","src\\file","src/file."):
+   self.assertEqual(self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature","path":name,"content":"fixture"},self.h)[0],400)
+  with self.s.db:self.s.db.execute("UPDATE ag_repos SET path=? WHERE id=?",("/tmp",rid))
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=self.h)[0],400)
+
+
+ def test_revoked_reviewer_cannot_authorize_merge(self):
+  _,repo=self.q("/agentgit/repos",{"name":"review-revoked"},self.h)
+  path="/agentgit/repos/"+repo["id"]
+  self.q(path+"/branches",{"name":"feature","from":"main"},self.h)
+  self.q(path+"/files",{"branch":"feature","path":"fixture.txt","content":"local test"},self.h)
+  _,pr=self.q(path+"/pulls",{"title":"Review fixture","source_branch":"feature","target_branch":"main"},self.h)
+  owner=self.s.user_for_token(self.h)
+  uid=self.s.create_user("revoked@x.io",base.PW,"hunter",owner["tenant"])
+  reviewer=self.s.login("revoked@x.io",base.PW)
+  self.assertEqual(self.q(path+"/members",{"email":"revoked@x.io","role":"reviewer"},self.h)[0],201)
+  pull=path+"/pulls/"+pr["id"]
+  self.assertEqual(self.q(pull+"/review",{"decision":"approved"},reviewer)[0],201)
+  self.assertEqual(self.q(path+"/members/"+str(uid)+"/remove",{},self.h)[0],200)
+  self.assertEqual(self.q(pull+"/merge",{"strategy":"merge"},self.h)[0],403)
+
+
+ def test_generated_sdk_binds_path_params_and_reserved_json_field(self):
+  import importlib.util
+  from pathlib import Path
+  module_path=Path(__file__).resolve().parents[2]/"packages/sdk/python/bugython_sdk.py"
+  spec=importlib.util.spec_from_file_location("rc31_sdk",module_path)
+  mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+  client=mod.BugythonClient("http://127.0.0.1:"+str(self.srv.server_port),token=self.h)
+  repo=client.post_agentgit_repos("sdk-fixture")
+  rid=repo["id"]
+  client.post_agentgit_repos_id_branches(rid,"sdk-branch",from_="main")
+  client.post_agentgit_repos_id_files(rid,"sdk-branch","docs/fixture text.txt","Local SDK test")
+  out=client.get_agentgit_repos_id_file_branch_path(rid,"sdk-branch","docs/fixture text.txt")
+  self.assertEqual(out["content"],"Local SDK test")
+
 
 for _n in [n for n in dir(base.Sec) if n.startswith("test_")]:
  setattr(AgentGitTests,_n,None)

@@ -1,3 +1,5 @@
+> Historical PR4 design/review record. Not evidence of current RC34 support or release qualification. See RC34-RECONCILIATION.md for current boundaries.
+
 # Bugython LAB — Kaggle + Colab integration
 
 ## User-facing scope

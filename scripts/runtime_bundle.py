@@ -59,7 +59,7 @@ def clean_source(root):
         parts = PurePosixPath(name).parts
         leaf = parts[-1].lower()
         if (not safe(name) or name in RESERVED or name.startswith("runtime/")
-                or any(p in (".git", "node_modules", ".venv", "__pycache__", ".wrangler") for p in parts)
+                or any(p in (".git", "git-data", "node_modules", ".venv", "__pycache__", ".wrangler") for p in parts)
                 or (leaf.startswith((".env", ".dev.vars")) and leaf not in (".env.example", ".env.template", ".env.sample"))
                 or leaf.endswith((".db", ".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".key", ".pem", ".p12", ".pfx"))
                 or path.is_symlink() or not path.is_file()):

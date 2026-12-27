@@ -1,3 +1,5 @@
+> Historical PR4 design/review record. Not evidence of current RC34 support or release qualification. See RC34-RECONCILIATION.md for current boundaries.
+
 # Bugython Unified: Blackboard + AgentGit Integration
 
 Status: integration branch baseline and source audit. This document is the acceptance contract for wiring the uploaded Blackboard V5 and AgenticGit UI capabilities into Bugython's existing tenant-aware API. It is not a claim that every feature is already integrated.

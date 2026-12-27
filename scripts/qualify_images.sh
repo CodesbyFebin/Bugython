@@ -9,10 +9,8 @@ mkdir -p "$out"
 scratch=$(mktemp -d)
 chmod 755 "$scratch"
 container="bugython-image-smoke-${sha:0:12}"
-volume="${container}-data"
 cleanup() {
   docker rm -f "$container" >/dev/null 2>&1 || true
-  docker volume rm "$volume" >/dev/null 2>&1 || true
   rm -rf "$scratch"
 }
 trap cleanup EXIT
@@ -38,10 +36,10 @@ docker build --pull -t "bugython-runtime:$sha" .
 # Examine only an isolated loopback service; no host ports, no Docker socket,
 # no live workload, no external target, and only ephemeral database/key state.
 pass=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
-docker volume create "$volume" >/dev/null
 docker run -d --name "$container" --network none --cap-drop ALL --security-opt no-new-privileges \
-  -v "$volume:/data" --tmpfs /tmp:rw,nosuid,nodev,size=64m \
+  --tmpfs /data:rw,nosuid,nodev,size=64m --tmpfs /tmp:rw,nosuid,nodev,size=32m \
   -e HOST=127.0.0.1 -e BUGYTHON_KEY_PASS="$pass" "bugython-runtime:$sha" >/dev/null
+unset pass
 ready=0
 for _ in $(seq 1 30); do
   if docker exec "$container" python -c 'import urllib.request,json; assert json.load(urllib.request.urlopen("http://127.0.0.1:8787/health",timeout=2))["ok"]' 2>/dev/null; then ready=1; break; fi
@@ -58,29 +56,8 @@ else:
     raise SystemExit("anonymous protected request unexpectedly succeeded")'
 docker exec "$container" python apps/api/hackasandbox.py > "$out/frozen-source-verification.json"
 docker exec "$container" test -s /app/database/migrations/postgres/001_schema.sql
-# Exercise the actual image Git executable, configured storage root and backup helper.
-docker exec "$container" python -c 'import sys; sys.path.insert(0,"/app/apps/api"); import agentgit; assert agentgit.ROOT == "/data/agentgit"; print(agentgit.ROOT)'
-docker exec "$container" sh -lc 'mkdir -p /tmp/git-smoke /data/agentgit/tenant && git -C /tmp/git-smoke init -b main >/dev/null && git -C /tmp/git-smoke config user.name "Image Smoke" && git -C /tmp/git-smoke config user.email "image-smoke@localhost" && echo persistent-volume-proof > /tmp/git-smoke/proof.txt && git -C /tmp/git-smoke add proof.txt && git -C /tmp/git-smoke commit -m "persistent volume proof" >/dev/null && git clone --bare /tmp/git-smoke /data/agentgit/tenant/smoke.git >/dev/null 2>&1'
-docker exec "$container" git --git-dir=/data/agentgit/tenant/smoke.git fsck --full
-docker exec "$container" python /app/scripts/git_storage_backup.py backup --root /data/agentgit --out /data/agentgit-recovery.tar.gz > "$out/git-volume-backup.json"
-docker exec "$container" python /app/scripts/git_storage_backup.py verify --archive /data/agentgit-recovery.tar.gz > "$out/git-volume-verify.json"
+printf '%s\n' 'network none; /health 200; / 200; anonymous /exec/runtime 401; frozen historical source verified; PostgreSQL migration present' > "$out/startup.txt"
 docker rm -f "$container" >/dev/null
-# A new container with the same named volume must recover the original refs and objects.
-docker run -d --name "$container" --network none --cap-drop ALL --security-opt no-new-privileges \
-  -v "$volume:/data" --tmpfs /tmp:rw,nosuid,nodev,size=64m \
-  -e HOST=127.0.0.1 -e BUGYTHON_KEY_PASS="$pass" "bugython-runtime:$sha" >/dev/null
-ready=0
-for _ in $(seq 1 30); do
-  if docker exec "$container" python -c 'import urllib.request,json; assert json.load(urllib.request.urlopen("http://127.0.0.1:8787/health",timeout=2))["ok"]' 2>/dev/null; then ready=1; break; fi
-  sleep 1
-done
-[[ "$ready" == 1 ]]
-docker exec "$container" git --git-dir=/data/agentgit/tenant/smoke.git fsck --full
-docker exec "$container" git --git-dir=/data/agentgit/tenant/smoke.git show refs/heads/main:proof.txt | grep -qx persistent-volume-proof
-docker exec "$container" python /app/scripts/git_storage_backup.py verify --archive /data/agentgit-recovery.tar.gz > "$out/git-volume-after-restart.json"
-printf '%s\n' 'network none; /health 200; / 200; anonymous /exec/runtime 401; frozen historical source verified; PostgreSQL migration present; Git bare repo and verified archive survived container replacement on named /data volume' > "$out/startup.txt"
-docker rm -f "$container" >/dev/null
-unset pass
 
 for role in web-build application-runtime; do
   if [[ "$role" == web-build ]]; then image="bugython-web-build:$sha"; else image="bugython-runtime:$sha"; fi

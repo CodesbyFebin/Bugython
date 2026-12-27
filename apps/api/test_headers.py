@@ -1,5 +1,8 @@
 """Security headers: CSP, nosniff, frame denial, referrer, permissions, HSTS."""
+import json
 import os
+import unittest
+import urllib.request
 import test_security as base
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -23,14 +26,26 @@ class Headers(base.Sec):
         self.assertIn("default-src 'self'", h["Content-Security-Policy"])
         self.assertEqual(h["Cache-Control"], "no-store")
 
+    @unittest.skipUnless(os.path.isfile(os.path.join(ROOT, "apps", "web", "dist", "index.html")), "SPA not built")
     def test_the_spa_page_carries_the_headers(self):
         h = self.raw("/")
         for k in NEEDED:
             self.assertTrue(h.get(k), "missing " + k)
 
+    @unittest.skipUnless(os.path.isfile(os.path.join(ROOT, "apps", "web", "dist", "index.html")), "SPA not built")
+    def test_public_pwa_manifest_has_correct_mime_type(self):
+        with urllib.request.urlopen("http://127.0.0.1:%d/manifest.webmanifest" % self.srv.server_port) as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers.get_content_type(), "application/manifest+json")
+            manifest = json.loads(response.read())
+        self.assertEqual(manifest["name"], "Bugython Ultimate 4.0 MAX PRO")
+        self.assertEqual(manifest["display"], "standalone")
+
+    @unittest.skipUnless(os.path.isfile(os.path.join(ROOT, "apps", "web", "dist", "index.html")), "SPA not built")
     def test_csp_allows_the_built_spa(self):
         """script-src 'self' only works if the built page has no inline script."""
-        html = open(os.path.join(ROOT, "apps", "web", "dist", "index.html"), encoding="utf-8").read()
+        with open(os.path.join(ROOT, "apps", "web", "dist", "index.html"), encoding="utf-8") as page:
+            html = page.read()
         self.assertIn("<script", html)
         self.assertNotIn("<script>", html)
         self.assertNotIn("javascript:", html)
