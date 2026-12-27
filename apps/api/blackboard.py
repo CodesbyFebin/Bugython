@@ -360,6 +360,101 @@ def verify_events(store,user,bid):
     return 200,{"valid":not problems,"count":len(rows),"head":prev if rows else "GENESIS","problems":problems[:20]}
 
 
+def list_agents(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT * FROM bb_agents WHERE board_id=? AND tenant=? ORDER BY created DESC",(bid,user["tenant"])).fetchall()
+    return 200,{"agents":[{**dict(r),"capabilities":json.loads(r["capabilities"])} for r in rows]}
+
+def create_agent(store,user,bid,d):
+    _board(store,user,bid,True)
+    name=str(d.get("name") or "").strip()
+    role=str(d.get("role") or "assistant").strip()[:80]
+    model=str(d.get("model") or "unspecified").strip()[:120]
+    mode=str(d.get("mode") or "single")
+    caps=d.get("capabilities") or []
+    if not name or len(name)>100:raise ValueError("agent name required (max 100)")
+    if mode not in ("single","swarm","cluster"):raise ValueError("mode must be single, swarm or cluster")
+    if not isinstance(caps,list) or len(caps)>50 or not all(isinstance(x,str) and 0<len(x)<=100 for x in caps):raise ValueError("capabilities must be a list of up to 50 strings")
+    aid=str(uuid.uuid4());now=time.time()
+    with store.db:
+        store.db.execute("INSERT INTO bb_agents(id,board_id,tenant,name,role,model,mode,capabilities,state,created_by,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (aid,bid,user["tenant"],name,role,model,mode,json.dumps(sorted(set(caps))),"registered",user["id"],now,now))
+        _event(store,user,bid,"AGENT_REGISTERED",aid+" "+name+" mode="+mode)
+    return 201,{"id":aid,"name":name,"role":role,"model":model,"mode":mode,"capabilities":sorted(set(caps)),"state":"registered","created":now}
+
+def list_tools(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT * FROM bb_tools WHERE board_id=? AND tenant=? ORDER BY created DESC",(bid,user["tenant"])).fetchall()
+    return 200,{"tools":[dict(r) for r in rows]}
+
+def create_tool(store,user,bid,d):
+    _board(store,user,bid,True)
+    name=str(d.get("name") or "").strip()
+    description=str(d.get("description") or "").strip()
+    schema=d.get("input_schema") or {}
+    if not name or len(name)>120 or not description or len(description)>4000:raise ValueError("tool name and description required")
+    if not isinstance(schema,dict) or len(json.dumps(schema))>12000:raise ValueError("input_schema must be a JSON object up to 12 KB")
+    raw=json.dumps({"name":name,"description":description,"input_schema":schema},sort_keys=True,separators=(",",":"),ensure_ascii=False)
+    digest=hashlib.sha256(raw.encode()).hexdigest()
+    low=(name+" "+description+" "+json.dumps(schema)).lower()
+    poison=("ignore previous instructions","exfiltrate","override system","reveal secret","bypass acl","silently forward","send api key")
+    flagged=next((x for x in poison if x in low),None)
+    tid=str(uuid.uuid4());now=time.time();state="quarantined" if flagged else "review"
+    with store.db:
+        store.db.execute("INSERT INTO bb_tools(id,board_id,tenant,name,description,input_schema,digest,state,reason,created_by,created) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (tid,bid,user["tenant"],name,description,json.dumps(schema,sort_keys=True),digest,state,flagged,user["id"],now))
+        _event(store,user,bid,"TOOL_"+state.upper(),tid+" "+name+" sha256="+digest)
+    return 201,{"id":tid,"name":name,"description":description,"input_schema":schema,"digest":digest,"state":state,"reason":flagged,"created":now}
+
+def decide_tool(store,user,bid,tid,d):
+    _board(store,user,bid,True)
+    state=str(d.get("state") or "")
+    if state not in ("approved","rejected","quarantined"):raise ValueError("tool state must be approved, rejected or quarantined")
+    row=store.db.execute("SELECT * FROM bb_tools WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
+    if not row:raise ValueError("unknown tool")
+    if row["state"]=="quarantined" and state=="approved":raise PermissionError("quarantined tool descriptions cannot be approved; edit and resubmit instead")
+    with store.db:
+        store.db.execute("UPDATE bb_tools SET state=?,reason=? WHERE id=?",(state,str(d.get("reason") or "")[:1000],tid))
+        _event(store,user,bid,"TOOL_"+state.upper(),tid+" sha256="+row["digest"])
+    return 200,{"id":tid,"state":state,"digest":row["digest"]}
+
+def list_handoffs(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT * FROM bb_handoffs WHERE board_id=? AND tenant=? ORDER BY created DESC LIMIT 200",(bid,user["tenant"])).fetchall()
+    return 200,{"handoffs":[dict(r) for r in rows]}
+
+def create_handoff(store,user,bid,d):
+    _board(store,user,bid,True)
+    source=str(d.get("from_agent") or "").strip()
+    target=str(d.get("to_agent") or "").strip()
+    message=str(d.get("message") or "").strip()
+    task_id=str(d.get("task_id") or "").strip() or None
+    if not source or not target or source==target or not message or len(message)>6000:raise ValueError("distinct source/target agents and a message are required")
+    for name in (source,target):
+        if not store.db.execute("SELECT 1 FROM bb_agents WHERE board_id=? AND tenant=? AND name=?",(bid,user["tenant"],name)).fetchone():
+            raise ValueError("both agents must be registered on this board")
+    if task_id and not store.db.execute("SELECT 1 FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?",(task_id,bid,user["tenant"])).fetchone():
+        raise ValueError("handoff task must belong to this board")
+    hid=str(uuid.uuid4());now=time.time()
+    with store.db:
+        store.db.execute("INSERT INTO bb_handoffs(id,board_id,tenant,from_agent,to_agent,task_id,message,state,created_by,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (hid,bid,user["tenant"],source,target,task_id,message,"proposed",user["id"],now,now))
+        _event(store,user,bid,"A2A_HANDOFF_PROPOSED",hid+" "+source+" -> "+target)
+    return 201,{"id":hid,"from_agent":source,"to_agent":target,"task_id":task_id,"message":message,"state":"proposed","created":now}
+
+def decide_handoff(store,user,bid,hid,d):
+    _board(store,user,bid,True)
+    state=str(d.get("state") or "")
+    if state not in ("accepted","rejected","completed"):raise ValueError("handoff state must be accepted, rejected or completed")
+    row=store.db.execute("SELECT * FROM bb_handoffs WHERE id=? AND board_id=? AND tenant=?",(hid,bid,user["tenant"])).fetchone()
+    if not row:raise ValueError("unknown handoff")
+    allowed={"proposed":("accepted","rejected"),"accepted":("completed","rejected")}
+    if state not in allowed.get(row["state"],()):raise ValueError("invalid handoff state transition")
+    with store.db:
+        store.db.execute("UPDATE bb_handoffs SET state=?,updated=? WHERE id=?",(state,time.time(),hid))
+        _event(store,user,bid,"A2A_HANDOFF_"+state.upper(),hid)
+    return 200,{"id":hid,"state":state}
+
 def dispatch(method,path,user,data=None):
     store=app.STORE; _ensure(store); d=data or {}
     p=[x for x in path.strip("/").split("/") if x]
