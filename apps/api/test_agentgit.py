@@ -36,6 +36,21 @@ class AgentGitTests(base.Sec):
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=other)[0],400)
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/files",{"branch":"main","path":"x.txt","content":"x"},other)[0],400)
   self.assertEqual(self.q("/agentgit/repos",t=self.h)[0],200)
+ def test_reviewed_pull_request_merges_real_git_refs(self):
+  _,r=self.q("/agentgit/repos",{"name":"merge-repo"},self.h);rid=r["id"]
+  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature/merge","from":"main"},self.h)
+  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature/merge","path":"merged.txt","content":"merged\n"},self.h)
+  _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Merge feature","source_branch":"feature/merge","target_branch":"main"},self.h)
+  hunter=self.s.user_for_token(self.h)
+  self.s.create_user("reviewer@x.io",base.PW,"judge",hunter["tenant"])
+  reviewer=self.s.login("reviewer@x.io",base.PW)
+  st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved","comment":"reviewed"},reviewer)
+  self.assertEqual(st,201)
+  st,out=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/merge",{"strategy":"merge"},self.h)
+  self.assertEqual(st,200);self.assertEqual(out["state"],"merged")
+  _,log=self.q("/agentgit/repos/"+rid+"/commits",{"branch":"main"},self.h)
+  self.assertTrue(any(x["sha"]==out["commit"] for x in log["commits"]))
+
  def test_pull_request_author_cannot_approve_own_change(self):
   _,r=self.q("/agentgit/repos",{"name":"review-repo"},self.h);rid=r["id"]
   self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature/review","from":"main"},self.h)
