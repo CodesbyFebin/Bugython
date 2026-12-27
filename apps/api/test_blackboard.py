@@ -73,6 +73,38 @@ class Blackboard(base.Sec):
   st,done=self.q("/blackboard/boards/%d/tasks/%s/complete"%(b["id"],task["id"]),{"lease_token":lease["lease_token"]},self.h)
   self.assertEqual(st,200);self.assertTrue(done["completed"])
 
+ def test_editor_can_decide_only_when_region_acl_allows(self):
+  b=self.create_board()
+  owner=self.s.user_for_token(self.h)
+  self.s.create_user("editor-allowed@x.io",base.PW,"hunter",owner["tenant"])
+  editor=self.s.login("editor-allowed@x.io",base.PW)
+  self.q("/blackboard/boards/%d/members"%b["id"],{"email":"editor-allowed@x.io","role":"editor"},self.h)
+  _,region=self.q("/blackboard/boards/%d/regions"%b["id"],{"name":"shared","premise":"Editor review permitted","acl":["owner","editor"]},self.h)
+  _,contrib=self.q("/blackboard/boards/%d/contributions"%b["id"],{"region_id":region["id"],"content":"review this evidence"},self.h)
+  st,out=self.q("/blackboard/boards/%d/contributions/%s/decision"%(b["id"],contrib["id"]),{"state":"accepted","reason":"reviewed"},editor)
+  self.assertEqual(st,200)
+  self.assertEqual(out["state"],"accepted")
+
+ def test_event_chain_verifier_detects_tampering(self):
+  b=self.create_board()
+  self.q("/blackboard/boards/%d/regions"%b["id"],{"name":"integrity","premise":"Verify complete chain"},self.h)
+  st,ok=self.q("/blackboard/boards/%d/events/verify"%b["id"],t=self.h)
+  self.assertEqual(st,200); self.assertTrue(ok["valid"]); self.assertGreaterEqual(ok["count"],2)
+  with self.s.db:
+   self.s.db.execute("UPDATE bb_events SET detail='tampered' WHERE board_id=? AND seq=1",(b["id"],))
+  st,bad=self.q("/blackboard/boards/%d/events/verify"%b["id"],t=self.h)
+  self.assertEqual(st,200); self.assertFalse(bad["valid"])
+  self.assertTrue(any("digest mismatch" in p for p in bad["problems"]))
+
+ def test_blocking_task_revokes_lease_and_fences_old_worker(self):
+  b=self.create_board()
+  _,task=self.q("/blackboard/boards/%d/tasks"%b["id"],{"title":"Leased task"},self.h)
+  _,lease=self.q("/blackboard/boards/%d/tasks/%s/claim"%(b["id"],task["id"]),{"lease_seconds":60},self.h)
+  st,out=self.q("/blackboard/boards/%d/tasks/%s/state"%(b["id"],task["id"]),{"state":"blocked"},self.h)
+  self.assertEqual(st,200); self.assertTrue(out["lease_revoked"])
+  self.assertEqual(self.q("/blackboard/boards/%d/tasks/%s/complete"%(b["id"],task["id"]),{"lease_token":lease["lease_token"]},self.h)[0],403)
+  self.assertEqual(self.q("/blackboard/boards/%d/tasks/%s/claim"%(b["id"],task["id"]),{},self.h)[0],400)
+
  def test_viewer_cannot_write_board(self):
         b=self.create_board()
         import blackboard
