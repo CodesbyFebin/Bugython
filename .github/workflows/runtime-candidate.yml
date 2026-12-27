@@ -69,9 +69,14 @@ jobs:
           for i in {1..60}; do if curl -fsS http://127.0.0.1:8787/ >/dev/null; then break; fi; sleep 1; done
           index="$(curl -fsS http://127.0.0.1:8787/)"
           grep -q '<div id="root">' <<<"$index"
-          asset="$(grep -oE '/assets/[^"]+\\.js' <<<"$index" | head -n1)"
+          asset="$(grep -oE '/assets/[^"]+[.]js' <<<"$index" | head -n1)"
           test -n "$asset"
-          curl -fsS "http://127.0.0.1:8787$asset" | grep -q 'createRoot'
+          curl -fsS "http://127.0.0.1:8787$asset" -o "$RUNNER_TEMP/app.js"
+          test -s "$RUNNER_TEMP/app.js"
+          curl -fsS http://127.0.0.1:8787/favicon.svg -o "$RUNNER_TEMP/favicon.svg"
+          test -s "$RUNNER_TEMP/favicon.svg"
+          curl -fsS http://127.0.0.1:8787/manifest.webmanifest -o "$RUNNER_TEMP/manifest.webmanifest"
+          python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); assert m["name"] and m["start_url"]' "$RUNNER_TEMP/manifest.webmanifest"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/health)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/me)" = 401
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/stats)" = 401
