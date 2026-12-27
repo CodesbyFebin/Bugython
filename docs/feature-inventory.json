@@ -2,9 +2,9 @@
   "schema": "bugython.feature-inventory.v1",
   "assurance": "static declarations and documented mappings only; no functional gate awarded",
   "counts": {
-    "modules": 40,
-    "suites": 8,
-    "pillars": 4,
+    "modules": 60,
+    "suites": 12,
+    "pillars": 7,
     "engines_qualified": 0,
     "openapi_paths": 140
   },
@@ -887,6 +887,436 @@
       "documented_tables": "federation_peers, federation_imports, events",
       "documented_access": "sponsor, judge, admin",
       "documented_test_refs": "test_extensions3",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "liveforge",
+      "name": "Live Forge",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/forge",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api_paths": [
+        "/checkpoints",
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/checkpoints",
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "forgeevidence",
+      "name": "Evidence",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/forge",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api_paths": [
+        "/checkpoints",
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/checkpoints",
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "merkle",
+      "name": "Merkle",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/proof",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api_paths": [
+        "/checkpoints",
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/checkpoints",
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "registry",
+      "name": "Registry",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/forge",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api_paths": [
+        "/checkpoints",
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/checkpoints",
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "keyscli",
+      "name": "Keys / CLI",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/forge",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api_paths": [
+        "/checkpoints",
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/checkpoints",
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "boardworkspace",
+      "name": "Board",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/board",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "controlshell",
+      "name": "Control Shell",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/board",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "mcpplayground",
+      "name": "MCP Playground",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/board",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "memoryplane",
+      "name": "Memory Plane",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/board",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "xrayaudit",
+      "name": "Xray Audit",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/board",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "kalireadiness",
+      "name": "Kali Readiness",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "installguard",
+      "name": "Install Guard",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "toolchecks",
+      "name": "Tool Checks",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "scopelock",
+      "name": "Scope Lock",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "kalilog",
+      "name": "Kali Log",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "leaderboards",
+      "name": "Leaderboards",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "train",
+      "name": "Train",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "submissionwriter",
+      "name": "Submission Writer",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "apisubmitguard",
+      "name": "API Submit Guard",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "competitionlog",
+      "name": "Competition Log",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete",
+      "component": "Unified",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant, signed in",
+      "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     }
   ]

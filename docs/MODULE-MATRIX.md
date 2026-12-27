@@ -132,7 +132,53 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 | AI Security Arena | agreement of baseline with human decisions | no model evaluation |
 | ModelBench | frozen 20-case set, accuracy/precision/recall | synthetic dataset, small |
 
-Every one of the 40 has a route in `apps/web/src/modules.ts`. The sidebar marks each
+## Bugython Forge — Agentic Git workspace (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 41 | Live Forge | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 42 | Evidence | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 43 | Merkle | `#/proof` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 44 | Registry | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 45 | Keys / CLI | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+
+## Bugython Boards — collaborative blackboard (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 46 | Board | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 47 | Control Shell | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 48 | MCP Playground | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 49 | Memory Plane | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 50 | Xray Audit | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+
+## Bugython Kali — tool readiness catalogue (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 51 | Kali Readiness | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 52 | Install Guard | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 53 | Tool Checks | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 54 | Scope Lock | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 55 | Kali Log | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+
+## Bugython Compete — competition workspaces (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 56 | Leaderboards | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 57 | Train | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 58 | Submission Writer | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 59 | API Submit Guard | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 60 | Competition Log | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+
+
+Every one of the 60 has a route in `apps/web/src/modules.ts`.
+
+The 20 modules of the four Agentsec suites (Forge, Boards, Kali, Compete) are **partial**: each workspace
+view is a real page over the notebook and audit-receipt APIs, but the full multi-board persistence,
+AgentGit Git hosting, tool execution and Kaggle submission remain outstanding. Nothing in them executes a
+command or submits to Kaggle. The sidebar marks each
 with a dot: emerald = wired, amber = partial, grey = not implemented.
 
 

@@ -9,8 +9,22 @@ app = (ROOT / "apps/web/src/App.tsx").read_text()
 doc = (ROOT / "docs/MODULE-MATRIX.md").read_text()
 spec = json.loads((ROOT / "docs/openapi.json").read_text())
 module_re = r'\{ id: "([^"]+)", name: "([^"]+)", suite: "([^"]+)", route: "([^"]+)", status: "([^"]+)"'
-routes = dict(re.findall(r'case "([^"]+)": page = <([A-Za-z0-9_]+)', app))
-pillars = {suite: pillar for pillar, group in re.findall(r'\{ name: "(AGENT|ATTACK|DEFEND|SECURE)", suites: \[([^\]]+)\]', src)
+def parse_routes(app):
+    """Route -> component, handling grouped cases that share one page expression."""
+    block = re.search(r'switch \(route\) \{(.*?)\n  \}', app, re.S).group(1)
+    out, pending = {}, []
+    for line in block.splitlines():
+        pending += re.findall(r'case "([^"]+)":', line)
+        m = re.search(r'page = <([A-Za-z0-9_]+)', line)
+        if m:
+            for c in pending:
+                out[c] = m.group(1)
+            pending = []
+    return out
+
+
+routes = parse_routes(app)
+pillars = {suite: pillar for pillar, group in re.findall(r'\{ name: "(AGENT|ATTACK|DEFEND|SECURE|FORGE|COLLAB|TOOLING)", suites: \[([^\]]+)\]', src)
            for suite in re.findall(r'"([^"]+)"', group)}
 rows = {}
 for row in doc.splitlines():
@@ -18,10 +32,10 @@ for row in doc.splitlines():
         fields = [i.strip() for i in row.strip('|').split('|')]
         if len(fields) != 8:
             raise ValueError(f"invalid module documentation row: {row}")
-        rows[fields[2].strip('`').removeprefix("#/")] = fields
+        rows[fields[1].strip()] = fields          # keyed by module name: 5 modules share a workspace route
 modules = []
 for ident, name, suite, route, status in re.findall(module_re, src):
-    fields = rows[route]
+    fields = rows[name]
     # Include documentation verbatim (not verified as live behavior). Match path
     # strings only; a missing exact match can be a parameterized or historic path.
     mentioned = sorted(set(re.findall(r'(?<=[\s`])/[a-z][A-Za-z0-9_/-]*', fields[3])))
@@ -34,9 +48,10 @@ for ident, name, suite, route, status in re.findall(module_re, src):
                     "documented_access": fields[5].replace('`', ""),
                     "documented_test_refs": fields[7].replace('`', ""),
                     "end_to_end_qualified": False})
-assert len(modules) == len(rows) == 40
-assert len({m["id"] for m in modules}) == len({m["route"] for m in modules}) == 40
-assert len(pillars) == 8 and len(set(pillars.values())) == 4
+assert len(modules) == len(rows) == 60
+assert len({m["id"] for m in modules}) == 60
+assert len({m["route"] for m in modules}) == 45          # 40 unique + 4 Agentsec workspaces + proof (shared by Merkle)
+assert len(pillars) == 12 and len(set(pillars.values())) == 7
 result = {"schema": "bugython.feature-inventory.v1",
           "assurance": "static declarations and documented mappings only; no functional gate awarded",
           "counts": {"modules": len(modules), "suites": len(pillars), "pillars": len(set(pillars.values())),
