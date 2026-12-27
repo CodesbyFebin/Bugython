@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconcile the 40 product modules (apps/web/src/modules.ts) with the 60-module
+"""Reconcile the 62 product modules (apps/web/src/modules.ts) with the 60-module
 registry of the design reference (docs/design-reference/variants/unified-platform).
 
 Writes docs/module-reconciliation.json and prints a summary. Deterministic: the same
@@ -58,7 +58,10 @@ def notes(matched, reference_only, missing):
                    "implemented in the product." % (len(reference_only), len(suites), ", ".join(suites),
                                                     len(pillars), ", ".join(pillars)))
     else:
-        out.append("The reference adds nothing the product does not declare: the registries match module for module.")
+        if missing:
+            out.append("The reference has no reference-only modules; the product adds %d modules beyond the reference." % len(missing))
+        else:
+            out.append("The reference adds nothing the product does not declare: the registries match module for module.")
     out.append("The product inventory is what apps/web/src/modules.ts declares; this file is regenerated whenever "
                "either side changes (scripts/gen_module_reconciliation.py --check fails CI when stale).")
     return out
@@ -120,6 +123,11 @@ def render_md(d):
         L += ["## Reference-only modules (not declared, not routed, not implemented)\n",
               "| Suite | Pillar | Module | What the reference says it would do |", "| --- | --- | --- | --- |"]
         L += ["| %s | %s | %s | %s |" % (m["suite"], m["pillar"], m["name"], m["desc"]) for m in d["reference_only"]]
+        L.append("")
+    if d["missing_from_reference"]:
+        L += ["## Product additions (not in the current design reference)\n",
+              "| Module |", "| --- |"]
+        L += ["| %s |" % name for name in d["missing_from_reference"]]
         L.append("")
     L += ["## The matched modules\n",
           "| Suite | Module | Route | Status | Reference pillar |", "| --- | --- | --- | --- | --- |"]
