@@ -101,6 +101,7 @@ class Notebooks(base.Sec):
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             self.assertIn("notebook.ipynb", z.namelist())
             self.assertIn("kernel-metadata.json", z.namelist())
+            self.assertIn("kaggle_kernel.sh", z.namelist())
             self.assertIn("proof_ledger.jsonl", z.namelist())
             notebook = json.loads(z.read("notebook.ipynb"))
             meta = json.loads(z.read("kernel-metadata.json"))
@@ -113,8 +114,9 @@ class Notebooks(base.Sec):
             code = [x for x in notebook["cells"] if x["cell_type"]=="code"][0]
             self.assertIsNone(code["execution_count"])
             self.assertEqual(code["outputs"], [])
-            self.assertIn("kaggle kernels push", readme)
+            self.assertIn("bash kaggle_kernel.sh push .", readme)
             self.assertIn("0600", readme)
+            self.assertIn("kaggle kernels push", z.read("kaggle_kernel.sh").decode())
             self.assertNotIn("kaggle.json", z.namelist())
 
     def test_colab_external_package_is_uploadable_and_does_not_claim_execution(self):
