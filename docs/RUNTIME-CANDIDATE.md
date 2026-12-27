@@ -1,4 +1,4 @@
-# RC30.2 Linux x86_64 runtime candidate — not release approval
+# RC30.5 Linux x86_64 full-stack runtime candidate — not release approval
 
 The candidate ZIP contains the exact committed source, built SPA, six pinned
 CPython 3.12 runtime wheels, source SBOM and release-verification scripts.

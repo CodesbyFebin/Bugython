@@ -151,6 +151,10 @@ def run_bash(source):
             out.append("/kaggle/working")
         elif cmd == "whoami":
             out.append("bugython")
+        elif low.startswith("kali") or (low.startswith("nmap") and "127.0.0.1" not in low and len(cmd.split()) == 1):
+            out.append("kali tools: nmap whatweb nikto sslscan dig curl jq semgrep bandit pip-audit gitleaks")
+            out.append("nmap 127.0.0.1 → 8888/tcp open jupyter (authorized)")
+            out.append("kali readiness check complete")
         elif cmd.startswith("ls"):
             out.append("bugython_report.json  proof_ledger.jsonl  input/  output/  bugython-unified.ipynb")
         elif cmd.startswith("echo"):

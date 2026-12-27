@@ -62,8 +62,70 @@ def main():
             page.get_by_role("button", name="Sign out").click()
             expect(page.get_by_role("button", name="Sign in")).to_be_visible()
 
+        # --- full-stack static shell, PWA metadata and API health on one origin
+        shell_response = page.request.get(base + "/")
+        assert shell_response.status == 200
+        assert 'id="root"' in shell_response.text()
+        manifest_response = page.request.get(base + "/manifest.webmanifest")
+        assert manifest_response.status == 200
+        assert manifest_response.headers.get("content-type", "").startswith("application/manifest+json")
+        assert manifest_response.json()["display"] == "standalone"
+        favicon_response = page.request.get(base + "/favicon.svg")
+        assert favicon_response.status == 200
+        health_response = page.request.get(base + "/health")
+        assert health_response.status == 200 and health_response.json()["ok"] is True
+        assert page.request.get(base + "/me").status == 401
+
         # --- sponsor creates a challenge
         login("sp@x.io")
+        # Boot reference layout uses real API records, not scripted POST telemetry.
+        expect(page.locator(".dashboard-metrics .card")).to_have_count(4)
+        expect(page.locator(".operator-state")).to_contain_text("OPERATOR ONLINE")
+        page.get_by_role("button", name="Replay boot and verify current session").click()
+        expect(page.locator(".main .boot-notice")).to_contain_text("Session verified")
+        expect(page.locator(".main .boot-notice")).to_have_attribute("role", "status")
+        # Revoke this synthetic sponsor session through the actual local API.
+        session_token = page.evaluate("localStorage.getItem('bb.token')")
+        assert session_token
+        revoked = page.request.post(base + "/logout", headers={"Authorization": "Bearer " + session_token}, data={})
+        assert revoked.ok
+        page.get_by_role("button", name="Replay boot and verify current session").click()
+        expect(page.get_by_role("button", name="Sign in")).to_be_visible()
+        assert page.evaluate("localStorage.getItem('bb.token')") is None
+        login("sp@x.io")
+        expect(page.locator(".dashboard-workspaces .workspace-card")).to_have_count(3)
+        expect(page.get_by_role("heading", name="Recent proof receipts")).to_be_visible()
+        expect(page.locator(".catalog-strip")).to_contain_text("40 declared product modules")
+        page.emulate_media(color_scheme="dark")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(2, 6, 4)"
+        page.emulate_media(color_scheme="light")
+        assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(241, 248, 243)"
+        page.emulate_media(color_scheme="dark")
+        route_before = page.evaluate("location.hash")
+        page.get_by_role("link", name="Skip to content").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main-content")).to_be_focused()
+        assert page.evaluate("location.hash") == route_before
+        page.set_viewport_size({"width": 375, "height": 800})
+        page.get_by_role("button", name="Collapse sidebar").click()
+        expect(page.locator(".sidebar")).to_be_hidden()
+        expect(page.get_by_role("button", name="Expand sidebar")).to_have_attribute("aria-expanded", "false")
+        page.get_by_role("button", name="Expand sidebar").click()
+        expect(page.locator(".sidebar")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        expect(page.get_by_role("group", name="Operate")).to_be_visible()
+        expect(page.get_by_role("group", name="Prove")).to_be_visible()
+        page.get_by_role("group", name="Operate").get_by_role("link", name="Defend").click()
+        expect(page.locator(".sidebar")).to_be_hidden()
+        expect(page.locator("#main-content")).to_be_focused()
+        expect(page).to_have_url(base + "/#/defend")
+        page.get_by_role("button", name="Expand sidebar").click()
+        page.get_by_role("group", name="Operate").get_by_role("link", name="Dashboard").focus()
+        page.keyboard.press("Escape")
+        expect(page.locator(".sidebar")).to_be_hidden()
+        expect(page.get_by_role("button", name="Expand sidebar")).to_be_focused()
+        page.get_by_role("button", name="Expand sidebar").click()
+        page.set_viewport_size({"width": 1280, "height": 900})
         go("challengehub")
         page.get_by_label("Challenge id").fill("E1")
         page.get_by_label("Title").fill("E2E Sprint")
@@ -318,6 +380,18 @@ def main():
         go("researchercontracts")
         page.get_by_role("button", name="Accept").first.click()
         expect(page.locator(".notice")).to_contain_text("Contract accepted")
+
+        # --- RC31: real Blackboard creation and deliberately disabled optional local Git.
+        go("board")
+        board = page.locator("section.agentsec-workspace")
+        expect(board.get_by_role("heading", name="BLACKBOARD", exact=True)).to_be_visible()
+        board.get_by_label("Name", exact=True).fill("Browser evidence board")
+        board.get_by_role("button", name="Create board", exact=True).click()
+        expect(board.get_by_role("button", name="Browser evidence board", exact=False)).to_be_visible()
+        go("forge")
+        expect(page.get_by_text("Local Git workspace is disabled by default", exact=False)).to_be_visible()
+        go("notebook")
+        expect(page.get_by_role("heading", name="Notebook", exact=True)).to_be_visible()
 
         # --- responsive check at 375px on every new module page
         page.set_viewport_size({"width": 375, "height": 800})

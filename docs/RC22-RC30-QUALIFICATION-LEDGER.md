@@ -21,17 +21,17 @@ These entries describe implementation, NOT production certification.
 | ID | Finding | RC22 action / observed source evidence | Gate |
 |---|---|---|---|
 | J01 | Execution policy not bound to scope approval | Generic HackaSandbox `Control.claim` refuses `bugython-*` jobs; no execute route introduced. | P0 safely blocked, feature not implemented |
-| J02 | SHA-256 Bugython vs SHA-1 HackaSandbox source identity | Both IDs remain immutable and distinct. No unsafe conversion or arbitrary command mapping. | Open |
+| J02 | SHA-256 Bugython vs SHA-1 HackaSandbox source identity | Both IDs remain immutable and distinct. New standalone `scripts/verify_runtime_pair.py` verifies two separately pinned historical runtime candidates without executing either, enforcing distinct SHA-256 and SHA-1 commit formats, product identity, all archive hashes and a canonical pair digest. See `J02-RUNTIME-PAIR-EVIDENCE.json`; actual integrated source binding remains open. | Partial |
 | J03 | Artifact-byte verification | Read-only project-bound evidence endpoint; Bugython verifies independent Ed25519 pin, manifest digest, exact UTF-8 artifact sizes/bytes and hashes; all errors fail closed. | Partial; fresh CI and full OSRP linkage required |
 | J04 | Host isolation attestation | Prior upstream CI tests rootless boundary, but Bugython has no host-bound independently verified attestation. | Open |
 | J05 | Worker outcome independence | UI explicitly says `Worker-reported`; bytes do not certify runtime claims. | Open |
 | J06 | Tenant-project mapping cardinality | One tenant/project per installation. | Open |
 | J07 | Actual educational container jobs | No Bugython jobs execute; generic worker explicitly rejects Bugython prefix. | Open |
-| J08 | Combined CycloneDX SBOM | Deterministic CycloneDX 1.6 source graph with frozen historical HackaSandbox inventory, immutable Dockerfile Node 24 and Python 3.12 OCI indices, platform child digests, independent external runtime evidence, and excluded digest-pinned image scanners. See [J08 installed-image qualification](J08-IMAGE-QUALIFICATION.md). Build/installed-image inventory, vulnerability and license evidence are reported by a separate exact-head workflow; production qualification remains contingent on actual results and full license review. | Partial |
+| J08 | Combined CycloneDX SBOM | Deterministic CycloneDX 1.6 source graph with frozen historical HackaSandbox inventory, immutable Dockerfile Node 24 and Python 3.12 Alpine OCI indices, platform child digests, independent external runtime evidence, and excluded digest-pinned image scanners. See [J08 installed-image qualification](J08-IMAGE-QUALIFICATION.md). Build/installed-image inventory, vulnerability and license evidence are reported by a separate exact-head workflow; the Debian negative scan is retained (122 high/critical matches) and the Alpine candidate requires independent qualification and full license review. | Partial |
 | J09 | Signed reproducible provenance | `scripts/provenance.py` signs a file manifest with the Bugython Ed25519 key and verifies it offline; `scripts/build_release.py` writes a deterministic ZIP (same tree → same hash). External signer custody / timestamp authority still open. | Partial |
-| J10 | Design reference corrupted | Readable references stored (`docs/design-reference/` + `variants/{ultmax,agentsec,agentsec-asi,bugython-unified}`; five records-API prototypes). The Unified one carries the same 40 module names as `modules.ts`. Not wired to the REST API; the shipped SPA stays the interface. | Partial |
+| J10 | Design reference corrupted | Readable references stored (`docs/design-reference/` + `variants/{ultmax,agentsec,agentsec-asi,bugython-unified}`; five records-API prototypes). Unified views preserve all 40 implemented modules and link to the 60-module reference reconciliation; the user-supplied fourth revision is retained as inert source bytes, matching all 40 product names/suites/pillars with 20 explicit reference-only modules. The Boot dashboard style is adapted to live server records; full browser and human qualification remains open. | Partial |
 | J11 | Legacy report branded 3.1 | Historic 3.1 report retained as historical evidence, not mislabelled 4.0 results. | Open |
-| J12 | Bugython Firefox/WebKit | The three-browser matrix (chromium, firefox, webkit) is green on the current head (CI 7/7 on 98153da and earlier). Local sandbox still has no firefox/webkit libs — CI only. | Resolved (CI) |
+| J12 | Bugython Firefox/WebKit | The three-browser matrix (chromium, firefox, webkit) is green on the previously qualified head (CI 7/7 on d2a9a36 and earlier). Local sandbox still has no firefox/webkit libs — CI only. | Resolved (CI) |
 
 ## Protocol guarantees
 
@@ -216,3 +216,7 @@ environment, complete combined SBOM, signer custody or runtime qualification.
   evaluation, independent checkpoint custody, complete functional feature
   and human accessibility review, independent assessment, deployed-artifact
   SBOM and external signing. No FINAL or 100/100 claim; no execution enabled.
+
+## RC31 additive reconciliation (not release-qualified)
+
+See [RC31 reconciliation](RC31-RECONCILIATION.md). Existing J01–J12 statuses are not upgraded by source additions or local-only testing. Integrated execution remains disabled.

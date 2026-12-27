@@ -223,5 +223,44 @@ class Notebooks(base.Sec):
         self.assertEqual(self.q("/notebooks/catalog", t=self.h)[0], 200)
 
 
+    def test_source_export_strips_outputs_and_is_deterministic(self):
+        import base64, hashlib, io, json, zipfile
+        nb=self.make()
+        py=self.add(nb["id"],"print('local fixture')")
+        self.add(nb["id"],"echo harmless",lang="bash")
+        self.q("/notebooks/%d/cells/%d/run"%(nb["id"],py["id"]),{},self.h)
+        path="/notebooks/%d/external-export"%nb["id"]
+        for provider in ("kaggle","colab"):
+            st, first=self.q(path,{"provider":provider},self.h)
+            self.assertEqual(st,200)
+            self.assertEqual(first["execution_status"],"not_executed")
+            self.assertEqual(self.q(path,{"provider":provider},self.h)[1]["base64"],first["base64"])
+            with zipfile.ZipFile(io.BytesIO(base64.b64decode(first["base64"]))) as archive:
+                data=archive.read("notebook.ipynb")
+                doc=json.loads(data)
+                manifest=json.loads(archive.read("bugython_external_manifest.json"))
+                self.assertEqual(hashlib.sha256(data).hexdigest(),manifest["notebook_sha256"])
+                self.assertFalse(manifest["remote_execution_performed"])
+                self.assertEqual(len({c["id"] for c in doc["cells"]}),len(doc["cells"]))
+                code=[c for c in doc["cells"] if c["cell_type"]=="code"]
+                self.assertEqual(len(code),1)
+                self.assertEqual(code[0]["outputs"],[])
+                self.assertIsNone(code[0]["execution_count"])
+                if provider=="colab":
+                    self.assertNotIn("kaggle_kernel.sh",archive.namelist())
+                    self.assertNotIn("kernel-metadata.json",archive.namelist())
+                else:
+                    self.assertIn("kaggle_kernel.sh",archive.namelist())
+                    self.assertIn("kernel-metadata.json",archive.namelist())
+        self.assertEqual(self.q(path,{"provider":"unknown"},self.h)[0],400)
+
+    def test_external_export_is_tenant_scoped_for_admin_and_requires_auth(self):
+        nb=self.make()
+        path="/notebooks/%d/external-export"%nb["id"]
+        self.s.create_user("otheradmin@outside.test",base.PW,"admin","isolated-other-tenant")
+        token=self.s.login("otheradmin@outside.test",base.PW)
+        self.assertEqual(self.q(path,{"provider":"colab"},token)[0],400)
+        self.assertEqual(self.q(path,{"provider":"colab"})[0],401)
+
 for _n in [n for n in dir(base.Sec) if n.startswith("test_")]:
     setattr(Notebooks, _n, None)

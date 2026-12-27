@@ -5,24 +5,24 @@
     {
       "role": "web-build",
       "repository": "library/node",
-      "tag_at_resolution": "24-bookworm-slim",
-      "index_digest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+      "tag_at_resolution": "24-alpine",
+      "index_digest": "sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f",
       "linux_platforms": {
-        "linux/amd64": "sha256:1e2a191da7ef812346099744c3eabe9206ad21fdde53e9c2f5d2eaa76aeb60e0",
-        "linux/arm64": "sha256:d7c0d0e26a08caae4633b9be54935402065f0fa12746fbeabc4ce59a2e19c365"
+        "linux/amd64": "sha256:315dfd2667ee8871f17e3ff68ceb3712a85c42f50356853103d1d341e7b5fb70",
+        "linux/arm64": "sha256:d113b57989a96e3d0815c7ac54fd3f86d3e65abfb60bba336fd39f9a7db1a31c"
       },
-      "registry_tag_last_updated": "2026-12-19T08:39:45.703915Z"
+      "registry_tag_last_updated": "2026-12-16T08:38:57.65842Z"
     },
     {
       "role": "application-runtime",
       "repository": "library/python",
-      "tag_at_resolution": "3.12-slim",
-      "index_digest": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+      "tag_at_resolution": "3.12-alpine",
+      "index_digest": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
       "linux_platforms": {
-        "linux/amd64": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
-        "linux/arm64": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170"
+        "linux/amd64": "sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10",
+        "linux/arm64": "sha256:62dfff558065d2b648ff3cf8e22c3222b92f21d68006d2f3b6e3201260407f14"
       },
-      "registry_tag_last_updated": "2026-12-23T20:07:03.32446Z"
+      "registry_tag_last_updated": "2026-12-18T05:06:58.902113Z"
     },
     {
       "role": "sbom-scanner",

@@ -82,6 +82,21 @@ class Reports(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize_scan({"descriptor": {}, "matches": [{"vulnerability": {"severity": "not-a-severity"}}]})
 
+    def test_alpine_package_ecosystem_and_license_gaps(self):
+        bom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
+               "components": [
+                   {"type": "library", "name": "busybox", "version": "1", "purl": "pkg:apk/alpine/busybox@1"},
+                   {"type": "library", "name": "react", "version": "19.1.0", "purl": "pkg:npm/react@19.1.0",
+                    "licenses": [{"license": {"id": "MIT"}}]},
+                   {"type": "library", "name": "vite", "version": "7.3.8", "purl": "pkg:npm/vite@7.3.8"}]}
+        result = summarize_bom(bom, "web-build")
+        self.assertEqual(result["ecosystems"], {"apk": 1, "npm": 2})
+        self.assertEqual(len(result["license_metadata_missing"]), 2)
+        self.assertFalse(result["license_review_complete"])
+        bom["components"][0]["purl"] = "pkg:deb/debian/busybox@1"
+        with self.assertRaises(ValueError):
+            summarize_bom(bom, "web-build")
+
     def test_empty_and_partial_installed_inventory_rejected(self):
         with self.assertRaises(ValueError):
             summarize_bom({"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1, "components": []}, "web-build")

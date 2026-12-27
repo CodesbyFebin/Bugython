@@ -30,7 +30,7 @@ def summarize_bom(bom, role):
         if not component.get("licenses"):
             license_missing.append({"name": component["name"], "version": component.get("version", ""),
                                     "purl": purl})
-    if not ecosystems.get("deb") or not ecosystems.get("npm" if role == "web-build" else "pypi"):
+    if not ecosystems.get("apk") or not ecosystems.get("npm" if role == "web-build" else "pypi"):
         raise ValueError("missing OS or application package ecosystem")
     return {"components": len(components), "ecosystems": dict(sorted(ecosystems.items())),
             "license_metadata_missing": license_missing,

@@ -446,3 +446,61 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   simulator per language. A scan to anything but 127.0.0.1 is refused.
 - Every run/restart appends a receipt to a hash chain; `GET /notebooks/<id>/receipts`.
 - 11 notebook tests; 258 tests total on SQLite and PostgreSQL; OpenAPI 140 paths / 151 ops.
+
+## RC28 slice — second upload deltas
+
+- BOARD: eight planes + four deployment modes catalogue (reference), live table unchanged.
+- Notebook bash: `kali` readiness line from the 1,704-line Colab build.
+- References updated: `unified-platform_1.html` (11 views), `colab-notebook` (1,704 lines).
+
+## RC28 slice — KALI and COMPETE views (13 views)
+
+- `#/kali` — the reference's 11-tool readiness catalogue (static, labelled; nothing runs).
+- `#/compete` — `GET /leaderboard` + `GET /challenges` pools.
+- The reference's 60-module / 12-suite list was NOT adopted: the product declares 40 modules, 8 suites.
+- a11y audit: 275 pages, 0 violations.
+
+
+## RC30.6 — full-stack candidate and HTML5 reference adoption (2026-12-28)
+
+This section supersedes older historical statements above when they conflict with the current exact-head release state. Earlier test counts and scorecards are retained as historical reports, not reasserted as fresh RC30.6 evidence.
+
+### Current source
+
+- Active draft PR #3; branch `feat/ultimate-4.0-max-rc21`.
+- Latest source commit after the README and HTML5 reference contract updates: see the branch head and PR for the exact commit.
+- 40 production product modules remain declared in `apps/web/src/modules.ts`. The uploaded HTML5 reference includes a separate 60-entry catalogue and 13 navigation views. Reference-only entries are design proposals, not production modules.
+- `docs/HTML5-REFERENCE-ADOPTION.md` documents which HTML5 behaviors are visual reference, which are real backend integrations, and which must remain labelled as simulated.
+- README was rewritten to remove stale claims that the prototype's browser-local store, simulated engines or old ZIP are the final full-stack product.
+
+### Full-stack distribution work
+
+- Same-origin React SPA and Python API.
+- Static PWA manifest served with the correct manifest MIME type and safe static-path containment.
+- Browser E2E covers shell, manifest, favicon, health and anonymous API denial.
+- Runtime candidate updated to RC30.5: two fresh builds, byte comparison, SHA-256 manifest, fresh extraction, offline startup, PWA/static assets, public signing key, protected API denial and GitHub OIDC/Sigstore provenance verification.
+- Docker image builds the React SPA and serves it with the Python API. This is distinct from the portable offline runtime candidate.
+
+### Exact-head qualification
+
+The following workflow IDs belong to an earlier exact source head and are not current-head passes:
+- CI #52156085539
+- installed image #52156085543
+- runtime candidate #52156085548
+
+Their last observed states were queued/pending. Earlier jobs cancelled by per-ref concurrency are not passes.
+
+A new commit after this status section update will trigger a new exact-head run set. No workflow result is promoted to PASS until GitHub reports completion and the logs/artifacts are inspected.
+
+### Outstanding release gates
+
+- Exact-head SQLite/PostgreSQL and Chromium/Firefox/WebKit CI.
+- Installed-image SBOM and vulnerability report.
+- Fresh runtime ZIP, SHA-256, independent extraction/startup and attestation verification.
+- Real defensive inference for both pinned HackaSandbox models, with raw reports and independently recomputed scores.
+- Independent signer/checkpoint custody and rollback test.
+- Human screen-reader/assistive-technology review.
+- External Kaggle/Colab provider-side tests with user-owned accounts.
+- Production-like combined database/keyring and any separately used Git object-store recovery drill.
+
+**Release: NO-GO.** No 100/100 claim, production deployment, merge, tag or public release.

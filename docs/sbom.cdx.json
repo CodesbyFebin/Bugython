@@ -2380,9 +2380,9 @@
   {
    "type": "container",
    "name": "node",
-   "version": "24-bookworm-slim",
-   "bom-ref": "container:node:24-bookworm-slim",
-   "purl": "pkg:docker/node@24-bookworm-slim",
+   "version": "24-alpine",
+   "bom-ref": "container:node:24-alpine",
+   "purl": "pkg:docker/node@24-alpine",
    "scope": "required",
    "properties": [
     {
@@ -2399,26 +2399,26 @@
     },
     {
      "name": "bugython:platform-index:linux/amd64",
-     "value": "sha256:1e2a191da7ef812346099744c3eabe9206ad21fdde53e9c2f5d2eaa76aeb60e0"
+     "value": "sha256:315dfd2667ee8871f17e3ff68ceb3712a85c42f50356853103d1d341e7b5fb70"
     },
     {
      "name": "bugython:platform-index:linux/arm64",
-     "value": "sha256:d7c0d0e26a08caae4633b9be54935402065f0fa12746fbeabc4ce59a2e19c365"
+     "value": "sha256:d113b57989a96e3d0815c7ac54fd3f86d3e65abfb60bba336fd39f9a7db1a31c"
     }
    ],
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202"
+     "content": "deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
     }
    ]
   },
   {
    "type": "container",
    "name": "python",
-   "version": "3.12-slim",
-   "bom-ref": "container:python:3.12-slim",
-   "purl": "pkg:docker/python@3.12-slim",
+   "version": "3.12-alpine",
+   "bom-ref": "container:python:3.12-alpine",
+   "purl": "pkg:docker/python@3.12-alpine",
    "scope": "required",
    "properties": [
     {
@@ -2435,17 +2435,17 @@
     },
     {
      "name": "bugython:platform-index:linux/amd64",
-     "value": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd"
+     "value": "sha256:8c37df459620ab644e3142a181e01740087b8ad1b0fe52b82529949098fb8e10"
     },
     {
      "name": "bugython:platform-index:linux/arm64",
-     "value": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170"
+     "value": "sha256:62dfff558065d2b648ff3cf8e22c3222b92f21d68006d2f3b6e3201260407f14"
     }
    ],
    "hashes": [
     {
      "alg": "SHA-256",
-     "content": "df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76"
+     "content": "3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc"
     }
    ]
   },
@@ -15003,8 +15003,8 @@
   {
    "ref": "bugython-ultimate",
    "dependsOn": [
-    "container:node:24-bookworm-slim",
-    "container:python:3.12-slim",
+    "container:node:24-alpine",
+    "container:python:3.12-alpine",
     "hackasandbox-sovereign-os",
     "python:cffi@2.1.1",
     "python:cryptography@50.0.2",
@@ -15024,11 +15024,11 @@
    ]
   },
   {
-   "ref": "container:node:24-bookworm-slim",
+   "ref": "container:node:24-alpine",
    "dependsOn": []
   },
   {
-   "ref": "container:python:3.12-slim",
+   "ref": "container:python:3.12-alpine",
    "dependsOn": []
   },
   {
@@ -22047,5 +22047,5 @@
    "dependsOn": []
   }
  ],
- "serialNumber": "urn:uuid:d3398405-0348-568b-8a56-8f3483c78c40"
+ "serialNumber": "urn:uuid:54047434-00c4-5d95-9f9a-39ecc237c64f"
 }

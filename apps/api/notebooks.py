@@ -258,6 +258,8 @@ def export_ipynb(store, user, nid):
 def external_export(store,user,nid,d):
     """Prepare a portable Kaggle CLI or Colab upload package; never executes remotely."""
     _ready(store)
+    row=_nb(store,user,nid)
+    if row["tenant"]!=user["tenant"]: raise ValueError("unknown notebook")   # export never crosses tenants
     nb=get_notebook(store,user,nid)[1]
     provider=str(d.get("provider") or "").lower()
     if provider not in ("kaggle","colab"): raise ValueError("provider must be kaggle or colab")
@@ -270,14 +272,15 @@ def external_export(store,user,nid,d):
     converted_non_python=0
     for cell in nb["cells"]:
         source=cell["source"].splitlines(keepends=True) or [""]
+        cid="cell-%s" % cell["id"]
         if cell["kind"]=="markdown":
-            notebook["cells"].append({"cell_type":"markdown","metadata":{},"source":source})
+            notebook["cells"].append({"id":cid,"cell_type":"markdown","metadata":{},"source":source})
         elif str(cell.get("lang") or "python").lower()=="python":
-            notebook["cells"].append({"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":source})
+            notebook["cells"].append({"id":cid,"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":source})
         else:
             lang=str(cell.get("lang") or "text").lower()
             fenced=["\n", "```"+lang+"\n"]+source+["\n```\n"]
-            notebook["cells"].append({"cell_type":"markdown","metadata":{"bugython_original_language":lang},"source":fenced})
+            notebook["cells"].append({"id":cid,"cell_type":"markdown","metadata":{"bugython_original_language":lang},"source":fenced})
             converted_non_python+=1
     raw=json.dumps(notebook,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
     receipts=list_receipts(store,user,nid)[1]["receipts"]
