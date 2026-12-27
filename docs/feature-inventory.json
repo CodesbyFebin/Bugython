@@ -897,16 +897,17 @@
       "route": "#/agentgit-repositories",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET/POST /agentgit/repos, GET/POST /agentgit/repos/{id}/branches, POST /agentgit/repos/{id}/files",
+      "documented_api": "GET/POST /agentgit/repos, GET/POST /agentgit/repos/{id}/branches, POST /agentgit/repos/{id}/files, GET/POST /agentgit/repos/{id}/members, GET /bundle",
       "documented_api_paths": [
         "/agentgit/repos",
-        "/agentgit/repos/"
+        "/agentgit/repos/",
+        "/bundle"
       ],
       "exact_openapi_path_matches": [
         "/agentgit/repos"
       ],
-      "documented_tables": "ag_repos, bare Git",
-      "documented_access": "tenant owner",
+      "documented_tables": "ag_repos, ag_members, bare Git",
+      "documented_access": "same-tenant member; owner manages access",
       "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
@@ -918,14 +919,16 @@
       "route": "#/agentgit-evidence",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET/POST /agentgit/repos/{id}/pulls, POST /agentgit/repos/{id}/pulls/{pull_id}/review, /merge",
+      "documented_api": "GET/POST /agentgit/repos/{id}/pulls, POST /pulls/{pull_id}/review, /refresh, /merge",
       "documented_api_paths": [
         "/agentgit/repos/",
-        "/merge"
+        "/merge",
+        "/pulls/",
+        "/refresh"
       ],
       "exact_openapi_path_matches": [],
       "documented_tables": "ag_pulls, ag_reviews, ag_events",
-      "documented_access": "same-tenant reviewer; owner merges",
+      "documented_access": "repo member reviews; owner merges",
       "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
@@ -937,15 +940,16 @@
       "route": "#/agentgit-merkle",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /agentgit/repos/{id}/commits, /file/{branch}/{path}, /pulls/{pull_id}/diff",
+      "documented_api": "GET /agentgit/repos/{id}/commits, /file/{branch}/{path}, /pulls/{pull_id}/diff, /events/verify",
       "documented_api_paths": [
         "/agentgit/repos/",
+        "/events/verify",
         "/file/",
         "/pulls/"
       ],
       "exact_openapi_path_matches": [],
       "documented_tables": "bare Git objects, ag_events",
-      "documented_access": "tenant member",
+      "documented_access": "repository member",
       "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
@@ -957,17 +961,18 @@
       "route": "#/agentgit-registry",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /agentgit/repos, /branches, /commits",
+      "documented_api": "GET /agentgit/repos, /branches, /commits, /members",
       "documented_api_paths": [
         "/agentgit/repos",
         "/branches",
-        "/commits"
+        "/commits",
+        "/members"
       ],
       "exact_openapi_path_matches": [
         "/agentgit/repos"
       ],
-      "documented_tables": "ag_repos, bare Git",
-      "documented_access": "tenant member",
+      "documented_tables": "ag_repos, ag_members, bare Git",
+      "documented_access": "repository member",
       "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
@@ -979,7 +984,7 @@
       "route": "#/agentgit-keys-cli",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /agentgit/repos, POST /agentgit/repos/{id}/files",
+      "documented_api": "GET /agentgit/repos, POST /agentgit/repos/{id}/files, GET /agentgit/repos/{id}/bundle",
       "documented_api_paths": [
         "/agentgit/repos",
         "/agentgit/repos/"
@@ -988,7 +993,7 @@
         "/agentgit/repos"
       ],
       "documented_tables": "ag_repos, local Git storage",
-      "documented_access": "repository owner",
+      "documented_access": "repository writer",
       "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
@@ -1043,14 +1048,15 @@
       "route": "#/blackboard-mcp",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "Client-side SECURE tool-description scan; POST /notebooks/{id}/receipts for audit",
+      "documented_api": "GET/POST /blackboard/boards/{id}/tools, POST /tools/{tool_id}/decision; client-side scanner in SECURE",
       "documented_api_paths": [
-        "/notebooks/"
+        "/blackboard/boards/",
+        "/tools/"
       ],
       "exact_openapi_path_matches": [],
-      "documented_tables": "notebook_receipts, browser-local hash pin",
-      "documented_access": "tenant user",
-      "documented_test_refs": "test_notebooks",
+      "documented_tables": "bb_tools, bb_events",
+      "documented_access": "tenant owner/editor; human review",
+      "documented_test_refs": "test_blackboard",
       "end_to_end_qualified": false
     },
     {
@@ -1121,7 +1127,8 @@
       "declared_ui_status": "partial",
       "documented_api": "GET/POST /blackboard/boards/{id}/handoffs, POST /handoffs/{id}/decision",
       "documented_api_paths": [
-        "/blackboard/boards/"
+        "/blackboard/boards/",
+        "/handoffs/"
       ],
       "exact_openapi_path_matches": [],
       "documented_tables": "bb_handoffs, bb_agents, bb_events",
