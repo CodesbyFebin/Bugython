@@ -1,0 +1,21 @@
+{
+ "source": "HackAsandboX .github/workflows/qualification.yml (38ed36e RC30 preview). Used by its inference qualification; not shipped in Bugython.",
+ "artifacts": [
+  {
+   "type": "application",
+   "name": "llama.cpp",
+   "version": "b13717",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13717/llama-b13717-bin-ubuntu-x64.tar.gz",
+   "sha256": "913894b59a774649742eb0bb846e5e084fe16cefec3803824768a3c9ae0dad81",
+   "purl": "pkg:github/ggml-org/llama.cpp@b13717"
+  },
+  {
+   "type": "machine-learning-model",
+   "name": "bartowski/SmolLM2-135M-Instruct-GGUF",
+   "version": "09816acd5d99df7be770d85ea30822623dab342c",
+   "url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+   "sha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+   "purl": "pkg:huggingface/bartowski/SmolLM2-135M-Instruct-GGUF@09816acd5d99df7be770d85ea30822623dab342c"
+  }
+ ]
+}

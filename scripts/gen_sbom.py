@@ -149,40 +149,38 @@ def vendor_inventory():
     return component, edges
 
 
-def runtime_components():
-    """Container base images and the pinned HackaSandbox runtime pieces (model, llama.cpp)."""
-    return [
-        {"type": "container", "bom-ref": "docker:python:3.12-slim", "name": "python", "version": "3.12-slim",
-         "purl": "pkg:docker/python@3.12-slim",
-         "properties": [{"name": "bugython:component-source",
-                         "value": "Dockerfile stage 2 — tag, not digest-pinned"}]},
-        {"type": "container", "bom-ref": "docker:node:20-slim", "name": "node", "version": "20-slim",
-         "purl": "pkg:docker/node@20-slim",
-         "properties": [{"name": "bugython:component-source",
-                         "value": "Dockerfile stage 1 (web build) — tag, not digest-pinned"}]},
-        {"type": "container", "bom-ref": "docker:node:24-bookworm-slim", "name": "node", "version": "24-bookworm-slim",
-         "purl": "pkg:docker/node@24-bookworm-slim",
-         "properties": [{"name": "bugython:component-source",
-                         "value": "HackaSandbox rootless worker image; its qualification workflow resolves the digest at run time (SOVEREIGN_IMAGE)"}]},
-        {"type": "machine-learning-model", "bom-ref": "huggingface:bartowski/SmolLM2-135M-Instruct-GGUF",
-         "name": "SmolLM2-135M-Instruct-Q4_K_M.gguf", "version": "09816acd5d99df7be770d85ea30822623dab342c",
-         "purl": "pkg:huggingface/bartowski/SmolLM2-135M-Instruct-GGUF@09816acd5d99df7be770d85ea30822623dab342c",
-         "hashes": [{"alg": "SHA-256", "content": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d"}],
-         "properties": [{"name": "bugython:component-source",
-                         "value": "pinned by HackaSandbox .github/workflows/qualification.yml (gguf job); downloaded there, not bundled here"}]},
-        {"type": "application", "bom-ref": "llama.cpp@b13717", "name": "llama.cpp", "version": "b13717",
-         "purl": "pkg:github/ggml-org/llama.cpp@b13717",
-         "hashes": [{"alg": "SHA-256", "content": "913894b59a774649742eb0bb846e5e084fe16cefec3803824768a3c9ae0dad81"}],
-         "properties": [{"name": "bugython:component-source",
-                         "value": "pinned llama.cpp build (llama-b13717-bin-ubuntu-x64.tar.gz) used by the HackaSandbox gguf qualification job"}]},
-    ]
+def external_components():
+    """Container images read from the files that use them, plus hash-pinned native and model artifacts."""
+    out = []
+    for path, pattern, use in (("Dockerfile", r"(?m)^FROM\s+(\S+)", "required"),
+                               (".github/workflows/ci.yml", r"(?m)^\s+image:\s*(\S+)", "excluded")):
+        file = ROOT / path
+        for ref in sorted(set(re.findall(pattern, file.read_text()))) if file.exists() else []:
+            image, _, digest = ref.partition("@sha256:")
+            name, _, tag = image.partition(":")
+            item = {"type": "container", "name": name, "version": tag or "latest", "bom-ref": "container:" + image,
+                    "purl": "pkg:docker/" + name + "@" + (tag or "latest"),
+                    "scope": use, "properties": [{"name": "bugython:declared-in", "value": path},
+                                                 {"name": "bugython:digest-pinned", "value": str(bool(digest)).lower()}]}
+            if digest:
+                item["hashes"] = [{"alg": "SHA-256", "content": digest}]
+            out.append(item)
+    for a in json.loads((ROOT / "docs/external-artifacts.json").read_text())["artifacts"]:
+        if not re.fullmatch(r"[0-9a-f]{64}", a["sha256"]):
+            raise ValueError("unpinned external artifact: " + a["name"])
+        out.append({"type": a["type"], "name": a["name"], "version": a["version"], "bom-ref": "external:" + a["name"],
+                    "purl": a.get("purl", ""),
+                    "scope": "excluded", "hashes": [{"alg": "SHA-256", "content": a["sha256"]}],
+                    "externalReferences": [{"type": "distribution", "url": a["url"]}]})
+    return out
 
 
 def generate():
     vendor, dependencies = vendor_inventory()
     python = python_components()
     web, web_direct, web_edges = npm_components()
-    local = python + web
+    external = external_components()
+    local = python + web + external
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
            "metadata": {"timestamp": "1970-01-01T00:00:00Z",
                         "tools": {"components": [{"type": "application", "name": "Bugython gen_sbom.py"}]},
@@ -191,9 +189,11 @@ def generate():
                         "component": {"type": "application", "bom-ref": APP_REF,
                                       "name": "bugython-ultimate-max-pro", "version": "4.0.0-maxpro",
                                       "licenses": [{"license": {"id": "MIT"}}]}},
-           "components": local + [vendor] + runtime_components(),
+           "components": local + [vendor],
            "dependencies": [{"ref": APP_REF, "dependsOn": sorted([VENDOR_REF] + web_direct +
-                             [c["bom-ref"] for c in python])}] +
+                             [c["bom-ref"] for c in python] +
+                             [c["bom-ref"] for c in external if c.get("scope") == "required"])}] +
+                           [{"ref": c["bom-ref"], "dependsOn": []} for c in external] +
                            [{"ref": c["bom-ref"], "dependsOn": [
                                other["bom-ref"] for other in python
                                if other["name"] in {"cryptography": {"cffi"}, "cffi": {"pycparser"},
