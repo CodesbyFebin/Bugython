@@ -15,7 +15,6 @@ COPY apps/api ./apps/api
 COPY database/migrations ./database/migrations
 COPY fixtures ./fixtures
 COPY integrations/hackasandbox ./integrations/hackasandbox
-COPY scripts/git_storage_backup.py scripts/kaggle_kernel.sh ./scripts/
 COPY --from=web /web/dist ./apps/web/dist
 ENV HOST=0.0.0.0 BUGYTHON_DB=/data/bb.db
 RUN mkdir -p /data
