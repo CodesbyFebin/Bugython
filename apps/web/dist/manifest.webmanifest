@@ -1,0 +1,12 @@
+{
+  "name": "Bugython Ultimate 4.0 MAX PRO",
+  "short_name": "Bugython",
+  "description": "The Verifiable Cybersecurity OS — Discover. Verify. Defend.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070B10",
+  "theme_color": "#10B981",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

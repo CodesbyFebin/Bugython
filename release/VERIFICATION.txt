@@ -1,0 +1,23 @@
+Bugython Ultimate 4.0 MAX PRO — RC32-FINAL verification record (2026-12-27)
+
+Merged from:
+- Bugython-Ultimate-4.0-MAX-PRO-LOCAL-FULLSTACK.zip (base; 144/144 suite, 80/100 self-score)
+  sha256 5f654fa0878ef884dd7af6039779befc87d1dbe5efeb51c1a2914a05178020cc
+- Bugython-Ultimate-4.0-MAX-PRO-RC31-PREVIEW.zip (unified branch; Blackboard,
+  AgentGit, LAB/Notebooks, 62 module routes)
+  sha256 b1f85155a44ffa31b715fb3e7363a084937bb26980244f4a27ed42624726185d
+
+Verified on the RC32-FINAL tree (this archive):
+- python3 -m unittest discover -s apps/api : 285/285 OK (135s)
+- SPA: tsc -b && vite build clean (44 modules, 404 kB JS / 109 kB gzip)
+- Browser E2E (Chromium): login, 62 hash routes resolve, board create +
+  agent register via UI, agentgit repo create, no console errors,
+  no horizontal overflow at 375 px on attack/lab/notebook/forge/board
+- docs regenerated: module-reconciliation (62 modules / 60 matched /
+  0 mismatches), openapi.json (165 paths / 184 operations), source SBOM
+  (CycloneDX-validated), SDKs (185 methods), provenance signed + verified
+
+Fixes applied during merge:
+- apps/web/src Blackboard.tsx + AgentGit.tsx: tab useState typing (TS2345)
+- topbar .who overflow wrap at narrow widths
+- restored scripts/ + docs/container-images.json missing from the base
