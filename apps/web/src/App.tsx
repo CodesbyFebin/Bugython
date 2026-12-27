@@ -227,6 +227,28 @@ function Login({ onLogin }: { onLogin: (m: Me) => void }) {
 function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () => void }) {
   const [open, setOpen] = useState(() => !window.matchMedia("(max-width: 760px)").matches);
   const [q, setQ] = useState("");
+  const [replaying, setReplaying] = useState(false);
+  const [bootNotice, setBootNotice] = useState<string | null>(null);
+
+  async function replayBoot() {
+    if (replaying) return;
+    setReplaying(true);
+    setBootNotice(null);
+    try {
+      const session = await api<Me>("/me");
+      if (session.id !== me.id || session.tenant !== me.tenant) {
+        setBootNotice("Session identity changed. Sign in again.");
+        onLogout();
+        return;
+      }
+      setBootNotice("Session verified · workspace ready");
+    } catch {
+      setBootNotice("Session verification failed. Sign in again.");
+      onLogout();
+    } finally {
+      setReplaying(false);
+    }
+  }
   const mod = byRoute(route);
 
   const filtered = useMemo(
@@ -310,15 +332,22 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
       <header className="topbar">
         <div className="brand">
           <button className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={open} aria-controls="workspace-navigation">☰</button>
-          <a className="brand-name" href="#/dashboard">BUGYTHON</a>
+          <a className="brand-name" href="#/dashboard"><span aria-hidden="true">✳</span> BUGYTHON</a>
           <span className="brand-tag">PROOF OVER PROMISES</span>
         </div>
-        <div className="who">
-          <span className="pill ok">{me.role} · signed in</span>
-          <span className="muted">{me.email}</span>
-          <button className="ghost" onClick={onLogout}>Sign out</button>
+        <div className="operator-bar">
+          <span className="operator-state"><span className="operator-pulse" aria-hidden="true" /> OPERATOR <strong>ONLINE</strong></span>
+          <button className="replay-boot" onClick={replayBoot} disabled={replaying} aria-label="Replay boot and verify current session">
+            <span aria-hidden="true">↻</span> {replaying ? "VERIFYING…" : "REPLAY BOOT"}
+          </button>
+          <span className="who">
+            <span className="pill ok">{me.role} · signed in</span>
+            <span className="muted">{me.email}</span>
+            <button className="ghost" onClick={onLogout}>Sign out</button>
+          </span>
         </div>
       </header>
+      {bootNotice && <div className="boot-notice" role="status">{bootNotice}</div>}
       <aside className="sidebar" aria-label="Workspace navigation" id="workspace-navigation" hidden={!open}>
         <nav aria-label="Module navigation">
           <div className="primary-views" aria-label="Primary workspaces">
