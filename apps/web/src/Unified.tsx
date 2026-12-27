@@ -3,11 +3,12 @@ import { api, type Me, type Challenge, type Submission, type EventLog } from "./
 import { Notebook } from "./Notebook";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
+import { KaliWorkspace, CompeteWorkspace, ToolScanner } from "./Agentsec";
 
 /* The Unified layout (design reference `variants/bugython-unified`): six views —
    COMMAND, ATTACK, DEFEND, SECURE, PROOF, MODULES — over the same 40 modules. */
 
-export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "forge" | "board" | "modules";
+export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "forge" | "board" | "modules" | "kali" | "compete";
 
 export type UnifiedGroup = "OPERATIONS" | "WORKSPACES" | "GOVERNANCE";
 
@@ -27,6 +28,8 @@ export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string; gro
   { id: "board", label: "BLACKBOARD", blurb: "Collaborative agent workspace — tenant agent actions and decisions", group: "WORKSPACES" },
   { id: "forge", label: "AGENTGIT", blurb: "Agentic development — Bugython signed events and checkpoints", group: "WORKSPACES" },
   { id: "lab", label: "LAB", blurb: "Kaggle and Colab notebook authoring, dataset templates and proof ledger", group: "WORKSPACES" },
+  { id: "kali", label: "KALI", blurb: "Authorized local tooling catalogue and tenant audit checklist", group: "WORKSPACES" },
+  { id: "compete", label: "COMPETE", blurb: "Kaggle competition workbench and guarded notebook submission templates", group: "WORKSPACES" },
   { id: "platform", label: "PLATFORM", blurb: "Health, version and verified capability boundaries", group: "GOVERNANCE" },
   { id: "modules", label: "MODULES", blurb: "All 40 Bugython modules, 8 suites and 4 pillars", group: "GOVERNANCE" },
 ];
@@ -411,7 +414,9 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "command" && <Command me={me} />}
       {view === "attack" && <Attack />}
       {view === "defend" && <><h2>DEFEND</h2><SuiteBlocks pillar="DEFEND" /></>}
-      {view === "secure" && <><h2>SECURE</h2><SuiteBlocks pillar="SECURE" /></>}
+      {view === "secure" && <><h2>SECURE</h2><ToolScanner me={me} /><SuiteBlocks pillar="SECURE" /></>}
+      {view === "kali" && <KaliWorkspace me={me} />}
+      {view === "compete" && <CompeteWorkspace me={me} />}
       {view === "bounty" && <Bounty />}
       {view === "proof" && <Proof />}
       {view === "lab" && <Notebook me={me} />}
