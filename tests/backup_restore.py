@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "apps", "api"))
 os.environ.setdefault("BUGYTHON_KEY_PASS", "backup-test-pass")
 
-import app, backup, authx, extensions4, execution_authorization as ea, workloads  # noqa: E402
+import app, backup, authx, extensions4, execution_authorization as ea, workloads, agentgit  # noqa: E402
 
 PW = "pw123456"
 BAK = "a long backup passphrase"
@@ -348,6 +348,28 @@ def postgres_scenario():
     preflight = create_preflight(s, d)
     ev = record(s, evidence)
 
+    # Combined PostgreSQL + AgentGit disaster-recovery fixture: the repository
+    # row stores an absolute path, so the Git volume must be restored to the
+    # exact same configured mount path as the database backup records.
+    old_git_root = agentgit.ROOT
+    agentgit.ROOT = os.path.join(d, "agentgit-volume")
+    agentgit._ensure(s)
+    repo_status, repo = agentgit._create_repo(s, preflight["sponsor"],
+                                               {"name":"combined-dr-repo","description":"paired database and Git recovery"})
+    assert repo_status == 201
+    repo_row = agentgit._repo(s, preflight["sponsor"], repo["id"], write=True)
+    agentgit._create_branch(s, preflight["sponsor"], repo_row, {"name":"feature-dr","from":"main"})
+    commit_status, git_commit = agentgit._write_file(s, preflight["sponsor"], repo_row,
+        {"branch":"feature-dr","path":"proof.txt","content":"postgres-and-git-volume-recovered\n",
+         "message":"Add combined recovery proof"})
+    assert commit_status == 201
+    git_archive = os.path.join(d, "agentgit-volume.tar.gz")
+    git_backup_script = os.path.join(ROOT, "scripts", "git_storage_backup.py")
+    subprocess.run([sys.executable, git_backup_script, "backup", "--root", agentgit.ROOT,
+                    "--out", git_archive], check=True, capture_output=True, text=True)
+    subprocess.run([sys.executable, git_backup_script, "verify", "--archive", git_archive],
+                   check=True, capture_output=True, text=True)
+
     out = os.path.join(d, "backup")
     manifest = backup.backup_postgres(url, app.KEY_PATH, out, BAK)
     check("postgres: backup manifest covers encrypted dump + keyring",
@@ -396,6 +418,9 @@ def postgres_scenario():
                                                          expect=("sp@x.io", ev["count"], ev["head"]))))
 
     ea.revoke(s, preflight["sponsor"], {"id": preflight["approved"]["id"]})
+    # Remove the Git volume after both backup artifacts are sealed. Restore it
+    # only after the database backup is installed into the new PostgreSQL DB.
+    shutil.rmtree(agentgit.ROOT)
     rkey = os.path.join(d, "rkey")
     rep = backup.restore_postgres(url, out, "bb_restore", BAK,
                                   expect=("sp@x.io", ev["count"], ev["head"]), key_base=rkey)
@@ -403,6 +428,22 @@ def postgres_scenario():
     check("I02: the archived signing keyring is installed by the restore", os.path.exists(rkey + ".ring"))
     s2 = app.Store(backup._with_db(url, "bb_restore"))
     app.KEY_PATH = rkey
+    subprocess.run([sys.executable, git_backup_script, "restore", "--archive", git_archive,
+                    "--root", agentgit.ROOT], check=True, capture_output=True, text=True)
+    subprocess.run([sys.executable, git_backup_script, "verify", "--archive", git_archive],
+                   check=True, capture_output=True, text=True)
+    s2._ag_ready = False
+    restored_repo = agentgit._repo(s2, preflight["sponsor"], repo["id"])
+    branch_status, restored_branches = agentgit._branches(restored_repo)
+    file_status, restored_file = agentgit._read_file(restored_repo, "feature-dr", "proof.txt")
+    chain_status, restored_chain = agentgit._verify_events(s2, preflight["sponsor"], restored_repo)
+    check("postgres + Git: repository metadata and feature branch restored together",
+          branch_status == 200 and "feature-dr" in restored_branches["branches"])
+    check("postgres + Git: committed file and exact commit survive paired restore",
+          file_status == 200 and restored_file["content"] == "postgres-and-git-volume-recovered\n"
+          and git_commit["commit"] in [x["sha"] for x in agentgit._log(restored_repo, "feature-dr")[1]["commits"]])
+    check("postgres + Git: restored repository event chain verifies",
+          chain_status == 200 and restored_chain["valid"])
     verify_quarantined(s2, preflight, rep, "postgres")
     verify_restored(s2, ev, "postgres")
     before_overwrite = s2.export("sp@x.io")["events"]
@@ -427,6 +468,7 @@ def postgres_scenario():
     s3 = app.Store(url)
     check("postgres: restore went into a separate database (original intact)",
           s3.db.execute("SELECT COUNT(*) FROM challenges").fetchone()[0] == 2)
+    agentgit.ROOT = old_git_root
 
 
 def main():
