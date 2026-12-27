@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e).
+Generated from docs/openapi.json (spec sha256: 9d33e1b150d2f375db39abc0bc9a651b8094aadec22f972a9ed1cba1b30fe5dd).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e"
+SPEC_SHA256 = "9d33e1b150d2f375db39abc0bc9a651b8094aadec22f972a9ed1cba1b30fe5dd"
 
 
 class ApiError(Exception):
@@ -741,6 +741,51 @@ class BugythonClient:
     def post_checkpoints_id_verify(self):
         """Verify a checkpoint against the live chain (rollback / rewrite detection) (POST /checkpoints/{id}/verify)"""
         out = self._request("POST", "/checkpoints/{id}/verify", {})
+        return out
+
+    def get_notebooks(self):
+        """Notebooks of my tenant (GET /notebooks)"""
+        out = self._request("GET", "/notebooks")
+        return out
+
+    def post_notebooks(self, title=None):
+        """Create a notebook (POST /notebooks)"""
+        out = self._request("POST", "/notebooks", {"title": title})
+        return out
+
+    def get_notebooks_catalog(self):
+        """Runtimes, datasets and models (educational samples) (GET /notebooks/catalog)"""
+        out = self._request("GET", "/notebooks/catalog")
+        return out
+
+    def get_notebooks_id(self):
+        """One notebook with its cells (GET /notebooks/{id})"""
+        out = self._request("GET", "/notebooks/{id}")
+        return out
+
+    def post_notebooks_id_cells(self, kind, source):
+        """Add a cell (POST /notebooks/{id}/cells)"""
+        out = self._request("POST", "/notebooks/{id}/cells", {"kind": kind, "source": source})
+        return out
+
+    def post_notebooks_id_cells_cid(self, source):
+        """Edit a cell's source (POST /notebooks/{id}/cells/{cid})"""
+        out = self._request("POST", "/notebooks/{id}/cells/{cid}", {"source": source})
+        return out
+
+    def post_notebooks_id_cells_cid_delete(self):
+        """Delete a cell (POST /notebooks/{id}/cells/{cid}/delete)"""
+        out = self._request("POST", "/notebooks/{id}/cells/{cid}/delete", {})
+        return out
+
+    def post_notebooks_id_cells_cid_run(self, score=None):
+        """Run one code cell (simulated kernel) (POST /notebooks/{id}/cells/{cid}/run)"""
+        out = self._request("POST", "/notebooks/{id}/cells/{cid}/run", {"score": score})
+        return out
+
+    def post_notebooks_id_run(self, score=None):
+        """Run every code cell (simulated kernel) (POST /notebooks/{id}/run)"""
+        out = self._request("POST", "/notebooks/{id}/run", {"score": score})
         return out
 
 

@@ -373,3 +373,10 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   20 tabs, index.css, two hero images) from the uploaded tarball, with a README stating
   its backend contract (`POST actions` → `records.list/create/replace`) and why it is a
   reference rather than the shipped interface (the SPA calls the Bugython REST API).
+
+## RC28 slice — Notebook (simulated kernel) from the Huntstrong reference
+
+- `apps/api/notebook_kernel.py` (rule-table kernel, no code executed) and `apps/api/notebooks.py`
+  (notebooks + cells, run one / run all, tenant-scoped) — `docs/NOTEBOOK.md`.
+- SPA page `#/notebook` (`apps/web/src/Notebook.tsx`): cell editor, four output kinds, variables.
+- 6 tests (`apps/api/test_notebooks.py`); OpenAPI 137 paths / 148 operations.

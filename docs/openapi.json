@@ -42,6 +42,9 @@
    "name": "intelligence"
   },
   {
+   "name": "learning"
+  },
+  {
    "name": "remediation"
   },
   {
@@ -5972,6 +5975,370 @@
        "schema": {
         "type": "object",
         "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notebooks": {
+   "get": {
+    "summary": "Notebooks of my tenant",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "get_notebooks",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "Create a notebook",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notebooks/catalog": {
+   "get": {
+    "summary": "Runtimes, datasets and models (educational samples)",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "get_notebooks_catalog",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/notebooks/{id}": {
+   "get": {
+    "summary": "One notebook with its cells",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "get_notebooks_id",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/notebooks/{id}/cells": {
+   "post": {
+    "summary": "Add a cell",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks_id_cells",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string"
+         },
+         "source": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "kind",
+         "source"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notebooks/{id}/cells/{cid}": {
+   "post": {
+    "summary": "Edit a cell's source",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks_id_cells_cid",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "source"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notebooks/{id}/cells/{cid}/delete": {
+   "post": {
+    "summary": "Delete a cell",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks_id_cells_cid_delete",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notebooks/{id}/cells/{cid}/run": {
+   "post": {
+    "summary": "Run one code cell (simulated kernel)",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks_id_cells_cid_run",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "score": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/notebooks/{id}/run": {
+   "post": {
+    "summary": "Run every code cell (simulated kernel)",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks_id_run",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "score": {
+          "type": "string"
+         }
+        }
        }
       }
      }

@@ -181,3 +181,10 @@ CREATE INDEX IF NOT EXISTS execution_admissions_tenant ON execution_admissions(t
 CREATE TABLE IF NOT EXISTS checkpoints(id SERIAL PRIMARY KEY, tenant TEXT, count INTEGER, head TEXT,
     created DOUBLE PRECISION, created_by INTEGER, receipt TEXT);
 CREATE INDEX IF NOT EXISTS checkpoints_tenant ON checkpoints(tenant, id);
+
+-- RC28 educational notebooks (simulated kernel)
+CREATE TABLE IF NOT EXISTS notebooks(id SERIAL PRIMARY KEY, tenant TEXT, owner INTEGER, title TEXT,
+    created DOUBLE PRECISION, updated DOUBLE PRECISION);
+CREATE TABLE IF NOT EXISTS notebook_cells(id SERIAL PRIMARY KEY, notebook_id INTEGER, pos INTEGER,
+    kind TEXT, source TEXT, output TEXT, runs INTEGER DEFAULT 0);
+CREATE INDEX IF NOT EXISTS notebook_cells_nb ON notebook_cells(notebook_id, pos);

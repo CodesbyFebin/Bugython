@@ -1,0 +1,82 @@
+"""RC28: educational notebooks with a simulated kernel (no code is executed)."""
+import test_security as base
+
+
+class Notebooks(base.Sec):
+    def make(self, token=None, title="Lab 1"):
+        st, nb = self.q("/notebooks", {"title": title}, token or self.h)
+        self.assertEqual(st, 201)
+        return nb
+
+    def add(self, nid, source, kind="code", token=None):
+        st, c = self.q("/notebooks/%d/cells" % nid, {"kind": kind, "source": source}, token or self.h)
+        self.assertEqual(st, 201)
+        return c
+
+    def test_create_add_run_and_read_back(self):
+        nb = self.make()
+        self.assertEqual(len(nb["cells"]), 1)                 # starter markdown cell
+        self.assertTrue(nb["simulated_kernel"])
+        c = self.add(nb["id"], "df = pd.read_csv('train.csv')\ndf.head()")
+        st, res = self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c["id"]), {}, self.h)
+        self.assertEqual(st, 200)
+        self.assertTrue(res["simulated"])
+        self.assertEqual(res["output"]["kind"], "table")
+        self.assertEqual(res["output"]["caption"], "df.head()")
+        self.assertEqual(res["vars"][0]["name"], "df")
+        st, again = self.q("/notebooks/%d" % nb["id"], t=self.h)
+        cell = [x for x in again["cells"] if x["id"] == c["id"]][0]
+        self.assertEqual(cell["runs"], 1)
+        self.assertEqual(cell["output"]["output"]["kind"], "table")
+        self.assertTrue(cell["output"]["simulated"])
+
+    def test_the_kernel_is_a_rule_table_not_an_interpreter(self):
+        nb = self.make()
+        c = self.add(nb["id"], "roc_auc_score(y, preds)")
+        _, res = self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c["id"]), {}, self.h)
+        self.assertEqual(res["output"]["kind"], "metrics")
+        self.assertEqual(res["output"]["title"], "Validation results")
+        c2 = self.add(nb["id"], "import os\nos.system('rm -rf /')")
+        _, res2 = self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c2["id"]), {}, self.h)
+        self.assertEqual(res2["output"]["kind"], "text")      # nothing ran — a canned answer
+        self.assertTrue(res2["simulated"])
+
+    def test_edit_clears_output_and_delete_removes_the_cell(self):
+        nb = self.make()
+        c = self.add(nb["id"], "print('hello')")
+        self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c["id"]), {}, self.h)
+        st, edited = self.q("/notebooks/%d/cells/%d" % (nb["id"], c["id"]), {"source": "print('bye')"}, self.h)
+        self.assertEqual(st, 200)
+        self.assertIsNone(edited["output"])
+        self.assertEqual(self.q("/notebooks/%d/cells/%d/delete" % (nb["id"], c["id"]), {}, self.h)[0], 200)
+        _, nb2 = self.q("/notebooks/%d" % nb["id"], t=self.h)
+        self.assertNotIn(c["id"], [x["id"] for x in nb2["cells"]])
+
+    def test_run_all_runs_code_cells_in_order(self):
+        nb = self.make()
+        self.add(nb["id"], "# a note", kind="markdown")
+        self.add(nb["id"], "print('first')")
+        self.add(nb["id"], "df.describe()")
+        st, out = self.q("/notebooks/%d/run" % nb["id"], {}, self.h)
+        self.assertEqual(st, 200)
+        kinds = [r["output"]["kind"] for r in out["results"]]
+        self.assertEqual(kinds, ["text", "table"])
+
+    def test_markdown_cells_do_not_run(self):
+        nb = self.make()
+        md = nb["cells"][0]
+        self.assertEqual(md["kind"], "markdown")
+        self.assertEqual(self.q("/notebooks/%d/cells/%d/run" % (nb["id"], md["id"]), {}, self.h)[0], 400)
+
+    def test_tenant_isolation_and_auth(self):
+        nb = self.make()
+        self.s.create_user("o@x.io", base.PW, "sponsor")
+        other = self.s.login("o@x.io", base.PW)
+        self.assertEqual(self.q("/notebooks/%d" % nb["id"], t=other)[0], 400)
+        self.assertEqual(self.q("/notebooks", t=other)[1]["notebooks"], [])
+        self.assertEqual(self.q("/notebooks")[0], 401)
+        self.assertEqual(self.q("/notebooks/catalog", t=self.h)[0], 200)
+
+
+for _n in [n for n in dir(base.Sec) if n.startswith("test_")]:
+    setattr(Notebooks, _n, None)

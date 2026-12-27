@@ -9,6 +9,7 @@ import { TeamSpace, ComplianceCenter, DisclosureCenter, DisputeCourt, ProofVault
 import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, SponsorHub, ProgramMarketplace, ResearcherContracts, FundingCenter, DevSecOps } from "./PagesExt2";
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
 import { ExecutionCenter } from "./ExecutionCenter";
+import { Notebook } from "./Notebook";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
 
@@ -236,6 +237,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   switch (route) {
     case "dashboard": page = <Dashboard me={me} />; break;
     case "execution": page = <ExecutionCenter me={me} />; break;
+    case "notebook": page = <Notebook me={me} />; break;
     case "arena": page = <Arena me={me} />; break;
     case "challengehub": page = <ChallengeHub me={me} />; break;
     case "bugsubmit": page = <BugSubmit me={me} />; break;
@@ -292,6 +294,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
         <nav aria-label="Module navigation">
           <a className={`nav-link ${route === "dashboard" ? "active" : ""}`} href="#/dashboard">Dashboard</a>
           <a className={`nav-link ${route === "execution" ? "active" : ""}`} href="#/execution">Execution (HackaSandbox)</a>
+          <a className={`nav-link ${route === "notebook" ? "active" : ""}`} href="#/notebook">Notebook (simulated)</a>
           {PILLARS.map((pillar) => {
             const blocks = pillar.suites.map((suite) => {
               const list = filtered.filter((m) => m.suite === suite);
@@ -321,7 +324,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
       <div className="main">
         <header className="topbar">
-          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : "Module"}</div>
+          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
           <div className="who">
             <span className="pill">{me.role}</span>
             <span className="muted">{me.email}</span>

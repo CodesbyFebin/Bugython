@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e).
+ * Generated from docs/openapi.json (spec sha256: 9d33e1b150d2f375db39abc0bc9a651b8094aadec22f972a9ed1cba1b30fe5dd).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "3ea82c3e8d67ecc7a821e092526f98d990836f43c1bfca6b1629f0008f96ff2e";
+export const SPEC_SHA256 = "9d33e1b150d2f375db39abc0bc9a651b8094aadec22f972a9ed1cba1b30fe5dd";
 
 export class ApiError extends Error {
   status: number;
@@ -724,6 +724,51 @@ export class BugythonClient {
   /** Verify a checkpoint against the live chain (rollback / rewrite detection) (POST /checkpoints/{id}/verify) */
   async postCheckpointsIdVerify(): Promise<any> {
     const out = await this.request("POST", "/checkpoints/{id}/verify", {});
+    return out;
+  }
+  /** Notebooks of my tenant (GET /notebooks) */
+  async getNotebooks(): Promise<any> {
+    const out = await this.request("GET", "/notebooks");
+    return out;
+  }
+  /** Create a notebook (POST /notebooks) */
+  async postNotebooks(title?: any): Promise<any> {
+    const out = await this.request("POST", "/notebooks", { title });
+    return out;
+  }
+  /** Runtimes, datasets and models (educational samples) (GET /notebooks/catalog) */
+  async getNotebooksCatalog(): Promise<any> {
+    const out = await this.request("GET", "/notebooks/catalog");
+    return out;
+  }
+  /** One notebook with its cells (GET /notebooks/{id}) */
+  async getNotebooksId(): Promise<any> {
+    const out = await this.request("GET", "/notebooks/{id}");
+    return out;
+  }
+  /** Add a cell (POST /notebooks/{id}/cells) */
+  async postNotebooksIdCells(kind, source): Promise<any> {
+    const out = await this.request("POST", "/notebooks/{id}/cells", { kind, source });
+    return out;
+  }
+  /** Edit a cell's source (POST /notebooks/{id}/cells/{cid}) */
+  async postNotebooksIdCellsCid(source): Promise<any> {
+    const out = await this.request("POST", "/notebooks/{id}/cells/{cid}", { source });
+    return out;
+  }
+  /** Delete a cell (POST /notebooks/{id}/cells/{cid}/delete) */
+  async postNotebooksIdCellsCidDelete(): Promise<any> {
+    const out = await this.request("POST", "/notebooks/{id}/cells/{cid}/delete", {});
+    return out;
+  }
+  /** Run one code cell (simulated kernel) (POST /notebooks/{id}/cells/{cid}/run) */
+  async postNotebooksIdCellsCidRun(score?: any): Promise<any> {
+    const out = await this.request("POST", "/notebooks/{id}/cells/{cid}/run", { score });
+    return out;
+  }
+  /** Run every code cell (simulated kernel) (POST /notebooks/{id}/run) */
+  async postNotebooksIdRun(score?: any): Promise<any> {
+    const out = await this.request("POST", "/notebooks/{id}/run", { score });
     return out;
   }
 }

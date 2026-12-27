@@ -264,6 +264,18 @@ op("post", "/checkpoints", "evidence", "Create and sign a checkpoint for the cur
 op("post", "/checkpoints/{id}/verify", "evidence", "Verify a checkpoint against the live chain (rollback / rewrite detection)", "auth")
 
 
+# ---------------------------------------------------------------- RC28 educational notebooks (simulated kernel)
+op("get", "/notebooks", "learning", "Notebooks of my tenant", "auth")
+op("get", "/notebooks/catalog", "learning", "Runtimes, datasets and models (educational samples)", "auth")
+op("get", "/notebooks/{id}", "learning", "One notebook with its cells", "auth")
+op("post", "/notebooks", "learning", "Create a notebook", "auth", {"title": (S, False)})
+op("post", "/notebooks/{id}/cells", "learning", "Add a cell", "auth", {"kind": (S, True), "source": (S, True)})
+op("post", "/notebooks/{id}/cells/{cid}", "learning", "Edit a cell's source", "auth", {"source": (S, True)})
+op("post", "/notebooks/{id}/cells/{cid}/delete", "learning", "Delete a cell", "auth")
+op("post", "/notebooks/{id}/cells/{cid}/run", "learning", "Run one code cell (simulated kernel)", "auth", {"score": (S, False)})
+op("post", "/notebooks/{id}/run", "learning", "Run every code cell (simulated kernel)", "auth", {"score": (S, False)})
+
+
 def build():
     paths = {}
     for e in E:
