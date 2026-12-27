@@ -228,6 +228,82 @@ def update_task(store,user,bid,tid,d):
         _event(store,user,bid,"TASK_"+state.upper(),tid)
     return 200,{"id":tid,"state":state}
 
+def search_contributions(store,user,bid,d):
+    _, member = _board(store,user,bid)
+    query=str(d.get("query") or "").strip()
+    if not query or len(query)>200: raise ValueError("search query required (max 200)")
+    limit=max(1,min(int(d.get("limit") or 50),100))
+    rows=store.db.execute("SELECT c.*,r.acl FROM bb_contributions c JOIN bb_regions r ON r.id=c.region_id WHERE c.board_id=? AND c.state='active' AND c.content LIKE ? ORDER BY c.created DESC LIMIT ?",
+        (bid,"%"+query+"%",limit)).fetchall()
+    found=[]
+    for row in rows:
+        if user["role"]=="admin" or member["role"] in json.loads(row["acl"]):
+            item=dict(row);item.pop("acl",None);found.append(item)
+    return 200,{"query":query,"results":found}
+
+def create_snapshot(store,user,bid):
+    _board(store,user,bid,True)
+    board=store.db.execute("SELECT * FROM bb_boards WHERE id=?",(bid,)).fetchone()
+    regions=store.db.execute("SELECT * FROM bb_regions WHERE board_id=? ORDER BY id",(bid,)).fetchall()
+    contributions=store.db.execute("SELECT * FROM bb_contributions WHERE board_id=? ORDER BY created",(bid,)).fetchall()
+    tasks=store.db.execute("SELECT * FROM bb_tasks WHERE board_id=? ORDER BY created",(bid,)).fetchall()
+    events=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM bb_events WHERE board_id=? ORDER BY seq",(bid,)).fetchall()
+    payload={"board":dict(board),"regions":[dict(x) for x in regions],"contributions":[dict(x) for x in contributions],"tasks":[dict(x) for x in tasks],"events":[dict(x) for x in events]}
+    raw=json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=False)
+    digest=hashlib.sha256(raw.encode()).hexdigest();now=time.time()
+    with store.db:
+        cur=store.db.execute("INSERT INTO bb_snapshots(board_id,tenant,digest,payload,created_by,created) VALUES(?,?,?,?,?,?)",(bid,user["tenant"],digest,raw,user["id"],now))
+        sid=cur.lastrowid
+        _event(store,user,bid,"SNAPSHOT_CREATED",str(sid)+" "+digest)
+    return 201,{"id":sid,"digest":digest,"created":now,"counts":{"regions":len(regions),"contributions":len(contributions),"tasks":len(tasks),"events":len(events)}}
+
+def list_snapshots(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT id,digest,created_by,created FROM bb_snapshots WHERE board_id=? AND tenant=? ORDER BY created DESC LIMIT 100",(bid,user["tenant"])).fetchall()
+    return 200,{"snapshots":[dict(x) for x in rows]}
+
+def verify_snapshot(store,user,bid,sid):
+    _board(store,user,bid)
+    row=store.db.execute("SELECT digest,payload FROM bb_snapshots WHERE id=? AND board_id=? AND tenant=?",(sid,bid,user["tenant"])).fetchone()
+    if not row:raise ValueError("unknown snapshot")
+    actual=hashlib.sha256(row["payload"].encode()).hexdigest()
+    return 200,{"id":sid,"valid":actual==row["digest"],"expected":row["digest"],"actual":actual}
+
+def claim_task(store,user,bid,tid,d):
+    _board(store,user,bid,True)
+    task=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
+    if not task:raise ValueError("unknown task")
+    seconds=max(30,min(int(d.get("lease_seconds") or 300),3600));now=time.time()
+    token=uuid.uuid4().hex+uuid.uuid4().hex;token_hash=hashlib.sha256(token.encode()).hexdigest()
+    current=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=?",(tid,)).fetchone()
+    if current and float(current["expires"])>now:raise PermissionError("task already has an active lease")
+    epoch=int(current["epoch"])+1 if current else 1
+    with store.db:
+        store.db.execute("INSERT INTO bb_task_leases(task_id,tenant,owner_id,token_hash,expires,epoch,updated) VALUES(?,?,?,?,?,?,?) ON CONFLICT(task_id) DO UPDATE SET tenant=excluded.tenant,owner_id=excluded.owner_id,token_hash=excluded.token_hash,expires=excluded.expires,epoch=excluded.epoch,updated=excluded.updated",
+            (tid,user["tenant"],user["id"],token_hash,now+seconds,epoch,now))
+        store.db.execute("UPDATE bb_tasks SET state='in_progress',assignee=?,updated=? WHERE id=?",(user["email"],now,tid))
+        _event(store,user,bid,"TASK_LEASE_ACQUIRED",tid+" epoch="+str(epoch))
+    return 201,{"task_id":tid,"lease_token":token,"lease_epoch":epoch,"lease_expires":now+seconds}
+
+def transition_lease(store,user,bid,tid,d,action):
+    _board(store,user,bid,True)
+    token=str(d.get("lease_token") or "")
+    if len(token)<32:raise ValueError("lease token required")
+    lease=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=? AND tenant=?",(tid,user["tenant"])).fetchone()
+    if not lease or int(lease["owner_id"])!=int(user["id"]) or lease["token_hash"]!=hashlib.sha256(token.encode()).hexdigest():raise PermissionError("invalid task lease")
+    now=time.time()
+    if float(lease["expires"])<now:raise PermissionError("task lease expired")
+    with store.db:
+        if action=="renew":
+            seconds=max(30,min(int(d.get("lease_seconds") or 300),3600));expires=now+seconds
+            store.db.execute("UPDATE bb_task_leases SET expires=?,updated=? WHERE task_id=?",(expires,now,tid))
+            _event(store,user,bid,"TASK_LEASE_RENEWED",tid+" epoch="+str(lease["epoch"]))
+            return 200,{"task_id":tid,"lease_epoch":lease["epoch"],"lease_expires":expires}
+        store.db.execute("UPDATE bb_tasks SET state='done',updated=? WHERE id=?",(now,tid))
+        store.db.execute("DELETE FROM bb_task_leases WHERE task_id=?",(tid,))
+        _event(store,user,bid,"TASK_LEASE_COMPLETED",tid+" epoch="+str(lease["epoch"]))
+    return 200,{"task_id":tid,"state":"done","completed":True}
+
 def list_events(store,user,bid):
     _board(store,user,bid)
     rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM bb_events WHERE board_id=? ORDER BY seq DESC LIMIT 200",(bid,)).fetchall()
@@ -248,6 +324,8 @@ def dispatch(method,path,user,data=None):
                 if len(p)==4 and p[3]=="regions": return list_regions(store,user,bid)
                 if len(p)==4 and p[3]=="contributions": return list_contributions(store,user,bid)
                 if len(p)==4 and p[3]=="tasks": return list_tasks(store,user,bid)
+                if len(p)==4 and p[3]=="snapshots": return list_snapshots(store,user,bid)
+                if len(p)==5 and p[3]=="snapshots" and p[4].isdigit(): return verify_snapshot(store,user,bid,int(p[4]))
                 if len(p)==4 and p[3]=="events": return list_events(store,user,bid)
         if method=="POST":
             if p==["blackboard","boards"]: return create_board(store,user,d)
@@ -257,8 +335,13 @@ def dispatch(method,path,user,data=None):
                 if len(p)==4 and p[3]=="regions": return create_region(store,user,bid,d)
                 if len(p)==4 and p[3]=="contributions": return create_contribution(store,user,bid,d)
                 if len(p)==4 and p[3]=="tasks": return create_task(store,user,bid,d)
+                if len(p)==4 and p[3]=="search": return search_contributions(store,user,bid,d)
+                if len(p)==4 and p[3]=="snapshots": return create_snapshot(store,user,bid)
                 if len(p)==6 and p[3]=="contributions" and p[5]=="decision": return decide_contribution(store,user,bid,p[4],d)
                 if len(p)==6 and p[3]=="tasks" and p[5]=="state": return update_task(store,user,bid,p[4],d)
+                if len(p)==6 and p[3]=="tasks" and p[5]=="claim": return claim_task(store,user,bid,p[4],d)
+                if len(p)==6 and p[3]=="tasks" and p[5]=="renew": return transition_lease(store,user,bid,p[4],d,"renew")
+                if len(p)==6 and p[3]=="tasks" and p[5]=="complete": return transition_lease(store,user,bid,p[4],d,"complete")
         return 404,{"error":"not found"}
     except PermissionError as e: return 403,{"error":str(e)}
     except (ValueError,TypeError) as e: return 400,{"error":str(e)}
