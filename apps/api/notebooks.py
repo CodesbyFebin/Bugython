@@ -267,17 +267,25 @@ def external_export(store,user,nid,d):
                     "bugython":{"source_notebook_id":nid,"provider":provider,
                                 "source_kernel":"bugython-simulated-preview",
                                 "preview_outputs_removed":True,"execution_status":"not_executed"}},"cells":[]}
+    converted_non_python=0
     for cell in nb["cells"]:
         source=cell["source"].splitlines(keepends=True) or [""]
-        if cell["kind"]=="markdown": notebook["cells"].append({"cell_type":"markdown","metadata":{},"source":source})
-        else: notebook["cells"].append({"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":source})
+        if cell["kind"]=="markdown":
+            notebook["cells"].append({"cell_type":"markdown","metadata":{},"source":source})
+        elif str(cell.get("lang") or "python").lower()=="python":
+            notebook["cells"].append({"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":source})
+        else:
+            lang=str(cell.get("lang") or "text").lower()
+            fenced=["\n", "```"+lang+"\n"]+source+["\n```\n"]
+            notebook["cells"].append({"cell_type":"markdown","metadata":{"bugython_original_language":lang},"source":fenced})
+            converted_non_python+=1
     raw=json.dumps(notebook,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
     receipts=list_receipts(store,user,nid)[1]["receipts"]
     ledger="".join(json.dumps(r,sort_keys=True,separators=(",",":"))+"\n" for r in reversed(receipts))
     manifest={"format":"bugython-external-notebook-v1","provider":provider,"notebook_id":nid,
               "notebook_sha256":hashlib.sha256(raw).hexdigest(),"receipt_count":len(receipts),
               "receipt_head":receipts[0]["hash"] if receipts else "GENESIS",
-              "preview_outputs_removed":True,"remote_execution_performed":False}
+              "preview_outputs_removed":True,"non_python_cells_as_markdown":converted_non_python,"remote_execution_performed":False}
     readme="\n".join([
       "# Bugython external notebook package",
       "",
