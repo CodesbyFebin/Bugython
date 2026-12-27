@@ -25,6 +25,16 @@ function download(name: string, data: string, mime = "application/json") {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function downloadBase64(name: string, encoded: string, mime: string) {
+  const binary = atob(encoded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function CellOutput({ cell }: { cell: Cell }) {
   if (!cell.output) return null;
   const out = cell.output.output;
@@ -109,6 +119,18 @@ export function Notebook({ me }: { me: { email: string; role: string; tenant: st
       setNotice("Valid nbformat 4.5 notebook exported. Run it in Kaggle or Colab for a real hosted Python runtime.");
     });
   }
+  async function exportExternalPackage(provider: Platform) {
+    if (!cur) return;
+    await act(async () => {
+      const pack = await api<{filename:string;base64:string;content_type:string;bytes:number;execution_status:string}>(
+        "/notebooks/" + cur.id + "/external-export", { provider });
+      downloadBase64(pack.filename, pack.base64, pack.content_type);
+      setNotice(provider === "kaggle"
+        ? "Kaggle CLI package prepared. Configure your own Kaggle token locally, edit kernel-metadata.json, then run kaggle kernels push. No remote execution has occurred."
+        : "Colab upload package prepared. Upload notebook.ipynb in your own Colab account and choose a runtime. No remote execution has occurred.");
+    });
+  }
+
   async function importIpynb(file?: File) {
     if (!file) return;
     setErr(null); setNotice(null); setBusy(true);
@@ -124,7 +146,7 @@ export function Notebook({ me }: { me: { email: string; role: string; tenant: st
         const lang = String(parsed.metadata?.kernelspec?.language || "python").toLowerCase();
         await api("/notebooks/" + doc.id + "/cells", { kind, source, lang: (["python","javascript","bash"].includes(lang) ? lang : "python") });
       }
-      setOpenId(doc.id); list.reload(); setNotice("Notebook imported. Existing outputs are not trusted; re-run cells to generate Bugython-labelled simulated results.");
+      setOpenId(doc.id); list.reload(); setNotice("Notebook source imported. Prior outputs and execution counts were discarded because external runtime output is unverified; Bugython preview execution remains simulated.");
     } catch (e: any) { setErr(e?.message || "Could not import notebook"); }
     finally { setBusy(false); if (fileRef.current) fileRef.current.value = ""; }
   }
@@ -192,7 +214,7 @@ export function Notebook({ me }: { me: { email: string; role: string; tenant: st
             <div className="row">
               <button disabled={busy} onClick={() => act(() => api("/notebooks/" + cur.id + "/run", {}))}>Run all (simulated)</button>
               <button disabled={busy} onClick={() => act(() => api("/notebooks/" + cur.id + "/restart", {}))}>Restart</button>
-              <button className="primary" disabled={busy} onClick={exportIpynb}>Export .ipynb</button>
+              <button className="primary" disabled={busy} onClick={exportIpynb}>Export .ipynb</button><button disabled={busy} onClick={() => exportExternalPackage("kaggle")}>Kaggle CLI package</button><button disabled={busy} onClick={() => exportExternalPackage("colab")}>Colab upload package</button>
             </div>
           </div>
           {cur.cells.map(c => <article className="item lab-cell" key={c.id}>
