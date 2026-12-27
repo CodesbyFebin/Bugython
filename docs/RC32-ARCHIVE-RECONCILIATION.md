@@ -1,60 +1,91 @@
-# RC32 archive reconciliation — 28 December 2026
+# RC32 archive reconciliation and RC33 qualification — 28 December 2026
 
-## Decision
+## RC32 artifact identity
 
-RC32 is an input candidate, not a replacement for this unified branch. Its canonical archive integrity verifies against the archive's embedded signing key, but does not establish independent signer identity, repository ancestry, runtime qualification, or release approval.
+The uploaded canonical archive is `Bugython-Ultimate-4.0-MAX-PRO-RC32-FINAL.zip`.
 
-The RC32 provenance payload identifies commit `b3621053b981a6fa5f67c97fe3844955c53b9165`. A direct GitHub commit lookup returned HTTP 422 (no commit found). Do not treat that embedded commit string as a GitHub source identity until the corresponding commit/tree is pushed and independently compared.
+- External SHA-256 sidecar and independently calculated archive digest: `c10e7efc35b76928ffe2e60b5e4fb7c9ea048185fa479ef7053c1c456586d727`.
+- ZIP structural integrity: pass; 585 archive entries; no CRC errors.
+- `scripts/verify_release_archive.py --integrity-only`: 584 checksum records and 582 signed source files verified.
+- Embedded Ed25519 signature: cryptographically valid.
+- Signer: embedded public key only; no independent signer identity established.
+- Unsigned note: `release/VERIFICATION.txt`.
+- Provenance payload commit: `b3621053b981a6fa5f67c97fe3844955c53b9165`.
+- Provenance metadata explicitly reports `release_approved: false` and `runtime_qualified: false`.
 
-The canonical archive's internal verifier reported:
-- 584 checksum records;
-- 582 signed source files;
-- embedded-key-only signer identity;
-- unsigned note `release/VERIFICATION.txt`;
-- `release_approved: false`;
-- `runtime_qualified: false`.
+Direct GitHub commit lookup for `b3621053...` returned HTTP 422 (no commit found). The archive commit identity therefore cannot currently be tied to a pushed GitHub commit. Do not claim repository provenance from the embedded string.
 
-The archive itself passed ZIP integrity and the repository's `scripts/verify_release_archive.py --integrity-only` when run against the uploaded file. This is an integrity result, not a release qualification.
+## Independently executed RC32 tests
 
-## Reproduced archive concerns
+Tests were run against the freshly extracted uploaded RC32 tree, not against the current PR #4 checkout.
 
-The archive contains tenant-local AgentGit runtime storage under `apps/api/git-data/`, including a bare repository with local refs and Git objects. This data is runtime state, not distributable source. The source branch's `.gitignore` already marks this path as runtime data; however, the extracted-tree fallback in `scripts/build_release.py` did not exclude it because `git-data` was absent from `EXCLUDED_DIRS`.
+| Suite | Result |
+|---|---:|
+| Release archive verifier | 16 passed |
+| Runtime bundle | 5 passed |
+| Provenance | 8 passed |
+| AgentGit | 10 passed |
+| MFA/session lifecycle | 7 passed |
+| Password reset/session revocation | 3 passed |
+| Signed execution authorization | 11 passed |
+| Blackboard tenant/ACL/lease/evidence | 10 passed |
+| HackaSandbox source integrity | 5 passed |
+| RC23 fail-closed boundary | 3 passed |
+| **Completed focused tests** | **78 passed** |
 
-The archive's own signed manifest covers six files under that runtime path. Their presence demonstrates that the RC32 packaging pipeline included tenant-local repository state.
+The execution-admission suite passed its first eight test cases but stalled at `test_lease_token_is_required_to_complete_and_only_once`; it is incomplete and not counted above. Full API unittest discovery also exceeded the available execution window. No full-suite pass is claimed. A frontend build was not completed locally because this isolated environment did not have the lockfile dependencies installed. Python available locally was 3.13.5, whereas the release workflow pins CPython 3.12.16; this is not a substitute for the pinned CI environment.
 
-The archive is not the full unified PR #4 source tree. The existing unified branch contains additional tracked integration history and modules; therefore, replacing the branch tree with the RC32 archive would be a destructive downgrade.
+## Reproduced packaging defect
 
-## Changes applied to the existing PR #4 branch
+The archive contains tenant-local AgentGit runtime storage under `apps/api/git-data/`, including a bare repository with refs and Git objects. This is runtime data, not distributable source. The extracted-tree fallback in `scripts/build_release.py` did not exclude it because `git-data` was absent from `EXCLUDED_DIRS`.
 
-On `feat/unified-blackboard-agentgit`:
-1. Added `git-data` to the shared fail-closed excluded directory set used by archive path policy. This excludes runtime Git repositories from both release collection and verifier-accepted portable archive paths.
-2. Added a regression test that creates a harmless local bare-repository-shaped runtime path in an extracted source tree and asserts that release collection excludes it.
-3. Kept the branch's existing application modules, tenant data boundaries, security fixes, PR history, and existing integration code. No archive wholesale replacement was performed.
+The archive's own signed manifest includes six files beneath this path. The archive must not be promoted as a runtime package while this data is embedded.
 
-These are targeted packaging/security corrections only. They do not certify the whole application.
+## Changes applied to existing Bugython PR #4
 
-## Local tests performed on the extracted RC32 tree
+Branch: `feat/unified-blackboard-agentgit`.
 
-- Canonical archive external SHA-256 matched its sidecar.
-- ZIP structural test passed.
-- `verify_release_archive.py --integrity-only`: 584 checksums and 582 signed files verified; embedded key only; release approval and runtime qualification false.
-- Release-archive tests after the targeted correction: 17/17 passed.
-- Provenance, runtime-bundle, and AgentGit suites: 23/23 passed.
-- Full API suite was started but did not complete within the execution window; it stopped during email-verification tests. No full-suite pass is claimed.
-- Frontend build was attempted but could not start because dependencies were not installed in the isolated environment (`vite/client` types unavailable). No frontend build pass is claimed.
+1. Added `git-data` to the shared fail-closed excluded directory set in `scripts/archive_paths.py`. It is now excluded from source collection and rejected by the release archive path verifier.
+2. Added a regression test that creates a harmless bare-repository-shaped `apps/api/git-data` tree and confirms the extracted-tree release collector excludes it.
+3. Added this reconciliation and qualification record.
+4. Updated PR #4 description with the actual evidence and unresolved gates.
 
-## Remaining blockers
+Latest exact PR #4 head: `cc97db9eab82aac5af0cf54a5ea2c7d1999ceb1bd383ea21c0416a806ae9a36e`. PR remains OPEN, DRAFT, UNMERGED. GitHub reports mergeable=true, which is not a qualification decision.
 
-- Push or otherwise recover the exact Git tree/commit for `b3621053...` so the source identity can be verified. The commit is currently absent from GitHub.
-- Compare all RC32 file hashes against the current unified PR #4 tree, and selectively port any additional reviewed changes not already represented there.
-- Reconcile the separate Bugython PR #3 security/runtime lineage with PR #4 without deleting or overwriting either history.
-- Restore and execute all runtime-pair tests, session regression tests, and verification tooling on the merged exact head.
-- Install dependencies from the lockfile in a network-enabled CI environment and complete clean frontend build.
-- Run fresh SQLite, PostgreSQL, Chromium, Firefox, WebKit, installed-image and offline-runtime CI on the exact resulting PR head.
-- Complete offline dependency closure, runtime smoke, disaster recovery, SBOM and independent provenance review.
-- Establish independently trusted signer custody and trusted timestamps. Embedded-key verification alone is insufficient.
-- Keep HackaSandbox execution fail-closed until integrated approval, containment and evidence gates are independently passed.
+## Cross-branch reconciliation
+
+Bugython PR #3 head: `8191747e378863b7c774303f703e90db198683764713d7dea0af1027cef8d395`.
+Bugython PR #4 head: `cc97db9eab82aac5af0cf54a5ea2c7d1999ceb1bd383ea21c0416a806ae9a36e`.
+
+GitHub compare reports the branches have diverged: PR #4 is 240 commits ahead and 27 commits behind PR #3 from their merge base. They are not safe to replace or fast-forward blindly. PR #3 contains the separate RC23–RC30 signed workload authorization and runtime lineage; PR #4 contains the 62-module / Blackboard / AgentGit integration. A deliberate source-level merge with full conflict and feature-preservation review is required.
+
+HackaSandbox PR #17 remains at `6d574139d457c846df17f1ae7904c6a3ee9a1e9a`, OPEN, DRAFT and UNMERGED. Its execution contract remains fail-closed; the generic control plane refuses Bugython jobs without a verified approval-to-execution implementation.
+
+## Exact-head hosted CI state observed
+
+- Bugython PR #4 source/browser CI: [52169046678](https://github.com/CodesbyFebin/Bugython/actions/runs/52169046678) — pending; seven jobs queued.
+- Bugython PR #4 offline runtime: [52169046628](https://github.com/CodesbyFebin/Bugython/actions/runs/52169046628) — queued.
+- Bugython PR #4 installed image: [52169046637](https://github.com/CodesbyFebin/Bugython/actions/runs/52169046637) — queued.
+- Bugython PR #3 CI: [52164341198](https://github.com/CodesbyFebin/Bugython/actions/runs/52164341198), installed image [52164341214](https://github.com/CodesbyFebin/Bugython/actions/runs/52164341214), runtime [52164341223](https://github.com/CodesbyFebin/Bugython/actions/runs/52164341223) — all queued.
+- HackaSandbox PR #17 portal [52160417097](https://github.com/CodesbyFebin/HackAsandboX/actions/runs/52160417097), infrastructure [52160417066](https://github.com/CodesbyFebin/HackAsandboX/actions/runs/52160417066), runtime [52160416491](https://github.com/CodesbyFebin/HackAsandboX/actions/runs/52160416491) — all queued.
+
+No fresh exact-head hosted CI pass is established by these runs.
+
+## RC33 remaining integrated qualification gates
+
+1. Recover/push the exact source tree represented by archive commit `b3621053...`, or explicitly supersede it with a new reviewed commit; do not rewrite provenance to pretend the old SHA exists.
+2. Complete file-by-file RC32 versus PR #4 comparison and selectively port legitimate improvements.
+3. Reconcile PR #3 authorization/runtime lineage with PR #4's 62-module integration without dropping either feature set or security boundary.
+4. Fix and fully execute the stalled execution-admission regression, then run the entire API suite on the pinned Python version.
+5. Install lockfile-pinned web dependencies and complete clean TypeScript/Vite build and all route interaction tests.
+6. Complete PostgreSQL concurrency, backup/restore and combined database/keyring/Git-volume disaster recovery.
+7. Complete Chromium, Firefox and WebKit E2E plus manual WCAG 2.2 AA/assistive technology review.
+8. Complete HackaSandbox rootless isolation, signed approval-to-execution binding, exact resource limits, lease recovery and independently verified artifact-byte evidence.
+9. Build both runtime packages twice from clean exact-source worktrees, compare byte-for-byte, freshly extract, install offline, migrate and start with no network dependency.
+10. Complete installed-image SBOM, vulnerability and license checks, independent signer custody, trusted timestamp and independently verifiable build provenance.
 
 ## Release decision
 
-**NO-GO.** This reconciliation does not authorize merge, deployment, tag, production release, or runtime execution. Do not publish a 100/100 score. Award points only against fresh, exact-head evidence.
+**NO-GO.** RC32 archive integrity is verified, but the embedded source commit is not on GitHub, local full API and frontend qualification are incomplete, exact-head CI is pending, and independent signer custody/runtime qualification are not established.
+
+No merge, deployment, tag, production release, unrestricted execution, or 100/100 claim is authorized by this work. Preserve RC31 as a fallback candidate until a successor passes every mandatory gate.
