@@ -62,6 +62,20 @@ def main():
             page.get_by_role("button", name="Sign out").click()
             expect(page.get_by_role("button", name="Sign in")).to_be_visible()
 
+        # --- full-stack static shell, PWA metadata and API health on one origin
+        shell_response = page.request.get(base + "/")
+        assert shell_response.status == 200
+        assert 'id="root"' in shell_response.text()
+        manifest_response = page.request.get(base + "/manifest.webmanifest")
+        assert manifest_response.status == 200
+        assert manifest_response.headers.get("content-type", "").startswith("application/manifest+json")
+        assert manifest_response.json()["display"] == "standalone"
+        favicon_response = page.request.get(base + "/favicon.svg")
+        assert favicon_response.status == 200
+        health_response = page.request.get(base + "/health")
+        assert health_response.status == 200 and health_response.json()["ok"] is True
+        assert page.request.get(base + "/me").status == 401
+
         # --- sponsor creates a challenge
         login("sp@x.io")
         # Boot reference layout uses real API records, not scripted POST telemetry.
