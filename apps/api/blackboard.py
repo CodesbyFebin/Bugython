@@ -164,7 +164,7 @@ def list_contributions(store,user,bid):
 def create_contribution(store,user,bid,d):
     _, member = _board(store,user,bid,True)
     rid=int(d.get("region_id") or 0)
-    region=store.db.execute("SELECT * FROM bb_regions WHERE id=? AND board_id=? AND tenant=?",(rid,bid,user["tenant"])).fetchone()
+    region=store.db.execute("SELECT * FROM bb_regions WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(rid,bid,user["tenant"])).fetchone()
     if not region: raise ValueError("region does not exist in this board")
     if user["role"]!="admin" and member["role"] not in json.loads(region["acl"]): raise PermissionError("region ACL denies contribution")
     content=str(d.get("content") or "").strip()
@@ -271,7 +271,7 @@ def verify_snapshot(store,user,bid,sid):
 
 def claim_task(store,user,bid,tid,d):
     _board(store,user,bid,True)
-    task=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
+    task=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
     if not task:raise ValueError("unknown task")
     seconds=max(30,min(int(d.get("lease_seconds") or 300),3600));now=time.time()
     token=uuid.uuid4().hex+uuid.uuid4().hex;token_hash=hashlib.sha256(token.encode()).hexdigest()
