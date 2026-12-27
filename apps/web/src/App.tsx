@@ -240,6 +240,24 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   const [replaying, setReplaying] = useState(false);
   const [bootNotice, setBootNotice] = useState<string | null>(null);
   const replayRequest = useRef<ReturnType<typeof sessionDeadline> | null>(null);
+  const navToggle = useRef<HTMLButtonElement>(null);
+
+  // A selected mobile route must not leave focus in a closed menu. Preserve
+  // normal desktop navigation and modified/middle-click link behavior.
+  function closeMobileNavigation(e: React.MouseEvent<HTMLElement>) {
+    const link = e.target instanceof Element ? e.target.closest('a[href^="#/"]') : null;
+    if (!link || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
+        || !window.matchMedia("(max-width: 760px)").matches) return;
+    setOpen(false);
+    requestAnimationFrame(() => document.getElementById("main-content")?.focus());
+  }
+
+  function dismissMobileNavigation(e: React.KeyboardEvent<HTMLElement>) {
+    if (e.key !== "Escape" || !window.matchMedia("(max-width: 760px)").matches) return;
+    e.preventDefault();
+    setOpen(false);
+    navToggle.current?.focus();
+  }
   useEffect(() => () => {
     replayRequest.current?.cancel();
     replayRequest.current = null;
@@ -357,7 +375,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
       }}>Skip to content</a>
       <header className="topbar">
         <div className="brand">
-          <button className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={open} aria-controls="workspace-navigation">☰</button>
+          <button ref={navToggle} className="icon" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={open} aria-controls="workspace-navigation">☰</button>
           <a className="brand-name" href="#/dashboard"><span aria-hidden="true">✳</span> BUGYTHON</a>
           <span className="brand-tag">PROOF OVER PROMISES</span>
         </div>
@@ -373,11 +391,15 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
           </span>
         </div>
       </header>
-      {bootNotice && <div className="boot-notice" role="status">{bootNotice}</div>}
       <aside className="sidebar" aria-label="Workspace navigation" id="workspace-navigation" hidden={!open}>
-        <nav aria-label="Module navigation">
+        <nav aria-label="Module navigation" onClick={closeMobileNavigation} onKeyDown={dismissMobileNavigation}>
           <div className="primary-views" aria-label="Primary workspaces">
-            {workspaces.map(w => <a key={w.route} className={`nav-link ${route === w.route ? "active" : ""}`} href={`#/${w.route}`} aria-current={route === w.route ? "page" : undefined}><span className="nav-mark" aria-hidden="true">{w.mark}</span>{w.name}</a>)}
+            {[{ label: "Operate", items: workspaces.slice(0, 4) }, { label: "Prove", items: workspaces.slice(4) }].map(group => (
+              <div className="workspace-group" key={group.label} role="group" aria-label={group.label}>
+                <div className="suite-name">{group.label}</div>
+                {group.items.map(w => <a key={w.route} className={`nav-link ${route === w.route ? "active" : ""}`} href={`#/${w.route}`} aria-current={route === w.route ? "page" : undefined}><span className="nav-mark" aria-hidden="true">{w.mark}</span>{w.name}</a>)}
+              </div>
+            ))}
           </div>
           <div className="suite-name">More workspaces</div>
           <div className="unified-views" aria-label="Unified views">
@@ -418,6 +440,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
       </aside>
 
       <div className="main">
+        <div className="boot-notice" role="status">{bootNotice}</div>
         <div className="crumb route-crumb">{mod ? `${mod.suite} · ${mod.name}` : unified ? `Unified · ${unified.label}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
         <main id="main-content" className="content" tabIndex={-1}>{page}</main>
         <footer className="stamp">Bugython Ultimate 4.0 MAX PRO · powered by HackaSandbox · build 4.0.0-maxpro-dev · 2026-12-26</footer>

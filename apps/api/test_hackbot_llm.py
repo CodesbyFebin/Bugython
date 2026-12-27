@@ -3,7 +3,7 @@
 Proves the adapter path: prompt is fenced as data, the answer is validated,
 the decision is signed, bad/timeout answers fall back to the rule baseline.
 """
-import json, os, threading, time
+import json, os, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
@@ -17,6 +17,7 @@ class Stub:
     def __init__(self):
         self.mode = "valid"
         self.seen = []
+        self.handler_errors = []
         stub = self
 
         class H(BaseHTTPRequestHandler):
@@ -27,8 +28,11 @@ class Stub:
                 n = int(self.headers.get("Content-Length") or 0)
                 req = json.loads(self.rfile.read(n).decode())
                 stub.seen.append(req)
-                if stub.mode == "sleep":
+                mode = stub.mode  # capture the request's mode before waiting
+                late_reply = mode == "sleep"
+                if late_reply:
                     time.sleep(3)
+                    mode = "valid"  # simulate a late, otherwise valid model reply
                 content = {"valid": json.dumps({
                     "quality": 82, "verdict": "accept_for_triage",
                     "severity_reasoning": "CVSS 9.8 fits: network, no privileges, full impact.",
@@ -37,19 +41,33 @@ class Stub:
                     "invalid": "I think this looks fine!",
                     "out_of_range": json.dumps({"quality": 150, "verdict": "accept_for_triage",
                                                 "severity_reasoning": "x", "remediation": "y", "confidence": 0.5,
-                                                "duplicates": []})}[stub.mode]
+                                                "duplicates": []})}[mode]
                 body = json.dumps({"id": "chatcmpl-stub-1", "model": "stub-model",
                                    "choices": [{"message": {"role": "assistant", "content": content}}],
                                    "usage": {"prompt_tokens": 120, "completion_tokens": 80, "total_tokens": 200}}).encode()
-                self.send_response(200); self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+                try:
+                    self.send_response(200); self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+                except (BrokenPipeError, ConnectionResetError):
+                    if not late_reply:
+                        raise
+                    # Expected only when the deadline test closed its socket.
 
-        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
-        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        class FixtureServer(ThreadingHTTPServer):
+            daemon_threads = False  # server_close waits for each request to finish
+
+            def handle_error(self, request, client_address):
+                stub.handler_errors.append(repr(sys.exc_info()[1]))
+
+        self.srv = FixtureServer(("127.0.0.1", 0), H)
+        self.thread = threading.Thread(target=self.srv.serve_forever, daemon=True)
+        self.thread.start()
         self.url = "http://127.0.0.1:%d/v1/chat/completions" % self.srv.server_port
 
     def stop(self):
-        self.srv.shutdown(); self.srv.server_close()
+        self.srv.shutdown(); self.srv.server_close(); self.thread.join()
+        if self.handler_errors:
+            raise AssertionError("Unexpected fixture handler errors: " + "; ".join(self.handler_errors))
 
 
 class HackbotLLM(base.Sec):

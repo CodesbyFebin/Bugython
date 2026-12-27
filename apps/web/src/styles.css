@@ -245,9 +245,16 @@ select { max-width: 100%; }
 .operator-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-text); box-shadow: 0 0 8px var(--accent-text); }
 .replay-boot { border-radius: 0; border-color: var(--line-bright); color: var(--accent-text); background: transparent; font-size: 11px; font-weight: 800; letter-spacing: .1em; white-space: nowrap; padding: .55rem .8rem; }
 .replay-boot:hover:not(:disabled) { background: var(--surface-2); border-color: var(--accent-text); }
-.boot-notice { grid-column: 1 / -1; padding: .45rem 1rem; border-bottom: 1px solid var(--line); color: var(--notice-text); background: var(--surface); font-size: 12px; }
+.boot-notice { padding: .45rem 1rem; border-bottom: 1px solid var(--line); color: var(--notice-text); background: var(--surface); font-size: 12px; }
 @media (max-width: 760px) {
   .operator-bar { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
   .operator-bar .who { width: auto; flex: 1 1 100%; }
   .operator-state { margin-right: auto; }
 }
+
+/* The supplied unified template groups the main workspaces into operating
+   and proof areas. Keep the actual authenticated REST routes and metrics. */
+.workspace-group + .workspace-group { margin-top: .55rem; }
+.workspace-group > .suite-name { margin: .2rem .7rem .35rem; letter-spacing: .1em; }
+.workspace-group .nav-link { border-radius: 0; }
+.boot-notice:empty { padding: 0; border: 0; }

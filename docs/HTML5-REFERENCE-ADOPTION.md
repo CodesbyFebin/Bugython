@@ -47,3 +47,16 @@ The reference also labels the Hunt engine and Python/Bash notebook kernels as si
 Keep the uploaded HTML as a reference fixture. Port its visual design and useful interaction patterns into the React application, then wire each action to an authenticated API or label it clearly as a local preview. Do not replace the production API, tenant store, Git object database, signed receipt system, authorization checks or benchmark verifier with prototype JavaScript.
 
 Release only after exact-head CI, three-browser E2E, PostgreSQL recovery, installed-image security, reproducible runtime build, signed provenance, independent signer custody and human accessibility review have evidence.
+## RC30.6 — supplied revised reference
+
+Reviewed the attached `bugython-unified-platform (6)(1).html` (SHA-256
+`e58271fb883c32a5364d38383b154a8a4d7540b6bea732168caa263491a98eb6`).
+The authenticated SPA now groups its primary workspace routes into Operate and
+Prove, matching the reference's navigation hierarchy while retaining all
+existing routes, role checks and records. Selecting a mobile route closes the
+menu and moves focus to the main content; Escape returns focus to the nav
+toggle. Replay Boot's verified-session notice is in the primary content flow
+rather than a separate grid item. Browser regression assertions cover these
+interactions; browser qualification remains required. The prototype's sound,
+artificial boot delay, simulated counters and arbitrary JavaScript notebook
+execution were not imported.
