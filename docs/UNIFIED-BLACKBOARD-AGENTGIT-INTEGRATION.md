@@ -115,3 +115,17 @@ The uploaded Blackboard / AgentGit apps use `fetch("actions")` with generic reco
 ## Completion rule
 
 A feature is complete only when its server-side implementation, authorization boundary, persistence, negative tests, browser interaction and evidence are all verified on the exact commit. Keep the integration PR draft until the release gates pass.
+
+
+## HTML5 preview reference
+
+The latest uploaded standalone HTML5 file, `bugython-unified-platform (2).html`, is the canonical visual/interaction reference for the next preview pass. Use its unified dark terminal-green visual language, responsive header/navigation, compact status bar, command dashboard, workbench panels, Blackboard plane and AgentGit/Forge plane as the design baseline.
+
+Important distinction: the reference is a standalone browser prototype. Its localStorage-backed records and browser-side hash/receipt demonstrations are preview behavior only. Do not treat them as Bugython server persistence, tenant isolation, Git server operations, trusted signatures or production execution. The application preview must replace each demo data path with the authenticated Bugython API or explicitly label it as a local-only prototype.
+
+Preview acceptance:
+- Match the HTML5 reference layout and visual hierarchy across desktop and mobile.
+- Preserve Bugython's route/module functionality and grouped workspace architecture.
+- Keep Blackboard and AgentGit actions visible only where implemented; label unavailable integrations honestly.
+- Keep all authorization, execution-disabled and human-approval boundaries intact.
+- Verify browser navigation, keyboard access, reduced motion and responsive layouts before calling the preview qualified.
