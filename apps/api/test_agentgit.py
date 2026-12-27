@@ -80,6 +80,25 @@ class AgentGitTests(base.Sec):
   st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/merge",{"strategy":"merge"},self.h)
   self.assertEqual(st,400)
 
+ def test_repository_membership_is_required_and_roles_are_enforced(self):
+  _,repo=self.q("/agentgit/repos",{"name":"rbac-repo"},self.h);rid=repo["id"]
+  owner=self.s.user_for_token(self.h)
+  self.s.create_user("repo-reader@x.io",base.PW,"hunter",owner["tenant"])
+  reader=self.s.login("repo-reader@x.io",base.PW)
+  self.assertEqual(self.q("/agentgit/repos",t=reader)[1]["repositories"],[])
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=reader)[0],403)
+  st,added=self.q("/agentgit/repos/"+rid+"/members",{"email":"repo-reader@x.io","role":"reader"},self.h)
+  self.assertEqual(st,201);self.assertEqual(added["role"],"reader")
+  self.assertEqual(self.q("/agentgit/repos",t=reader)[1]["repositories"][0]["id"],rid)
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=reader)[0],200)
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",{"name":"reader-branch","from":"main"},reader)[0],403)
+  st,updated=self.q("/agentgit/repos/"+rid+"/members",{"email":"repo-reader@x.io","role":"writer"},self.h)
+  self.assertEqual(st,201);self.assertEqual(updated["role"],"writer")
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",{"name":"writer-branch","from":"main"},reader)[0],201)
+  self.s.create_user("other-tenant@x.io",base.PW,"sponsor")
+  other=self.s.login("other-tenant@x.io",base.PW)
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=other)[0],400)
+
  def test_repository_bundle_exports_a_real_git_bundle(self):
   _,r=self.q("/agentgit/repos",{"name":"bundle-repo"},self.h);rid=r["id"]
   st,out=self.q("/agentgit/repos/"+rid+"/bundle",t=self.h)
