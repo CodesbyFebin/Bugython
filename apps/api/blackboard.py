@@ -450,11 +450,13 @@ def decide_handoff(store,user,bid,hid,d):
     _board(store,user,bid,True)
     state=str(d.get("state") or "")
     if state not in ("accepted","rejected","completed"):raise ValueError("handoff state must be accepted, rejected or completed")
-    row=store.db.execute("SELECT * FROM bb_handoffs WHERE id=? AND board_id=? AND tenant=?",(hid,bid,user["tenant"])).fetchone()
-    if not row:raise ValueError("unknown handoff")
-    allowed={"proposed":("accepted","rejected"),"accepted":("completed","rejected")}
-    if state not in allowed.get(row["state"],()):raise ValueError("invalid handoff state transition")
     with store.db:
+        if not getattr(store,"is_pg",False):
+            store.db.execute("BEGIN IMMEDIATE")
+        row=store.db.execute("SELECT * FROM bb_handoffs WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(hid,bid,user["tenant"])).fetchone()
+        if not row:raise ValueError("unknown handoff")
+        allowed={"proposed":("accepted","rejected"),"accepted":("completed","rejected")}
+        if state not in allowed.get(row["state"],()):raise ValueError("invalid handoff state transition")
         store.db.execute("UPDATE bb_handoffs SET state=?,updated=? WHERE id=?",(state,time.time(),hid))
         _event(store,user,bid,"A2A_HANDOFF_"+state.upper(),hid)
     return 200,{"id":hid,"state":state}
