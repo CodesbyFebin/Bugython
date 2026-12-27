@@ -33,7 +33,7 @@ def _axe_path():
 AXE = _axe_path()
 
 
-UNIFIED_VIEWS = ["command", "attack", "defend", "secure", "bounty", "proof", "lab", "platform", "modules"]
+UNIFIED_VIEWS = ["command", "attack", "defend", "secure", "bounty", "proof", "lab", "platform", "forge", "board", "modules"]
 
 
 def routes():

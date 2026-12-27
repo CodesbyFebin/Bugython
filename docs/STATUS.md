@@ -405,3 +405,10 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   the SPA now has all nine. BOUNTY ← `GET /submissions`, LAB = the Notebook page,
   PLATFORM ← `GET /health` + `GET /stats` + `GET /workloads` (execution disabled shown live).
 - a11y audit walks nine views × five roles: 255 pages, 0 violations.
+
+## RC28 slice — FORGE and BOARD views from the AgenticGit and Blackboard references
+
+- `#/forge` — the signed event chain (`GET /events`) as commits, checkpoints as anchors,
+  plus the reference's 4-model registry (static catalogue).
+- `#/board` — `GET /agents` agent actions (agent, action, subject, state, time).
+- a11y audit walks 11 views × 5 roles: 265 pages, 0 violations.

@@ -82,3 +82,16 @@ shipped product:
 
 Still a reference: the records contract is not the Bugython REST API, and the images point at
 `container:///mnt/data/src/assets/…`.
+
+## Variants received 2026-12-27 — `variants/agenticgit/` and `variants/blackboard/`
+
+- `agenticgit/` (508 lines) — "AgenticGit": git for agents and models. Repos with a Merkle
+  root, commits as sovereign evidence receipts (agent DID, model, prompt hash, tool calls,
+  Merkle proof), PRs with checks and risk, issues, branches, API keys, a model registry,
+  policies, endpoints, test suites and a rubric. Real XXH64 (pure JS, BigInt) for ids.
+- `blackboard/` (372 lines) — "Blackboard full stack v5": boards → regions → contributions
+  with provenance (agent, model, tokens, cost, valid-from/to, supersedes, quarantine on a
+  prompt-injection pattern list), agent roster, tasks, an event log, a cost model per model
+  and modes Notebook · Server · Swarm · Cluster. Records API collection `blackboard`.
+
+Both were merged into the Unified SPA as two more views — see `docs/UNIFIED-LAYOUT.md`.

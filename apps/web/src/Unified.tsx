@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { api, type Me, type Challenge, type Submission } from "./api";
+import { api, type Me, type Challenge, type Submission, type EventLog } from "./api";
 import { Notebook } from "./Notebook";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
@@ -7,7 +7,7 @@ import { MODULES, PILLARS } from "./modules";
 /* The Unified layout (design reference `variants/bugython-unified`): six views —
    COMMAND, ATTACK, DEFEND, SECURE, PROOF, MODULES — over the same 40 modules. */
 
-export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "modules";
+export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "forge" | "board" | "modules";
 
 export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] = [
   { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map" },
@@ -18,6 +18,8 @@ export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] 
   { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection" },
   { id: "lab", label: "LAB", blurb: "The notebook — simulated kernel, no code executed" },
   { id: "platform", label: "PLATFORM", blurb: "Health, version and what this build does not do yet" },
+  { id: "forge", label: "FORGE", blurb: "Agent git — the signed receipt chain is the commit log" },
+  { id: "board", label: "BOARD", blurb: "Blackboard — agent actions proposed, decided and receipted" },
   { id: "modules", label: "MODULES", blurb: "All 40 modules, 8 suites, 4 pillars" },
 ];
 
@@ -283,6 +285,91 @@ function Platform() {
   );
 }
 
+const FORGE_MODELS = [
+  { name: "Forge-2.1", vendor: "Agentic", tokens: "128k", score: 98, desc: "Code + tool use, receipt-native" },
+  { name: "Audit-1.4", vendor: "Agentic", tokens: "64k", score: 96, desc: "Security & proof verification" },
+  { name: "Code-3.0", vendor: "Open", tokens: "200k", score: 95, desc: "Multi-language generation" },
+  { name: "Eval-2.0", vendor: "Open", tokens: "128k", score: 93, desc: "Benchmarks & regression" },
+];
+
+function Forge() {
+  const ev = useLoad<EventLog>(() => api("/events"), []);
+  const ck = useLoad<{ checkpoints: Ckpt[] }>(() => api("/checkpoints"), []);
+  const events = (ev.data?.events || []).slice(-12).reverse();
+  return (
+    <div>
+      <h2>FORGE</h2>
+      <p className="muted small">
+        The AgenticGit model on real data: every signed event is a commit, a checkpoint is an anchor.
+        The chain comes from <code>GET /events</code> (sponsor, judge and admin only); anchors from <code>GET /checkpoints</code>.
+      </p>
+      {ev.err && <p className="muted small">Event chain: {ev.err}</p>}
+      {ck.err && <p className="error" role="alert">{ck.err}</p>}
+      <div className="cards">
+        <div className="card"><div className="k">Events (commits)</div><div className="v">{ev.data?.count ?? "…"}</div></div>
+        <div className="card"><div className="k">Chain head</div><div className="v">{(ev.data?.head || "…").slice(0, 8)}</div></div>
+        <div className="card"><div className="k">Anchors (checkpoints)</div><div className="v">{ck.data ? ck.data.checkpoints.length : "…"}</div></div>
+      </div>
+      {events.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>Seq</th><th>Type</th><th>Tenant</th><th>Hash</th></tr></thead>
+            <tbody>{events.map((e) => (
+              <tr key={e.sha256}>
+                <td>{e.payload?.seq}</td>
+                <td>{e.payload?.type}</td>
+                <td>{e.payload?.tenant}</td>
+                <td><code>{e.sha256.slice(0, 12)}…</code></td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      <h3 style={{ marginTop: 14 }}>Model registry <span className="muted small">(catalogue from the AgenticGit reference — not live)</span></h3>
+      <div className="cards">
+        {FORGE_MODELS.map((m) => (
+          <div className="card" key={m.name}>
+            <div className="k">{m.vendor} · {m.tokens}</div>
+            <div><b>{m.name}</b></div>
+            <div className="muted small">{m.desc} · score {m.score}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type AgentAction = { id: number; agent: string; action: string; subject: string; state: string; note?: string; created: number };
+
+function Board() {
+  const { data, err, loading } = useLoad<AgentAction[]>(() => api("/agents"), []);
+  return (
+    <div>
+      <h2>BOARD</h2>
+      <p className="muted small">
+        The blackboard on real data: an agent proposes, a human decides, the decision is receipted.
+        From <code>GET /agents</code> — the agent action log of this tenant.
+      </p>
+      {err && <p className="error" role="alert">{err}</p>}
+      {loading && <p className="muted">Loading…</p>}
+      {data && data.length === 0 && <p className="muted">No agent actions yet — AgentGovernance (<a href="#/agentgovernance">#/agentgovernance</a>) creates them.</p>}
+      {data && data.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>#</th><th>Agent</th><th>Action</th><th>Subject</th><th>State</th><th>When</th></tr></thead>
+            <tbody>{data.map((a) => (
+              <tr key={a.id}>
+                <td>{a.id}</td><td>{a.agent}</td><td>{a.action}</td>
+                <td>{a.subject}</td><td>{a.state}</td><td>{fmtTime(a.created)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ModulesView() {
   const [q, setQ] = useState("");
   const list = useMemo(() => MODULES.filter((m) => (m.name + " " + m.suite + " " + m.what).toLowerCase().includes(q.toLowerCase())), [q]);
@@ -322,6 +409,8 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "proof" && <Proof />}
       {view === "lab" && <Notebook me={me} />}
       {view === "platform" && <Platform />}
+      {view === "forge" && <Forge />}
+      {view === "board" && <Board />}
       {view === "modules" && <ModulesView />}
     </section>
   );

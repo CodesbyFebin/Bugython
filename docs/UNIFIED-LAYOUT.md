@@ -40,3 +40,13 @@ PROOF, LAB, PLATFORM, MODULES. The SPA now carries all nine:
 | BOUNTY | `#/bounty` | `GET /submissions` — status counts and a findings table, links to TriageCenter, CVSS Studio, RewardLedger |
 | LAB | `#/lab` | the Notebook page (`/notebooks`) — simulated kernel |
 | PLATFORM | `#/platform` | `GET /health`, `GET /stats`, `GET /workloads` — version, counts, `execution_enabled` |
+
+## Two more views from the 2026-12-27 uploads
+
+| View | Route | Data | Reference |
+| --- | --- | --- | --- |
+| FORGE | `#/forge` | `GET /events` (the signed event chain = commits: seq, type, tenant, hash), `GET /checkpoints` (anchors), plus the 4-model registry catalogue | `variants/agenticgit` |
+| BOARD | `#/board` | `GET /agents` — agent actions with state and time (propose → human decision → receipt) | `variants/blackboard` |
+
+`GET /events` is sponsor/judge/admin only, so a hunter sees the API's own message instead of
+the chain. The model registry is the reference's static catalogue and is labelled as such.
