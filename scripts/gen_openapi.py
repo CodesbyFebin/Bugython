@@ -264,6 +264,60 @@ op("post", "/checkpoints", "evidence", "Create and sign a checkpoint for the cur
 op("post", "/checkpoints/{id}/verify", "evidence", "Verify a checkpoint against the live chain (rollback / rewrite detection)", "auth")
 
 
+# ---------------------------------------------------------------- Blackboard collaboration and task governance
+op("get", "/blackboard/boards", "collaboration", "List my tenant's boards", "auth")
+op("post", "/blackboard/boards", "collaboration", "Create a tenant-scoped board", "auth",
+   {"name": (S, True), "description": (S, False)})
+op("get", "/blackboard/boards/{id}/members", "collaboration", "List board members", "auth")
+op("post", "/blackboard/boards/{id}/members", "collaboration", "Add or update a same-tenant board member", "auth",
+   {"email": (S, True), "role": (S, True)})
+op("get", "/blackboard/boards/{id}/regions", "collaboration", "List regions visible under board and region ACLs", "auth")
+op("post", "/blackboard/boards/{id}/regions", "collaboration", "Create a knowledge region", "auth",
+   {"name": (S, True), "premise": (S, True), "acl": (O, False)})
+op("get", "/blackboard/boards/{id}/contributions", "collaboration", "List ACL-visible contributions", "auth")
+op("post", "/blackboard/boards/{id}/contributions", "collaboration", "Create a contribution (suspicious instruction content is quarantined)", "auth",
+   {"region_id": (I, True), "content": (S, True), "agent": (S, False), "source": (S, False), "model": (S, False), "tokens": (I, False), "cost_usd": (N, False)})
+op("post", "/blackboard/boards/{id}/contributions/{contribution_id}/decision", "collaboration", "Record a human contribution decision", "auth",
+   {"state": (S, True), "reason": (S, False)})
+op("post", "/blackboard/boards/{id}/search", "collaboration", "Search active ACL-visible contributions", "auth",
+   {"query": (S, True), "limit": (I, False)})
+op("get", "/blackboard/boards/{id}/tasks", "collaboration", "List board tasks", "auth")
+op("post", "/blackboard/boards/{id}/tasks", "collaboration", "Create a board task", "auth",
+   {"title": (S, True), "description": (S, False), "assignee": (S, False)})
+op("post", "/blackboard/boards/{id}/tasks/{task_id}/state", "collaboration", "Update a task's non-completion state", "auth",
+   {"state": (S, True)})
+op("post", "/blackboard/boards/{id}/tasks/{task_id}/claim", "collaboration", "Acquire a fenced expiring task lease", "auth",
+   {"lease_seconds": (I, False)})
+op("post", "/blackboard/boards/{id}/tasks/{task_id}/renew", "collaboration", "Renew a task lease", "auth",
+   {"lease_token": (S, True), "lease_seconds": (I, False)})
+op("post", "/blackboard/boards/{id}/tasks/{task_id}/complete", "collaboration", "Complete a task using its lease token", "auth",
+   {"lease_token": (S, True)})
+op("get", "/blackboard/boards/{id}/snapshots", "collaboration", "List immutable board snapshots", "auth")
+op("post", "/blackboard/boards/{id}/snapshots", "collaboration", "Create a SHA-256 board snapshot", "auth")
+op("get", "/blackboard/boards/{id}/snapshots/{snapshot_id}", "collaboration", "Verify a board snapshot digest", "auth")
+op("get", "/blackboard/boards/{id}/events", "collaboration", "List board event chain", "auth")
+
+# ---------------------------------------------------------------- AgentGit local Git repositories
+op("get", "/agentgit/repos", "source-control", "List tenant-local Git repositories", "auth")
+op("post", "/agentgit/repos", "source-control", "Create a tenant-private local bare Git repository", "auth",
+   {"name": (S, True), "description": (S, False)})
+op("get", "/agentgit/repos/{id}/branches", "source-control", "List local Git branches", "auth")
+op("post", "/agentgit/repos/{id}/branches", "source-control", "Create a local Git branch", "auth",
+   {"name": (S, True), "from": (S, False)})
+op("get", "/agentgit/repos/{id}/commits", "source-control", "List Git commit history", "auth")
+op("get", "/agentgit/repos/{id}/files/{branch}", "source-control", "List files in a Git branch", "auth")
+op("get", "/agentgit/repos/{id}/file/{branch}/{path}", "source-control", "Read a text file from a Git branch", "auth")
+op("post", "/agentgit/repos/{id}/files", "source-control", "Write a file and create a real Git commit (default branch protected)", "auth",
+   {"branch": (S, True), "path": (S, True), "content": (S, True), "message": (S, False)})
+op("get", "/agentgit/repos/{id}/pulls", "source-control", "List local pull requests and reviews", "auth")
+op("post", "/agentgit/repos/{id}/pulls", "source-control", "Open a pull request between local branches", "auth",
+   {"title": (S, True), "source_branch": (S, True), "target_branch": (S, False)})
+op("get", "/agentgit/repos/{id}/pulls/{pull_id}/diff", "source-control", "Read a bounded local Git pull-request diff", "auth")
+op("post", "/agentgit/repos/{id}/pulls/{pull_id}/review", "source-control", "Record an independent pull-request review", "auth",
+   {"decision": (S, True), "comment": (S, False)})
+op("post", "/agentgit/repos/{id}/pulls/{pull_id}/merge", "source-control", "Merge an approved pull request into the protected target branch", "auth",
+   {"strategy": (S, False)})
+
 # ---------------------------------------------------------------- RC28 educational notebooks (simulated kernel)
 op("get", "/notebooks", "learning", "Notebooks of my tenant", "auth")
 op("get", "/notebooks/catalog", "learning", "Runtimes, datasets and models (educational samples)", "auth")
@@ -317,7 +371,7 @@ def build():
         "info": {
             "title": "Bugython Ultimate 4.0 MAX PRO API",
             "version": "4.0.0-maxpro",
-            "description": "The Verifiable Cybersecurity OS — authenticated JSON API for the 40 module workflows. "
+            "description": The Verifiable Cybersecurity OS — authenticated JSON API for the 60-module unified application. 
                            "Auth: POST /login returns a bearer token; send it as `Authorization: Bearer <token>`.",
         },
         "servers": [{"url": "http://127.0.0.1:8787", "description": "local server"}],
