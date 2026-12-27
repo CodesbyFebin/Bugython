@@ -128,7 +128,7 @@ class AgentGitTests(base.Sec):
    subprocess.run([sys.executable,script,"verify","--archive",archive],check=True,capture_output=True,text=True)
    shutil.rmtree(root)
    subprocess.run([sys.executable,script,"restore","--archive",archive,"--root",root],check=True,capture_output=True,text=True)
-   agentgit._ag_ready=False
+   self.s._ag_ready=False
    st,branches=self.q("/agentgit/repos/"+rid+"/branches",t=self.h)
    self.assertEqual(st,200);self.assertIn("feature-recovery",branches["branches"])
    st,content=self.q("/agentgit/repos/"+rid+"/file/feature-recovery/proof/recovery.txt",t=self.h)
