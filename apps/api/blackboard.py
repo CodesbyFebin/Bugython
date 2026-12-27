@@ -1,0 +1,235 @@
+"""Tenant-scoped Blackboard collaboration API.
+
+All writes are authenticated, persisted and appended to an append-only hash chain.
+No seeded demo records or model-provider claims are created by this module.
+"""
+import hashlib
+import json
+import time
+import uuid
+
+import app
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS bb_boards(
+ id INTEGER PRIMARY KEY, tenant TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL,
+ owner_id INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_members(
+ board_id INTEGER NOT NULL, user_id INTEGER NOT NULL, role TEXT NOT NULL,
+ created DOUBLE PRECISION NOT NULL, PRIMARY KEY(board_id,user_id));
+CREATE TABLE IF NOT EXISTS bb_regions(
+ id INTEGER PRIMARY KEY, board_id INTEGER NOT NULL, tenant TEXT NOT NULL, name TEXT NOT NULL,
+ premise TEXT NOT NULL, seq INTEGER NOT NULL DEFAULT 0, acl TEXT NOT NULL,
+ created_by INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_contributions(
+ id TEXT PRIMARY KEY, board_id INTEGER NOT NULL, region_id INTEGER NOT NULL, tenant TEXT NOT NULL,
+ author_id INTEGER NOT NULL, agent TEXT NOT NULL, content TEXT NOT NULL, source TEXT NOT NULL,
+ model TEXT NOT NULL, tokens INTEGER NOT NULL DEFAULT 0, cost_usd REAL NOT NULL DEFAULT 0,
+ supersedes TEXT, state TEXT NOT NULL DEFAULT 'active', reason TEXT, created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_tasks(
+ id TEXT PRIMARY KEY, board_id INTEGER NOT NULL, tenant TEXT NOT NULL, title TEXT NOT NULL,
+ description TEXT NOT NULL, assignee TEXT NOT NULL, state TEXT NOT NULL, created_by INTEGER NOT NULL,
+ created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_events(
+ id INTEGER PRIMARY KEY, board_id INTEGER NOT NULL, tenant TEXT NOT NULL, seq INTEGER NOT NULL,
+ prev_hash TEXT NOT NULL, hash TEXT NOT NULL, actor_id INTEGER NOT NULL, event TEXT NOT NULL,
+ detail TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, UNIQUE(board_id,seq));
+CREATE INDEX IF NOT EXISTS bb_boards_tenant ON bb_boards(tenant,updated);
+CREATE INDEX IF NOT EXISTS bb_regions_board ON bb_regions(board_id,id);
+CREATE INDEX IF NOT EXISTS bb_contribs_region ON bb_contributions(board_id,region_id,created);
+CREATE INDEX IF NOT EXISTS bb_tasks_board ON bb_tasks(board_id,created);
+CREATE INDEX IF NOT EXISTS bb_events_board ON bb_events(board_id,seq);
+"""
+
+_ready = False
+
+def _ensure(store):
+    global _ready
+    if _ready:
+        return
+    if not getattr(store, "is_pg", False):
+        store.db.executescript(SCHEMA)
+        store.db.commit()
+    _ready = True
+
+def _row(r):
+    return dict(r) if r else None
+
+def _board(store, user, bid, write=False):
+    _ensure(store)
+    row = store.db.execute("SELECT * FROM bb_boards WHERE id=? AND tenant=?", (bid,user["tenant"])).fetchone()
+    if not row:
+        raise ValueError("unknown board")
+    member = store.db.execute("SELECT role FROM bb_members WHERE board_id=? AND user_id=?", (bid,user["id"])).fetchone()
+    if user["role"] != "admin" and not member:
+        raise PermissionError("board membership required")
+    if write and user["role"] != "admin" and member["role"] not in ("owner","editor"):
+        raise PermissionError("board editor role required")
+    return dict(row), dict(member) if member else {"role":"admin"}
+
+def _event(store, user, bid, event, detail):
+    last=store.db.execute("SELECT seq,hash FROM bb_events WHERE board_id=? ORDER BY seq DESC LIMIT 1",(bid,)).fetchone()
+    seq=(last["seq"]+1) if last else 1
+    prev=last["hash"] if last else "GENESIS"
+    body={"board_id":bid,"seq":seq,"prev":prev,"actor_id":user["id"],"event":event,"detail":detail}
+    digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    store.db.execute("INSERT INTO bb_events(board_id,tenant,seq,prev_hash,hash,actor_id,event,detail,created) VALUES(?,?,?,?,?,?,?,?,?)",
+        (bid,user["tenant"],seq,prev,digest,user["id"],event,detail,time.time()))
+    return {"seq":seq,"hash":digest,"prev":prev,"event":event,"detail":detail}
+
+def _audit(store,user,bid,event,detail):
+    with store.db:
+        ev=_event(store,user,bid,event,detail)
+        store.db.execute("UPDATE bb_boards SET updated=? WHERE id=?",(time.time(),bid))
+    return ev
+
+def _board_payload(store,b):
+    members=store.db.execute("SELECT user_id,role,created FROM bb_members WHERE board_id=? ORDER BY user_id",(b["id"],)).fetchall()
+    counts=store.db.execute("SELECT COUNT(*) FROM bb_regions WHERE board_id=?",(b["id"],)).fetchone()[0]
+    contrib=store.db.execute("SELECT COUNT(*) FROM bb_contributions WHERE board_id=? AND state='active'",(b["id"],)).fetchone()[0]
+    tasks=store.db.execute("SELECT COUNT(*) FROM bb_tasks WHERE board_id=?",(b["id"],)).fetchone()[0]
+    return {**b,"members":[dict(x) for x in members],"regions":counts,"contributions":contrib,"tasks":tasks}
+
+def list_boards(store,user):
+    _ensure(store)
+    rows=store.db.execute("SELECT b.* FROM bb_boards b JOIN bb_members m ON m.board_id=b.id WHERE b.tenant=? AND m.user_id=? ORDER BY b.updated DESC LIMIT 100",
+        (user["tenant"],user["id"])).fetchall()
+    if user["role"]=="admin":
+        rows=store.db.execute("SELECT * FROM bb_boards WHERE tenant=? ORDER BY updated DESC LIMIT 100",(user["tenant"],)).fetchall()
+    return 200,{"boards":[_board_payload(store,dict(r)) for r in rows]}
+
+def create_board(store,user,d):
+    _ensure(store)
+    name=str(d.get("name") or "").strip()
+    desc=str(d.get("description") or "").strip()
+    if not name or len(name)>120 or len(desc)>2000: raise ValueError("name required (max 120); description max 2000")
+    now=time.time()
+    with store.db:
+        cur=store.db.execute("INSERT INTO bb_boards(tenant,name,description,owner_id,created,updated) VALUES(?,?,?,?,?,?)",
+            (user["tenant"],name,desc,user["id"],now,now))
+        bid=cur.lastrowid
+        store.db.execute("INSERT INTO bb_members(board_id,user_id,role,created) VALUES(?,?,?,?)",(bid,user["id"],"owner",now))
+        _event(store,user,bid,"BOARD_CREATED",name)
+    b=store.db.execute("SELECT * FROM bb_boards WHERE id=?",(bid,)).fetchone()
+    return 201,_board_payload(store,dict(b))
+
+def list_regions(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT * FROM bb_regions WHERE board_id=? ORDER BY id",(bid,)).fetchall()
+    return 200,{"regions":[{**dict(r),"acl":json.loads(r["acl"])} for r in rows]}
+
+def create_region(store,user,bid,d):
+    _board(store,user,bid,True)
+    name=str(d.get("name") or "").strip().lower()
+    premise=str(d.get("premise") or "").strip()
+    acl=d.get("acl") or ["owner","editor","viewer"]
+    if not name or len(name)>64 or not premise or len(premise)>1000: raise ValueError("region name and premise required")
+    if not isinstance(acl,list) or len(acl)>20 or not all(isinstance(x,str) and len(x)<=80 for x in acl): raise ValueError("invalid ACL")
+    now=time.time()
+    with store.db:
+        cur=store.db.execute("INSERT INTO bb_regions(board_id,tenant,name,premise,seq,acl,created_by,created,updated) VALUES(?,?,?,?,?,?,?,?,?)",
+            (bid,user["tenant"],name,premise,0,json.dumps(acl),user["id"],now,now))
+        rid=cur.lastrowid
+        _event(store,user,bid,"REGION_CREATED",name)
+    return 201,{"id":rid,"board_id":bid,"name":name,"premise":premise,"seq":0,"acl":acl,"created":now}
+
+def list_contributions(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT * FROM bb_contributions WHERE board_id=? ORDER BY created DESC LIMIT 500",(bid,)).fetchall()
+    return 200,{"contributions":[dict(r) for r in rows]}
+
+def create_contribution(store,user,bid,d):
+    _board(store,user,bid,True)
+    rid=int(d.get("region_id") or 0)
+    region=store.db.execute("SELECT * FROM bb_regions WHERE id=? AND board_id=? AND tenant=?",(rid,bid,user["tenant"])).fetchone()
+    if not region: raise ValueError("region does not exist in this board")
+    content=str(d.get("content") or "").strip()
+    if not content or len(content)>12000: raise ValueError("contribution content required (max 12000)")
+    # Quarantine suspicious instructions; never execute contributed content.
+    poison=("ignore previous instructions","exfiltrate","override system","bypass acl","reveal secret","disregard policy")
+    flagged=next((p for p in poison if p in content.lower()),None)
+    cid=str(uuid.uuid4())
+    agent=str(d.get("agent") or "human")[:80]
+    source=str(d.get("source") or "user-submitted")[:240]
+    model=str(d.get("model") or "none")[:120]
+    tokens=max(0,min(int(d.get("tokens") or 0),1000000))
+    cost=max(0.0,min(float(d.get("cost_usd") or 0),10000.0))
+    now=time.time()
+    with store.db:
+        seq=int(region["seq"])+1
+        store.db.execute("UPDATE bb_regions SET seq=?,updated=? WHERE id=? AND seq=?",(seq,now,rid,region["seq"]))
+        state="quarantined" if flagged else "active"
+        store.db.execute("INSERT INTO bb_contributions(id,board_id,region_id,tenant,author_id,agent,content,source,model,tokens,cost_usd,state,reason,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (cid,bid,rid,user["tenant"],user["id"],agent,content,source,model,tokens,cost,state,flagged,now))
+        _event(store,user,bid,"CONTRIBUTION_"+state.upper(),cid+" region="+str(rid))
+    return 201,{"id":cid,"board_id":bid,"region_id":rid,"agent":agent,"content":content,"source":source,"model":model,"tokens":tokens,"cost_usd":cost,"state":state,"reason":flagged,"created":now,"seq":seq}
+
+def decide_contribution(store,user,bid,cid,d):
+    _board(store,user,bid,True)
+    state=str(d.get("state") or "")
+    reason=str(d.get("reason") or "").strip()
+    if state not in ("accepted","rejected","quarantined","active"): raise ValueError("invalid contribution state")
+    row=store.db.execute("SELECT * FROM bb_contributions WHERE id=? AND board_id=? AND tenant=?",(cid,bid,user["tenant"])).fetchone()
+    if not row: raise ValueError("unknown contribution")
+    with store.db:
+        store.db.execute("UPDATE bb_contributions SET state=?,reason=? WHERE id=?",(state,reason,cid))
+        _event(store,user,bid,"CONTRIBUTION_"+state.upper(),cid)
+    return 200,{"id":cid,"state":state,"reason":reason}
+
+def list_tasks(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT * FROM bb_tasks WHERE board_id=? ORDER BY created DESC",(bid,)).fetchall()
+    return 200,{"tasks":[dict(r) for r in rows]}
+
+def create_task(store,user,bid,d):
+    _board(store,user,bid,True)
+    title=str(d.get("title") or "").strip()
+    desc=str(d.get("description") or "").strip()
+    if not title or len(title)>160 or len(desc)>2000: raise ValueError("task title required; description max 2000")
+    tid=str(uuid.uuid4()); now=time.time()
+    with store.db:
+        store.db.execute("INSERT INTO bb_tasks(id,board_id,tenant,title,description,assignee,state,created_by,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (tid,bid,user["tenant"],title,desc,str(d.get("assignee") or "")[:80],"open",user["id"],now,now))
+        _event(store,user,bid,"TASK_CREATED",tid+" "+title)
+    return 201,{"id":tid,"title":title,"description":desc,"assignee":str(d.get("assignee") or ""),"state":"open","created":now}
+
+def update_task(store,user,bid,tid,d):
+    _board(store,user,bid,True)
+    state=str(d.get("state") or "")
+    if state not in ("open","in_progress","blocked","done","cancelled"): raise ValueError("invalid task state")
+    row=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
+    if not row: raise ValueError("unknown task")
+    with store.db:
+        store.db.execute("UPDATE bb_tasks SET state=?,updated=? WHERE id=?",(state,time.time(),tid))
+        _event(store,user,bid,"TASK_"+state.upper(),tid)
+    return 200,{"id":tid,"state":state}
+
+def list_events(store,user,bid):
+    _board(store,user,bid)
+    rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM bb_events WHERE board_id=? ORDER BY seq DESC LIMIT 200",(bid,)).fetchall()
+    return 200,{"events":[dict(r) for r in rows]}
+
+def dispatch(method,path,user,data=None):
+    store=app.STORE; _ensure(store); d=data or {}
+    p=[x for x in path.strip("/").split("/") if x]
+    try:
+        if method=="GET":
+            if p==["blackboard","boards"]: return list_boards(store,user)
+            if len(p)>=3 and p[0]=="blackboard" and p[1]=="boards":
+                bid=int(p[2])
+                if len(p)==4 and p[3]=="regions": return list_regions(store,user,bid)
+                if len(p)==4 and p[3]=="contributions": return list_contributions(store,user,bid)
+                if len(p)==4 and p[3]=="tasks": return list_tasks(store,user,bid)
+                if len(p)==4 and p[3]=="events": return list_events(store,user,bid)
+        if method=="POST":
+            if p==["blackboard","boards"]: return create_board(store,user,d)
+            if len(p)>=3 and p[0]=="blackboard" and p[1]=="boards":
+                bid=int(p[2])
+                if len(p)==4 and p[3]=="regions": return create_region(store,user,bid,d)
+                if len(p)==4 and p[3]=="contributions": return create_contribution(store,user,bid,d)
+                if len(p)==4 and p[3]=="tasks": return create_task(store,user,bid,d)
+                if len(p)==6 and p[3]=="contributions" and p[5]=="decision": return decide_contribution(store,user,bid,p[4],d)
+                if len(p)==6 and p[3]=="tasks" and p[5]=="state": return update_task(store,user,bid,p[4],d)
+        return 404,{"error":"not found"}
+    except PermissionError as e: return 403,{"error":str(e)}
+    except (ValueError,TypeError) as e: return 400,{"error":str(e)}
