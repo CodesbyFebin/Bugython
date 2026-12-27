@@ -110,6 +110,21 @@ def create_board(store,user,d):
     b=store.db.execute("SELECT * FROM bb_boards WHERE id=?",(bid,)).fetchone()
     return 201,_board_payload(store,dict(b))
 
+def add_member(store,user,bid,d):
+    _board(store,user,bid,True)
+    email=str(d.get("email") or "").strip().lower()
+    role=str(d.get("role") or "viewer")
+    if not email or len(email)>254 or role not in ("editor","viewer"):
+        raise ValueError("valid same-tenant email and role editor/viewer required")
+    target=store.db.execute("SELECT id FROM users WHERE email=? AND tenant=?",(email,user["tenant"])).fetchone()
+    if not target: raise ValueError("user must already exist in this tenant")
+    now=time.time()
+    with store.db:
+        store.db.execute("INSERT INTO bb_members(board_id,user_id,role,created) VALUES(?,?,?,?) ON CONFLICT(board_id,user_id) DO UPDATE SET role=excluded.role",
+            (bid,target["id"],role,now))
+        _event(store,user,bid,"MEMBER_"+role.upper(),email)
+    return 201,{"board_id":bid,"user_id":target["id"],"role":role}
+
 def list_regions(store,user,bid):
     _board(store,user,bid)
     rows=store.db.execute("SELECT * FROM bb_regions WHERE board_id=? ORDER BY id",(bid,)).fetchall()
@@ -131,15 +146,20 @@ def create_region(store,user,bid,d):
     return 201,{"id":rid,"board_id":bid,"name":name,"premise":premise,"seq":0,"acl":acl,"created":now}
 
 def list_contributions(store,user,bid):
-    _board(store,user,bid)
-    rows=store.db.execute("SELECT * FROM bb_contributions WHERE board_id=? ORDER BY created DESC LIMIT 500",(bid,)).fetchall()
-    return 200,{"contributions":[dict(r) for r in rows]}
+    _, member = _board(store,user,bid)
+    rows=store.db.execute("SELECT c.*,r.acl FROM bb_contributions c JOIN bb_regions r ON r.id=c.region_id WHERE c.board_id=? ORDER BY c.created DESC LIMIT 500",(bid,)).fetchall()
+    visible=[]
+    for r in rows:
+        if user["role"]=="admin" or member["role"] in json.loads(r["acl"]):
+            d=dict(r); d.pop("acl",None); visible.append(d)
+    return 200,{"contributions":visible}
 
 def create_contribution(store,user,bid,d):
-    _board(store,user,bid,True)
+    _, member = _board(store,user,bid,True)
     rid=int(d.get("region_id") or 0)
     region=store.db.execute("SELECT * FROM bb_regions WHERE id=? AND board_id=? AND tenant=?",(rid,bid,user["tenant"])).fetchone()
     if not region: raise ValueError("region does not exist in this board")
+    if user["role"]!="admin" and member["role"] not in json.loads(region["acl"]): raise PermissionError("region ACL denies contribution")
     content=str(d.get("content") or "").strip()
     if not content or len(content)>12000: raise ValueError("contribution content required (max 12000)")
     # Quarantine suspicious instructions; never execute contributed content.
@@ -214,6 +234,10 @@ def dispatch(method,path,user,data=None):
             if p==["blackboard","boards"]: return list_boards(store,user)
             if len(p)>=3 and p[0]=="blackboard" and p[1]=="boards":
                 bid=int(p[2])
+                if len(p)==4 and p[3]=="members":
+                    _board(store,user,bid)
+                    rows=store.db.execute("SELECT m.user_id,u.email,m.role,m.created FROM bb_members m JOIN users u ON u.id=m.user_id WHERE m.board_id=? ORDER BY m.created",(bid,)).fetchall()
+                    return 200,{"members":[dict(r) for r in rows]}
                 if len(p)==4 and p[3]=="regions": return list_regions(store,user,bid)
                 if len(p)==4 and p[3]=="contributions": return list_contributions(store,user,bid)
                 if len(p)==4 and p[3]=="tasks": return list_tasks(store,user,bid)
@@ -222,6 +246,7 @@ def dispatch(method,path,user,data=None):
             if p==["blackboard","boards"]: return create_board(store,user,d)
             if len(p)>=3 and p[0]=="blackboard" and p[1]=="boards":
                 bid=int(p[2])
+                if len(p)==4 and p[3]=="members": return add_member(store,user,bid,d)
                 if len(p)==4 and p[3]=="regions": return create_region(store,user,bid,d)
                 if len(p)==4 and p[3]=="contributions": return create_contribution(store,user,bid,d)
                 if len(p)==4 and p[3]=="tasks": return create_task(store,user,bid,d)
