@@ -7,7 +7,8 @@ type Pull={id:string;title:string;source_branch:string;target_branch:string;stat
 export function AgentGitWorkspace({me}:{me:Me}){
  const repos=useLoad<{repositories:Repo[]}>(()=>api("/agentgit/repos"),[]);
  const [rid,setRid]=useState<string|null>(null),[tab,setTab]=useState("commits"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
- const path=rid?"/agentgit/repos/"+rid:null;\n const repoPath=path||"";
+ const path=rid?"/agentgit/repos/"+rid:null;
+ const repoPath=path||"";
  const branches=useLoad<{branches:string[]}>(()=>path?api(repoPath+"/branches"):Promise.resolve({branches:[]}),[path]);
  const commits=useLoad<{commits:Commit[]}>(()=>path?api(repoPath+"/commits"):Promise.resolve({commits:[]}),[path]);
  const pulls=useLoad<{pulls:Pull[]}>(()=>path?api(repoPath+"/pulls"):Promise.resolve({pulls:[]}),[path]);
