@@ -66,6 +66,9 @@ def main():
         login("sp@x.io")
         # Boot reference layout uses real API records, not scripted POST telemetry.
         expect(page.locator(".dashboard-metrics .card")).to_have_count(4)
+        expect(page.get_by_text("OPERATOR", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Replay boot and verify current session").click()
+        expect(page.get_by_role("status")).to_contain_text("Session verified")
         expect(page.locator(".dashboard-workspaces .workspace-card")).to_have_count(3)
         expect(page.get_by_role("heading", name="Recent proof receipts")).to_be_visible()
         expect(page.locator(".catalog-strip")).to_contain_text("40 declared product modules")
