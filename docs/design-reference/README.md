@@ -122,3 +122,12 @@ and receipts (see `docs/NOTEBOOK.md`); the sandbox consoles were not ported.
 - `variants/colab-notebook/App.tsx` is now 1,781 lines: the 60-module registry, COMPETE, secrets
   names-only simulation, an accelerator selector.
 - `Bugython+Kaggle+Colab+Notebook_1_.tar-2.gz` is byte-identical to `_1_` (same App.tsx SHA-256) — not stored twice.
+
+## Combined build — `variants/unified-platform/bugython-unified-platform-combined.html`
+
+The three 2026-12-27 uploads were two distinct builds plus one duplicate: `_1-2.html` is
+identical to `_1.html` (11 views, 50 modules) and `_2_1-2.html` is identical to `_2.html`
+(13 views, 60 modules). The 13-view build is a **strict superset** — every function and every
+top-level constant of the 11-view build is in it — so the combined file is that build with a
+merge header comment. Verified in Chromium: all 13 views render on click, 0 console errors,
+0 external requests, no horizontal overflow at 375 px.
