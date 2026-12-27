@@ -32,7 +32,7 @@ export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string; gro
   { id: "kali", label: "KALI", blurb: "Authorized local tooling catalogue and tenant audit checklist", group: "WORKSPACES" },
   { id: "compete", label: "COMPETE", blurb: "Kaggle competition workbench and guarded notebook submission templates", group: "WORKSPACES" },
   { id: "platform", label: "PLATFORM", blurb: "Health, version and verified capability boundaries", group: "GOVERNANCE" },
-  { id: "modules", label: "MODULES", blurb: "All 60 modules across 12 suites and 7 workspaces", group: "GOVERNANCE" },
+  { id: "modules", label: "MODULES", blurb: "All 62 modules across 12 suites and 7 workspaces", group: "GOVERNANCE" },
 ];
 
 const AGENTS = [
