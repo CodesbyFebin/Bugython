@@ -31,9 +31,10 @@ Tests were run against the freshly extracted uploaded RC32 tree, not against the
 | Blackboard tenant/ACL/lease/evidence | 10 passed |
 | HackaSandbox source integrity | 5 passed |
 | RC23 fail-closed boundary | 3 passed |
-| **Completed focused tests** | **78 passed** |
+| Execution admission / single-use lease fencing | 15 passed |
+| **Completed focused tests** | **93 passed** |
 
-The execution-admission suite passed its first eight test cases but stalled at `test_lease_token_is_required_to_complete_and_only_once`; it is incomplete and not counted above. Full API unittest discovery also exceeded the available execution window. No full-suite pass is claimed. A frontend build was not completed locally because this isolated environment did not have the lockfile dependencies installed. Python available locally was 3.13.5, whereas the release workflow pins CPython 3.12.16; this is not a substitute for the pinned CI environment.
+The execution-admission suite initially appeared to stall when invoked as part of a long multi-suite shell sequence. It was rerun independently with a bounded timeout and completed **15/15 passed**, including single-use admission, concurrent consumption, idempotency, lease-token enforcement, expiry, reclaim, fencing, cancellation and tenant isolation. Full API unittest discovery still exceeded the available execution window; no full-suite pass is claimed. No full-suite pass is claimed. A frontend build was not completed locally because this isolated environment did not have the lockfile dependencies installed. Python available locally was 3.13.5, whereas the release workflow pins CPython 3.12.16; this is not a substitute for the pinned CI environment.
 
 ## Reproduced packaging defect
 
@@ -76,7 +77,7 @@ No fresh exact-head hosted CI pass is established by these runs.
 1. Recover/push the exact source tree represented by archive commit `b3621053...`, or explicitly supersede it with a new reviewed commit; do not rewrite provenance to pretend the old SHA exists.
 2. Complete file-by-file RC32 versus PR #4 comparison and selectively port legitimate improvements.
 3. Reconcile PR #3 authorization/runtime lineage with PR #4's 62-module integration without dropping either feature set or security boundary.
-4. Fix and fully execute the stalled execution-admission regression, then run the entire API suite on the pinned Python version.
+4. Run the entire API suite on the pinned Python version; focused execution-admission and lease-fencing tests now pass 15/15.
 5. Install lockfile-pinned web dependencies and complete clean TypeScript/Vite build and all route interaction tests.
 6. Complete PostgreSQL concurrency, backup/restore and combined database/keyring/Git-volume disaster recovery.
 7. Complete Chromium, Firefox and WebKit E2E plus manual WCAG 2.2 AA/assistive technology review.
