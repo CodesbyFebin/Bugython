@@ -61,5 +61,34 @@ class AgentGitTests(base.Sec):
   _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Review","source_branch":"feature-review","target_branch":"main"},self.h)
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved"},self.h)[0],403)
 
+ def test_pull_request_review_is_bound_to_exact_branch_heads(self):
+  _,r=self.q("/agentgit/repos",{"name":"stale-review-repo"},self.h);rid=r["id"]
+  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature-pinned","from":"main"},self.h)
+  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-pinned","path":"a.txt","content":"first\n"},self.h)
+  _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Pinned review","source_branch":"feature-pinned","target_branch":"main"},self.h)
+  owner=self.s.user_for_token(self.h)
+  self.s.create_user("review-pinned@x.io",base.PW,"hunter",owner["tenant"])
+  reviewer=self.s.login("review-pinned@x.io",base.PW)
+  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-pinned","path":"b.txt","content":"changed after PR\n"},self.h)
+  st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved","comment":"must not approve stale head"},reviewer)
+  self.assertEqual(st,400)
+  st,refreshed=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/refresh",{},self.h)
+  self.assertEqual(st,200);self.assertTrue(refreshed["reviews_cleared"])
+  st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved","comment":"review exact snapshot"},reviewer)
+  self.assertEqual(st,201)
+  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-pinned","path":"c.txt","content":"changed after approval\n"},self.h)
+  st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/merge",{"strategy":"merge"},self.h)
+  self.assertEqual(st,400)
+
+ def test_agentgit_event_chain_verification_detects_tampering(self):
+  _,r=self.q("/agentgit/repos",{"name":"event-verify-repo"},self.h);rid=r["id"]
+  st,ok=self.q("/agentgit/repos/"+rid+"/events/verify",t=self.h)
+  self.assertEqual(st,200);self.assertTrue(ok["valid"]);self.assertEqual(ok["count"],1)
+  with self.s.db:
+   self.s.db.execute("UPDATE ag_events SET detail='tampered' WHERE repo_id=? AND seq=1",(rid,))
+  st,bad=self.q("/agentgit/repos/"+rid+"/events/verify",t=self.h)
+  self.assertEqual(st,200);self.assertFalse(bad["valid"])
+  self.assertTrue(any("digest mismatch" in p for p in bad["problems"]))
+
 for _n in [n for n in dir(base.Sec) if n.startswith("test_")]:
  setattr(AgentGitTests,_n,None)
