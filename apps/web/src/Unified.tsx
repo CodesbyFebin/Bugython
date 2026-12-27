@@ -1,3 +1,5 @@
+import { AgentGitWorkspace } from "./AgentGit";
+import { BlackboardWorkspace } from "./Blackboard";
 import { useMemo, useState } from "react";
 import { api, type Me, type Challenge, type Submission, type EventLog, type LeaderRow } from "./api";
 import { Notebook } from "./Notebook";
@@ -494,6 +496,11 @@ function ModulesView() {
   );
 }
 
+function LocalGit({me}: {me:Me}) {
+  const status=useLoad<{enabled:boolean;mode:string}>(()=>api("/agentgit/status"),[]);
+  return status.data?.enabled ? <AgentGitWorkspace me={me} /> :
+    <p className="muted">Local Git workspace is disabled by default pending production storage and resource qualification.</p>;
+}
 export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
   const meta = UNIFIED_VIEWS.find((v) => v.id === view)!;
   return (
@@ -509,8 +516,8 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "kali" && <Kali />}
       {view === "compete" && <Compete />}
       {view === "platform" && <Platform />}
-      {view === "forge" && <Forge />}
-      {view === "board" && <Board />}
+      {view === "forge" && <><Forge /><LocalGit me={me} /></>}
+      {view === "board" && <><Board /><BlackboardWorkspace me={me} /></>}
       {view === "modules" && <ModulesView />}
     </section>
   );

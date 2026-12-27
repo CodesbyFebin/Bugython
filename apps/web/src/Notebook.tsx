@@ -81,6 +81,19 @@ export function Notebook({ me }: { me: Me }) {
     } catch (e: any) { setErr(e?.message || "export failed"); }
   }
 
+  async function downloadSource(id: number, provider: "kaggle" | "colab") {
+    setBusy(true); setErr(null);
+    try {
+      const data = await api<{filename:string;base64:string;execution_status:string}>("/notebooks/" + id + "/external-export", {provider});
+      if (data.execution_status !== "not_executed") throw new Error("Invalid export status");
+      const bytes = Uint8Array.from(atob(data.base64), c => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], {type:"application/zip"}));
+      const a = document.createElement("a"); a.href = url; a.download = data.filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e: any) { setErr(e?.message || "Source export failed"); }
+    finally { setBusy(false); }
+  }
+
   return (
     <section>
       <h2>Notebook</h2>
@@ -109,6 +122,11 @@ export function Notebook({ me }: { me: Me }) {
       {cur && (
         <div>
           <h3 style={{ marginTop: 14 }}>{cur.title} <span className="pill">simulated kernel</span></h3>
+          <div className="item">
+            <p className="muted">Source-only package. Review source and receipts for sensitive data before manual upload. No external execution is performed and simulated outputs are omitted.</p>
+            <button disabled={busy} onClick={() => downloadSource(cur.id, "kaggle")}>Export Kaggle source ZIP</button>
+            <button disabled={busy} onClick={() => downloadSource(cur.id, "colab")}>Export Colab source ZIP</button>
+          </div>
           {cur.cells.map((c) => (
             <div className="item" key={c.id}>
               <div className="item-head">

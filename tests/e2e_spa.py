@@ -283,6 +283,18 @@ def main():
         page.get_by_role("button", name="Accept").first.click()
         expect(page.locator(".notice")).to_contain_text("Contract accepted")
 
+        # --- RC31: real Blackboard creation and deliberately disabled optional local Git.
+        go("board")
+        board = page.locator("section.agentsec-workspace")
+        expect(board.get_by_role("heading", name="BLACKBOARD", exact=True)).to_be_visible()
+        board.get_by_label("Name", exact=True).fill("Browser evidence board")
+        board.get_by_role("button", name="Create board", exact=True).click()
+        expect(board.get_by_role("button", name="Browser evidence board", exact=False)).to_be_visible()
+        go("forge")
+        expect(page.get_by_text("Local Git workspace is disabled by default", exact=False)).to_be_visible()
+        go("notebook")
+        expect(page.get_by_role("heading", name="Notebook", exact=True)).to_be_visible()
+
         # --- responsive check at 375px on every new module page
         page.set_viewport_size({"width": 375, "height": 800})
         wide_pages = []

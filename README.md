@@ -69,3 +69,7 @@ No runtime archive is described as final until that workflow has completed succe
 ## RC30.6 source state
 
 Bugython PR #3 is the active unmerged draft integration branch. Current head and workflow status are recorded in the PR and [Actions](https://github.com/CodesbyFebin/Bugython/actions). Keep it open for review until all exact-head gates pass.
+
+### RC31 controlled reconciliation
+
+See [RC31 reconciliation](docs/RC31-RECONCILIATION.md) for the additive Blackboard, source-only notebook export and default-disabled local Git review workspace, safeguards and open qualification gates.

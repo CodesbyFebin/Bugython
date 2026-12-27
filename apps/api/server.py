@@ -7,7 +7,7 @@ Serves the built React SPA (apps/web/dist) and the JSON API on one origin.
 import getpass, os, sys, threading
 from http.server import ThreadingHTTPServer
 import re
-import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission, checkpoints, notebooks
+import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission, checkpoints, notebooks, blackboard, agentgit
 
 LOCK = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +82,14 @@ class Web(app.Handler):
                 return self.send_json(*checkpoints.dispatch("GET", p, u))
             if p.startswith("/notebooks"):                  # RC28 educational notebooks (simulated kernel)
                 return self.send_json(*notebooks.dispatch("GET", p, u))
+            if p == "/agentgit/status":
+                return self.send_json(200, {"enabled":agentgit.enabled(),"mode":"local-only","remoteExecution":False})
+            if p.startswith("/agentgit/"):
+                from urllib.parse import parse_qs
+                query = {k:v[0] for k,v in parse_qs(self.path.split("?",1)[1]).items()} if "?" in self.path else {}
+                return self.send_json(*agentgit.dispatch("GET", p, u, query))
+            if p.startswith("/blackboard/"):
+                return self.send_json(*blackboard.dispatch("GET", p, u))
             if p == "/me":
                 return self.send_json(200, {"id": u["id"], "email": u["email"], "role": u["role"], "tenant": u["tenant"],
                                             "email_verified": emailverify.is_verified(app.STORE, u["id"])})
@@ -173,6 +181,30 @@ class Web(app.Handler):
         if int(self.headers.get("Content-Length") or 0) > 65536:
             return self.send_json(413, {"error": "request too large"})
         p = self.path.split("?")[0]
+        if p.startswith("/agentgit/"):
+            with LOCK:
+                try:
+                    user = self.auth()
+                    if not user:
+                        return self.send_json(401, {"error": "authentication required"})
+                    data = self.body()
+                    if not isinstance(data, dict):
+                        raise ValueError("JSON object required")
+                    return self.send_json(*agentgit.dispatch("POST",p,user,data))
+                except ValueError as e:
+                    return self.send_json(400, {"error":str(e)})
+        if p.startswith("/blackboard/"):
+            with LOCK:
+                try:
+                    user = self.auth()
+                    if not user:
+                        return self.send_json(401, {"error": "authentication required"})
+                    data = self.body()
+                    if not isinstance(data, dict):
+                        raise ValueError("JSON object required")
+                    return self.send_json(*blackboard.dispatch("POST", p, user, data))
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
         if p.startswith("/notebooks"):                      # RC28 educational notebooks (simulated kernel)
             with LOCK:
                 try:

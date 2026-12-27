@@ -42,7 +42,7 @@ class OpenApi(unittest.TestCase):
         real_get = CORE_GET | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, execution_authorization) for p in m.GET_PATHS}
         real_post = CORE_POST | {p for m in (extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, execution_authorization) for p in m.POST_PATHS}
         for path, item in self.paths.items():
-            if path.startswith("/exec/jobs/{id}") or path.startswith("/execution-admission/{id}") or path.startswith("/checkpoints/{id}") or path.startswith("/notebooks/{id}"):
+            if path.startswith("/exec/jobs/{id}") or path.startswith("/execution-admission/{id}") or path.startswith("/checkpoints/{id}") or path.startswith("/notebooks/{id}") or path.startswith("/blackboard/boards") or path.startswith("/agentgit/"):
                 continue                                # prefix-dispatched (hacksandbox, workloads)
             for method in item:
                 if method == "get":

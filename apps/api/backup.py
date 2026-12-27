@@ -193,6 +193,20 @@ def _verify_and_quarantine_preflights(db, ring, *, postgres=False):
     return {"preflight_records_verified": checked, "preflight_recovery_revoked": revoked}
 
 
+def _quarantine_collaboration_leases(db, *, postgres=False):
+    """Restored workflow metadata cannot resurrect a previously consumed lease."""
+    table = ("SELECT 1 FROM information_schema.tables WHERE table_schema=current_schema() "
+             "AND table_name='bb_task_leases'" if postgres else
+             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='bb_task_leases'")
+    if not db.execute(table).fetchone():
+        return {"collaboration_recovery_revoked": 0}
+    now = time.time()
+    db.execute("UPDATE bb_tasks SET state='blocked',updated=? WHERE state='in_progress'", (now,))
+    revoked = db.execute("UPDATE bb_task_leases SET token_hash='',expires=0,updated=? "
+                         "WHERE token_hash<>''", (now,)).rowcount
+    return {"collaboration_recovery_revoked": revoked}
+
+
 def check(db_path, ring, expect=None, allow_unverified=False, every=False):
     """Integrity of a restored SQLite database. Raises ValueError; returns a report."""
     db = sqlite3.connect(db_path)
@@ -202,6 +216,7 @@ def check(db_path, ring, expect=None, allow_unverified=False, every=False):
         report = _verify(db, ring, expect, allow_unverified, every)
         with db:                                          # old logins and approvals must not come back
             report.update(_verify_and_quarantine_preflights(db, ring))
+            report.update(_quarantine_collaboration_leases(db))
             db.execute("DELETE FROM sessions")
         return report
     finally:
@@ -435,6 +450,7 @@ def _check_pg(url, ring, expect=None, allow_unverified=False, every=False):
         report = _verify(store.db, ring, expect, allow_unverified, every)
         with store.db:
             report.update(_verify_and_quarantine_preflights(store.db, ring, postgres=True))
+            report.update(_quarantine_collaboration_leases(store.db, postgres=True))
             store.db.execute("DELETE FROM sessions")
         return report
     finally:

@@ -216,3 +216,7 @@ environment, complete combined SBOM, signer custody or runtime qualification.
   evaluation, independent checkpoint custody, complete functional feature
   and human accessibility review, independent assessment, deployed-artifact
   SBOM and external signing. No FINAL or 100/100 claim; no execution enabled.
+
+## RC31 additive reconciliation (not release-qualified)
+
+See [RC31 reconciliation](RC31-RECONCILIATION.md). Existing J01–J12 statuses are not upgraded by source additions or local-only testing. Integrated execution remains disabled.
