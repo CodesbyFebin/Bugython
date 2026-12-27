@@ -43,7 +43,7 @@ def _event(store,user,rid,event,detail):
  return {"seq":seq,"hash":h,"prev":prev,"event":event,"detail":detail}
 def _safe_branch(s):
  s=str(s or "")
- if len(s)>120 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*",s) or ".." in s or s.endswith("/") or "//" in s: raise ValueError("invalid branch name")
+ if len(s)>120 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*",s) or ".." in s or s.endswith("/") or "//" in s: raise ValueError("invalid branch name")
  return s
 def _safe_path(s):
  s=str(s or "").replace("\\","/")
