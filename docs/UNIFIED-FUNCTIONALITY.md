@@ -20,6 +20,12 @@ Server-backed endpoints:
 - `GET/POST /blackboard/boards/{id}/tasks`
 - `POST /blackboard/boards/{id}/tasks/{task_id}/state`
 - `GET /blackboard/boards/{id}/events`
+- `POST /blackboard/boards/{id}/search`
+- `GET/POST /blackboard/boards/{id}/snapshots`
+- `GET /blackboard/boards/{id}/snapshots/{snapshot_id}` (digest verification)
+- `POST /blackboard/boards/{id}/tasks/{task_id}/claim`
+- `POST /blackboard/boards/{id}/tasks/{task_id}/renew`
+- `POST /blackboard/boards/{id}/tasks/{task_id}/complete`
 
 Features:
 - Tenant-scoped board creation and listing; no seeded demo records.
@@ -28,7 +34,9 @@ Features:
 - Persisted contributions with provenance and token/cost metadata.
 - Suspicious instruction content is quarantined for human review; content is never executed.
 - Human accept/reject/quarantine decisions.
-- Persistent tasks with explicit state transitions.
+- Persistent tasks with explicit state transitions and single-owner expiring leases (claim, renew, complete); completion requires a valid lease token.
+- Search over active contributions with region ACL filtering.
+- Immutable board snapshots with SHA-256 digest verification.
 - Per-board append-only SHA-256 event chain; UI checks sequence and previous-hash links (not a signature claim).
 
 ## AgentGit — real local Git service
