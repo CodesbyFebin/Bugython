@@ -80,6 +80,16 @@ class AgentGitTests(base.Sec):
   st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/merge",{"strategy":"merge"},self.h)
   self.assertEqual(st,400)
 
+ def test_repository_bundle_exports_a_real_git_bundle(self):
+  _,r=self.q("/agentgit/repos",{"name":"bundle-repo"},self.h);rid=r["id"]
+  st,out=self.q("/agentgit/repos/"+rid+"/bundle",t=self.h)
+  self.assertEqual(st,200)
+  import base64
+  raw=base64.b64decode(out["base64"])
+  self.assertGreater(len(raw),20)
+  self.assertTrue(raw.startswith(b"# v2 git bundle") or raw.startswith(b"# v3 git bundle"))
+  self.assertEqual(out["filename"],"bundle-repo.bundle")
+
  def test_agentgit_event_chain_verification_detects_tampering(self):
   _,r=self.q("/agentgit/repos",{"name":"event-verify-repo"},self.h);rid=r["id"]
   st,ok=self.q("/agentgit/repos/"+rid+"/events/verify",t=self.h)
