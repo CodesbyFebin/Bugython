@@ -9,7 +9,8 @@ type Ev={seq:number;prev_hash:string;hash:string;event:string;detail:string;crea
 export function BlackboardWorkspace({me}:{me:Me}){
  const boards=useLoad<{boards:Board[]}>(()=>api("/blackboard/boards"),[]);
  const [bid,setBid]=useState<number|null>(null),[tab,setTab]=useState("regions"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
- const path=bid?"/blackboard/boards/"+bid:null;\n const boardPath=path||"";
+ const path=bid?"/blackboard/boards/"+bid:null;
+ const boardPath=path||"";
  const regions=useLoad<{regions:Region[]}>(()=>path?api(boardPath+"/regions"):Promise.resolve({regions:[]}),[path]);\n const members=useLoad<{members:Member[]}>(()=>path?api(boardPath+"/members"):Promise.resolve({members:[]}),[path]);
  const contribs=useLoad<{contributions:Contribution[]}>(()=>path?api(boardPath+"/contributions"):Promise.resolve({contributions:[]}),[path]);
  const tasks=useLoad<{tasks:Task[]}>(()=>path?api(boardPath+"/tasks"):Promise.resolve({tasks:[]}),[path]);
