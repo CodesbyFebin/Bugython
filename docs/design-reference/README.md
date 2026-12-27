@@ -133,3 +133,13 @@ prototype, not the shipped SPA (which calls the Bugython REST API).
 shipped SPA reports real state from the API, so the boot timeline was **not** adopted: a splash
 that claims modules are online before the API answers is exactly the misleading demo behaviour
 the current priority removes.
+
+## Update 2026-12-27 — `variants/unified-platform/bugython-unified-platform_3.html`
+
+285 KB, 156 functions, same 13 views and 60-module registry. The change is in **BLACKBOARD**:
+it now has membership roles (`owner`, `maintainer`, `writer`, `reviewer`, `observer`) with
+`bbAddMember`, contribution decisions (`bbDecide(contribId, decision, reviewer, note)`),
+`bbCreateTask`, `bbEvent`, `bbEmptyStore`, `bbFlash`. The earlier static catalogues
+(`BB_PLANES`, `BB_MODES`, `BB_ROADMAP`, `BB_TOOLS`, `BB_MEM_TIERS`, `BB_MODEL_RATES`) and the
+`bbClaim` / `bbCliRun` / `bbCost` / `bbErase` helpers were dropped, as were the Forge seed
+constants (`GIT_AGENTS`, `GIT_BRANCHES`, `GIT_COMMIT_SEEDS`). Still a records-API prototype.
