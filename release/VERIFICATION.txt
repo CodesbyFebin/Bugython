@@ -1,21 +1,41 @@
 Bugython Ultimate 4.0 MAX PRO - verification record
-Built: 2026-12-26 (sandbox session)
+Updated: 2026-12-27 (RC24.3 / RC25 / RC29 / RC30 slice)
 
-Commands run from the extracted ZIP:
+Branch: feat/ultimate-4.0-max-rc21 (draft PR #3)
+
+Commands run from the extracted archive (after scripts/build_web.sh):
 
   bash scripts/verify_all.sh
-    apps/api             Ran 144 tests  OK
-    packages/osrp        Ran 15 tests  OK
-    apps/verifier        Ran 15 tests  OK
-    integration_smoke    77/77 checks passed
-    e2e_spa (Chromium)   passed, 0 page errors
+    apps/api             205 tests   OK   (SQLite)
+    packages/osrp         15 tests   OK
+    apps/verifier         15 tests   OK
+    integration_smoke     77/77 checks passed
+    sdk_smoke             19/19 checks passed
+    crash_recovery        15/15 checks passed
+    e2e_spa (Chromium)    passed, 0 page errors
 
-Frontend build:
-  npm run build  ->  dist/assets/index-*.js  279 kB (76.8 kB gzip)
-                     dist/assets/index-*.css 5.27 kB (1.63 kB gzip)
+  python3 tests/pg_suite.py            205 tests   OK  (PostgreSQL 16 via pip pgserver)
+  python3 tests/backup_restore.py       51/51 checks passed
+  python3 tests/a11y_audit.py           207 page audits, 0 violations (axe-core, Chromium)
+  python3 tests/a11y_manual_review.py   14/14 scripted manual checks
+  python3 tests/hsx_integration.py      27/27 (real HackaSandbox control service, Node 24)
 
-Archive input SHA-256 (verified):
-  6df9c11098a31215d7d4c41d560121de6c3e0e555fa2c202dcb0c60a9ff7e51e  bugbountython-rc4.5-partial.zip
+Build and artefacts:
+  frontend  apps/web/dist/assets/index-*.js  303 kB (82 kB gzip), index-*.css 6.2 kB
+  OpenAPI   129 paths, 139 operations (drift-tested)
+  SBOM      125 components, CycloneDX 1.6, schema-validated (includes the vendored HackaSandbox source)
+  catalog   3 pinned educational workloads (fixtures/, apps/api/workloads_catalog.json)
+  provenance scripts/provenance.py make|verify (bugython.provenance.v1, Ed25519)
+  archive   scripts/build_release.py — deterministic ZIP, SHA256SUMS inside
+
+Not verified in this environment: Docker, real OIDC provider, real model weights,
+RFC 3161 timestamps, external signer custody, independent security assessment,
+Firefox/WebKit locally (CI only), human assistive-technology pass.
+See docs/STATUS.md and docs/RC22-RC30-QUALIFICATION-LEDGER.md.
+
+----------------------------------------------------------------------------
+Historical slice log (kept as evidence; counts are from the time of each slice)
+----------------------------------------------------------------------------
 
 Second slice (10 modules): TeamSpace, ComplianceCenter, DisclosureCenter,
 DisputeCourt, ProofVault, ReplayLab, TrustGraph, Hackbot AI (non-LLM baseline),
