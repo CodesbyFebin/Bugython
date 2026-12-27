@@ -111,7 +111,9 @@ def create_board(store,user,d):
     return 201,_board_payload(store,dict(b))
 
 def add_member(store,user,bid,d):
-    _board(store,user,bid,True)
+    board, member = _board(store,user,bid,True)
+    if user["role"]!="admin" and member["role"]!="owner":
+        raise PermissionError("only board owner or admin can manage membership")
     email=str(d.get("email") or "").strip().lower()
     role=str(d.get("role") or "viewer")
     if not email or len(email)>254 or role not in ("editor","viewer"):
@@ -126,9 +128,14 @@ def add_member(store,user,bid,d):
     return 201,{"board_id":bid,"user_id":target["id"],"role":role}
 
 def list_regions(store,user,bid):
-    _board(store,user,bid)
+    _, member = _board(store,user,bid)
     rows=store.db.execute("SELECT * FROM bb_regions WHERE board_id=? ORDER BY id",(bid,)).fetchall()
-    return 200,{"regions":[{**dict(r),"acl":json.loads(r["acl"])} for r in rows]}
+    visible=[]
+    for r in rows:
+        acl=json.loads(r["acl"])
+        if user["role"]=="admin" or member["role"] in acl:
+            visible.append({**dict(r),"acl":acl})
+    return 200,{"regions":visible}
 
 def create_region(store,user,bid,d):
     _board(store,user,bid,True)
