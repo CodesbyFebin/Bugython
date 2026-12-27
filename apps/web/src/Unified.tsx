@@ -9,18 +9,26 @@ import { MODULES, PILLARS } from "./modules";
 
 export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "forge" | "board" | "modules";
 
-export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] = [
-  { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map" },
-  { id: "attack", label: "ATTACK", blurb: "Arena and Academy — hunt within an authorized scope" },
-  { id: "defend", label: "DEFEND", blurb: "Remediate and Guard — triage, fix and lock scope" },
-  { id: "secure", label: "SECURE", blurb: "Proof and Rewards — receipts, replay and the ledger" },
-  { id: "bounty", label: "BOUNTY", blurb: "Findings and their status, from live submissions" },
-  { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection" },
-  { id: "lab", label: "LAB", blurb: "The notebook — simulated kernel, no code executed" },
-  { id: "platform", label: "PLATFORM", blurb: "Health, version and what this build does not do yet" },
-  { id: "forge", label: "FORGE", blurb: "Agent git — the signed receipt chain is the commit log" },
-  { id: "board", label: "BOARD", blurb: "Blackboard — agent actions proposed, decided and receipted" },
-  { id: "modules", label: "MODULES", blurb: "All 40 modules, 8 suites, 4 pillars" },
+export type UnifiedGroup = "OPERATIONS" | "WORKSPACES" | "GOVERNANCE";
+
+export const UNIFIED_GROUPS: { id: UnifiedGroup; label: string; description: string }[] = [
+  { id: "OPERATIONS", label: "Security operations", description: "Command, attack, defend and secure" },
+  { id: "WORKSPACES", label: "Agent workspaces", description: "Collaborative knowledge and agentic development" },
+  { id: "GOVERNANCE", label: "Trust & administration", description: "Platform health, evidence and module catalog" },
+];
+
+export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string; group: UnifiedGroup }[] = [
+  { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map", group: "OPERATIONS" },
+  { id: "attack", label: "ATTACK", blurb: "Arena and Academy — hunt within an authorized scope", group: "OPERATIONS" },
+  { id: "defend", label: "DEFEND", blurb: "Remediate and Guard — triage, fix and lock scope", group: "OPERATIONS" },
+  { id: "secure", label: "SECURE", blurb: "Proof and Rewards — receipts, replay and the ledger", group: "OPERATIONS" },
+  { id: "bounty", label: "BOUNTY", blurb: "Findings and their status, from live submissions", group: "OPERATIONS" },
+  { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection", group: "GOVERNANCE" },
+  { id: "board", label: "BLACKBOARD", blurb: "Collaborative agent workspace — tenant agent actions and decisions", group: "WORKSPACES" },
+  { id: "forge", label: "AGENTGIT", blurb: "Agentic development — Bugython signed events and checkpoints", group: "WORKSPACES" },
+  { id: "lab", label: "NOTEBOOK", blurb: "Educational notebook — simulated kernel, no code executed", group: "WORKSPACES" },
+  { id: "platform", label: "PLATFORM", blurb: "Health, version and verified capability boundaries", group: "GOVERNANCE" },
+  { id: "modules", label: "MODULES", blurb: "All 40 Bugython modules, 8 suites and 4 pillars", group: "GOVERNANCE" },
 ];
 
 const AGENTS = [
@@ -298,9 +306,9 @@ function Forge() {
   const events = (ev.data?.events || []).slice(-12).reverse();
   return (
     <div>
-      <h2>FORGE</h2>
+      <h2>AGENTGIT</h2>
       <p className="muted small">
-        The AgenticGit model on real data: every signed event is a commit, a checkpoint is an anchor.
+        Agentic development workspace. This view currently exposes Bugython signed events and checkpoints; real Git hosting and pull-request operations remain to be connected.
         The chain comes from <code>GET /events</code> (sponsor, judge and admin only); anchors from <code>GET /checkpoints</code>.
       </p>
       {ev.err && <p className="muted small">Event chain: {ev.err}</p>}
@@ -325,7 +333,7 @@ function Forge() {
           </table>
         </div>
       )}
-      <h3 style={{ marginTop: 14 }}>Model registry <span className="muted small">(catalogue from the AgenticGit reference — not live)</span></h3>
+      <h3 style={{ marginTop: 14 }}>Reference model catalogue <span className="muted small">(static reference data; not connected to live model providers)</span></h3>
       <div className="cards">
         {FORGE_MODELS.map((m) => (
           <div className="card" key={m.name}>
@@ -345,10 +353,9 @@ function Board() {
   const { data, err, loading } = useLoad<AgentAction[]>(() => api("/agents"), []);
   return (
     <div>
-      <h2>BOARD</h2>
+      <h2>BLACKBOARD</h2>
       <p className="muted small">
-        The blackboard on real data: an agent proposes, a human decides, the decision is receipted.
-        From <code>GET /agents</code> — the agent action log of this tenant.
+        Blackboard workspace foundation. This view currently displays the authenticated tenant agent-action log from <code>GET /agents</code>; shared boards, regions, contributions, ACLs and swarm orchestration are not yet wired.
       </p>
       {err && <p className="error" role="alert">{err}</p>}
       {loading && <p className="muted">Loading…</p>}
