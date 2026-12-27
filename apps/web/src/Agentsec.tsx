@@ -229,6 +229,80 @@ export function ToolScanner({ me }: { me: Me }) {
   </section>;
 }
 
+function competitionTrainingCode(id: string) {
+  if (id === "house") return `import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.impute import SimpleImputer
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import mean_squared_error
+
+train = pd.read_csv("/kaggle/input/house-prices-advanced-regression-techniques/train.csv")
+target = "SalePrice"
+features = [c for c in train.select_dtypes(include=["number"]).columns if c not in [target, "Id"]]
+X_train, X_valid, y_train, y_valid = train_test_split(train[features], train[target], test_size=0.2, random_state=42)
+model = make_pipeline(SimpleImputer(strategy="median"), HistGradientBoostingRegressor(random_state=42))
+model.fit(X_train, y_train)
+preds = model.predict(X_valid)
+print("Validation RMSE:", mean_squared_error(y_valid, preds) ** 0.5)`;
+  const isSpace = id === "spaceship";
+  const path = isSpace ? "/kaggle/input/spaceship-titanic/train.csv" : "/kaggle/input/titanic/train.csv";
+  const target = isSpace ? "Transported" : "Survived";
+  const features = isSpace
+    ? ["HomePlanet","CryoSleep","Destination","Age","VIP","RoomService","FoodCourt","ShoppingMall","Spa","VRDeck"]
+    : ["Pclass","Sex","Age","SibSp","Parch","Fare","Embarked"];
+  return `import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+train = pd.read_csv("${path}")
+target = "${target}"
+features = [c for c in ${JSON.stringify(features)} if c in train.columns]
+numeric = [c for c in features if train[c].dtype.kind in "if"]
+categorical = [c for c in features if c not in numeric]
+preprocess = ColumnTransformer([
+    ("num", SimpleImputer(strategy="median"), numeric),
+    ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")), ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), categorical),
+])
+model = Pipeline([("prep", preprocess), ("classifier", RandomForestClassifier(n_estimators=400, random_state=42, n_jobs=-1))])
+X_train, X_valid, y_train, y_valid = train_test_split(train[features], train[target], test_size=0.2, random_state=42, stratify=train[target])
+model.fit(X_train, y_train)
+preds = model.predict(X_valid)
+print("Validation accuracy:", accuracy_score(y_valid, preds))`;
+}
+
+function competitionSubmissionCode(id: string) {
+  if (id === "house") return `import pandas as pd
+train = pd.read_csv("/kaggle/input/house-prices-advanced-regression-techniques/train.csv")
+test = pd.read_csv("/kaggle/input/house-prices-advanced-regression-techniques/test.csv")
+target = "SalePrice"
+features = [c for c in train.select_dtypes(include=["number"]).columns if c not in [target, "Id"]]
+model.fit(train[features], train[target])
+preds = model.predict(test[features])
+submission = pd.DataFrame({"Id": test["Id"], "SalePrice": preds})
+submission.to_csv("submission.csv", index=False)
+print("submission.csv rows:", len(submission))`;
+  const isSpace = id === "spaceship";
+  const base = isSpace ? "/kaggle/input/spaceship-titanic/" : "/kaggle/input/titanic/";
+  const target = isSpace ? "Transported" : "Survived";
+  const idCol = isSpace ? "PassengerId" : "PassengerId";
+  return `import pandas as pd
+train = pd.read_csv("${base}train.csv")
+test = pd.read_csv("${base}test.csv")
+target = "${target}"
+features = [c for c in ${JSON.stringify(isSpace ? ["HomePlanet","CryoSleep","Destination","Age","VIP","RoomService","FoodCourt","ShoppingMall","Spa","VRDeck"] : ["Pclass","Sex","Age","SibSp","Parch","Fare","Embarked"])} if c in train.columns and c in test.columns]
+model.fit(train[features], train[target])
+preds = model.predict(test[features])
+submission = pd.DataFrame({" ${idCol} ": test["${idCol}"], "${target}": preds})
+submission.to_csv("submission.csv", index=False)
+print("submission.csv rows:", len(submission))`;
+}
+
 const COMPETITIONS = [
   { id: "titanic", name: "Titanic — Machine Learning from Disaster", metric: "Accuracy", url: "https://www.kaggle.com/competitions/titanic", source: "Kaggle public competition" },
   { id: "house", name: "House Prices — Advanced Regression Techniques", metric: "RMSE", url: "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques", source: "Kaggle public competition" },
@@ -258,7 +332,7 @@ export function CompeteWorkspace({ me }: { me: Me }) {
   async function trainTemplate() {
     setBusy(true); setNotice(null);
     try {
-      const id = await insertCell("# Training template — execute in Kaggle or Colab, not in Bugython\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import accuracy_score, mean_squared_error\nfrom sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor\n\n# Load the competition data and define X / y after checking the data dictionary.\n# X_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2, random_state=42)\n# model = HistGradientBoostingClassifier()  # choose regressor for RMSE competitions\n# model.fit(X_train, y_train)\n# predictions = model.predict(X_valid)\n# print('Validation metric:', accuracy_score(y_valid, predictions))  # adapt for regression\n", "Training and validation template");
+      const id = await insertCell(competitionTrainingCode(comp.id), "Training and validation template");
       await record("COMPETE_TRAIN_TEMPLATE", comp.name + " · template notebook " + id + " · no score fabricated");
       setNotice("Training/validation template added to the Competition Workbench. Run it in Kaggle or Colab to obtain a real score.");
     } catch (e: any) { setNotice(e?.message || "Could not create training template"); }
@@ -267,7 +341,7 @@ export function CompeteWorkspace({ me }: { me: Me }) {
   async function submissionTemplate() {
     setBusy(true); setNotice(null);
     try {
-      const id = await insertCell("# Submission writer — prepare a CSV only after real model training\nimport pandas as pd\n# preds = model.predict(X_test)\n# submission = pd.DataFrame({'id': test_ids, 'target': preds})\n# submission.to_csv('submission.csv', index=False)\n# print('submission rows:', len(submission))\n", "Guarded submission writer");
+      const id = await insertCell(competitionSubmissionCode(comp.id), "Guarded submission writer");
       await record("COMPETE_SUBMISSION_TEMPLATE", comp.name + " · submission writer added to notebook " + id + " · no upload performed");
       setNotice("Submission writer template added. It does not create a CSV until run in Kaggle/Colab with real predictions.");
     } catch (e: any) { setNotice(e?.message || "Could not add submission template"); }
