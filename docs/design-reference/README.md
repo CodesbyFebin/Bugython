@@ -62,3 +62,20 @@ interface is the 40-module SPA in `apps/web/src`.
   `records.list / create / replace / delete`, idempotency key on create)
 
 Like the other references it speaks `records.*`, not the Bugython REST API, and is not wired.
+
+## Variant received 2026-12-27 — `variants/bugython-unified/`
+
+`Bugython+Unified.tar.gz` (1,110 lines + 3 hero images) — the design that lines up with the
+shipped product:
+
+- 6 views: COMMAND · ATTACK · DEFEND · SECURE · PROOF · MODULES (40)
+- **the same 40 module names as `apps/web/src/modules.ts`** across the same 8 suites and
+  4 pillars, plus the 6 role bundles (Researcher, Judge, Sponsor, Student, Security Team,
+  Administrator)
+- 6 hunting agents (SPECTRE, MIMIC, RUGPULL, ECHO, SUDO, SHELLGHOST) mapped to ASI cases,
+  4 target kinds (helpdesk-1, devloop, ledger-9, toolmesh), ASI01–ASI10 cases with gates
+- persisted through `POST actions` → records: `bugython_config`, `bugython_bounties`,
+  `bugython_receipts` (create/replace/list), receipts SHA-256 hashed in the browser
+
+Still a reference: the records contract is not the Bugython REST API, and the images point at
+`container:///mnt/data/src/assets/…`.
