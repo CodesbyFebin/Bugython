@@ -11,6 +11,7 @@ from cryptography.exceptions import InvalidSignature
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import verify_release_archive as verifier
+import build_release
 
 
 class ReleaseArchiveTests(unittest.TestCase):
@@ -39,7 +40,7 @@ class ReleaseArchiveTests(unittest.TestCase):
         contents = dict(self.files if files is None else files)
         contents["release/provenance.signed.json"] = json.dumps(signed or self.envelope()).encode()
         contents["SHA256SUMS"] = (checksum if checksum is not None else
-            "".join(verifier.digest(v) + "  " + k + "\n" for k, v in sorted(contents.items()))).encode()
+            "".join(verifier.digest(v) + "  " + k + "\\n" for k, v in sorted(contents.items()))).encode()
         with zipfile.ZipFile(self.path, "w") as z:
             for k, v in contents.items():
                 z.writestr("release/" + k, v)
@@ -119,6 +120,14 @@ class ReleaseArchiveTests(unittest.TestCase):
                 self.make(extra=(path, b"test-only"))
                 with self.assertRaisesRegex(ValueError, "unsafe"):
                     verifier.verify(self.path)
+
+    def test_agentgit_runtime_storage_is_excluded_from_extracted_release_tree(self):
+        root = Path(self.tmp.name) / "tree"
+        (root / "apps/api/git-data/tenant/repo.git/objects").mkdir(parents=True)
+        (root / "apps/api/git-data/tenant/repo.git/objects/object").write_bytes(b"runtime-only")
+        (root / "README.md").write_text("source", encoding="utf-8")
+        self.assertEqual(build_release.files(str(root)), ["README.md"])
+        self.assertFalse(verifier.safe_path("apps/api/git-data/tenant/repo.git/objects/object"))
 
     def test_casefold_collision_is_denied(self):
         self.make(extra=("release/readme.md", b"duplicate on case-insensitive filesystems"))
