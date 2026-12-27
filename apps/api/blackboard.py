@@ -474,6 +474,9 @@ def dispatch(method,path,user,data=None):
                 if len(p)==5 and p[3]=="snapshots" and p[4].isdigit(): return verify_snapshot(store,user,bid,int(p[4]))
                 if len(p)==4 and p[3]=="events": return list_events(store,user,bid)
                 if len(p)==5 and p[3]=="events" and p[4]=="verify": return verify_events(store,user,bid)
+                if len(p)==4 and p[3]=="agents": return list_agents(store,user,bid)
+                if len(p)==4 and p[3]=="tools": return list_tools(store,user,bid)
+                if len(p)==4 and p[3]=="handoffs": return list_handoffs(store,user,bid)
         if method=="POST":
             if p==["blackboard","boards"]: return create_board(store,user,d)
             if len(p)>=3 and p[0]=="blackboard" and p[1]=="boards":
@@ -484,6 +487,11 @@ def dispatch(method,path,user,data=None):
                 if len(p)==4 and p[3]=="tasks": return create_task(store,user,bid,d)
                 if len(p)==4 and p[3]=="search": return search_contributions(store,user,bid,d)
                 if len(p)==4 and p[3]=="snapshots": return create_snapshot(store,user,bid)
+                if len(p)==4 and p[3]=="agents": return create_agent(store,user,bid,d)
+                if len(p)==4 and p[3]=="tools": return create_tool(store,user,bid,d)
+                if len(p)==4 and p[3]=="handoffs": return create_handoff(store,user,bid,d)
+                if len(p)==6 and p[3]=="tools" and p[5]=="decision": return decide_tool(store,user,bid,p[4],d)
+                if len(p)==6 and p[3]=="handoffs" and p[5]=="decision": return decide_handoff(store,user,bid,p[4],d)
                 if len(p)==6 and p[3]=="contributions" and p[5]=="decision": return decide_contribution(store,user,bid,p[4],d)
                 if len(p)==6 and p[3]=="tasks" and p[5]=="state": return update_task(store,user,bid,p[4],d)
                 if len(p)==6 and p[3]=="tasks" and p[5]=="claim": return claim_task(store,user,bid,p[4],d)
