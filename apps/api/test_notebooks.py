@@ -131,6 +131,30 @@ class Notebooks(base.Sec):
         self.assertEqual(rows[0]["prev"], rows[1]["hash"])   # chained
         self.assertEqual(rows[1]["prev"], "GENESIS")
 
+    def test_custom_workspace_receipts_are_tenant_scoped_and_hash_chained(self):
+        nb = self.make()
+        st, first = self.q("/notebooks/%d/receipts" % nb["id"],
+                           {"action": "KALI_CHECK", "detail": "nmap v7.94 catalog acknowledged; scope=127.0.0.1"},
+                           self.h)
+        self.assertEqual(st, 201)
+        self.assertEqual(first["receipt"]["action"], "KALI_CHECK")
+        self.assertEqual(first["receipt"]["prev"], "GENESIS")
+        st, second = self.q("/notebooks/%d/receipts" % nb["id"],
+                            {"action": "TOOL_SCAN", "detail": "search_documents CLEAN"},
+                            self.h)
+        self.assertEqual(st, 201)
+        self.assertEqual(second["receipt"]["prev"], first["receipt"]["hash"])
+        st, rows = self.q("/notebooks/%d/receipts" % nb["id"], t=self.h)
+        self.assertEqual(st, 200)
+        self.assertEqual(rows["receipts"][0]["action"], "TOOL_SCAN")
+        self.assertEqual(rows["receipts"][0]["prev"], rows["receipts"][1]["hash"])
+        self.assertEqual(self.q("/notebooks/%d/receipts" % nb["id"],
+                                {"action": "bad action", "detail": "no"}, self.h)[0], 400)
+        self.s.create_user("audit-other@x.io", base.PW, "sponsor")
+        other = self.s.login("audit-other@x.io", base.PW)
+        self.assertEqual(self.q("/notebooks/%d/receipts" % nb["id"],
+                                {"action": "KALI_CHECK", "detail": "cross tenant"}, other)[0], 400)
+
     def test_tenant_isolation_and_auth(self):
         nb = self.make()
         self.s.create_user("o@x.io", base.PW, "sponsor")
