@@ -143,3 +143,12 @@ it now has membership roles (`owner`, `maintainer`, `writer`, `reviewer`, `obser
 (`BB_PLANES`, `BB_MODES`, `BB_ROADMAP`, `BB_TOOLS`, `BB_MEM_TIERS`, `BB_MODEL_RATES`) and the
 `bbClaim` / `bbCliRun` / `bbCost` / `bbErase` helpers were dropped, as were the Forge seed
 constants (`GIT_AGENTS`, `GIT_BRANCHES`, `GIT_COMMIT_SEEDS`). Still a records-API prototype.
+
+## Update 2026-12-27 — `variants/unified-platform/bugython-unified-platform_4.html`
+
+297 KB, 166 functions, same 13 views and 60-module registry. Adds the **boot overlay** from the
+Boot family: `BOOT_MS = 20000`, a 40-entry `BOOT_MODULES` list (`kernel`, `receipt-chain`,
+`blackboard`, `mcp-bridge`, …), a BIOS-style `BOOT_LOG` with fixed timestamps (`0.05 s …`),
+`bootRun`, `bootRowHTML`, `bootPhaseFor`, `finish`, `tick`, `onKey`. It runs once per session
+(`sessionStorage` flag) and has a **skip** button. Still simulated: the rows are a timer, not a
+readiness probe. Same caveat as the Boot family — not adopted in the SPA, which shows real API state.
