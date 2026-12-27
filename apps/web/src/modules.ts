@@ -91,6 +91,8 @@ export const MODULES: ModuleDef[] = [
   { id: "mcpplayground", name: "MCP Playground", suite: "Bugython Boards", route: "blackboard-mcp", status: "partial", what: "MCP catalog and safe tool contract testing; live invocation integration pending" },
   { id: "memoryplane", name: "Memory Plane", suite: "Bugython Boards", route: "blackboard-memory", status: "partial", what: "Working, episodic, semantic and parametric memory workspace pending" },
   { id: "xrayaudit", name: "Xray Audit", suite: "Bugython Boards", route: "blackboard-audit", status: "partial", what: "Tenant audit receipts; quarantine and snapshot views pending" },
+  { id: "agentregistry", name: "Agent Registry", suite: "Bugython Boards", route: "blackboard-agents", status: "partial", what: "Persistent tenant agent identities, roles, modes and declared capabilities" },
+  { id: "a2ahandoffs", name: "A2A Handoffs", suite: "Bugython Boards", route: "blackboard-handoffs", status: "partial", what: "Persistent agent-to-agent handoff queue with human-controlled transitions" },
   { id: "kalireadiness", name: "Kali Readiness", suite: "Bugython Kali", route: "kali-readiness", status: "partial", what: "Authenticated checklist of local security tooling; not an installation probe" },
   { id: "installguard", name: "Install Guard", suite: "Bugython Kali", route: "kali-install-guard", status: "partial", what: "Commented install-review notebook; no command executes in Bugython" },
   { id: "toolchecks", name: "Tool Checks", suite: "Bugython Kali", route: "kali-tool-checks", status: "partial", what: "Tenant audit receipts for catalogue acknowledgements" },
