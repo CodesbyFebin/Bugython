@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root{--bg:#070B10;--surface:#101820;--surface2:#0B1219;--line:#1E2D3A;--ink:#E6F0EA;--muted:#8AA3B2;--emerald:#10B981;--cyan:#22D3EE;--red:#F87171;--amber:#FBBF24}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:ui-sans-system,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0}
+.font-display{font-family:"Space Grotesk",ui-sans-system,system-ui,sans-serif}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+input,select,textarea{background:#0B1219;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:14px;width:100%}
+input::placeholder,textarea::placeholder{color:#5C7484}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#22384A;border-radius:8px}

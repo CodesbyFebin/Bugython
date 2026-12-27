@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #010502;
+  --panel: #031007;
+  --panel-2: #051a0c;
+  --panel-3: #02120a;
+  --line: #14532d;
+  --line-bright: #00c853;
+  --green: #00ff66;
+  --green-soft: #4dff8f;
+  --text: #c8ffd9;
+  --dim: #6fbf87;
+  --faint: #3f7d55;
+  --amber: #ffb000;
+  --red: #ff4040;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  margin: 0;
+}
+* { border-radius: 0 !important; }
+::selection { background: var(--green); color: #001a08; }
+
+.panel {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px rgba(0,255,102,.05), 0 0 22px rgba(0,255,102,.07), inset 0 0 34px rgba(0,255,102,.03);
+}
+.panel-head {
+  border-bottom: 1px solid var(--line);
+  background: rgba(0,255,102,.05);
+}
+.glow { text-shadow: 0 0 6px rgba(0,255,102,.75), 0 0 22px rgba(0,255,102,.35); }
+.glow-soft { text-shadow: 0 0 8px rgba(0,255,102,.4); }
+.btn {
+  font-family: var(--mono);
+  border: 1px solid var(--line-bright);
+  color: var(--green);
+  background: rgba(0,255,102,.06);
+  padding: .55rem .9rem;
+  font-size: .78rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .12s, color .12s, box-shadow .12s;
+  display: inline-flex; align-items: center; gap: .45rem; justify-content: center;
+}
+.btn:hover:not(:disabled) { background: var(--green); color: #001a08; box-shadow: 0 0 18px rgba(0,255,102,.55); font-weight: 700; }
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+.btn-solid { background: var(--green); color: #001a08; font-weight: 800; box-shadow: 0 0 18px rgba(0,255,102,.45); }
+.btn-solid:hover:not(:disabled) { background: #7dffab; color: #001a08; }
+.btn-danger { border-color: var(--red); color: var(--red); background: rgba(255,64,64,.06); }
+.btn-danger:hover:not(:disabled) { background: var(--red); color: #1a0000; box-shadow: 0 0 18px rgba(255,64,64,.5); }
+.field {
+  width: 100%; box-sizing: border-box;
+  background: #010a04; border: 1px solid var(--line);
+  color: var(--text); font-family: var(--mono); font-size: .85rem;
+  padding: .65rem .75rem; outline: none;
+}
+.field:focus { border-color: var(--green); box-shadow: 0 0 0 1px rgba(0,255,102,.4), 0 0 16px rgba(0,255,102,.18); }
+.field::placeholder { color: var(--faint); }
+
+.scanlines {
+  position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+.vignette {
+  position: fixed; inset: 0; pointer-events: none; z-index: 39;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%);
+}
+@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.cursor-blink { animation: blink 1s step-end infinite; }
+@keyframes rain-fall {
+  0% { transform: translateY(-110%); }
+  100% { transform: translateY(110vh); }
+}
+.rain-col {
+  position: absolute; top: 0;
+  writing-mode: vertical-rl;
+  color: var(--green);
+  font-size: 13px; letter-spacing: .35em; line-height: 1;
+  white-space: nowrap;
+  animation: rain-fall linear infinite;
+  text-shadow: 0 0 8px rgba(0,255,102,.8);
+}
+@keyframes flicker { 0%,100% {opacity:1;} 92% {opacity:1;} 93% {opacity:.55;} 94% {opacity:1;} 97% {opacity:.75;} 98% {opacity:1;} }
+.flicker { animation: flicker 7s linear infinite; }
+@keyframes pulse-dot { 0%,100% { box-shadow: 0 0 0 0 rgba(0,255,102,.5);} 50% { box-shadow: 0 0 0 6px rgba(0,255,102,0);} }
+.pulse-dot { animation: pulse-dot 1.6s ease-out infinite; }
+@keyframes log-in { from { opacity: 0; transform: translateX(-4px);} to { opacity: 1; transform: none;} }
+.log-in { animation: log-in .18s ease-out; }
+
+.term-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.term-scroll::-webkit-scrollbar-track { background: #02120a; }
+.term-scroll::-webkit-scrollbar-thumb { background: var(--line); border: 1px solid #02120a; }
+.term-scroll { scrollbar-width: thin; scrollbar-color: var(--line) #02120a; }
+@media (prefers-reduced-motion: reduce) {
+  .rain-col, .flicker, .cursor-blink, .pulse-dot { animation: none !important; }
+}
