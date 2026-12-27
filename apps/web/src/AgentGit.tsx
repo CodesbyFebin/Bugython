@@ -9,12 +9,12 @@ export function AgentGitWorkspace({me}:{me:Me}){
  const [rid,setRid]=useState<string|null>(null),[tab,setTab]=useState("commits"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const path=rid?"/agentgit/repos/"+rid:null;
  const repoPath=path||"";
- const [fileForm,setFileForm]=useState({branch:"feature/new-work",path:"src/README.md",content:"# Bugython repository\\n\\nTenant-scoped Git repository.\\n",message:"Update README"});
+ const [fileForm,setFileForm]=useState({branch:"feature-new-work",path:"src/README.md",content:"# Bugython repository\\n\\nTenant-scoped Git repository.\\n",message:"Update README"});
  const branches=useLoad<{branches:string[]}>(()=>path?api(repoPath+"/branches"):Promise.resolve({branches:[]}),[path]);
  const commits=useLoad<{commits:Commit[]}>(()=>path?api(repoPath+"/commits"):Promise.resolve({commits:[]}),[path]);
  const pulls=useLoad<{pulls:Pull[]}>(()=>path?api(repoPath+"/pulls"):Promise.resolve({pulls:[]}),[path]);
  const files=useLoad<{files:string[]}>(()=>path&&tab==="files"?api(repoPath+"/files/"+fileForm.branch):Promise.resolve({files:[]}),[path,tab,fileForm.branch]);
- const [repoForm,setRepoForm]=useState({name:"",description:""}),[branchForm,setBranchForm]=useState({name:"feature/new-work",from:"main"}),[fileForm,setFileForm]=useState({branch:"feature/new-work",path:"src/README.md",content:"# Bugython repository\n\nTenant-scoped Git repository.\n",message:"Update README"}),[pullForm,setPullForm]=useState({title:"Review feature work",source_branch:"feature/new-work",target_branch:"main"}),[diffText,setDiffText]=useState("");
+ const [repoForm,setRepoForm]=useState({name:"",description:""}),[branchForm,setBranchForm]=useState({name:"feature-new-work",from:"main"}),[fileForm,setFileForm]=useState({branch:"feature-new-work",path:"src/README.md",content:"# Bugython repository\n\nTenant-scoped Git repository.\n",message:"Update README"}),[pullForm,setPullForm]=useState({title:"Review feature work",source_branch:"feature-new-work",target_branch:"main"}),[diffText,setDiffText]=useState("");
  const selected=repos.data?.repositories.find(r=>r.id===rid);
  async function refresh(){repos.reload();branches.reload();commits.reload();pulls.reload();files.reload();}
  async function act(fn:()=>Promise<any>,msg:string){setBusy(true);setError("");setNotice("");try{await fn();await refresh();setNotice(msg);}catch(e:any){setError(e?.message||"Request failed");}finally{setBusy(false);}}
