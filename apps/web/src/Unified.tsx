@@ -357,3 +357,15 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
     </section>
   );
 }
+
+
+/** Dedicated module routes for the added Agentsec/Blackboard/AgentGit capabilities.
+ * Each route lands on the functional workspace that owns the capability. */
+export function UnifiedModuleWorkspace({ mod, me }: { mod: (typeof MODULES)[number]; me: Me }) {
+  const title = <div className="item"><p className="k">{mod.suite}</p><h2>{mod.name}</h2><p className="muted small">{mod.what}</p><span className="pill warn">PARTIAL INTEGRATION · SEE CAPABILITY BOUNDARY</span></div>;
+  if (mod.suite === "Bugython Forge") return <>{title}<AgentGitWorkspace me={me} /></>;
+  if (mod.suite === "Bugython Boards") return <>{title}<BlackboardWorkspace me={me} /></>;
+  if (mod.suite === "Bugython Kali") return <>{title}<KaliWorkspace me={me} /></>;
+  if (mod.suite === "Bugython Compete") return <>{title}<CompeteWorkspace me={me} /></>;
+  return <>{title}<p className="muted">Open the owning workspace from the primary navigation for the full workflow.</p></>;
+}
