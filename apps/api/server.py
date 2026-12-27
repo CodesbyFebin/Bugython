@@ -27,7 +27,7 @@ class Web(app.Handler):
     # ---- static SPA (only files inside DIST) ----
     def serve_static(self, path):
         rel = path.lstrip("/") or "index.html"
-        if rel.startswith("assets/") or rel == "index.html" or rel.endswith((".svg", ".webp", ".png", ".ico", ".webmanifest")):
+        if rel.startswith("assets/") or rel in ("index.html", "manifest.webmanifest") or rel.endswith((".svg", ".webp", ".png", ".ico")):
             full = os.path.realpath(os.path.join(DIST, rel))
             if not full.startswith(os.path.realpath(DIST) + os.sep) or not os.path.isfile(full):
                 return False

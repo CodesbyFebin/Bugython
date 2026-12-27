@@ -248,17 +248,16 @@ def external_export(store,user,nid,d):
     converted_non_python=0
     for cell in nb["cells"]:
         source=cell["source"].splitlines(keepends=True) or [""]
+        cid="cell-%s" % cell["id"]
         if cell["kind"]=="markdown":
-            notebook["cells"].append({"cell_type":"markdown","metadata":{},"source":source})
+            notebook["cells"].append({"id":cid,"cell_type":"markdown","metadata":{},"source":source})
         elif str(cell.get("lang") or "python").lower()=="python":
-            notebook["cells"].append({"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":source})
+            notebook["cells"].append({"id":cid,"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":source})
         else:
             lang=str(cell.get("lang") or "text").lower()
             fenced=["\n", "```"+lang+"\n"]+source+["\n```\n"]
-            notebook["cells"].append({"cell_type":"markdown","metadata":{"bugython_original_language":lang},"source":fenced})
+            notebook["cells"].append({"id":cid,"cell_type":"markdown","metadata":{"bugython_original_language":lang},"source":fenced})
             converted_non_python+=1
-    for index, cell in enumerate(notebook["cells"]):
-        cell["id"] = "cell-" + str(index)
     raw=json.dumps(notebook,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
     if len(raw) > 12 * 1024 * 1024:
         raise ValueError("notebook source exceeds 12 MB")
