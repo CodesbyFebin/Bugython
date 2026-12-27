@@ -3,7 +3,7 @@ import re
 import unicodedata
 
 EXCLUDED_DIRS = {".git", "_.git", "node_modules", "__pycache__", ".pytest_cache", ".venv",
-                 "venv", ".cache", ".wrangler", ".sites-runtime", ".mypy_cache"}
+                 "venv", ".cache", ".wrangler", ".sites-runtime", ".mypy_cache", "git-data"}
 TEMPLATES = {".env.example", ".env.template", ".env.sample"}
 SENSITIVE_SUFFIXES = (".db", ".db-wal", ".db-shm", ".sqlite", ".sqlite3", ".key", ".ring",
                       ".pem", ".p12", ".pfx", ".pyc", ".pyo", ".db.tmp")
