@@ -19,6 +19,63 @@ CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
 CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
 CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
 """
+def _bundle(repo):
+ fd,path=tempfile.mkstemp(prefix="bugython-export-",suffix=".bundle")
+ os.close(fd)
+ try:
+  _git(["--git-dir",repo["path"],"bundle","create",path,"--all"],timeout=30)
+  with open(path,"rb") as fh:
+   raw=fh.read(20*1024*1024+1)
+  if len(raw)>20*1024*1024:raise ValueError("Git bundle exceeds 20 MB export limit")
+  import base64
+  return 200,{"filename":repo["name"]+".bundle","content_type":"application/x-git-bundle","base64":base64.b64encode(raw).decode("ascii"),"bytes":len(raw),"provider":"local-git"}
+ finally:
+  try:os.unlink(path)
+  except OSError:pass
+
+def _events(store,user,repo):
+ rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM ag_events WHERE repo_id=? AND tenant=? ORDER BY seq DESC LIMIT 200",(repo["id"],user["tenant"])).fetchall()
+ return 200,{"events":[dict(r) for r in rows]}
+
+def _verify_events(store,user,repo):
+ rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail FROM ag_events WHERE repo_id=? AND tenant=? ORDER BY seq",(repo["id"],user["tenant"])).fetchall()
+ prev="GENESIS";problems=[]
+ for expected,row in enumerate(rows,1):
+  body={"repo_id":repo["id"],"seq":row["seq"],"prev":row["prev_hash"],"actor_id":row["actor_id"],"event":row["event"],"detail":row["detail"]}
+  digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+  if row["seq"]!=expected:problems.append("sequence mismatch at "+str(expected))
+  if row["prev_hash"]!=prev:problems.append("previous hash mismatch at "+str(expected))
+  if row["hash"]!=digest:problems.append("digest mismatch at "+str(expected))
+  prev=row["hash"]
+ return 200,{"valid":not problems,"count":len(rows),"head":prev if rows else "GENESIS","problems":problems[:20]}
+
+def _clone(repo):
+ d=tempfile.mkdtemp(prefix="bugython-git-")
+ try:
+  _git(["clone",repo["path"],d],timeout=30)
+  return d
+ except Exception:
+  shutil.rmtree(d,ignore_errors=True);raise
+def _cleanup(d):
+ shutil.rmtree(d,ignore_errors=True)
+def _event(store,user,rid,event,detail):
+ if not getattr(store,"is_pg",False) and not store.db.in_transaction:
+  store.db.execute("BEGIN IMMEDIATE")
+ store.db.execute("SELECT id FROM ag_repos WHERE id=?"+store.fu(),(rid,)).fetchone()
+ row=store.db.execute("SELECT seq,hash FROM ag_events WHERE repo_id=? ORDER BY seq DESC LIMIT 1",(rid,)).fetchone()
+ seq=row["seq"]+1 if row else 1; prev=row["hash"] if row else "GENESIS"
+ body={"repo_id":rid,"seq":seq,"prev":prev,"actor_id":user["id"],"event":event,"detail":detail}
+ h=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+ store.db.execute("INSERT INTO ag_events(repo_id,tenant,seq,prev_hash,hash,actor_id,event,detail,created) VALUES(?,?,?,?,?,?,?,?,?)",(rid,user["tenant"],seq,prev,h,user["id"],event,detail,time.time()))
+ return {"seq":seq,"hash":h,"prev":prev,"event":event,"detail":detail}
+def _safe_branch(s):
+ s=str(s or "")
+ if len(s)>120 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*",s) or ".." in s or s.endswith("/") or "//" in s: raise ValueError("invalid branch name")
+ return s
+def _safe_path(s):
+ s=str(s or "").replace("\\","/")
+ if not s or len(s)>240 or s.startswith("/") or any(x in ("",".","..") for x in s.split("/")) or ".git" in s.split("/"): raise ValueError("invalid relative file path")
+ return s
 def _ensure(store):
  if getattr(store,"_ag_ready",False):return
  os.makedirs(ROOT,mode=0o700,exist_ok=True)
@@ -220,7 +277,8 @@ def _merge(store,user,repo,pid,d):
   _git(["checkout",pull["target_branch"]],cwd=work)
   strategy=str(d.get("strategy") or "merge")
   if strategy not in ("merge","squash","ff"):raise ValueError("strategy must be merge, squash or ff")
-  args=["merge","--no-edit",pull["source_branch"]] if strategy=="merge" else ["merge","--squash",pull["source_branch"]] if strategy=="squash" else ["merge","--ff-only",pull["source_branch"]]
+  src="origin/"+pull["source_branch"]          # a fresh clone has no local branch for the source
+  args=["merge","--no-edit",src] if strategy=="merge" else ["merge","--squash",src] if strategy=="squash" else ["merge","--ff-only",src]
   try:_git(args,cwd=work,timeout=30)
   except ValueError as e:
    try:_git(["merge","--abort"],cwd=work)

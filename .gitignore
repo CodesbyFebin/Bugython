@@ -6,3 +6,6 @@ __pycache__/
 *.key
 dist/
 *.tsbuildinfo
+
+# AgentGit local bare repositories (runtime data, not source)
+apps/api/git-data/

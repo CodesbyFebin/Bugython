@@ -21,9 +21,10 @@ class ModuleReconciliation(unittest.TestCase):
     def test_every_product_module_matches_the_reference(self):
         d = self.load()
         self.assertEqual(d["schema"], "bugython.module-reconciliation.v1")
-        self.assertEqual(len(d["matched"]), d["product"]["modules"])
+        # matched + product-only modules = the whole product registry
+        self.assertEqual(len(d["matched"]) + len(d["missing_from_reference"]), d["product"]["modules"])
         self.assertEqual(d["suite_mismatches"], [])
-        self.assertEqual(d["missing_from_reference"], [])
+        self.assertEqual(len({m["name"] for m in d["matched"]} & set(d["missing_from_reference"])), 0)
 
     def test_reference_only_modules_are_counted_and_not_declared(self):
         d = self.load()

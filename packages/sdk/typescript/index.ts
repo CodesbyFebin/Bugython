@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30).
+ * Generated from docs/openapi.json (spec sha256: 0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30";
+export const SPEC_SHA256 = "0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc";
 
 export class ApiError extends Error {
   status: number;
@@ -724,6 +724,171 @@ export class BugythonClient {
   /** Verify a checkpoint against the live chain (rollback / rewrite detection) (POST /checkpoints/{id}/verify) */
   async postCheckpointsIdVerify(): Promise<any> {
     const out = await this.request("POST", "/checkpoints/{id}/verify", {});
+    return out;
+  }
+  /** List my tenant's boards (GET /blackboard/boards) */
+  async getBlackboardBoards(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards");
+    return out;
+  }
+  /** Create a tenant-scoped board (POST /blackboard/boards) */
+  async postBlackboardBoards(name, description?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards", { name, description });
+    return out;
+  }
+  /** List board members (GET /blackboard/boards/{id}/members) */
+  async getBlackboardBoardsIdMembers(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards/{id}/members");
+    return out;
+  }
+  /** Add or update a same-tenant board member (POST /blackboard/boards/{id}/members) */
+  async postBlackboardBoardsIdMembers(email, role): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/members", { email, role });
+    return out;
+  }
+  /** List regions visible under board and region ACLs (GET /blackboard/boards/{id}/regions) */
+  async getBlackboardBoardsIdRegions(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards/{id}/regions");
+    return out;
+  }
+  /** Create a knowledge region (POST /blackboard/boards/{id}/regions) */
+  async postBlackboardBoardsIdRegions(name, premise, acl?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/regions", { name, premise, acl });
+    return out;
+  }
+  /** List ACL-visible contributions (GET /blackboard/boards/{id}/contributions) */
+  async getBlackboardBoardsIdContributions(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards/{id}/contributions");
+    return out;
+  }
+  /** Create a contribution (suspicious instruction content is quarantined) (POST /blackboard/boards/{id}/contributions) */
+  async postBlackboardBoardsIdContributions(region_id, content, agent?: any, source?: any, model?: any, tokens?: any, cost_usd?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/contributions", { region_id, content, agent, source, model, tokens, cost_usd });
+    return out;
+  }
+  /** Record a human contribution decision (POST /blackboard/boards/{id}/contributions/{contribution_id}/decision) */
+  async postBlackboardBoardsIdContributionsContributionIdDecision(state, reason?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/contributions/{contribution_id}/decision", { state, reason });
+    return out;
+  }
+  /** Search active ACL-visible contributions (POST /blackboard/boards/{id}/search) */
+  async postBlackboardBoardsIdSearch(query, limit?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/search", { query, limit });
+    return out;
+  }
+  /** List board tasks (GET /blackboard/boards/{id}/tasks) */
+  async getBlackboardBoardsIdTasks(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards/{id}/tasks");
+    return out;
+  }
+  /** Create a board task (POST /blackboard/boards/{id}/tasks) */
+  async postBlackboardBoardsIdTasks(title, description?: any, assignee?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/tasks", { title, description, assignee });
+    return out;
+  }
+  /** Update a task's non-completion state (POST /blackboard/boards/{id}/tasks/{task_id}/state) */
+  async postBlackboardBoardsIdTasksTaskIdState(state): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/tasks/{task_id}/state", { state });
+    return out;
+  }
+  /** Acquire a fenced expiring task lease (POST /blackboard/boards/{id}/tasks/{task_id}/claim) */
+  async postBlackboardBoardsIdTasksTaskIdClaim(lease_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/tasks/{task_id}/claim", { lease_seconds });
+    return out;
+  }
+  /** Renew a task lease (POST /blackboard/boards/{id}/tasks/{task_id}/renew) */
+  async postBlackboardBoardsIdTasksTaskIdRenew(lease_token, lease_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/tasks/{task_id}/renew", { lease_token, lease_seconds });
+    return out;
+  }
+  /** Complete a task using its lease token (POST /blackboard/boards/{id}/tasks/{task_id}/complete) */
+  async postBlackboardBoardsIdTasksTaskIdComplete(lease_token): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/tasks/{task_id}/complete", { lease_token });
+    return out;
+  }
+  /** List immutable board snapshots (GET /blackboard/boards/{id}/snapshots) */
+  async getBlackboardBoardsIdSnapshots(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards/{id}/snapshots");
+    return out;
+  }
+  /** Create a SHA-256 board snapshot (POST /blackboard/boards/{id}/snapshots) */
+  async postBlackboardBoardsIdSnapshots(): Promise<any> {
+    const out = await this.request("POST", "/blackboard/boards/{id}/snapshots", {});
+    return out;
+  }
+  /** Verify a board snapshot digest (GET /blackboard/boards/{id}/snapshots/{snapshot_id}) */
+  async getBlackboardBoardsIdSnapshotsSnapshotId(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards/{id}/snapshots/{snapshot_id}");
+    return out;
+  }
+  /** List board event chain (GET /blackboard/boards/{id}/events) */
+  async getBlackboardBoardsIdEvents(): Promise<any> {
+    const out = await this.request("GET", "/blackboard/boards/{id}/events");
+    return out;
+  }
+  /** List tenant-local Git repositories (GET /agentgit/repos) */
+  async getAgentgitRepos(): Promise<any> {
+    const out = await this.request("GET", "/agentgit/repos");
+    return out;
+  }
+  /** Create a tenant-private local bare Git repository (POST /agentgit/repos) */
+  async postAgentgitRepos(name, description?: any): Promise<any> {
+    const out = await this.request("POST", "/agentgit/repos", { name, description });
+    return out;
+  }
+  /** List local Git branches (GET /agentgit/repos/{id}/branches) */
+  async getAgentgitReposIdBranches(): Promise<any> {
+    const out = await this.request("GET", "/agentgit/repos/{id}/branches");
+    return out;
+  }
+  /** Create a local Git branch (POST /agentgit/repos/{id}/branches) */
+  async postAgentgitReposIdBranches(name, from?: any): Promise<any> {
+    const out = await this.request("POST", "/agentgit/repos/{id}/branches", { name, from });
+    return out;
+  }
+  /** List Git commit history (GET /agentgit/repos/{id}/commits) */
+  async getAgentgitReposIdCommits(): Promise<any> {
+    const out = await this.request("GET", "/agentgit/repos/{id}/commits");
+    return out;
+  }
+  /** List files in a Git branch (GET /agentgit/repos/{id}/files/{branch}) */
+  async getAgentgitReposIdFilesBranch(): Promise<any> {
+    const out = await this.request("GET", "/agentgit/repos/{id}/files/{branch}");
+    return out;
+  }
+  /** Read a text file from a Git branch (GET /agentgit/repos/{id}/file/{branch}/{path}) */
+  async getAgentgitReposIdFileBranchPath(): Promise<any> {
+    const out = await this.request("GET", "/agentgit/repos/{id}/file/{branch}/{path}");
+    return out;
+  }
+  /** Write a file and create a real Git commit (default branch protected) (POST /agentgit/repos/{id}/files) */
+  async postAgentgitReposIdFiles(branch, path, content, message?: any): Promise<any> {
+    const out = await this.request("POST", "/agentgit/repos/{id}/files", { branch, path, content, message });
+    return out;
+  }
+  /** List local pull requests and reviews (GET /agentgit/repos/{id}/pulls) */
+  async getAgentgitReposIdPulls(): Promise<any> {
+    const out = await this.request("GET", "/agentgit/repos/{id}/pulls");
+    return out;
+  }
+  /** Open a pull request between local branches (POST /agentgit/repos/{id}/pulls) */
+  async postAgentgitReposIdPulls(title, source_branch, target_branch?: any): Promise<any> {
+    const out = await this.request("POST", "/agentgit/repos/{id}/pulls", { title, source_branch, target_branch });
+    return out;
+  }
+  /** Read a bounded local Git pull-request diff (GET /agentgit/repos/{id}/pulls/{pull_id}/diff) */
+  async getAgentgitReposIdPullsPullIdDiff(): Promise<any> {
+    const out = await this.request("GET", "/agentgit/repos/{id}/pulls/{pull_id}/diff");
+    return out;
+  }
+  /** Record an independent pull-request review (POST /agentgit/repos/{id}/pulls/{pull_id}/review) */
+  async postAgentgitReposIdPullsPullIdReview(decision, comment?: any): Promise<any> {
+    const out = await this.request("POST", "/agentgit/repos/{id}/pulls/{pull_id}/review", { decision, comment });
+    return out;
+  }
+  /** Merge an approved pull request into the protected target branch (POST /agentgit/repos/{id}/pulls/{pull_id}/merge) */
+  async postAgentgitReposIdPullsPullIdMerge(strategy?: any): Promise<any> {
+    const out = await this.request("POST", "/agentgit/repos/{id}/pulls/{pull_id}/merge", { strategy });
     return out;
   }
   /** Notebooks of my tenant (GET /notebooks) */

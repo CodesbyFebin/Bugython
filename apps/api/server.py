@@ -85,7 +85,9 @@ class Web(app.Handler):
             if p.startswith("/blackboard/"):
                 return self.send_json(*blackboard.dispatch("GET", p, u))
             if p.startswith("/agentgit/"):
-                return self.send_json(*agentgit.dispatch("GET", p, u))
+                from urllib.parse import parse_qs
+                qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} if "?" in self.path else {}
+                return self.send_json(*agentgit.dispatch("GET", p, u, qs))
             if p == "/me":
                 return self.send_json(200, {"id": u["id"], "email": u["email"], "role": u["role"], "tenant": u["tenant"],
                                             "email_verified": emailverify.is_verified(app.STORE, u["id"])})

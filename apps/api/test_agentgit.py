@@ -23,14 +23,15 @@ class AgentGitTests(base.Sec):
   st,commit=self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-test","path":"src/hello.txt","content":"hello from real git\n","message":"Add hello file"},self.h)
   self.assertEqual(st,201);self.assertEqual(len(commit["commit"]),40)
   st,filedata=self.q("/agentgit/repos/"+rid+"/file/feature-test/src/hello.txt",t=self.h)
-  self.assertEqual(st,200);self.assertEqual(filedata["content"],"hello from real git\\n")
-  st,log=self.q("/agentgit/repos/"+rid+"/commits",t=self.h)
+  self.assertEqual(st,200);self.assertEqual(filedata["content"],"hello from real git\n")
+  st,log=self.q("/agentgit/repos/"+rid+"/commits?branch=feature-test",None,self.h)
   self.assertEqual(st,200);self.assertTrue(any(x["sha"]==commit["commit"] for x in log["commits"]))
   st,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Add hello","source_branch":"feature-test","target_branch":"main"},self.h)
   self.assertEqual(st,201)
  def test_reject_path_traversal_and_unsafe_branch(self):
   _,r=self.q("/agentgit/repos",{"name":"safe-repo"},self.h);rid=r["id"]
-  self.assertEqual(self.q("/agentgit/repos/"+rid+"/files",{"branch":"main","path":"../escape","content":"bad"},self.h)[0],400)
+  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature-safe","from":"main"},self.h)
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-safe","path":"../escape","content":"bad"},self.h)[0],400)
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",{"name":"../../oops","from":"main"},self.h)[0],400)
  def test_tenant_isolation_and_owner_permission(self):
   _,r=self.q("/agentgit/repos",{"name":"private-repo"},self.h);rid=r["id"]
@@ -47,11 +48,12 @@ class AgentGitTests(base.Sec):
   hunter=self.s.user_for_token(self.h)
   self.s.create_user("reviewer@x.io",base.PW,"hunter",hunter["tenant"])
   reviewer=self.s.login("reviewer@x.io",base.PW)
+  self.q("/agentgit/repos/"+rid+"/members",{"email":"reviewer@x.io","role":"reviewer"},self.h)
   st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved","comment":"reviewed"},reviewer)
   self.assertEqual(st,201)
   st,out=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/merge",{"strategy":"merge"},self.h)
   self.assertEqual(st,200);self.assertEqual(out["state"],"merged")
-  _,log=self.q("/agentgit/repos/"+rid+"/commits",{"branch":"main"},self.h)
+  _,log=self.q("/agentgit/repos/"+rid+"/commits",None,self.h)
   self.assertTrue(any(x["sha"]==out["commit"] for x in log["commits"]))
 
  def test_pull_request_author_cannot_approve_own_change(self):
@@ -69,6 +71,7 @@ class AgentGitTests(base.Sec):
   owner=self.s.user_for_token(self.h)
   self.s.create_user("review-pinned@x.io",base.PW,"hunter",owner["tenant"])
   reviewer=self.s.login("review-pinned@x.io",base.PW)
+  self.q("/agentgit/repos/"+rid+"/members",{"email":"review-pinned@x.io","role":"reviewer"},self.h)
   self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-pinned","path":"b.txt","content":"changed after PR\n"},self.h)
   st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved","comment":"must not approve stale head"},reviewer)
   self.assertEqual(st,400)

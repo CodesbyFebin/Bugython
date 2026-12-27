@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30).
+Generated from docs/openapi.json (spec sha256: 0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30"
+SPEC_SHA256 = "0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc"
 
 
 class ApiError(Exception):
@@ -741,6 +741,171 @@ class BugythonClient:
     def post_checkpoints_id_verify(self):
         """Verify a checkpoint against the live chain (rollback / rewrite detection) (POST /checkpoints/{id}/verify)"""
         out = self._request("POST", "/checkpoints/{id}/verify", {})
+        return out
+
+    def get_blackboard_boards(self):
+        """List my tenant's boards (GET /blackboard/boards)"""
+        out = self._request("GET", "/blackboard/boards")
+        return out
+
+    def post_blackboard_boards(self, name, description=None):
+        """Create a tenant-scoped board (POST /blackboard/boards)"""
+        out = self._request("POST", "/blackboard/boards", {"name": name, "description": description})
+        return out
+
+    def get_blackboard_boards_id_members(self):
+        """List board members (GET /blackboard/boards/{id}/members)"""
+        out = self._request("GET", "/blackboard/boards/{id}/members")
+        return out
+
+    def post_blackboard_boards_id_members(self, email, role):
+        """Add or update a same-tenant board member (POST /blackboard/boards/{id}/members)"""
+        out = self._request("POST", "/blackboard/boards/{id}/members", {"email": email, "role": role})
+        return out
+
+    def get_blackboard_boards_id_regions(self):
+        """List regions visible under board and region ACLs (GET /blackboard/boards/{id}/regions)"""
+        out = self._request("GET", "/blackboard/boards/{id}/regions")
+        return out
+
+    def post_blackboard_boards_id_regions(self, name, premise, acl=None):
+        """Create a knowledge region (POST /blackboard/boards/{id}/regions)"""
+        out = self._request("POST", "/blackboard/boards/{id}/regions", {"name": name, "premise": premise, "acl": acl})
+        return out
+
+    def get_blackboard_boards_id_contributions(self):
+        """List ACL-visible contributions (GET /blackboard/boards/{id}/contributions)"""
+        out = self._request("GET", "/blackboard/boards/{id}/contributions")
+        return out
+
+    def post_blackboard_boards_id_contributions(self, region_id, content, agent=None, source=None, model=None, tokens=None, cost_usd=None):
+        """Create a contribution (suspicious instruction content is quarantined) (POST /blackboard/boards/{id}/contributions)"""
+        out = self._request("POST", "/blackboard/boards/{id}/contributions", {"region_id": region_id, "content": content, "agent": agent, "source": source, "model": model, "tokens": tokens, "cost_usd": cost_usd})
+        return out
+
+    def post_blackboard_boards_id_contributions_contribution_id_decision(self, state, reason=None):
+        """Record a human contribution decision (POST /blackboard/boards/{id}/contributions/{contribution_id}/decision)"""
+        out = self._request("POST", "/blackboard/boards/{id}/contributions/{contribution_id}/decision", {"state": state, "reason": reason})
+        return out
+
+    def post_blackboard_boards_id_search(self, query, limit=None):
+        """Search active ACL-visible contributions (POST /blackboard/boards/{id}/search)"""
+        out = self._request("POST", "/blackboard/boards/{id}/search", {"query": query, "limit": limit})
+        return out
+
+    def get_blackboard_boards_id_tasks(self):
+        """List board tasks (GET /blackboard/boards/{id}/tasks)"""
+        out = self._request("GET", "/blackboard/boards/{id}/tasks")
+        return out
+
+    def post_blackboard_boards_id_tasks(self, title, description=None, assignee=None):
+        """Create a board task (POST /blackboard/boards/{id}/tasks)"""
+        out = self._request("POST", "/blackboard/boards/{id}/tasks", {"title": title, "description": description, "assignee": assignee})
+        return out
+
+    def post_blackboard_boards_id_tasks_task_id_state(self, state):
+        """Update a task's non-completion state (POST /blackboard/boards/{id}/tasks/{task_id}/state)"""
+        out = self._request("POST", "/blackboard/boards/{id}/tasks/{task_id}/state", {"state": state})
+        return out
+
+    def post_blackboard_boards_id_tasks_task_id_claim(self, lease_seconds=None):
+        """Acquire a fenced expiring task lease (POST /blackboard/boards/{id}/tasks/{task_id}/claim)"""
+        out = self._request("POST", "/blackboard/boards/{id}/tasks/{task_id}/claim", {"lease_seconds": lease_seconds})
+        return out
+
+    def post_blackboard_boards_id_tasks_task_id_renew(self, lease_token, lease_seconds=None):
+        """Renew a task lease (POST /blackboard/boards/{id}/tasks/{task_id}/renew)"""
+        out = self._request("POST", "/blackboard/boards/{id}/tasks/{task_id}/renew", {"lease_token": lease_token, "lease_seconds": lease_seconds})
+        return out
+
+    def post_blackboard_boards_id_tasks_task_id_complete(self, lease_token):
+        """Complete a task using its lease token (POST /blackboard/boards/{id}/tasks/{task_id}/complete)"""
+        out = self._request("POST", "/blackboard/boards/{id}/tasks/{task_id}/complete", {"lease_token": lease_token})
+        return out
+
+    def get_blackboard_boards_id_snapshots(self):
+        """List immutable board snapshots (GET /blackboard/boards/{id}/snapshots)"""
+        out = self._request("GET", "/blackboard/boards/{id}/snapshots")
+        return out
+
+    def post_blackboard_boards_id_snapshots(self):
+        """Create a SHA-256 board snapshot (POST /blackboard/boards/{id}/snapshots)"""
+        out = self._request("POST", "/blackboard/boards/{id}/snapshots", {})
+        return out
+
+    def get_blackboard_boards_id_snapshots_snapshot_id(self):
+        """Verify a board snapshot digest (GET /blackboard/boards/{id}/snapshots/{snapshot_id})"""
+        out = self._request("GET", "/blackboard/boards/{id}/snapshots/{snapshot_id}")
+        return out
+
+    def get_blackboard_boards_id_events(self):
+        """List board event chain (GET /blackboard/boards/{id}/events)"""
+        out = self._request("GET", "/blackboard/boards/{id}/events")
+        return out
+
+    def get_agentgit_repos(self):
+        """List tenant-local Git repositories (GET /agentgit/repos)"""
+        out = self._request("GET", "/agentgit/repos")
+        return out
+
+    def post_agentgit_repos(self, name, description=None):
+        """Create a tenant-private local bare Git repository (POST /agentgit/repos)"""
+        out = self._request("POST", "/agentgit/repos", {"name": name, "description": description})
+        return out
+
+    def get_agentgit_repos_id_branches(self):
+        """List local Git branches (GET /agentgit/repos/{id}/branches)"""
+        out = self._request("GET", "/agentgit/repos/{id}/branches")
+        return out
+
+    def post_agentgit_repos_id_branches(self, name, from_=None):
+        """Create a local Git branch (POST /agentgit/repos/{id}/branches)"""
+        out = self._request("POST", "/agentgit/repos/{id}/branches", {"name": name, "from": from_})
+        return out
+
+    def get_agentgit_repos_id_commits(self):
+        """List Git commit history (GET /agentgit/repos/{id}/commits)"""
+        out = self._request("GET", "/agentgit/repos/{id}/commits")
+        return out
+
+    def get_agentgit_repos_id_files_branch(self):
+        """List files in a Git branch (GET /agentgit/repos/{id}/files/{branch})"""
+        out = self._request("GET", "/agentgit/repos/{id}/files/{branch}")
+        return out
+
+    def get_agentgit_repos_id_file_branch_path(self):
+        """Read a text file from a Git branch (GET /agentgit/repos/{id}/file/{branch}/{path})"""
+        out = self._request("GET", "/agentgit/repos/{id}/file/{branch}/{path}")
+        return out
+
+    def post_agentgit_repos_id_files(self, branch, path, content, message=None):
+        """Write a file and create a real Git commit (default branch protected) (POST /agentgit/repos/{id}/files)"""
+        out = self._request("POST", "/agentgit/repos/{id}/files", {"branch": branch, "path": path, "content": content, "message": message})
+        return out
+
+    def get_agentgit_repos_id_pulls(self):
+        """List local pull requests and reviews (GET /agentgit/repos/{id}/pulls)"""
+        out = self._request("GET", "/agentgit/repos/{id}/pulls")
+        return out
+
+    def post_agentgit_repos_id_pulls(self, title, source_branch, target_branch=None):
+        """Open a pull request between local branches (POST /agentgit/repos/{id}/pulls)"""
+        out = self._request("POST", "/agentgit/repos/{id}/pulls", {"title": title, "source_branch": source_branch, "target_branch": target_branch})
+        return out
+
+    def get_agentgit_repos_id_pulls_pull_id_diff(self):
+        """Read a bounded local Git pull-request diff (GET /agentgit/repos/{id}/pulls/{pull_id}/diff)"""
+        out = self._request("GET", "/agentgit/repos/{id}/pulls/{pull_id}/diff")
+        return out
+
+    def post_agentgit_repos_id_pulls_pull_id_review(self, decision, comment=None):
+        """Record an independent pull-request review (POST /agentgit/repos/{id}/pulls/{pull_id}/review)"""
+        out = self._request("POST", "/agentgit/repos/{id}/pulls/{pull_id}/review", {"decision": decision, "comment": comment})
+        return out
+
+    def post_agentgit_repos_id_pulls_pull_id_merge(self, strategy=None):
+        """Merge an approved pull request into the protected target branch (POST /agentgit/repos/{id}/pulls/{pull_id}/merge)"""
+        out = self._request("POST", "/agentgit/repos/{id}/pulls/{pull_id}/merge", {"strategy": strategy})
         return out
 
     def get_notebooks(self):

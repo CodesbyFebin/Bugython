@@ -122,17 +122,28 @@ export class BugythonClient {
 '''
 
 
+def pyname(field):
+    """A parameter name Python accepts: keywords and odd identifiers get a trailing underscore."""
+    import keyword
+    n = field.replace("-", "_")
+    if keyword.iskeyword(n) or not n.isidentifier():
+        n += "_"
+    return n
+
+
 def gen_python(spec, digest):
     out = [PY_HEADER.replace("{digest}", digest)]
     for method, path, op in ops(spec):
         name = op["operationId"]
         req, opt = body_schema(op)
-        params = ["self"] + req + ["%s=None" % o for o in opt]
+        req_pairs = [(pyname(p), p) for p in req]
+        opt_pairs = [(pyname(p), p) for p in opt]
+        params = ["self"] + [a for a, _ in req_pairs] + ["%s=None" % a for a, _ in opt_pairs]
         sig = ", ".join(params)
         doc = (op.get("summary") or "").replace('"', "'")
         lines = ['    def %s(%s):' % (name, sig), '        """%s (%s %s)"""' % (doc, method, path)]
         if method == "POST":
-            fields = ", ".join('"%s": %s' % (p, p) for p in req + opt)
+            fields = ", ".join('"%s": %s' % (orig, a) for a, orig in req_pairs + opt_pairs)
             lines.append('        out = self._request("POST", "%s", {%s})' % (path, fields))
         else:
             lines.append('        out = self._request("GET", "%s")' % path)
