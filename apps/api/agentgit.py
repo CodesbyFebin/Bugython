@@ -215,6 +215,8 @@ def _merge(store,user,repo,pid,d):
   local_target=_git(["rev-parse","refs/remotes/origin/"+pull["target_branch"]],cwd=work)
   if local_source!=pull["source_sha"] or local_target!=pull["target_sha"]:
    raise ValueError("repository changed while preparing merge; refresh and re-review")
+  _git(["config","user.name","Bugython Merge"],cwd=work)
+  _git(["config","user.email","bugython-merge@localhost"],cwd=work)
   _git(["checkout",pull["target_branch"]],cwd=work)
   strategy=str(d.get("strategy") or "merge")
   if strategy not in ("merge","squash","ff"):raise ValueError("strategy must be merge, squash or ff")
