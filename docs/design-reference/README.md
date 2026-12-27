@@ -118,3 +118,18 @@ The archive also carried `assets/bugython-unified-platform-combined_3.html` (320
 `variants/unified-platform/bugython-unified-platform-combined.html` apart from its header comment, and not
 referenced by the code — so it is not stored twice. Same rules as the other references: a records-API
 prototype, not the shipped SPA (which calls the Bugython REST API).
+
+## Variants received 2026-12-27 — the Boot family and notebook build 3
+
+| Folder | Source | Lines | What |
+| --- | --- | ---: | --- |
+| `variants/boot/` | `Bugython+Boot.tar.gz` | 640 | a 20-second boot overlay: 40 named subsystems (`kernel`, `receipt-chain`, `blackboard`, `mcp-bridge`, …) load on a fixed 6–14 s timeline, then "Boot runs once per session" |
+| `variants/boot-hunt/` | `Bugython+Boot_1_.tar.gz` | 501 | a hunt console with views COMMAND · HUNT · DEFEND · SECURE · AGENTS · TARGETS · FINDINGS · EVIDENCE · REPORTS over seed targets, findings, agents and receipts |
+| `variants/boot-standalone/` | `Bugython+Boot+Standalone.tar.gz` | 312 | the boot screen alone: cursor → wordmark → log → ready, with a fixed list of subsystem lines |
+| `variants/colab-notebook/` | `Bugython+Kaggle+Colab+Notebook_3_.tar.gz` | 1,944 | the notebook plus the boot timeline (`BOOT_CHECKS`, `BOOT_TL`, `enterBoot`, `replayBoot`) |
+
+**A caveat on the Boot family:** they animate a fixed loading list — "loading 60 catalog entries",
+"mounting 40 module routes", "agent HUNT online" — with timers, not with real readiness. The
+shipped SPA reports real state from the API, so the boot timeline was **not** adopted: a splash
+that claims modules are online before the API answers is exactly the misleading demo behaviour
+the current priority removes.
