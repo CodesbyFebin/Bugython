@@ -225,13 +225,17 @@ def update_task(store,user,bid,tid,d):
     _board(store,user,bid,True)
     state=str(d.get("state") or "")
     if state not in ("open","blocked","cancelled"): raise ValueError("in_progress and done transitions require an active task lease")
-    row=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
-    if not row: raise ValueError("unknown task")
-    if row["state"]=="done" and state!="done" and user["role"]!="admin": raise PermissionError("only an admin may reopen a completed task")
     with store.db:
+        row=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
+        if not row: raise ValueError("unknown task")
+        if row["state"]=="done" and state!="done" and user["role"]!="admin": raise PermissionError("only an admin may reopen a completed task")
         store.db.execute("UPDATE bb_tasks SET state=?,updated=? WHERE id=?",(state,time.time(),tid))
+        lease=store.db.execute("SELECT epoch FROM bb_task_leases WHERE task_id=?",(tid,)).fetchone()
+        if lease:
+            store.db.execute("DELETE FROM bb_task_leases WHERE task_id=?",(tid,))
+            _event(store,user,bid,"TASK_LEASE_REVOKED",tid+" epoch="+str(lease["epoch"]))
         _event(store,user,bid,"TASK_"+state.upper(),tid)
-    return 200,{"id":tid,"state":state}
+    return 200,{"id":tid,"state":state,"lease_revoked":bool(lease)}
 
 def search_contributions(store,user,bid,d):
     _, member = _board(store,user,bid)
