@@ -1258,13 +1258,13 @@
       "route": "#/compete-training",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export",
+      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export, POST /notebooks/{id}/external-export",
       "documented_api_paths": [
         "/notebooks/"
       ],
       "exact_openapi_path_matches": [],
-      "documented_tables": "notebooks, notebook_cells",
-      "documented_access": "tenant user; hosted runtime runs exported code",
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant user; user-owned Kaggle/Colab runtime",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1276,7 +1276,7 @@
       "route": "#/compete-submission",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export",
+      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export, POST /notebooks/{id}/external-export",
       "documented_api_paths": [
         "/notebooks/"
       ],
