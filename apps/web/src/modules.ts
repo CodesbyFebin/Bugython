@@ -6,7 +6,11 @@ export type Suite =
   | "Bugython Academy"
   | "Bugython Rewards"
   | "Bugython Remediate"
-  | "Bugython Intel";
+  | "Bugython Intel"
+  | "Bugython Forge"
+  | "Bugython Boards"
+  | "Bugython Kali"
+  | "Bugython Compete";
 
 /** The product name of each suite (its "… OS" subtitle). */
 export const SUITE_SUBTITLE: Record<Suite, string> = {
@@ -18,6 +22,10 @@ export const SUITE_SUBTITLE: Record<Suite, string> = {
   "Bugython Rewards": "Commerce OS",
   "Bugython Remediate": "Remediation OS",
   "Bugython Intel": "Intelligence OS",
+  "Bugython Forge": "Agentic Development OS",
+  "Bugython Boards": "Collaborative Intelligence OS",
+  "Bugython Kali": "Security Tooling OS",
+  "Bugython Compete": "ML Competition OS",
 };
 
 export type ModuleStatus = "wired" | "partial" | "not-implemented";
@@ -31,7 +39,7 @@ export type ModuleDef = {
   what: string;
 };
 
-/** The 40 modules of the Bugython Ultimate 4.0 MAX PRO blueprint, in blueprint order. */
+/** The 60 modules of the combined Bugython Unified + Agentsec reference catalog. */
 export const MODULES: ModuleDef[] = [
   { id: "arena", name: "Arena", suite: "Bugython Arena", route: "arena", status: "wired", what: "Live challenges a hunter can join" },
   { id: "challengehub", name: "ChallengeHub", suite: "Bugython Arena", route: "challengehub", status: "wired", what: "Sponsor creates a challenge; it stays pending until operator approval" },
@@ -73,9 +81,29 @@ export const MODULES: ModuleDef[] = [
   { id: "threatintelligence", name: "ThreatIntelligence", suite: "Bugython Intel", route: "threatintelligence", status: "wired", what: "Local indicator store matched against scopes and targets" },
   { id: "benchmarkhub", name: "BenchmarkHub", suite: "Bugython Intel", route: "benchmarkhub", status: "wired", what: "Reproducible evaluation reports pinned to a benchmark run" },
   { id: "federationhub", name: "FederationHub", suite: "Bugython Intel", route: "federationhub", status: "wired", what: "Pinned-key peers, receipt import verification, portable export" },
+  { id: "liveforge", name: "Live Forge", suite: "Bugython Forge", route: "forge", status: "partial", what: "Agentic Git workspace; real Git hosting integration remains outstanding" },
+  { id: "forgeevidence", name: "Evidence", suite: "Bugython Forge", route: "forge", status: "partial", what: "Commit and agent evidence views; native AgentGit receipt adapter pending" },
+  { id: "merkle", name: "Merkle", suite: "Bugython Forge", route: "proof", status: "partial", what: "Bugython checkpoint verification; AgentGit Merkle receipt compatibility pending" },
+  { id: "registry", name: "Registry", suite: "Bugython Forge", route: "forge", status: "partial", what: "Model and snippet registry reference; live artifact registry pending" },
+  { id: "keyscli", name: "Keys / CLI", suite: "Bugython Forge", route: "forge", status: "partial", what: "Scoped key and CLI integration; AgentGit key management pending" },
+  { id: "boardworkspace", name: "Board", suite: "Bugython Boards", route: "board", status: "partial", what: "Tenant agent-action log; full multi-board persistence pending" },
+  { id: "controlshell", name: "Control Shell", suite: "Bugython Boards", route: "board", status: "partial", what: "Governed supervisor orchestration workspace pending" },
+  { id: "mcpplayground", name: "MCP Playground", suite: "Bugython Boards", route: "board", status: "partial", what: "MCP catalog and safe tool contract testing; live invocation integration pending" },
+  { id: "memoryplane", name: "Memory Plane", suite: "Bugython Boards", route: "board", status: "partial", what: "Working, episodic, semantic and parametric memory workspace pending" },
+  { id: "xrayaudit", name: "Xray Audit", suite: "Bugython Boards", route: "board", status: "partial", what: "Tenant audit receipts; quarantine and snapshot views pending" },
+  { id: "kalireadiness", name: "Kali Readiness", suite: "Bugython Kali", route: "kali", status: "partial", what: "Authenticated checklist of local security tooling; not an installation probe" },
+  { id: "installguard", name: "Install Guard", suite: "Bugython Kali", route: "kali", status: "partial", what: "Commented install-review notebook; no command executes in Bugython" },
+  { id: "toolchecks", name: "Tool Checks", suite: "Bugython Kali", route: "kali", status: "partial", what: "Tenant audit receipts for catalogue acknowledgements" },
+  { id: "scopelock", name: "Scope Lock", suite: "Bugython Kali", route: "kali", status: "partial", what: "Localhost-only scope guidance; no network scanner is invoked" },
+  { id: "kalilog", name: "Kali Log", suite: "Bugython Kali", route: "kali", status: "partial", what: "Hash-chained notebook receipt history for checklist actions" },
+  { id: "leaderboards", name: "Leaderboards", suite: "Bugython Compete", route: "compete", status: "partial", what: "Official Kaggle competition links; no fabricated local rankings" },
+  { id: "train", name: "Train", suite: "Bugython Compete", route: "compete", status: "partial", what: "Training and validation templates for hosted Kaggle/Colab runtimes" },
+  { id: "submissionwriter", name: "Submission Writer", suite: "Bugython Compete", route: "compete", status: "partial", what: "Notebook CSV writer template; requires real model predictions" },
+  { id: "apisubmitguard", name: "API Submit Guard", suite: "Bugython Compete", route: "compete", status: "partial", what: "Kaggle CLI submission template defaults to SUBMIT=False" },
+  { id: "competitionlog", name: "Competition Log", suite: "Bugython Compete", route: "compete", status: "partial", what: "Tenant audit receipts for template creation, not proof of external submission" },
 ];
 
-export const SUITES: Suite[] = ["Bugython Arena", "Bugython Guard", "Bugython Proof", "Bugython AI", "Bugython Academy", "Bugython Rewards", "Bugython Remediate", "Bugython Intel"];
+export const SUITES: Suite[] = ["Bugython Arena", "Bugython Guard", "Bugython Proof", "Bugython AI", "Bugython Academy", "Bugython Rewards", "Bugython Remediate", "Bugython Intel", "Bugython Forge", "Bugython Boards", "Bugython Kali", "Bugython Compete"];
 
 export const byRoute = (route: string) => MODULES.find((m) => m.route === route);
 
@@ -85,4 +113,7 @@ export const PILLARS: { name: string; suites: Suite[] }[] = [
   { name: "ATTACK", suites: ["Bugython Arena", "Bugython Academy"] },
   { name: "DEFEND", suites: ["Bugython Remediate", "Bugython Guard"] },
   { name: "SECURE", suites: ["Bugython Proof", "Bugython Rewards"] },
+  { name: "FORGE", suites: ["Bugython Forge"] },
+  { name: "COLLAB", suites: ["Bugython Boards"] },
+  { name: "TOOLING", suites: ["Bugython Kali", "Bugython Compete"] },
 ];
