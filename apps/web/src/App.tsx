@@ -10,7 +10,7 @@ import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, Spons
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
 import { ExecutionCenter } from "./ExecutionCenter";
 import { Notebook } from "./Notebook";
-import { Unified, UNIFIED_VIEWS, type UnifiedView } from "./Unified";
+import { Unified, UNIFIED_VIEWS, UNIFIED_GROUPS, type UnifiedView } from "./Unified";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
 
@@ -297,9 +297,19 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
         <input className="search" placeholder="Search modules" aria-label="Search modules"
           value={q} onChange={(e) => setQ(e.target.value)} />
         <nav aria-label="Module navigation">
-          <div className="unified-views" aria-label="Unified views">
-            {UNIFIED_VIEWS.map((v) => (
-              <a key={v.id} className={`nav-link ${route === v.id ? "active" : ""}`} href={`#/${v.id}`}>{v.label}</a>
+          <div className="workspace-nav" aria-label="Primary workspaces">
+            {UNIFIED_GROUPS.map((group) => (
+              <section key={group.id} className="workspace-nav-group" aria-label={group.label}>
+                <div className="pillar-name">{group.label}</div>
+                <div className="workspace-nav-links">
+                  {UNIFIED_VIEWS.filter((v) => v.group === group.id).map((v) => (
+                    <a key={v.id} className={`nav-link ${route === v.id ? "active" : ""}`} href={`#/${v.id}`}
+                      aria-current={route === v.id ? "page" : undefined}>
+                      {v.label}
+                    </a>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
           <a className={`nav-link ${route === "dashboard" ? "active" : ""}`} href="#/dashboard">Dashboard</a>
