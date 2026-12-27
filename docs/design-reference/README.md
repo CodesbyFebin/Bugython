@@ -111,3 +111,14 @@ and receipts (see `docs/NOTEBOOK.md`); the sandbox consoles were not ported.
   BLACKBOARD brings 8 planes, 4 deployment modes, regions, contributions, quarantine and cost.
 - `variants/colab-notebook/App.tsx` is now the 1,704-line build: Kali tool readiness, armed
   gates, layers, module groups, MCP tools, targets and programs on top of the 1,043-line one.
+
+## Updates received 2026-12-27 (third upload)
+
+- `variants/unified-platform/bugython-unified-platform_2_1.html` (312 KB, 150 functions) → **13 views**:
+  adds **KALI** (11-tool readiness catalogue) and **COMPETE** (competition boards). Its module
+  list also grows to **60 modules in 12 suites** (adds Forge, Boards, Kali, Compete suites).
+  The product's declared inventory stays 40 modules / 8 suites — the extra 20 are reference-only
+  and were **not** added to `modules.ts`.
+- `variants/colab-notebook/App.tsx` is now 1,781 lines: the 60-module registry, COMPETE, secrets
+  names-only simulation, an accelerator selector.
+- `Bugython+Kaggle+Colab+Notebook_1_.tar-2.gz` is byte-identical to `_1_` (same App.tsx SHA-256) — not stored twice.

@@ -239,7 +239,8 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   switch (route) {
     case "dashboard": page = <Dashboard me={me} />; break;
     case "command": case "attack": case "defend": case "secure": case "bounty":
-    case "proof": case "lab": case "platform": case "forge": case "board": case "modules":
+    case "proof": case "lab": case "kali": case "compete":
+    case "platform": case "forge": case "board": case "modules":
       page = <Unified view={route as UnifiedView} me={me} />; break;
     case "execution": page = <ExecutionCenter me={me} />; break;
     case "notebook": page = <Notebook me={me} />; break;

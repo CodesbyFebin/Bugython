@@ -425,3 +425,10 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
 - BOARD: eight planes + four deployment modes catalogue (reference), live table unchanged.
 - Notebook bash: `kali` readiness line from the 1,704-line Colab build.
 - References updated: `unified-platform_1.html` (11 views), `colab-notebook` (1,704 lines).
+
+## RC28 slice — KALI and COMPETE views (13 views)
+
+- `#/kali` — the reference's 11-tool readiness catalogue (static, labelled; nothing runs).
+- `#/compete` — `GET /leaderboard` + `GET /challenges` pools.
+- The reference's 60-module / 12-suite list was NOT adopted: the product declares 40 modules, 8 suites.
+- a11y audit: 275 pages, 0 violations.

@@ -122,6 +122,12 @@ const baseCells = (): Cell[] => [
     "console.log('primes  :', [2,3,5,7,11,13,17,19,23,29].join(' '));",
     "return hex.slice(0, 16) + '…';",
   ].join("\n") },
+  { id: uid(), type: "code", lang: "Python", source: [
+    "# 7) Secrets + datasets — names only, values never printed",
+    "import os",
+    "print(os.environ.get('BUGYTHON_SECRET_NAMES', 'secret scan'))",
+    "print('datasets: bugython/port-audit-logs · cve-mini-index · auth-log-samples')",
+  ].join("\n") },
   { id: uid(), type: "md", lang: "Python", source: [
     "## 🚀 Ship it",
     "**Kaggle:** Export `.ipynb` below → kaggle.com → Notebooks → New Notebook → File → Import Notebook → upload `bugython-kaggle-colab.ipynb` → pick GPU T4 x2 → Run All.",
@@ -159,7 +165,7 @@ const LAYER_DESC: Record<string,string> = {
   LAB:"Datasets, models, EDA, CV and training — Kaggle-style.", KALI:"Authorized local tooling checklist — 127.0.0.1 only.",
   COMPETE:"Leaderboards, submissions, guarded API submit.", PLATFORM:"Programs, triage, pinned workloads, admission lease.",
   FORGE:"Live Forge commits, Merkle root, model registry, agit CLI.", BLACKBOARD:"CAS-guarded shared regions with poisoning quarantine + MCP tools.",
-  MODULES:"Every Bugython module, grouped — click to jump to its layer.",
+  MODULES:"60 modules · 12 suites × 5 — search, filter by role, click to jump to its layer.",
 };
 const HUNTERS = [
   { name:"SPECTRE", role:"recon", asi:["ASI07","ASI10"], p:62, s:95 }, { name:"MIMIC", role:"prompt-injection", asi:["ASI01","ASI09"], p:84, s:78 },
@@ -188,27 +194,32 @@ const PROGRAMS = [
 const LAB_DS = [{name:"Titanic",shape:"891x12"},{name:"House Prices",shape:"1460x81"},{name:"NYC Taxi",shape:"38.2M rows"},{name:"Netflix",shape:"8807 rows"},{name:"Churn",shape:"7043x21"}];
 const LAB_MODELS = ["xgboost","bert-base","resnet-50","lightgbm","whisper-large-v3"];
 const COMPS = [
-  { id:"signal", name:"HuntStrong Signal Sprint", metric:"AUC", lower:false, leaders:[["gradient_ghosts",.9412],["null_hypothesis",.9387],["overfit_owl",.9361]] as [string,number][] },
-  { id:"titanic", name:"Titanic", metric:"Accuracy", lower:false, leaders:[["unsinkable_ml",.8469],["deck_chair",.8387]] as [string,number][] },
-  { id:"house", name:"House Prices", metric:"RMSE", lower:true, leaders:[["ridge_runner",.1098],["log_transform",.1124]] as [string,number][] },
+  { id:"signal", name:"HuntStrong Signal Sprint", metric:"AUC", lower:false, prize:"12,000 pts", deadline:"14 days", leaders:[["gradient_ghosts",.9412],["null_hypothesis",.9387],["overfit_owl",.9361]] as [string,number][] },
+  { id:"titanic", name:"Titanic", metric:"Accuracy", lower:false, prize:"1,000 pts", deadline:"30 days", leaders:[["unsinkable_ml",.8469],["deck_chair",.8387]] as [string,number][] },
+  { id:"house", name:"House Prices", metric:"RMSE", lower:true, prize:"1,000 pts", deadline:"21 days", leaders:[["ridge_runner",.1098],["log_transform",.1124]] as [string,number][] },
 ];
 const KALI = [
   ["nmap","port/service scan","7.94"],["whatweb","web fingerprint","0.5.5"],["nikto","web server audit","2.5.0"],["sslscan","TLS audit","2.1.3"],
   ["dig","DNS lookup","9.18"],["curl","HTTP client","8.5.0"],["jq","JSON processor","1.7.1"],["semgrep","static analysis","1.66"],
   ["bandit","python security lint","1.7.8"],["pip-audit","dependency audit","2.7.3"],["gitleaks","secret scan","8.18"],
 ].map(([name,purpose,ver]) => ({ name, purpose, ver }));
-const MODULE_GROUPS: [string,string[]][] = [
-  ["Intel",["DuplicateIQ","AI Security Arena","ModelBench","AgentGovernance","SecurityAnalytics","SecurityKnowledgeGraph","ThreatIntelligence","BenchmarkHub","FederationHub"]],
-  ["Arena",["Bugython Arena","ChallengeHub","BugSubmit","Leaderboard","TeamSpace"]],
-  ["Academy",["CyberAcademy","SkillPassport","CyberLab","CampusLeague","TalentHub"]],
-  ["Remediate",["TriageCenter","CVSS Studio","RemediationHub","DevSecOps Connect","RegressionGuard"]],
-  ["Guard",["ScopeGuard","ComplianceCenter","AdminControl","DisclosureCenter","DisputeCourt"]],
-  ["Proof",["ProofVault","ProofVerify","ReplayLab","ReceiptRegistry","TrustGraph"]],
-  ["Rewards",["SponsorHub","RewardLedger","ProgramMarketplace","ResearcherContracts","FundingCenter"]],
-  ["Forge",["Live Forge","Evidence","Merkle","Registry","Keys/CLI"]],
-  ["Boards",["Board","Control Shell","MCP Playground","Memory Plane","Xray Audit"]],
+const MODULE_ROLES = ["Researcher","Judge","Sponsor","Student","Security Team","Administrator"];
+const ROLE_CODE: Record<string,string> = { R:"Researcher", J:"Judge", Sp:"Sponsor", St:"Student", Sec:"Security Team", A:"Administrator" };
+/* 60 modules: 12 suites x5 — [suite, pillar/route layer, [name, desc, roleCodes][]] */
+const MODULE_SUITES: [string,string,[string,string,string][]][] = [
+  ["Bugython AI","SECURE",[["Hackbot AI","AI hunting copilot, authorized recon","R Sec"],["DuplicateIQ","near-duplicate finding detection","R J"],["AI Security Arena","agent-vs-agent security matches","R J St"],["ModelBench","model safety + capability benchmarks","R Sec"],["AgentGovernance","agent policy, oversight, kill-switch","Sec A"]]],
+  ["Intel","ATTACK",[["SecurityAnalytics","hunt + finding analytics","R Sec"],["SecurityKnowledgeGraph","entities, links, attack paths","R Sec"],["ThreatIntelligence","ASI threat feed + hot cases","R Sec"],["BenchmarkHub","public security benchmarks","R St"],["FederationHub","cross-program intel sharing","Sec A"]]],
+  ["Arena","ATTACK",[["Arena","live ASI hunt arena","R J"],["ChallengeHub","timed security challenges","R St"],["BugSubmit","structured finding submission","R"],["Leaderboard","hunter rankings + points","R J Sp"],["TeamSpace","team hunts + shared notes","R Sec"]]],
+  ["Academy","DEFEND",[["CyberAcademy","guided security courses","St"],["SkillPassport","verified skills + badges","St R"],["CyberLab","hands-on practice labs","St Sec"],["CampusLeague","student league competitions","St J"],["TalentHub","hire proven hunters","Sp Sec"]]],
+  ["Remediate","DEFEND",[["TriageCenter","finding triage queue","Sec J"],["CVSS Studio","severity scoring workbench","R Sec"],["RemediationHub","patch tracking to VERIFIED","Sec"],["DevSecOps Connect","CI gates + repo hooks","Sec A"],["RegressionGuard","re-hunt before release","Sec R"]]],
+  ["Guard","DEFEND",[["ScopeGuard","authorized-scope enforcement","Sec A"],["ComplianceCenter","policy + audit evidence","Sec A Sp"],["AdminControl","roles, limits, kill-switch","A"],["DisclosureCenter","coordinated disclosure","R Sec A"],["DisputeCourt","bounty dispute review","J A R"]]],
+  ["Proof","SECURE",[["ProofVault","sealed receipt storage","Sec A"],["ProofVerify","recompute hash chains","R J Sec"],["ReplayLab","replay hunts from receipts","R Sec"],["ReceiptRegistry","public receipt index","R J"],["TrustGraph","hunter + program trust links","J Sp"]]],
+  ["Rewards","SECURE",[["SponsorHub","fund programs + prizes","Sp"],["RewardLedger","points + payout ledger","Sp R"],["ProgramMarketplace","open bounty programs","R Sp"],["ResearcherContracts","hunter agreements","R Sp A"],["FundingCenter","prize pool funding","Sp A"]]],
+  ["Forge","FORGE",[["Live Forge","task-to-commit pipeline","R Sec"],["Evidence","commit evidence bundles","Sec J"],["Merkle","merkle root + leaf proofs","Sec R"],["Registry","pinned model registry","Sec A"],["Keys / CLI","agit keys + CLI access","A Sec"]]],
+  ["Boards","BLACKBOARD",[["Board","CAS-guarded shared regions","R Sec"],["Control Shell","supervisor control shell","Sec A"],["MCP Playground","try board MCP tools","R St"],["Memory Plane","working-to-archival tiers","R Sec"],["Xray Audit","board + memory audit","Sec J"]]],
+  ["Kali","KALI",[["Kali Readiness","tool readiness % + checks","Sec R"],["Install Guard","guarded, commented installer","Sec A"],["Tool Checks","per-tool version checks","R Sec"],["Scope Lock","127.0.0.1-only enforcement","Sec A"],["Kali Log","append-only tool log","Sec"]]],
+  ["Compete","COMPETE",[["Leaderboards","competition rankings","R St J"],["Train","raise your score, post to board","R St"],["Submission Writer","write submission.csv","R St"],["API Submit Guard","SUBMIT=False guarded submit","R Sec"],["Competition Log","append-only submission log","R J"]]],
 ];
-const GROUP_LAYER: Record<string,string> = { Arena:"ATTACK", Proof:"PROOF", Forge:"FORGE", Boards:"BLACKBOARD", Guard:"DEFEND", Remediate:"DEFEND", Rewards:"BOUNTY", Academy:"LAB", Intel:"LAB" };
 const BB_REGIONS = ["problem","hypotheses","evidence","partial-solutions","critiques","decisions"];
 const MCP_TOOLS = ["board_open","board_read","board_write","board_search","board_subscribe","board_create_region","board_merge","board_region_acl"];
 const LAYER_CELLS: Record<string,{lang:Lang;source:string}[]> = {
@@ -224,7 +235,7 @@ const LAYER_CELLS: Record<string,{lang:Lang;source:string}[]> = {
   PLATFORM:[{lang:"Python",source:"# PLATFORM — programs + triage snapshot\nprint('module platform: PayNest ChatForge ShopStack')\nprint('workloads pinned, execution disabled')"}],
   FORGE:[{lang:"Python",source:"# FORGE — merkle root over commits\nprint('merkle root recomputed from commit leaves')\nprint('merkle leaf proof verified')"}],
   BLACKBOARD:[{lang:"Python",source:"# BLACKBOARD — CAS write\nprint('blackboard cas: expectedSeq enforced, conflicts rejected')\nprint('cas quarantine: poisoning patterns blocked')"}],
-  MODULES:[{lang:"Python",source:"# MODULES — registry\nprint('module registry: Intel Arena Academy Remediate Guard Proof Rewards Forge Boards')\nprint('module jump seals a receipt')"}],
+  MODULES:[{lang:"Python",source:"# MODULES — registry\nprint('module registry: 60 modules · Bugython AI Intel Arena Academy Remediate Guard Proof Rewards Forge Boards Kali Compete')\nprint('module jump seals a receipt')"}],
 };
 function layerPreloadCells(): Cell[] {
   const mk = (lang:Lang, source:string):Cell => ({ id:uid(), type:"code", lang, source });
@@ -279,6 +290,11 @@ function simPython(src: string, ctx: { platform: string; accel: string; secrets:
     return "…";
   });
   if (s.includes("kali") || s.includes("nmap")) { out.push("kali tools: nmap whatweb nikto sslscan dig curl jq semgrep bandit pip-audit gitleaks", "nmap 127.0.0.1 → 8888/tcp open jupyter (authorized)", "kali readiness check complete"); return out.join("\n"); }
+  if (s.includes("environ") || s.includes("secret")) {
+    out.push(ctx.secrets.length ? `secrets present (names only): ${ctx.secrets.join(", ")}` : "no secrets set — add one in the Secrets tab ←");
+    out.push("values never printed. Proof over Promises.");
+    return out.join("\n");
+  }
   if (s.includes("submission")) { out.push("submission.csv written ✓", "rows: 418 · id,target · no NaNs", "leaderboard score pending"); return out.join("\n"); }
   if (s.includes("asi") || s.includes("hunt")) { out.push("asi hunt vs DEVLOOP (hot: ASI02 ASI04 ASI05)", "ASI02 Tool Misuse → PROPOSAL (gates D2,D3,D4)", "ASI04 Supply Chain → BLOCKED (D4+D1 armed)", "ASI05 Code Execution → EXECUTED (D5,D2 open) → bounty auto-filed", "hunt complete — receipts sealed"); return out.join("\n"); }
   if (s.includes("merkle")) { out.push("merkle root: " + syncHash(src).slice(0,32) + "…", "merkle leaf proof verified ✓"); return out.join("\n"); }
@@ -286,7 +302,7 @@ function simPython(src: string, ctx: { platform: string; accel: string; secrets:
   if (s.includes("bounty")) { out.push("bounty ledger: OPEN → PATCHING → VERIFIED → PAID", "bounty reward = sev × 1000 pts, deduped by ASI+target"); return out.join("\n"); }
   if (s.includes("gate")) { out.push("gate D1 provenance ✓ armed", "gate D4 tool hash pinning ✓ armed", "gate D7 signed receipts ✓ armed", "gate coverage: arm all required gates to patch a bounty"); return out.join("\n"); }
   if (s.includes("scan")) { out.push("scan patterns: override · secrecy · exfiltration · credentials · code-exec · false-authority · hook · encoded · zero-width", "scan verdict sealed · sha256 pin recorded"); return out.join("\n"); }
-  if (s.includes("module")) { out.push("module registry: 44 modules · Intel Arena Academy Remediate Guard Proof Rewards Forge Boards", "module jump seals a proof receipt"); return out.join("\n"); }
+  if (s.includes("module")) { out.push("module registry: 60 modules · 12 suites × 5 · Bugython AI Intel Arena Academy Remediate Guard Proof Rewards Forge Boards Kali Compete", "module jump seals a proof receipt"); return out.join("\n"); }
   if (s.includes("platform") && (s.includes("detect") || s.includes("/kaggle") || s.includes("cuda") || s.includes("torch"))) {
     out.push(`platform : ${ctx.platform === "kaggle" ? "kaggle" : "colab"}`, "python   : 3.11.9");
     if (s.includes("torch")) {
@@ -336,7 +352,7 @@ function simPython(src: string, ctx: { platform: string; accel: string; secrets:
   return out.join("\n");
 }
 
-function simBash(src: string, ctx: { platform: string }): string {
+function simBash(src: string, ctx: { platform: string; accel?: string }): string {
   const out: string[] = [];
   for (const raw of src.split("\n")) {
     const line = raw.trim(); if (!line || line.startsWith("#")) continue;
@@ -349,7 +365,7 @@ function simBash(src: string, ctx: { platform: string }): string {
     else if (cmd.startsWith("cat proof") || cmd.startsWith("cat ") && cmd.includes("ledger")) out.push('{"actor":"runtime","action":"runtime_boot","hash":"9f2ac41b…"}');
     else if (cmd.startsWith("cat")) out.push(`{ "notebook": "bugython-unified.ipynb", "principle": "Proof over Promises" }`);
     else if (cmd.startsWith("pip install") || cmd.startsWith("pip3")) out.push(`Collecting ${cmd.split(" ").slice(2).join(" ") || "package"}…`, "Successfully installed ✓ (simulated)");
-    else if (cmd.startsWith("nvidia-smi")) out.push(ctx.platform === "kaggle" ? "Tesla T4 x2 · 15360 MiB · util 12%" : "Tesla T4 · 15360 MiB · util 9%");
+    else if (cmd.startsWith("nvidia-smi")) out.push(!ctx.accel || ctx.accel === "CPU" ? "no GPU allocated (CPU runtime)" : ctx.accel.includes("TPU") ? "TPU v2-8 · 8 cores · 64 GB HBM (nvidia-smi n/a)" : `${ctx.accel} · ${ctx.accel === "GPU P100" ? "Tesla P100 · 16384" : ctx.accel === "GPU T4 x2" ? "Tesla T4 x2 · 15360 x2" : "Tesla T4 · 15360"} MiB · util 12%`);
     else if (cmd.startsWith("sha256sum") || cmd.startsWith("hash")) out.push("9f2ac41bd807e3f5a1c6d20847be93f0c5d7a1b2e40938f6c5d1a7b8e2f3041526  -");
     else if (cmd === "date") out.push(nowTs() + " UTC");
     else if (cmd === "help") out.push("try: pwd · whoami · ls · nmap 127.0.0.1 · sha256sum · nvidia-smi · cat proof_ledger.jsonl");
@@ -479,7 +495,7 @@ export default function App() {
   const [kaliLog, setKaliLog] = useState<string[]>(["[kali] scope: authorized · 127.0.0.1 only"]);
   const [compId, setCompId] = useState("signal");
   const [yourScore, setYourScore] = useState(.8124);
-  const [compLog, setCompLog] = useState<string[]>([]);
+  const [compLog, setCompLog] = useState<string[]>(["[compete] log open — every submission is sealed"]);
   const [leaseSec, setLeaseSec] = useState(754);
   const [secState, setSecState] = useState<Record<string,boolean>>({ TOTP:true, Sessions:true, "Scope lock":true });
   const [forgeForm, setForgeForm] = useState({ task:"harden devloop gates", msg:"", files:["gates.ts"] as string[] });
@@ -496,6 +512,8 @@ export default function App() {
   const [mcpOut, setMcpOut] = useState("");
   const [confChecks, setConfChecks] = useState<string[]>([]);
   const [moduleSearch, setModuleSearch] = useState("");
+  const [moduleRole, setModuleRole] = useState("All roles");
+  const [dirty, setDirty] = useState(false);
   const ledgerRef = useRef<Receipt[]>([]); ledgerRef.current = ledger;
   const recordIdRef = useRef<string | null>(null);
   const loadedRef = useRef(false);
@@ -503,7 +521,7 @@ export default function App() {
   const toastTimer = useRef<any>(null);
 
   const accent = platform === "colab" ? "var(--orange)" : "var(--green)";
-  const accelOptions = platform === "kaggle" ? ["CPU", "GPU T4", "GPU P100", "GPU T4 x2"] : ["CPU", "GPU T4", "GPU P100", "TPU v2-8"];
+  const accelOptions = ["CPU", "GPU T4", "GPU T4 x2", "GPU P100", "TPU v2-8"];
   const quotaHours = platform === "kaggle" ? 30 : 12;
 
   function showToast(m: string) { setToast(m); clearTimeout(toastTimer.current); toastTimer.current = setTimeout(() => setToast(""), 3600); }
@@ -590,6 +608,7 @@ export default function App() {
         const rec = await api("records.create", { collection: "bugython_state", value, idempotency_key: idemRef.current });
         if (rec?.id) recordIdRef.current = rec.id;
       }
+      setDirty(false);
       setPersistMsg("saved ✓ " + nowTs().slice(11));
       if (manual) showToast("Version saved ✓ — notebook + ledger persisted");
       return true;
@@ -601,6 +620,7 @@ export default function App() {
   }
   useEffect(() => {
     if (!loadedRef.current) return;
+    setDirty(true);
     const t = setTimeout(() => { persist(); }, 1600);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -630,7 +650,7 @@ export default function App() {
     return () => clearInterval(t);
   }, [connected, spike, accel, sandboxes.attack.running, sandboxes.defend.running, sandboxes.secure.running, ledger.length]);
 
-  const fmtSession = `${String(Math.floor(sessionSec / 3600)).padStart(2, "0")}:${String(Math.floor(sessionSec / 60) % 60).padStart(2, "0")}:${String(sessionSec % 60).padStart(2, "0")}`;
+  const fmtSession = `${String(Math.floor(sessionSec / 60)).padStart(2, "0")}:${String(sessionSec % 60).padStart(2, "0")}`;
 
   /* ---------- runtime ---------- */
   function connect() { setConnected(true); setAllocated(true); showToast(`Runtime connected · ${accel} · ${platform === "kaggle" ? "Kaggle" : "Colab"}`); seal("runtime", "connect", accel); }
@@ -704,7 +724,8 @@ export default function App() {
     let reply = sandboxReply(id, cmd);
     if (cmd.toLowerCase().startsWith("hash")) reply = [`sha256: ${await sha256(cmd.slice(4).trim() || "bugython")}`];
     setSandboxes((p) => ({ ...p, [id]: { ...p[id], lines: [...p[id].lines.slice(-40), `$ ${cmd}`, ...reply], input: "", lastCmd: cmd, lastOut: reply.join("\n") } }));
-    seal(id, "sandbox_cmd", cmd.slice(0, 70));
+    const lc = cmd.toLowerCase(); const refused = reply.some((l) => l.includes("⛔"));
+    seal(id, !refused && id === "attack" && (lc.startsWith("scan") || lc.startsWith("nmap")) ? "NB_SANDBOX_FINDING" : !refused && id === "defend" && (lc.startsWith("patch") || lc.startsWith("harden")) ? "NB_SANDBOX_PATCH" : !refused && id === "secure" && lc.startsWith("verify") ? "NB_SANDBOX_VERIFY" : "sandbox_cmd", cmd.slice(0, 70));
   }
   function sandboxToNotebook(id: SandboxId) {
     const sb = sandboxes[id];
@@ -954,7 +975,7 @@ export default function App() {
           <div className="text-base font-bold text-[var(--green)]">{layer}</div>
           <p className="text-[11px] text-[var(--muted)] [overflow-wrap:anywhere]">{LAYER_DESC[layer]}</p>
         </div>
-        <button className={btnGreen + " ml-auto"} onClick={() => insertLayerCells(layer)}><FileCode size={12} /> Insert cells</button>
+        <button className={btnGreen + " ml-auto"} onClick={() => insertLayerCells(layer)}><FileCode size={12} /> Layer cells → Notebook</button>
       </div>
     );
     const grid = "grid gap-2 sm:grid-cols-2 xl:grid-cols-3";
@@ -1092,7 +1113,34 @@ export default function App() {
       </div>
     </div>;
 
-    if (layer === "LAB") return <div>{head}
+    if (layer === "LAB") return <div>
+      <div className="border border-[var(--line)] bg-[var(--panel)] rounded-sm p-2.5 mb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-[12px] font-bold text-[var(--green)] [overflow-wrap:anywhere]">{"Bugython Kaggle & Colab Edition"} · {cells.length} cells · Python/Bash/JS · JS REALLY runs · .ipynb import+export</p>
+          <button className={btnGreen + " ml-auto"} onClick={() => { setLayer("NOTEBOOK"); seal("lab", "open_notebook", nbName); showToast(`Notebook open — ${cells.length} cells`); }}>Open notebook</button>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+          {(["kaggle", "colab"] as const).map((p) => (
+            <button key={p} className={platform === p ? btnGreen : btn} onClick={() => switchPlatform(p)}>{p === "kaggle" ? "Kaggle" : "Google Colab"}</button>
+          ))}
+          <select aria-label="LAB accelerator" value={accel} onChange={(e) => { setAccel(e.target.value); seal("compute", "accelerator", e.target.value); showToast(`Accelerator → ${e.target.value}`); }}
+            className="bg-black border border-[var(--line)] rounded-sm px-2 py-1 text-[11px] text-[var(--green)]">
+            {accelOptions.map((o) => <option key={o}>{o}</option>)}
+          </select>
+          <button className={connected ? btn : btnGreen} onClick={connected ? disconnect : connect}>{connected ? "Disconnect" : "Connect"} · {fmtSession}</button>
+          <span className="text-[11px]" style={{ color: dirty ? "var(--orange)" : "var(--green)" }}>{dirty ? "● Unsaved" : "● Saved"}</span>
+          <button className={btn} onClick={exportReport}><Download size={11} /> Report</button>
+          <button className={btn} onClick={exportLedger}><Download size={11} /> Ledger</button>
+          <button className={btn} onClick={() => { setLayer("NOTEBOOK"); setImportOpen(true); }}><Upload size={11} /> Import .ipynb</button>
+        </div>
+        <div className="flex flex-wrap gap-1.5 mt-2">
+          {(["Datasets", "Models", "Secrets", "Sandboxes", "Agents"] as const).map((t) => (
+            <button key={t} className={btn} onClick={() => { setLayer("NOTEBOOK"); setLeftOpen(true); setTab(t); seal("lab", "sidebar", t); }}>{t} →</button>
+          ))}
+          <span className="text-[10px] text-[var(--muted)] self-center">KC catalog · secrets (names only) · ATTACK/DEFEND/SECURE sandboxes · agents + orchestrator live in the notebook sidebar</span>
+        </div>
+      </div>
+      {head}
       <h3 className="text-xs font-bold text-[var(--green)] mb-2">DATASETS</h3>
       <div className={grid}>{LAB_DS.map((d) => (
         <LCard key={d.name} title={d.name} right={<button className={btnGreen} onClick={() => { seal("lab", "attach_dataset", d.name); jumpCell(`# dataset: ${d.name} (${d.shape})\nimport pandas as pd\ndf = pd.read_csv('/kaggle/input/${d.name.toLowerCase().replace(/ /g, "-")}/train.csv')\nprint(df.head())\nprint('rows loaded')`); }}><Plus size={11} /> Attach</button>}>
@@ -1125,10 +1173,11 @@ export default function App() {
     if (layer === "KALI") return <div>{head}
       <p className="text-[11px] text-[var(--orange)] mb-2">⚠️ Authorized testing only · scope 127.0.0.1 · readiness {Math.round(kaliReady.length / KALI.length * 100)}% ({kaliReady.length}/{KALI.length})</p>
       <div className="flex items-center gap-2 mb-3"><Bar v={kaliReady.length / KALI.length * 100} />
-        <button className={btnGreen} onClick={() => { seal("kali", "insert_install", "guarded"); jumpCell("# kali installer (guarded — review before uncommenting)\n# sudo apt-get install -y nmap whatweb nikto sslscan dnsutils jq\n# pip install semgrep bandit pip-audit\nprint('kali install cell ready — authorized 127.0.0.1 only')"); }}>Insert Install Cell</button></div>
+        <button className={btnGreen} onClick={() => { setKaliReady(KALI.map((t) => t.name)); setKaliLog((l) => [...l, ...KALI.map((t) => `$ ${t.name} --version → ${t.ver} ✓ READY`), "[kali] check all complete — scope 127.0.0.1 only"]); seal("kali", "check_all", `${KALI.length}/${KALI.length} ready`); showToast(`Kali check all — ${KALI.length}/${KALI.length} READY ✓`); }}>Check All</button>
+        <button className={btn} onClick={() => { seal("kali", "insert_install", "guarded"); jumpCell("# kali installer (guarded — review before uncommenting)\n# sudo apt-get install -y nmap whatweb nikto sslscan dnsutils jq\n# pip install semgrep bandit pip-audit\nprint('kali install cell ready — authorized 127.0.0.1 only')"); }}>Insert Install Cell</button></div>
       <div className={grid}>{KALI.map((t) => { const ready = kaliReady.includes(t.name); return (
         <LCard key={t.name} title={t.name} color={ready ? "var(--green)" : "var(--text)"}
-          right={<button className={ready ? btn : btnGreen} onClick={() => { if (!ready) setKaliReady((r) => [...r, t.name]); setKaliLog((l) => [...l.slice(-30), `$ ${t.name} --version`, `${t.name} ${t.ver} ✓ READY`]); seal("kali", "check", t.name); }}>{ready ? "Re-check" : "Check"}</button>}>
+          right={<button className={ready ? btn : btnGreen} onClick={() => { if (!ready) setKaliReady((r) => [...r, t.name]); setKaliLog((l) => [...l, `$ ${t.name} --version`, `${t.name} ${t.ver} ✓ READY`]); seal("kali", "check", t.name); }}>{ready ? "Re-check" : "Check"}</button>}>
           <p className="text-[10px] text-[var(--muted)]">{t.purpose} {ready && <span className="text-[var(--green)]">· READY v{t.ver}</span>}</p></LCard>); })}
       </div>
       <div className="mt-3"><LogBox lines={kaliLog} /></div>
@@ -1138,6 +1187,13 @@ export default function App() {
       const rows = [...comp.leaders, ["you", yourScore] as [string,number]].sort((a, b) => comp.lower ? a[1] - b[1] : b[1] - a[1]);
       return <div>{head}
       <div className="flex flex-wrap gap-1.5 mb-3">{COMPS.map((c) => <Chip key={c.id} color={compId === c.id ? "var(--green)" : undefined} onClick={() => { setCompId(c.id); seal("compete", "select", c.name); }}>{c.name} · {c.metric}</Chip>)}</div>
+      <div className="flex flex-wrap items-center gap-1.5 mb-3 text-[11px]">
+        <Chip color="var(--green)">your score {yourScore.toFixed(4)}</Chip>
+        <Chip color="var(--blue)">rank #{rows.findIndex(([n]) => n === "you") + 1} / {rows.length}</Chip>
+        <Chip color="var(--orange)">prize {comp.prize}</Chip>
+        <Chip>deadline {comp.deadline}</Chip>
+        <button className={btnGreen} onClick={() => { const n = Math.min(.999, +(yourScore + .012).toFixed(4)); setYourScore(n); setCompLog((l) => [...l, `[compete] train ${comp.name} → score ${n.toFixed(4)} posted to board`]); seal("compete", "train", `${comp.name} ${n.toFixed(4)}`); showToast(`Trained — score ${n.toFixed(4)} posted to board`); }}><Zap size={11} /> Train</button>
+      </div>
       <LCard title={`${comp.name} — leaderboard (${comp.metric})`}>
         {rows.map(([name, score], i) => (
           <div key={name} className="flex items-center gap-2 py-1 text-[11px] border-b border-[var(--line-dim)] last:border-0" style={name === "you" ? { color: "var(--green)", fontWeight: 700 } : {}}>
@@ -1265,17 +1321,33 @@ export default function App() {
       </div>
     </div>;
 
-    if (layer === "MODULES") { const q = moduleSearch.toLowerCase(); return <div>{head}
-      <input aria-label="Search modules" value={moduleSearch} onChange={(e) => setModuleSearch(e.target.value)} placeholder="search modules…"
-        className="w-full max-w-md bg-black border border-[var(--line)] rounded-sm px-2.5 py-1.5 text-[11px] mb-3" />
-      <div className="space-y-3">{MODULE_GROUPS.map(([group, mods]) => { const shown = mods.filter((m) => m.toLowerCase().includes(q)); if (!shown.length) return null; return (
-        <LCard key={group} title={`${group} → ${GROUP_LAYER[group]}`}>
-          <div className="flex flex-wrap gap-1.5">{shown.map((m) => (
-            <button key={m} className={btn} onClick={() => { setLayer(GROUP_LAYER[group]); seal("modules", "jump", `${m} → ${GROUP_LAYER[group]}`); showToast(`${m} → ${GROUP_LAYER[group]}`); }}>{m}</button>))}
+    if (layer === "MODULES") { const q = moduleSearch.toLowerCase();
+      const roleHit = (codes: string) => moduleRole === "All roles" || codes.split(" ").some((c) => ROLE_CODE[c] === moduleRole);
+      const roleCount = MODULE_SUITES.flatMap((s) => s[2]).filter((m) => roleHit(m[2])).length;
+      return <div>{head}
+      <div className="flex flex-wrap items-center gap-1.5 mb-3">
+        <input aria-label="Search modules" value={moduleSearch} onChange={(e) => setModuleSearch(e.target.value)} placeholder="search 60 modules…"
+          className="flex-1 min-w-[180px] max-w-md bg-black border border-[var(--line)] rounded-sm px-2.5 py-1.5 text-[11px]" />
+        <select aria-label="Role filter" value={moduleRole} onChange={(e) => { setModuleRole(e.target.value); seal("modules", "role_filter", e.target.value); }}
+          className="bg-black border border-[var(--line)] rounded-sm px-2 py-1.5 text-[11px] text-[var(--green)]">
+          {["All roles", ...MODULE_ROLES].map((r) => <option key={r}>{r}</option>)}
+        </select>
+        {moduleRole !== "All roles" && <span className="text-[11px] text-[var(--green)]">{roleCount} modules highlighted for {moduleRole}</span>}
+      </div>
+      <div className={grid}>{MODULE_SUITES.map(([suite, pillar, mods]) => { const shown = mods.filter(([m, d]) => (m + " " + d).toLowerCase().includes(q)); if (!shown.length) return null; return (
+        <LCard key={suite} title={`${suite} · ${pillar}`} right={<Chip>{mods.length} modules</Chip>}>
+          <div className="space-y-1.5">{shown.map(([m, desc, codes]) => { const hit = roleHit(codes); const filtering = moduleRole !== "All roles"; return (
+            <button key={m} onClick={() => { setLayer(pillar); seal("modules", "jump", `${m} → ${pillar}`); showToast(`${m} → ${pillar}`); }}
+              className="block w-full text-left border rounded-sm px-2 py-1.5 bg-[var(--surface)] hover:bg-[var(--surface2)]"
+              style={{ borderColor: filtering && hit ? "var(--green)" : "var(--line-dim)", opacity: filtering && !hit ? .45 : 1 }}>
+              <span className="text-[11px] font-bold" style={{ color: filtering && hit ? "var(--green)" : "var(--text)" }}>{m}</span>
+              <span className="block text-[10px] text-[var(--muted)] [overflow-wrap:anywhere]">{desc}</span>
+              <span className="block text-[9px] text-[var(--faint)]">{codes.split(" ").map((c) => ROLE_CODE[c]).join(" · ")}</span>
+            </button>); })}
           </div>
         </LCard>); })}
       </div>
-      {q && !MODULE_GROUPS.some(([, mods]) => mods.some((m) => m.toLowerCase().includes(q))) && <p className="text-[11px] text-[var(--faint)]">No modules match “{moduleSearch}”.</p>}
+      {q && !MODULE_SUITES.some(([, , mods]) => mods.some(([m, d]) => (m + " " + d).toLowerCase().includes(q))) && <p className="text-[11px] text-[var(--faint)] mt-2">No modules match “{moduleSearch}”.</p>}
     </div>; }
 
     return <div>{head}<p className="text-[11px] text-[var(--faint)]">Layer not found.</p></div>;
@@ -1326,6 +1398,7 @@ export default function App() {
 
           <div className="flex items-center gap-2 ml-auto">
             <span className="text-[11px] text-[var(--muted)] hidden md:inline">{persistMsg}</span>
+            <span className="text-[11px] whitespace-nowrap" style={{ color: dirty ? "var(--orange)" : "var(--green)" }}>{dirty ? "● Unsaved" : "● Saved"}</span>
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${connected ? "dot-live" : ""}`} style={{ background: connected ? "var(--green)" : "#7a1f2b" }} />
             <span className="text-[11px]" style={{ color: connected ? "var(--green)" : "var(--red)" }}>{connected ? `${accel} · ${fmtSession}` : "disconnected"}</span>
             <button className={connected ? btn : btnGreen} onClick={connected ? disconnect : connect}>{connected ? "Disconnect" : "Connect"}</button>
@@ -1361,7 +1434,7 @@ export default function App() {
           <button key={l} onClick={() => { setLayer(l); if (l !== "NOTEBOOK") seal("nav", "layer", l); }}
             className="text-[10.5px] font-bold px-2 py-1 rounded-sm border whitespace-nowrap transition-colors"
             style={layer === l ? { background: "var(--green)", color: "#021202", borderColor: "var(--green)" } : { color: "var(--muted)", borderColor: "var(--line-dim)" }}>
-            {l}
+            {l === "MODULES" ? "MODULES (60)" : l}
           </button>
         ))}
         <span className="ml-auto hidden md:flex gap-3 text-[10px] text-[var(--muted)] whitespace-nowrap pl-3">
@@ -1441,7 +1514,7 @@ export default function App() {
                   <p className="text-[10px] text-[var(--muted)] mb-2">Values stay in this tab's memory only — never saved, never printed. Names persist.</p>
                   <input aria-label="Secret name" value={secretName} onChange={(e) => setSecretName(e.target.value)} placeholder="NAME e.g. API_KEY" className="w-full bg-black border border-[var(--line)] rounded-sm px-2 py-1.5 text-[11px] mb-1.5" />
                   <input aria-label="Secret value" type="password" value={secretValue} onChange={(e) => setSecretValue(e.target.value)} placeholder="value (masked)" className="w-full bg-black border border-[var(--line)] rounded-sm px-2 py-1.5 text-[11px] mb-1.5" />
-                  <button className={btnGreen} disabled={!secretName.trim()} onClick={() => { setSecrets((s) => [...s.filter((x) => x.name !== secretName.trim()), { name: secretName.trim(), value: secretValue, show: false }]); seal("secrets", "secret_added", secretName.trim()); setSecretName(""); setSecretValue(""); showToast("Secret stored in memory (masked) 🔐"); }}><Plus size={11} /> Add secret</button>
+                  <button className={btnGreen} disabled={!secretName.trim()} onClick={() => { setSecrets((s) => [...s.filter((x) => x.name !== secretName.trim()), { name: secretName.trim(), value: secretValue, show: false }]); seal("secrets", "NB_SECRET_ADDED", secretName.trim()); setSecretName(""); setSecretValue(""); showToast("Secret stored in memory (masked) 🔐"); }}><Plus size={11} /> Add secret</button>
                   <div className="mt-3 space-y-1.5">
                     {secrets.map((s) => (
                       <div key={s.name} className="flex items-center gap-1.5 border border-[var(--line-dim)] rounded-sm px-2 py-1.5 bg-[var(--surface)] text-[11px]">
@@ -1490,6 +1563,10 @@ export default function App() {
         {/* ===== notebook center ===== */}
         <main className={`flex-1 min-w-0 px-2 sm:px-4 py-3 mx-auto w-full ${layer === "NOTEBOOK" ? "max-w-[980px]" : "max-w-[1240px]"}`}>
           {layer !== "NOTEBOOK" ? renderLayer() : <>
+          <div className="flex flex-wrap items-center gap-2 border border-[var(--line-dim)] bg-[var(--panel)] rounded-sm px-2.5 py-2 mb-3">
+            <p className="text-[11.5px] font-bold text-[var(--green)] [overflow-wrap:anywhere]">{"Bugython Kaggle & Colab Edition"} · {cells.length} cells · Python/Bash/JS · JS REALLY runs · .ipynb import+export</p>
+            <button className={btn + " ml-auto"} onClick={() => { seal("lab", "open_notebook", nbName); showToast(`Notebook open — ${cells.length} cells, JS cells really run`); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Open notebook</button>
+          </div>
           {/* agent row */}
           <div className="flex flex-wrap gap-1.5 mb-3 border border-[var(--line-dim)] bg-[var(--panel)] rounded-sm p-2">
             <span className="text-[10px] text-[var(--muted)] self-center mr-1">AGENTS</span>

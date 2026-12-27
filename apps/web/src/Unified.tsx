@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { api, type Me, type Challenge, type Submission, type EventLog } from "./api";
+import { api, type Me, type Challenge, type Submission, type EventLog, type LeaderRow } from "./api";
 import { Notebook } from "./Notebook";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
@@ -7,7 +7,7 @@ import { MODULES, PILLARS } from "./modules";
 /* The Unified layout (design reference `variants/bugython-unified`): six views —
    COMMAND, ATTACK, DEFEND, SECURE, PROOF, MODULES — over the same 40 modules. */
 
-export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "forge" | "board" | "modules";
+export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "kali" | "compete" | "platform" | "forge" | "board" | "modules";
 
 export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] = [
   { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map" },
@@ -17,6 +17,8 @@ export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] 
   { id: "bounty", label: "BOUNTY", blurb: "Findings and their status, from live submissions" },
   { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection" },
   { id: "lab", label: "LAB", blurb: "The notebook — simulated kernel, no code executed" },
+  { id: "kali", label: "KALI", blurb: "Tool readiness catalogue from the Colab build" },
+  { id: "compete", label: "COMPETE", blurb: "Leaderboard and challenge pools from the live database" },
   { id: "platform", label: "PLATFORM", blurb: "Health, version and what this build does not do yet" },
   { id: "forge", label: "FORGE", blurb: "Agent git — the signed receipt chain is the commit log" },
   { id: "board", label: "BOARD", blurb: "Blackboard — agent actions proposed, decided and receipted" },
@@ -402,6 +404,70 @@ function Board() {
   );
 }
 
+const KALI_TOOLS = [
+  ["nmap", "port/service scan", "7.94"], ["whatweb", "web fingerprint", "0.5.5"], ["nikto", "web server audit", "2.5.0"],
+  ["sslscan", "TLS audit", "2.1.3"], ["dig", "DNS lookup", "9.18"], ["curl", "HTTP client", "8.5.0"],
+  ["jq", "JSON processor", "1.7.1"], ["semgrep", "static analysis", "1.66"], ["bandit", "python security lint", "1.7.8"],
+  ["pip-audit", "dependency audit", "2.7.3"], ["gitleaks", "secret scan", "8.18"],
+];
+
+function Kali() {
+  return (
+    <div>
+      <h2>KALI</h2>
+      <p className="muted small">
+        The tool readiness catalogue from the Colab build. It is a <b>catalogue</b>: no Kali tool is installed or
+        run by Bugython. The notebook's bash simulator answers the same list with "kali readiness check complete".
+      </p>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th>Tool</th><th>Purpose</th><th>Version in the reference</th></tr></thead>
+          <tbody>{KALI_TOOLS.map(([n, p, v]) => (
+            <tr key={n}><td><code>{n}</code></td><td>{p}</td><td>{v}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p className="muted small" style={{ marginTop: 10 }}>
+        Scope stays 127.0.0.1 only — a scan to any other target is refused in the notebook simulator.
+      </p>
+    </div>
+  );
+}
+
+function Compete() {
+  const lb = useLoad<LeaderRow[]>(() => api("/leaderboard"), []);
+  const ch = useLoad<Challenge[]>(() => api("/challenges"), []);
+  return (
+    <div>
+      <h2>COMPETE</h2>
+      <p className="muted small">Leaderboard from <code>GET /leaderboard</code> (validated findings) and the live challenge pools from <code>GET /challenges</code>.</p>
+      {lb.err && <p className="error" role="alert">{lb.err}</p>}
+      {lb.loading && <p className="muted">Loading…</p>}
+      {lb.data && lb.data.length === 0 && <p className="muted">No validated findings yet.</p>}
+      {lb.data && lb.data.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>#</th><th>Hunter</th><th>Points</th><th>Validated</th><th>Earned</th></tr></thead>
+            <tbody>{lb.data.map((r, i) => (
+              <tr key={r.email}><td>{i + 1}</td><td>{r.email}</td><td>{r.points}</td><td>{r.validated}</td><td>{fmtMoney(r.earned)}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
+      <h3 style={{ marginTop: 14 }}>Challenge pools</h3>
+      <div className="cards">
+        {(ch.data || []).map((c) => (
+          <div className="card" key={c.id}>
+            <div className="k">{c.track} · {c.status}</div>
+            <div><b>{c.title}</b></div>
+            <div className="muted small">{fmtMoney(c.pool_inr)} pool · deadline {fmtTime(c.deadline)}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ModulesView() {
   const [q, setQ] = useState("");
   const list = useMemo(() => MODULES.filter((m) => (m.name + " " + m.suite + " " + m.what).toLowerCase().includes(q.toLowerCase())), [q]);
@@ -440,6 +506,8 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "bounty" && <Bounty />}
       {view === "proof" && <Proof />}
       {view === "lab" && <Notebook me={me} />}
+      {view === "kali" && <Kali />}
+      {view === "compete" && <Compete />}
       {view === "platform" && <Platform />}
       {view === "forge" && <Forge />}
       {view === "board" && <Board />}

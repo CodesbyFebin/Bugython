@@ -55,3 +55,9 @@ the chain. The model registry is the reference's static catalogue and is labelle
 
 The BOARD view now also shows the reference's **eight planes** and **four deployment modes**
 as a labelled static catalogue; the live table stays `GET /agents`. FORGE is unchanged.
+
+## From the 312 KB prototype (third upload)
+
+Two more views — **KALI** (`#/kali`, the reference's 11-tool catalogue, labelled as a catalogue:
+no Kali tool is installed or run) and **COMPETE** (`#/compete`, `GET /leaderboard` +
+`GET /challenges` pools). The SPA now has 13 views, matching the reference's 13.
