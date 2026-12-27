@@ -39,6 +39,26 @@ CREATE INDEX IF NOT EXISTS bb_regions_board ON bb_regions(board_id,id);
 CREATE INDEX IF NOT EXISTS bb_contribs_region ON bb_contributions(board_id,region_id,created);
 CREATE INDEX IF NOT EXISTS bb_tasks_board ON bb_tasks(board_id,created);
 CREATE INDEX IF NOT EXISTS bb_events_board ON bb_events(board_id,seq);
+CREATE TABLE IF NOT EXISTS bb_snapshots(id INTEGER PRIMARY KEY,board_id INTEGER NOT NULL,tenant TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_task_leases(task_id TEXT PRIMARY KEY,tenant TEXT NOT NULL,owner_id INTEGER NOT NULL,token_hash TEXT NOT NULL,expires DOUBLE PRECISION NOT NULL,epoch INTEGER NOT NULL,updated DOUBLE PRECISION NOT NULL);
+CREATE INDEX IF NOT EXISTS bb_snapshots_board ON bb_snapshots(board_id,created);
+CREATE TABLE IF NOT EXISTS bb_agents(
+ id TEXT PRIMARY KEY, board_id INTEGER NOT NULL, tenant TEXT NOT NULL, name TEXT NOT NULL,
+ role TEXT NOT NULL, model TEXT NOT NULL, mode TEXT NOT NULL, capabilities TEXT NOT NULL,
+ state TEXT NOT NULL, created_by INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL,
+ updated DOUBLE PRECISION NOT NULL, UNIQUE(board_id,name));
+CREATE TABLE IF NOT EXISTS bb_tools(
+ id TEXT PRIMARY KEY, board_id INTEGER NOT NULL, tenant TEXT NOT NULL, name TEXT NOT NULL,
+ description TEXT NOT NULL, input_schema TEXT NOT NULL, digest TEXT NOT NULL, state TEXT NOT NULL,
+ reason TEXT, created_by INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL,
+ UNIQUE(board_id,name));
+CREATE TABLE IF NOT EXISTS bb_handoffs(
+ id TEXT PRIMARY KEY, board_id INTEGER NOT NULL, tenant TEXT NOT NULL, from_agent TEXT NOT NULL,
+ to_agent TEXT NOT NULL, task_id TEXT, message TEXT NOT NULL, state TEXT NOT NULL,
+ created_by INTEGER NOT NULL, created DOUBLE PRECISION NOT NULL, updated DOUBLE PRECISION NOT NULL);
+CREATE INDEX IF NOT EXISTS bb_agents_board ON bb_agents(board_id,created);
+CREATE INDEX IF NOT EXISTS bb_tools_board ON bb_tools(board_id,created);
+CREATE INDEX IF NOT EXISTS bb_handoffs_board ON bb_handoffs(board_id,created);
 """
 
 def _ensure(store):
