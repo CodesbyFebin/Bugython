@@ -49,6 +49,26 @@ class Blackboard(base.Sec):
   st,_=self.q("/blackboard/boards/%d/contributions"%b["id"],{"region_id":r["id"],"content":"editor contribution"},editor)
   self.assertEqual(st,403)
 
+ def test_search_snapshot_and_fenced_task_lease_lifecycle(self):
+  b=self.create_board()
+  _,r=self.q("/blackboard/boards/%d/regions"%b["id"],{"name":"evidence","premise":"Evidence is attributable."},self.h)
+  self.q("/blackboard/boards/%d/contributions"%b["id"],{"region_id":r["id"],"content":"trace alpha confirms expected behavior","source":"trace:alpha"},self.h)
+  st,search=self.q("/blackboard/boards/%d/search"%b["id"],{"query":"trace alpha"},self.h)
+  self.assertEqual(st,200);self.assertEqual(len(search["results"]),1)
+  st,snap=self.q("/blackboard/boards/%d/snapshots"%b["id"],{},self.h)
+  self.assertEqual(st,201)
+  st,verify=self.q("/blackboard/boards/%d/snapshots/%d"%(b["id"],snap["id"]),t=self.h)
+  self.assertEqual(st,200);self.assertTrue(verify["valid"])
+  st,task=self.q("/blackboard/boards/%d/tasks"%b["id"],{"title":"Review evidence"},self.h)
+  self.assertEqual(st,201)
+  st,lease=self.q("/blackboard/boards/%d/tasks/%s/claim"%(b["id"],task["id"]),{"lease_seconds":60},self.h)
+  self.assertEqual(st,201)
+  self.assertEqual(self.q("/blackboard/boards/%d/tasks/%s/claim"%(b["id"],task["id"]),{},self.h)[0],403)
+  st,renew=self.q("/blackboard/boards/%d/tasks/%s/renew"%(b["id"],task["id"]),{"lease_token":lease["lease_token"],"lease_seconds":90},self.h)
+  self.assertEqual(st,200);self.assertGreater(renew["lease_expires"],lease["lease_expires"])
+  st,done=self.q("/blackboard/boards/%d/tasks/%s/complete"%(b["id"],task["id"]),{"lease_token":lease["lease_token"]},self.h)
+  self.assertEqual(st,200);self.assertTrue(done["completed"])
+
  def test_viewer_cannot_write_board(self):
         b=self.create_board()
         import blackboard
