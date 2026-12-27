@@ -366,6 +366,25 @@ def build():
                 o["responses"]["201"] = {"description": "Created", "content": {"application/json": {"schema": {"type": "object"}}}}
         item[e["method"]] = o
 
+    # External notebook package (POST /notebooks/{id}/external-export): a richer schema than
+    # the generic op() builder produces, so it is attached verbatim.
+    paths["/notebooks/{id}/external-export"] = {"post": {
+        "summary": "Prepare a Kaggle CLI or Google Colab upload package",
+        "tags": ["notebooks"], "operationId": "post_notebooks_external_export",
+        "requestBody": {"required": True, "content": {"application/json": {"schema": {
+            "type": "object",
+            "properties": {"provider": {"type": "string", "enum": ["kaggle", "colab"]}},
+            "required": ["provider"]}}}},
+        "responses": {
+            "200": {"description": "External notebook package created; no remote execution is performed",
+                    "content": {"application/json": {"schema": {"type": "object", "properties": {
+                        "filename": {"type": "string"}, "content_type": {"type": "string"},
+                        "base64": {"type": "string"}, "bytes": {"type": "integer"},
+                        "execution_status": {"type": "string", "enum": ["not_executed"]}}}}}},
+            "400": {"$ref": "#/components/responses/BadRequest"},
+            "401": {"$ref": "#/components/responses/Unauthorized"},
+            "403": {"$ref": "#/components/responses/Forbidden"}}}}
+
     return {
         "openapi": "3.1.0",
         "info": {

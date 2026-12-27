@@ -301,7 +301,7 @@ def external_export(store,user,nid,d):
       "## Google Colab",
       "1. Open https://colab.research.google.com/ and choose File -> Upload notebook.",
       "2. Upload notebook.ipynb, select an available runtime, and run cells in your own Google account.",
-      "3. Save/download the executed notebook separately. Bugython does not have an official remote Colab execution API.",
+      "3. Save/download the executed notebook separately. There is no official remote Colab execution API; Bugython never uploads or runs the notebook for you.",
       "",
       "## Evidence",
       "bugython_external_manifest.json fingerprints the source and records that no remote execution has yet been performed.",

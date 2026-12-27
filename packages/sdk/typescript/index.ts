@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc).
+ * Generated from docs/openapi.json (spec sha256: 4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc";
+export const SPEC_SHA256 = "4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2";
 
 export class ApiError extends Error {
   status: number;
@@ -949,6 +949,11 @@ export class BugythonClient {
   /** Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts) */
   async getNotebooksIdReceipts(): Promise<any> {
     const out = await this.request("GET", "/notebooks/{id}/receipts");
+    return out;
+  }
+  /** Prepare a Kaggle CLI or Google Colab upload package (POST /notebooks/{id}/external-export) */
+  async postNotebooksExternalExport(provider): Promise<any> {
+    const out = await this.request("POST", "/notebooks/{id}/external-export", { provider });
     return out;
   }
 }

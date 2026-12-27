@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc).
+Generated from docs/openapi.json (spec sha256: 4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "0a009cd4ad318aef04c165209656faef5a520406195e8d86fb60e5b8a29050bc"
+SPEC_SHA256 = "4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2"
 
 
 class ApiError(Exception):
@@ -966,6 +966,11 @@ class BugythonClient:
     def get_notebooks_id_receipts(self):
         """Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts)"""
         out = self._request("GET", "/notebooks/{id}/receipts")
+        return out
+
+    def post_notebooks_external_export(self, provider):
+        """Prepare a Kaggle CLI or Google Colab upload package (POST /notebooks/{id}/external-export)"""
+        out = self._request("POST", "/notebooks/{id}/external-export", {"provider": provider})
         return out
 
 
