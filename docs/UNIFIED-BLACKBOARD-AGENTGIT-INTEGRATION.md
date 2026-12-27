@@ -129,3 +129,48 @@ Preview acceptance:
 - Keep Blackboard and AgentGit actions visible only where implemented; label unavailable integrations honestly.
 - Keep all authorization, execution-disabled and human-approval boundaries intact.
 - Verify browser navigation, keyboard access, reduced motion and responsive layouts before calling the preview qualified.
+
+
+## Current implementation progress — PR #4
+
+The original Blackboard and AgentGit static dashboards have been replaced in the primary workspace routes by authenticated backend-backed workspaces.
+
+### Blackboard — now backed by persistent APIs
+
+- Boards and same-tenant memberships.
+- Regions with ACL-filtered contributions and search.
+- Quarantine and human contribution decisions.
+- Tasks with fenced leases, atomic SQLite acquisition, PostgreSQL row locks, and lease revocation when tasks are blocked/cancelled/reopened.
+- Immutable snapshots and complete server-side event hash-chain verification.
+- Agent registry with role, model reference, single/swarm/cluster mode and declared capabilities.
+- Persistent MCP tool-description catalog with SHA-256 digests, simple server-side quarantine rules and human approval/rejection.
+- Persistent A2A handoff records with proposed → accepted/rejected → completed transitions.
+- Every new object and transition is tenant-scoped and appended to the board event chain.
+
+Agent registration is metadata, not a live model process. The MCP catalog does not invoke external tools. A2A handoffs are durable records, not remote agent transport.
+
+### AgentGit — real local Git operations
+
+- Local bare Git repositories, branches, commits and file operations.
+- Protected default branch and owner-only writes/merges.
+- Portable Git bundle export.
+- Pull requests pin source and target commit SHAs at creation.
+- Reviews are refused if either branch head changes; explicit refresh clears old reviews.
+- Merge checks the exact reviewed snapshots again, verifies clone refs, configures a deterministic merge identity and pushes the real Git merge to the local bare repository.
+- Full repository event-chain verification.
+
+This is a local Git service inside Bugython, not GitHub.com hosting. GitHub OAuth, remote synchronization, hosted CI, public smart HTTP and upstream AgentGit SDK parity are not claimed.
+
+### Additional regression fixes
+
+- Fixed contribution decision authorization binding for editor ACLs.
+- Added missing SQLite Blackboard snapshot and task-lease tables to match PostgreSQL schema.
+- Added atomic SQLite task-lease acquisition and concurrent region-sequence conflict detection.
+- Added API tests for Blackboard ACL decisions, event tampering, lease revocation, agent/tool registry, quarantine and A2A handoff transitions.
+- Added AgentGit tests for stale review rejection, full event verification and portable bundle bytes.
+- Expanded browser E2E to create a Blackboard board, register agents/tools, accept an A2A handoff, create a Git repo/branch/commit/PR, obtain independent review and perform an owner-gated merge.
+- Expanded accessibility route coverage to all 13 views and all 62 unique module routes.
+
+### Remaining qualification gates
+
+Fresh exact-head CI must still complete successfully. PostgreSQL 16 migrations and backup/restore, Chromium/Firefox/WebKit browser workflows, axe accessibility, and the exact PR head must be verified. Manual external Kaggle/Colab import and durable Git-volume recovery checks remain outstanding.
