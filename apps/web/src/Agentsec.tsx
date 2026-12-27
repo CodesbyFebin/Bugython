@@ -298,7 +298,7 @@ target = "${target}"
 features = [c for c in ${JSON.stringify(isSpace ? ["HomePlanet","CryoSleep","Destination","Age","VIP","RoomService","FoodCourt","ShoppingMall","Spa","VRDeck"] : ["Pclass","Sex","Age","SibSp","Parch","Fare","Embarked"])} if c in train.columns and c in test.columns]
 model.fit(train[features], train[target])
 preds = model.predict(test[features])
-submission = pd.DataFrame({" ${idCol} ": test["${idCol}"], "${target}": preds})
+submission = pd.DataFrame({"${idCol}": test["${idCol}"], "${target}": preds})
 submission.to_csv("submission.csv", index=False)
 print("submission.csv rows:", len(submission))`;
 }
