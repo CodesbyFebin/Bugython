@@ -91,6 +91,8 @@ class Notebooks(base.Sec):
         nb = self.make()
         cell = self.add(nb["id"], "print('hosted execution only')")
         self.q("/notebooks/%d/cells/%d/run" % (nb["id"], cell["id"]), {}, self.h)
+        self.add(nb["id"], "console.log('preserve JavaScript as text')", lang="javascript")
+        self.add(nb["id"], "echo preserve-bash-as-text", lang="bash")
         st, pack = self.q("/notebooks/%d/external-export" % nb["id"],
                           {"provider":"kaggle"}, self.h)
         self.assertEqual(st, 200)
@@ -105,6 +107,9 @@ class Notebooks(base.Sec):
             readme = z.read("README.md").decode()
             self.assertEqual(meta["id"], "YOUR_KAGGLE_USERNAME/bugython-notebook")
             self.assertTrue(notebook["metadata"]["bugython"]["preview_outputs_removed"])
+            self.assertEqual(pack["manifest"]["non_python_cells_as_markdown"], 2)
+            fenced = [x for x in notebook["cells"] if x.get("metadata", {}).get("bugython_original_language")]
+            self.assertEqual({x["metadata"]["bugython_original_language"] for x in fenced}, {"javascript", "bash"})
             code = [x for x in notebook["cells"] if x["cell_type"]=="code"][0]
             self.assertIsNone(code["execution_count"])
             self.assertEqual(code["outputs"], [])
