@@ -152,7 +152,8 @@ Agent registration is metadata, not a live model process. The MCP catalog does n
 ### AgentGit — real local Git operations
 
 - Local bare Git repositories, branches, commits and file operations.
-- Protected default branch and owner-only writes/merges.
+- Same-tenant repository memberships with reader/reviewer/writer roles; owner/admin can add, update and revoke members.
+- Protected default branch, writer-gated writes and owner/admin-only merges.
 - Portable Git bundle export.
 - Pull requests pin source and target commit SHAs at creation.
 - Reviews are refused if either branch head changes; explicit refresh clears old reviews.
