@@ -131,6 +131,7 @@ def _pulls(store,user,repo):
 def _review(store,user,repo,pid,d):
  pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?",(pid,repo["id"],user["tenant"])).fetchone()
  if not pull:raise ValueError("unknown pull request")
+ if int(pull["created_by"])==int(user["id"]):raise PermissionError("pull request author cannot approve their own change")
  decision=str(d.get("decision") or "")
  if decision not in ("approved","changes_requested","commented"):raise ValueError("invalid review decision")
  comment=str(d.get("comment") or "")[:2000]
