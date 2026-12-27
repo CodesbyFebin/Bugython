@@ -1,119 +1,86 @@
-# Bugython Ultimate 4.0 MAX PRO
+# Bugython Unified Platform
 
-The Verifiable Agentic Cybersecurity OS · AGENT · ATTACK · DEFEND · SECURE
+**Agents hunt agents. Proof over promises.**
 
-**Powered by HackaSandbox** — sovereign execution and isolation infrastructure. Proof over Promises.
+A unified agentic cybersecurity workspace combining Bugython's security workflows with collaborative Blackboard, local AgentGit, Kaggle/Colab notebook preparation and Agentsec tooling.
 
-This is an integration build: one backend, one frontend, one command to start.
-Read `docs/STATUS.md` for what works and what does not — it is written to be
-believed, not to flatter.
+This branch is an integration candidate. Read `docs/STATUS.md`, `docs/UNIFIED-FUNCTIONALITY.md` and `docs/MODULE-MATRIX.md` for implemented behavior and explicit limitations.
 
 ## Run it
 
 ```bash
-export BUGYTHON_KEY_PASS='choose-a-passphrase'   # encrypts the signing key
-pip install -r requirements.txt                        # cryptography, cffi, pycparser, psycopg
-bash scripts/build_web.sh                              # builds apps/web -> apps/web/dist
-python3 apps/api/server.py                             # http://127.0.0.1:8787
+export BUGYTHON_KEY_PASS='choose-a-passphrase'
+# Optional: choose a persistent location for local bare Git repositories.
+export BUGYTHON_GIT_ROOT='/var/lib/bugython/git-data'
+pip install -r requirements.txt
+bash scripts/build_web.sh
+python3 apps/api/server.py
 ```
 
-PostgreSQL instead of SQLite: set `BUGYTHON_DB=postgresql://user:pass@host:5432/db`
-(see `docs/POSTGRES.md`; the schema is created on start).
+Open `http://127.0.0.1:8787`.
 
-Or one command after the first build: `bash scripts/start.sh`.
+PostgreSQL: set `BUGYTHON_DB=postgresql://user:pass@host:5432/db` (see `docs/POSTGRES.md`; the schema is applied on startup).
 
-Provision the roles the browser cannot create:
+Provision privileged roles through the server CLI. Hunters register from the login screen; there is no self-service role escalation.
 
-```bash
-python3 apps/api/server.py add-sponsor sponsor@x.io
-python3 apps/api/server.py add-judge judge@x.io sponsor@x.io
-python3 apps/api/server.py approve CHALLENGE_ID        # challenge becomes live
-```
+## Application structure
 
-Hunters register from the login screen. Judges and sponsors are provisioned on the
-server CLI on purpose — there is no self-service escalation path.
+The SPA contains **60 unique module routes**, grouped into 12 suites and seven pillars:
 
-## What is wired
+- **Security operations:** COMMAND, ATTACK, DEFEND, SECURE, BOUNTY and PROOF.
+- **Agent workspaces:** BLACKBOARD, AGENTGIT, LAB, KALI and COMPETE.
+- **Trust and administration:** PLATFORM and MODULES.
 
-All 40 modules have a real server-side workflow (40 wired, 0 partial). See
-`docs/MODULE-MATRIX.md` for the full 40-row matrix.
+The original 40 Bugython modules and routes remain. The additional 20 Agentsec/Blackboard/AgentGit modules have dedicated routes and are classified as partial where upstream integrations remain outstanding.
 
-Second slice: TeamSpace, ComplianceCenter, DisclosureCenter, DisputeCourt,
-ProofVault, ReplayLab, TrustGraph, Hackbot AI (deterministic rule baseline, no
-LLM), AI Security Arena, ModelBench.
+## Real server-backed capabilities
 
-Third slice: AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub,
-SponsorHub, ProgramMarketplace, ResearcherContracts, FundingCenter,
-DevSecOps Connect.
+### Original Bugython
+The original 40 modules retain their existing authenticated API workflows for challenge programs, findings, triage, remediation, rewards, education, governance, security intelligence and signed evidence. See `docs/MODULE-MATRIX.md`.
 
-Fourth slice: SecurityKnowledgeGraph, ThreatIntelligence, BenchmarkHub,
-FederationHub.
+### Blackboard
+- Tenant-scoped boards, existing same-tenant membership and owner/editor/viewer roles.
+- Region ACLs, contributions, provenance, suspicious-content quarantine and human decisions.
+- Persistent task board with expiring lease tokens, renewal and lease-required completion.
+- ACL-filtered contribution search.
+- Immutable board snapshots with SHA-256 digest verification.
+- Append-only per-board event chain.
 
-The signed lifecycle works end to end:
-challenge → operator approval → hunter join → submission → judge decision →
-sponsor fix → judge retest → credential → receipt verification.
+### AgentGit
+- Tenant-private local bare Git repositories.
+- Real Git branches, commits, file browsing and file writes.
+- Protected default branch.
+- Pull requests, diffs, independent reviews and owner-authorized real Git merges.
+- Merge evidence appended to Bugython's signed tenant event chain.
 
-## Tests
+AgentGit currently runs as a **local Git service on the Bugython server**. It is not GitHub.com hosting: OAuth/app installation, remote GitHub sync, smart HTTP clone/push, hosted CI and full upstream AgentGit multi-agent SDK/lease compatibility remain open.
 
-```bash
-bash scripts/verify_all.sh
-```
+### LAB, KALI, COMPETE and SECURE
+- LAB supports tenant-scoped notebook CRUD, Jupyter import/export and Kaggle/Colab starter workflows. Bugython's Python/JavaScript/Bash kernel remains simulated; actual execution requires the user's hosted Kaggle or Colab runtime.
+- KALI provides a local-tool catalogue, scope guidance, guarded install-review notebook and acknowledgement receipts. It does not probe binary installation or execute scans/install commands.
+- COMPETE provides official Kaggle competition references, training/submission templates and an API submit guard defaulting to `SUBMIT=False`. It does not fabricate scores or submit entries.
+- SECURE provides static MCP/tool-description risk heuristics and hash-pin demonstrations. It does not intercept or block live MCP calls or enforce D4.
 
-| Suite | Result in this build |
-| --- | --- |
-| `apps/api` (144 tests) | pass |
-| `packages/osrp` (15 tests) | pass |
-| `apps/verifier` (15 tests) | pass |
-| `tests/integration_smoke.py` (72 checks) | pass |
-| `tests/sdk_smoke.py` (generated SDK, 17 checks) | pass |
-| `tests/crash_recovery.py` (15 checks) | pass |
-| `tests/e2e_spa.py` (Chromium) | pass |
-| `tests/pg_suite.py` (same 144 tests on PostgreSQL 16) | pass |
-| `tests/a11y_audit.py` (axe-core, 207 page audits) | 0 violations |
-| `tests/backup_restore.py` (SQLite + PostgreSQL) | 51 checks pass |
+## API and documentation
 
-SDK: `packages/sdk/python/bugython_sdk.py` and `packages/sdk/typescript/index.ts`,
-generated from `docs/openapi.json` by `scripts/gen_sdk.py` (82 methods each;
-`apps/api/test_sdk.py` fails if they drift). SBOM: `docs/sbom.cdx.json`
-(CycloneDX 1.6, 124 components, validated). Policy: `SECURITY.md`.
-Crash-recovery drill: `tests/crash_recovery.py` — kills real processes and
-checks the store, the chain, the backup and the server come back.
+- OpenAPI 3.1: `docs/openapi.json` — 164 paths, 184 operations.
+- 60-module wiring matrix: `docs/MODULE-MATRIX.md`.
+- Static feature inventory: `docs/feature-inventory.json`.
+- Product/reference reconciliation: `docs/module-reconciliation.json`.
+- Functional boundaries and qualification: `docs/UNIFIED-FUNCTIONALITY.md`.
 
-CI: `.github/workflows/ci.yml` (api-sqlite · postgres · web). API reference:
-`docs/openapi.json` (OpenAPI 3.1, 111 paths, 120 operations). Backup/restore: `docs/BACKUP.md`.
+## Verification status
 
-## Layout
+The new Blackboard and AgentGit API tests cover tenant isolation, ACLs, quarantine, event/snapshot integrity, task leases, real local Git commits, protected branches, independent reviews and merges. The latest GitHub Actions runs are queued; exact-head CI, Chromium/Firefox/WebKit, accessibility, PostgreSQL backup/restore, installed-image qualification and manual Kaggle/Colab import smoke tests are **not yet established** for this integration head.
 
-```
-apps/api        Python stdlib API server + SQLite store (the strongest backend)
-apps/web        React + TypeScript + Vite SPA, wired to apps/api
-apps/verifier   OSRP Verifier v1.2 (independent, offline)
-packages/osrp   OSRP protocol package (RFC 8785, Ed25519, trust store)
-hunter          Hunter CLI (preserved; demo client, not API-wired)
-legacy          Original React source and assets (preserved, not wired)
-tests           Integration smoke test and Chromium browser test
-docs            Source reconciliation, module matrix, status, POSTGRES.md, ACCESSIBILITY.md,
-                openapi.json, sbom.cdx.json, BACKUP.md, CI.md
-packages/sdk    Generated Python and TypeScript clients (from docs/openapi.json)
-scripts         build_web.sh, start.sh, verify_all.sh
-```
+Do not treat this draft PR as production-ready until those gates pass.
 
-## Verify the ZIP
+## Security and release boundaries
 
-```bash
-unzip Bugython-Ultimate-3.1-MAX-PRO-FINAL.zip -d fresh && cd fresh/Bugython-Ultimate-3.1-MAX-PRO-FINAL
-bash scripts/verify_all.sh
-```
+- Preserve authentication, tenant isolation, signed Bugython receipts/checkpoints and execution authorization.
+- No arbitrary notebook code or Agentsec install/scan commands execute inside Bugython.
+- No automatic PR merge; local Git merges require independent approval and repository-owner permission.
+- No production deployment, release, migration or execution enablement is performed by this branch.
+- No fake model scores, Kaggle rankings or GitHub sync claims.
 
-## Honest scope
-
-- PostgreSQL is supported and tested (74/74 on PostgreSQL 16); SQLite stays the default.
-- No AI inference, no labs, no money movement. Hackbot AI is a deterministic rule
-  baseline that reports `llm: false`; ModelBench's 20-case set is synthetic.
-- Browser tests are Chromium only.
-- No MFA, OIDC, email verification or password recovery.
-- Self-assessed at 60/100 on the 100-point rubric; not independently assessed.
-- The independent verifier, the protocol package and the legacy sources are kept
-  as they were — they were not rewritten.
-
-Sources and provenance: `docs/SOURCE-RECONCILIATION.md`.
+See `SECURITY.md`, `docs/POSTGRES.md`, `docs/BACKUP.md` and `docs/ACCESSIBILITY.md`.
