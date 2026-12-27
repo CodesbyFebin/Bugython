@@ -45,7 +45,7 @@ class AgentGitTests(base.Sec):
   self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-merge","path":"merged.txt","content":"merged\n"},self.h)
   _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Merge feature","source_branch":"feature-merge","target_branch":"main"},self.h)
   hunter=self.s.user_for_token(self.h)
-  self.s.create_user("reviewer@x.io",base.PW,"judge",hunter["tenant"])
+  self.s.create_user("reviewer@x.io",base.PW,"hunter",hunter["tenant"])
   reviewer=self.s.login("reviewer@x.io",base.PW)
   st,_=self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved","comment":"reviewed"},reviewer)
   self.assertEqual(st,201)
