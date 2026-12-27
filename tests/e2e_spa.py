@@ -228,6 +228,20 @@ def main():
         expect(page.locator(".notice")).to_contain_text("Real Git merge completed")
         page.get_by_role("button", name="EVENTS").click()
         expect(page.get_by_text("FULL CHAIN VERIFIED")).to_be_visible()
+
+        # --- Kaggle/Colab external package export; no local code execution or provider credential use
+        go("lab")
+        page.get_by_label("New notebook title").fill("E2E Hosted Notebook")
+        page.get_by_role("button", name="+ New notebook").click()
+        expect(page.get_by_text("E2E Hosted Notebook")).to_be_visible()
+        with page.expect_download() as kaggle_download:
+            page.get_by_role("button", name="Kaggle CLI package").click()
+        assert kaggle_download.value.suggested_filename.endswith(".zip")
+        expect(page.locator(".notice")).to_contain_text("No remote execution has occurred")
+        with page.expect_download() as colab_download:
+            page.get_by_role("button", name="Colab upload package").click()
+        assert colab_download.value.suggested_filename.endswith(".zip")
+        expect(page.locator(".notice")).to_contain_text("No remote execution has occurred")
         signout()
 
         # --- judge attests retest
