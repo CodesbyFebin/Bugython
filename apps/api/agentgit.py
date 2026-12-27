@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,nam
 CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT,source_sha TEXT,target_sha TEXT);
 CREATE TABLE IF NOT EXISTS ag_reviews(id INTEGER PRIMARY KEY,pull_id TEXT NOT NULL,tenant TEXT NOT NULL,reviewer_id INTEGER NOT NULL,decision TEXT NOT NULL,comment TEXT NOT NULL,created DOUBLE PRECISION NOT NULL);
 CREATE TABLE IF NOT EXISTS ag_events(id INTEGER PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,seq INTEGER NOT NULL,prev_hash TEXT NOT NULL,hash TEXT NOT NULL,actor_id INTEGER NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(repo_id,seq));
+CREATE TABLE IF NOT EXISTS ag_members(repo_id TEXT NOT NULL,tenant TEXT NOT NULL,user_id INTEGER NOT NULL,role TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,PRIMARY KEY(repo_id,user_id));
+CREATE INDEX IF NOT EXISTS ag_members_user ON ag_members(tenant,user_id);
 CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
 CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
 CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
@@ -36,67 +38,17 @@ def _repo(store,user,rid,write=False):
  _ensure(store)
  r=store.db.execute("SELECT * FROM ag_repos WHERE id=? AND tenant=?",(rid,user["tenant"])).fetchone()
  if not r: raise ValueError("unknown repository")
- if write and user["role"]!="admin" and int(r["owner_id"])!=int(user["id"]): raise PermissionError("repository owner permission required")
- return dict(r)
-def _event(store,user,rid,event,detail):
- if not getattr(store,"is_pg",False) and not store.db.in_transaction:
-  store.db.execute("BEGIN IMMEDIATE")
- store.db.execute("SELECT id FROM ag_repos WHERE id=?"+store.fu(),(rid,)).fetchone()
- row=store.db.execute("SELECT seq,hash FROM ag_events WHERE repo_id=? ORDER BY seq DESC LIMIT 1",(rid,)).fetchone()
- seq=row["seq"]+1 if row else 1; prev=row["hash"] if row else "GENESIS"
- body={"repo_id":rid,"seq":seq,"prev":prev,"actor_id":user["id"],"event":event,"detail":detail}
- h=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
- store.db.execute("INSERT INTO ag_events(repo_id,tenant,seq,prev_hash,hash,actor_id,event,detail,created) VALUES(?,?,?,?,?,?,?,?,?)",(rid,user["tenant"],seq,prev,h,user["id"],event,detail,time.time()))
- return {"seq":seq,"hash":h,"prev":prev,"event":event,"detail":detail}
-def _bundle(repo):
- fd,path=tempfile.mkstemp(prefix="bugython-export-",suffix=".bundle")
- os.close(fd)
- try:
-  _git(["--git-dir",repo["path"],"bundle","create",path,"--all"],timeout=30)
-  with open(path,"rb") as fh:
-   raw=fh.read(20*1024*1024+1)
-  if len(raw)>20*1024*1024:raise ValueError("Git bundle exceeds 20 MB export limit")
-  import base64
-  return 200,{"filename":repo["name"]+".bundle","content_type":"application/x-git-bundle","base64":base64.b64encode(raw).decode("ascii"),"bytes":len(raw),"provider":"local-git"}
- finally:
-  try:os.unlink(path)
-  except OSError:pass
-
-def _events(store,user,repo):
- rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail,created FROM ag_events WHERE repo_id=? AND tenant=? ORDER BY seq DESC LIMIT 200",(repo["id"],user["tenant"])).fetchall()
- return 200,{"events":[dict(r) for r in rows]}
-
-def _verify_events(store,user,repo):
- rows=store.db.execute("SELECT seq,prev_hash,hash,actor_id,event,detail FROM ag_events WHERE repo_id=? AND tenant=? ORDER BY seq",(repo["id"],user["tenant"])).fetchall()
- prev="GENESIS";problems=[]
- for expected,row in enumerate(rows,1):
-  body={"repo_id":repo["id"],"seq":row["seq"],"prev":row["prev_hash"],"actor_id":row["actor_id"],"event":row["event"],"detail":row["detail"]}
-  digest=hashlib.sha256(json.dumps(body,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-  if row["seq"]!=expected:problems.append("sequence mismatch at "+str(expected))
-  if row["prev_hash"]!=prev:problems.append("previous hash mismatch at "+str(expected))
-  if row["hash"]!=digest:problems.append("digest mismatch at "+str(expected))
-  prev=row["hash"]
- return 200,{"valid":not problems,"count":len(rows),"head":prev if rows else "GENESIS","problems":problems[:20]}
-
-def _safe_branch(s):
- s=str(s or "")
- if len(s)>120 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*",s) or ".." in s or s.endswith("/") or "//" in s: raise ValueError("invalid branch name")
- return s
-def _safe_path(s):
- s=str(s or "").replace("\\","/")
- if not s or len(s)>240 or s.startswith("/") or any(x in ("",".","..") for x in s.split("/")) or ".git" in s.split("/"): raise ValueError("invalid relative file path")
- return s
-def _clone(repo):
- d=tempfile.mkdtemp(prefix="bugython-git-")
- try:
-  _git(["clone",repo["path"],d],timeout=30)
-  return d
- except Exception:
-  shutil.rmtree(d,ignore_errors=True);raise
-def _cleanup(d):
- shutil.rmtree(d,ignore_errors=True)
+ member=store.db.execute("SELECT role FROM ag_members WHERE repo_id=? AND tenant=? AND user_id=?",(rid,user["tenant"],user["id"])).fetchone()
+ role="admin" if user["role"]=="admin" else "owner" if int(r["owner_id"])==int(user["id"]) else (member["role"] if member else None)
+ if role is None: raise PermissionError("repository membership required")
+ if write and role not in ("admin","owner","writer"): raise PermissionError("repository writer permission required")
+ out=dict(r);out["member_role"]=role
+ return out
 def _list_repos(store,user):
- rows=store.db.execute("SELECT id,name,description,owner_id,default_branch,created FROM ag_repos WHERE tenant=? ORDER BY created DESC",(user["tenant"],)).fetchall()
+ if user["role"]=="admin":
+  rows=store.db.execute("SELECT id,name,description,owner_id,default_branch,created FROM ag_repos WHERE tenant=? ORDER BY created DESC",(user["tenant"],)).fetchall()
+ else:
+  rows=store.db.execute("SELECT r.id,r.name,r.description,r.owner_id,r.default_branch,r.created FROM ag_repos r LEFT JOIN ag_members m ON m.repo_id=r.id AND m.user_id=? WHERE r.tenant=? AND (r.owner_id=? OR m.user_id IS NOT NULL) ORDER BY r.created DESC",(user["id"],user["tenant"],user["id"])).fetchall()
  return 200,{"repositories":[dict(r) for r in rows],"provider":"local-git"}
 def _create_repo(store,user,d):
  name=str(d.get("name") or "").strip()
@@ -117,6 +69,7 @@ def _create_repo(store,user,d):
   _git(["symbolic-ref","HEAD","refs/heads/main"],cwd=path)
  with store.db:
   store.db.execute("INSERT INTO ag_repos(id,tenant,name,description,owner_id,path,default_branch,created) VALUES(?,?,?,?,?,?,?,?)",(rid,user["tenant"],name,desc,user["id"],path,"main",now))
+  store.db.execute("INSERT INTO ag_members(repo_id,tenant,user_id,role,created) VALUES(?,?,?,?,?)",(rid,user["tenant"],user["id"],"owner",now))
   _event(store,user,rid,"REPOSITORY_CREATED",name)
  return 201,{"id":rid,"name":name,"description":desc,"default_branch":"main","created":now,"provider":"local-git"}
 def _branches(repo):
@@ -166,6 +119,24 @@ def _log(repo,branch):
  branch=_safe_branch(branch or repo["default_branch"])
  out=_git(["--git-dir",repo["path"],"log",branch,"-30","--format=%H%x09%an%x09%aI%x09%s"])
  return 200,{"commits":[{"sha":x.split("\t",3)[0],"author":x.split("\t",3)[1],"date":x.split("\t",3)[2],"message":x.split("\t",3)[3]} for x in out.splitlines() if len(x.split("\t",3))==4]}
+def _list_members(store,user,repo):
+ rows=store.db.execute("SELECT m.user_id,u.email,m.role,m.created FROM ag_members m JOIN users u ON u.id=m.user_id WHERE m.repo_id=? AND m.tenant=? ORDER BY m.created",(repo["id"],user["tenant"])).fetchall()
+ return 200,{"members":[dict(r) for r in rows]}
+
+def _add_member(store,user,repo,d):
+ if user["role"]!="admin" and int(repo["owner_id"])!=int(user["id"]):raise PermissionError("repository owner permission required to manage members")
+ email=str(d.get("email") or "").strip().lower()
+ role=str(d.get("role") or "reader")
+ if role not in ("reader","reviewer","writer"):raise ValueError("member role must be reader, reviewer or writer")
+ target=store.db.execute("SELECT id,tenant FROM users WHERE lower(email)=?",(email,)).fetchone()
+ if not target or target["tenant"]!=user["tenant"]:raise ValueError("member must be an existing user in the same tenant")
+ if int(target["id"])==int(repo["owner_id"]):raise ValueError("repository owner already has owner access")
+ now=time.time()
+ with store.db:
+  store.db.execute("INSERT INTO ag_members(repo_id,tenant,user_id,role,created) VALUES(?,?,?,?,?) ON CONFLICT(repo_id,user_id) DO UPDATE SET role=excluded.role",(repo["id"],user["tenant"],target["id"],role,now))
+  _event(store,user,repo["id"],"REPOSITORY_MEMBER_"+role.upper(),email)
+ return 201,{"user_id":target["id"],"email":email,"role":role}
+
 def _branch_sha(repo,branch):
  return _git(["--git-dir",repo["path"],"rev-parse","--verify","refs/heads/"+_safe_branch(branch)])
 
@@ -257,6 +228,8 @@ def dispatch(method,path,user,d=None):
   if len(p)>=3 and p[0]=="agentgit" and p[1]=="repos":
    review_only=(len(p)==6 and p[3]=="pulls" and p[5]=="review")
    repo=_repo(store,user,p[2],write=(method=="POST" and not review_only))
+   if len(p)==4 and p[3]=="members" and method=="GET":return _list_members(store,user,repo)
+   if len(p)==4 and p[3]=="members" and method=="POST":return _add_member(store,user,repo,d)
    if len(p)==4 and p[3]=="branches" and method=="GET":return _branches(repo)
    if len(p)==4 and p[3]=="branches" and method=="POST":return _create_branch(store,user,repo,d)
    if len(p)==4 and p[3]=="commits" and method=="GET":return _log(repo,d.get("branch"))
