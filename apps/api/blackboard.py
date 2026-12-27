@@ -65,6 +65,7 @@ def _board(store, user, bid, write=False):
     return dict(row), dict(member) if member else {"role":"admin"}
 
 def _event(store, user, bid, event, detail):
+    store.db.execute("SELECT id FROM bb_boards WHERE id=?"+store.fu(),(bid,)).fetchone()
     last=store.db.execute("SELECT seq,hash FROM bb_events WHERE board_id=? ORDER BY seq DESC LIMIT 1",(bid,)).fetchone()
     seq=(last["seq"]+1) if last else 1
     prev=last["hash"] if last else "GENESIS"
@@ -220,7 +221,7 @@ def create_task(store,user,bid,d):
 def update_task(store,user,bid,tid,d):
     _board(store,user,bid,True)
     state=str(d.get("state") or "")
-    if state not in ("open","in_progress","blocked","done","cancelled"): raise ValueError("invalid task state")
+    if state not in ("open","blocked","cancelled"): raise ValueError("in_progress and done transitions require an active task lease")
     row=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
     if not row: raise ValueError("unknown task")
     with store.db:
@@ -289,7 +290,7 @@ def transition_lease(store,user,bid,tid,d,action):
     _board(store,user,bid,True)
     token=str(d.get("lease_token") or "")
     if len(token)<32:raise ValueError("lease token required")
-    lease=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=? AND tenant=?",(tid,user["tenant"])).fetchone()
+    lease=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=? AND tenant=?"+store.fu(),(tid,user["tenant"])).fetchone()
     if not lease or int(lease["owner_id"])!=int(user["id"]) or lease["token_hash"]!=hashlib.sha256(token.encode()).hexdigest():raise PermissionError("invalid task lease")
     now=time.time()
     if float(lease["expires"])<now:raise PermissionError("task lease expired")
