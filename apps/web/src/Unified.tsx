@@ -364,7 +364,7 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
 export function UnifiedModuleWorkspace({ mod, me }: { mod: (typeof MODULES)[number]; me: Me }) {
   const title = <div className="item"><p className="k">{mod.suite}</p><h2>{mod.name}</h2><p className="muted small">{mod.what}</p><span className="pill warn">PARTIAL INTEGRATION · SEE CAPABILITY BOUNDARY</span></div>;
   if (mod.suite === "Bugython Forge") { const tab = mod.id === "forgeevidence" ? "events" : mod.id === "merkle" || mod.id === "keyscli" ? "events" : mod.id === "registry" ? "files" : "commits"; return <>{title}<AgentGitWorkspace key={mod.id} me={me} initialTab={tab} /></>; }
-  if (mod.suite === "Bugython Boards") { if (mod.id === "mcpplayground") return <>{title}<ToolScanner key={mod.id} me={me} /></>; const tab = mod.id === "controlshell" ? "tasks" : mod.id === "memoryplane" ? "memory" : mod.id === "xrayaudit" ? "snapshots" : "regions"; return <>{title}<BlackboardWorkspace key={mod.id} me={me} initialTab={tab} /></>; }
+  if (mod.suite === "Bugython Boards") { const tab = mod.id === "controlshell" ? "tasks" : mod.id === "memoryplane" ? "memory" : mod.id === "xrayaudit" ? "snapshots" : mod.id === "mcpplayground" ? "tools" : mod.id === "handoffs" ? "handoffs" : mod.id === "agents" ? "agents" : "regions"; return <>{title}<BlackboardWorkspace key={mod.id} me={me} initialTab={tab} /></>; }
   if (mod.suite === "Bugython Kali") return <>{title}<KaliWorkspace me={me} /></>;
   if (mod.suite === "Bugython Compete") return <>{title}<CompeteWorkspace me={me} /></>;
   return <>{title}<p className="muted">Open the owning workspace from the primary navigation for the full workflow.</p></>;
