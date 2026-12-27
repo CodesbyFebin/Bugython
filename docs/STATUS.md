@@ -419,3 +419,9 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   simulator per language. A scan to anything but 127.0.0.1 is refused.
 - Every run/restart appends a receipt to a hash chain; `GET /notebooks/<id>/receipts`.
 - 11 notebook tests; 258 tests total on SQLite and PostgreSQL; OpenAPI 140 paths / 151 ops.
+
+## RC28 slice — second upload deltas
+
+- BOARD: eight planes + four deployment modes catalogue (reference), live table unchanged.
+- Notebook bash: `kali` readiness line from the 1,704-line Colab build.
+- References updated: `unified-platform_1.html` (11 views), `colab-notebook` (1,704 lines).

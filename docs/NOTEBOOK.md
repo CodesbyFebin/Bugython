@@ -54,3 +54,6 @@ clears outputs.
   (newest first) and readable at `GET /notebooks/<id>/receipts`.
 - Not ported: the prototype's ATTACK / DEFEND / SECURE sandbox consoles and its secrets panel —
   a console that looks like a live sandbox is exactly what the execution boundary keeps disabled.
+
+- **Kali readiness** (from the 1,704-line build): `kali` or a bare `nmap` in a bash cell answers the
+  canned tool list and "kali readiness check complete" — still a simulator line, nothing runs.

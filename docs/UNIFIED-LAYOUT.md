@@ -50,3 +50,8 @@ PROOF, LAB, PLATFORM, MODULES. The SPA now carries all nine:
 
 `GET /events` is sponsor/judge/admin only, so a hunter sees the API's own message instead of
 the chain. The model registry is the reference's static catalogue and is labelled as such.
+
+## From the 256 KB prototype (second upload)
+
+The BOARD view now also shows the reference's **eight planes** and **four deployment modes**
+as a labelled static catalogue; the live table stays `GET /agents`. FORGE is unchanged.

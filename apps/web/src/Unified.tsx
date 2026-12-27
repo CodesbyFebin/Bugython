@@ -341,6 +341,23 @@ function Forge() {
 
 type AgentAction = { id: number; agent: string; action: string; subject: string; state: string; note?: string; created: number };
 
+const BB_PLANES = [
+  { n: 1, t: "Interface", d: "Top bar, board, shell, CLI. Everything a human or agent touches." },
+  { n: 2, t: "Storage", d: "SQLite / Postgres / Mongo. Append-only log, snapshots, erasure." },
+  { n: 3, t: "Compute", d: "Supervisor + agents. Rules mandatory, LLM optional." },
+  { n: 4, t: "Control", d: "CAS, ACL, gate, termination. No write without a check." },
+  { n: 5, t: "Board Substrate", d: "Regions, premises, seq, supersede. The shared truth." },
+  { n: 6, t: "Collaboration", d: "A2A tasks, presence, claims. No silent overwrites." },
+  { n: 7, t: "Memory", d: "Working / Episodic / Semantic / Parametric. Cite or re-read." },
+  { n: 8, t: "Cognition", d: "Hypotheses → evidence → critique → decision. In that order." },
+];
+const BB_MODES = [
+  { m: "Notebook", store: "File + SQLite", conc: "push-to-claim + file locks", sup: "Single-loop, rules-first" },
+  { m: "Server", store: "SQLite / Postgres", conc: "CAS + WebSocket", sup: "Hybrid loop" },
+  { m: "Swarm", store: "Hashtag files", conc: "hashtag files + metric tokens", sup: "Many loops, token budget" },
+  { m: "Cluster", store: "Partitioned boards", conc: "gRPC + partitioned boards", sup: "Partitioned supervisors" },
+];
+
 function Board() {
   const { data, err, loading } = useLoad<AgentAction[]>(() => api("/agents"), []);
   return (
@@ -366,6 +383,21 @@ function Board() {
           </table>
         </div>
       )}
+      <h3 style={{ marginTop: 14 }}>Eight planes <span className="muted small">(catalogue from the Blackboard reference — not live)</span></h3>
+      <div className="cards">
+        {BB_PLANES.map((p) => (
+          <div className="card" key={p.n}><div className="k">P{p.n}</div><div><b>{p.t}</b></div><div className="muted small">{p.d}</div></div>
+        ))}
+      </div>
+      <h3 style={{ marginTop: 14 }}>Four deployment modes <span className="muted small">(reference)</span></h3>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th>Mode</th><th>Store</th><th>Concurrency</th><th>Supervisor</th></tr></thead>
+          <tbody>{BB_MODES.map((m) => (
+            <tr key={m.m}><td><b>{m.m}</b></td><td>{m.store}</td><td>{m.conc}</td><td>{m.sup}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

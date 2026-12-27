@@ -102,3 +102,12 @@ Both were merged into the Unified SPA as two more views — see `docs/UNIFIED-LA
 Python / JavaScript / Bash, ATTACK / DEFEND / SECURE sandbox consoles, datasets, models, a
 secrets panel and a hash-chained receipt ledger. Merged into the Notebook feature: languages
 and receipts (see `docs/NOTEBOOK.md`); the sandbox consoles were not ported.
+
+## Updates received 2026-12-27 (second upload)
+
+- `variants/unified-platform/bugython-unified-platform_1.html` (256 KB, 113 functions) adds the
+  **FORGE** and **BLACKBOARD** views to the 9-view prototype → 11 views, matching the SPA
+  (COMMAND, ATTACK, DEFEND, SECURE, BOUNTY, PROOF, LAB, PLATFORM, FORGE, BLACKBOARD, MODULES).
+  BLACKBOARD brings 8 planes, 4 deployment modes, regions, contributions, quarantine and cost.
+- `variants/colab-notebook/App.tsx` is now the 1,704-line build: Kali tool readiness, armed
+  gates, layers, module groups, MCP tools, targets and programs on top of the 1,043-line one.
