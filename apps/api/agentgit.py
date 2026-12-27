@@ -186,6 +186,7 @@ def _review(store,user,repo,pid,d):
  pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?"+store.fu(),(pid,repo["id"],user["tenant"])).fetchone()
  if not pull:raise ValueError("unknown pull request")
  if pull["state"]!="open":raise ValueError("pull request is not open")
+ if repo.get("member_role") not in ("admin","owner","writer","reviewer"):raise PermissionError("repository reviewer permission required")
  if int(pull["created_by"])==int(user["id"]):raise PermissionError("pull request author cannot approve their own change")
  if not pull["source_sha"] or not pull["target_sha"]:raise ValueError("pull request lacks a pinned review snapshot; refresh it first")
  if _branch_sha(repo,pull["source_branch"])!=pull["source_sha"] or _branch_sha(repo,pull["target_branch"])!=pull["target_sha"]:
