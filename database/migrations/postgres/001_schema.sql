@@ -234,3 +234,9 @@ CREATE TABLE IF NOT EXISTS ag_events(id BIGSERIAL PRIMARY KEY,repo_id TEXT NOT N
 CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
 CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
 CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
+
+
+-- Blackboard snapshots and fenced task leases.
+CREATE TABLE IF NOT EXISTS bb_snapshots(id BIGSERIAL PRIMARY KEY,board_id BIGINT NOT NULL,tenant TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS bb_task_leases(task_id TEXT PRIMARY KEY,tenant TEXT NOT NULL,owner_id INTEGER NOT NULL,token_hash TEXT NOT NULL,expires DOUBLE PRECISION NOT NULL,epoch INTEGER NOT NULL,updated DOUBLE PRECISION NOT NULL);
+CREATE INDEX IF NOT EXISTS bb_snapshots_board ON bb_snapshots(board_id,created);
