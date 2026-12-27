@@ -24,6 +24,7 @@ def _ensure(store):
  os.makedirs(ROOT,mode=0o700,exist_ok=True)
  if not getattr(store,"is_pg",False):
   store.db.executescript(SCHEMA)
+  store.db.execute("INSERT OR IGNORE INTO ag_members(repo_id,tenant,user_id,role,created) SELECT id,tenant,owner_id,'owner',created FROM ag_repos")
   cols={r["name"] for r in store.db.execute("PRAGMA table_info(ag_pulls)").fetchall()}
   if "source_sha" not in cols: store.db.execute("ALTER TABLE ag_pulls ADD COLUMN source_sha TEXT")
   if "target_sha" not in cols: store.db.execute("ALTER TABLE ag_pulls ADD COLUMN target_sha TEXT")
