@@ -16,13 +16,16 @@
  },
  "product": {
   "file": "apps/web/src/modules.ts",
-  "modules": 40,
-  "suites": 8,
+  "modules": 62,
+  "suites": 12,
   "pillars": [
    "AGENT",
    "ATTACK",
+   "COLLAB",
    "DEFEND",
-   "SECURE"
+   "FORGE",
+   "SECURE",
+   "TOOLING"
   ]
  },
  "matched": [
@@ -545,9 +548,164 @@
    "suite_matches": true,
    "product_pillar": "AGENT",
    "pillar_matches": true
+  },
+  {
+   "name": "Board",
+   "suite": "Bugython Boards",
+   "route": "blackboard-boards",
+   "status": "partial",
+   "product_says": "Tenant agent-action log; tenant-scoped board persistence; production qualification pending",
+   "reference_suite": "Bugython Boards",
+   "reference_pillar": "COLLAB",
+   "reference_desc": "persistent boards; writes pass ACL, poisoning gate and CAS",
+   "suite_matches": true,
+   "product_pillar": "COLLAB",
+   "pillar_matches": true
+  },
+  {
+   "name": "Kali Readiness",
+   "suite": "Bugython Kali",
+   "route": "kali-readiness",
+   "status": "partial",
+   "product_says": "Authenticated checklist of local security tooling; not an installation probe",
+   "reference_suite": "Bugython Kali",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "authorized local tooling checklist — 127.0.0.1 only",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Install Guard",
+   "suite": "Bugython Kali",
+   "route": "kali-install-guard",
+   "status": "partial",
+   "product_says": "Commented install-review notebook; no command executes in Bugython",
+   "reference_suite": "Bugython Kali",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "guarded install cell you review before uncommenting",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Tool Checks",
+   "suite": "Bugython Kali",
+   "route": "kali-tool-checks",
+   "status": "partial",
+   "product_says": "Tenant audit receipts for catalogue acknowledgements",
+   "reference_suite": "Bugython Kali",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "version-check every tool, readiness bar per tool",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Scope Lock",
+   "suite": "Bugython Kali",
+   "route": "kali-scope-lock",
+   "status": "partial",
+   "product_says": "Localhost-only scope guidance; no network scanner is invoked",
+   "reference_suite": "Bugython Kali",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "KALI layer refuses any target outside loopback",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Kali Log",
+   "suite": "Bugython Kali",
+   "route": "kali-audit-log",
+   "status": "partial",
+   "product_says": "Hash-chained notebook receipt history for checklist actions",
+   "reference_suite": "Bugython Kali",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "append-only log of every tool check",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Leaderboards",
+   "suite": "Bugython Compete",
+   "route": "compete-leaderboards",
+   "status": "partial",
+   "product_says": "Official Kaggle competition links; no fabricated local rankings",
+   "reference_suite": "Bugython Compete",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "HuntStrong Signal · Titanic · House Prices",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Train",
+   "suite": "Bugython Compete",
+   "route": "compete-training",
+   "status": "partial",
+   "product_says": "Notebook source export for manual review; hosted execution disabled",
+   "reference_suite": "Bugython Compete",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "one click raises your val score, posts to the board",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Submission Writer",
+   "suite": "Bugython Compete",
+   "route": "compete-submission",
+   "status": "partial",
+   "product_says": "Notebook CSV writer template; requires real model predictions",
+   "reference_suite": "Bugython Compete",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "generates submission.csv into the notebook",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "API Submit Guard",
+   "suite": "Bugython Compete",
+   "route": "compete-api-guard",
+   "status": "partial",
+   "product_says": "Manual submission guidance; no external submission performed",
+   "reference_suite": "Bugython Compete",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "SUBMIT=False — you flip it only when ready",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
+  },
+  {
+   "name": "Competition Log",
+   "suite": "Bugython Compete",
+   "route": "compete-audit-log",
+   "status": "partial",
+   "product_says": "Tenant audit receipts for template creation, not proof of external submission",
+   "reference_suite": "Bugython Compete",
+   "reference_pillar": "TOOLING",
+   "reference_desc": "every submission sealed to the proof chain",
+   "suite_matches": true,
+   "product_pillar": "TOOLING",
+   "pillar_matches": true
   }
  ],
- "missing_from_reference": [],
+ "missing_from_reference": [
+  "Live Forge",
+  "Evidence",
+  "Merkle",
+  "Registry",
+  "Keys / CLI",
+  "Control Shell",
+  "MCP Playground",
+  "Memory Plane",
+  "Xray Audit",
+  "Agent Registry",
+  "A2A Handoffs"
+ ],
  "suite_mismatches": [],
  "pillar_mismatches": [],
  "reference_only": [
@@ -588,12 +746,6 @@
    "desc": "same-tenant membership; owner/maintainer/writer/reviewer/observer powers"
   },
   {
-   "name": "Board",
-   "suite": "Bugython Boards",
-   "pillar": "COLLAB",
-   "desc": "persistent boards; writes pass ACL, poisoning gate and CAS"
-  },
-  {
    "name": "Regions & ACL",
    "suite": "Bugython Boards",
    "pillar": "COLLAB",
@@ -610,66 +762,6 @@
    "suite": "Bugython Boards",
    "pillar": "COLLAB",
    "desc": "append-only event log — writes, gate rejections, reviews"
-  },
-  {
-   "name": "Kali Readiness",
-   "suite": "Bugython Kali",
-   "pillar": "TOOLING",
-   "desc": "authorized local tooling checklist — 127.0.0.1 only"
-  },
-  {
-   "name": "Install Guard",
-   "suite": "Bugython Kali",
-   "pillar": "TOOLING",
-   "desc": "guarded install cell you review before uncommenting"
-  },
-  {
-   "name": "Tool Checks",
-   "suite": "Bugython Kali",
-   "pillar": "TOOLING",
-   "desc": "version-check every tool, readiness bar per tool"
-  },
-  {
-   "name": "Scope Lock",
-   "suite": "Bugython Kali",
-   "pillar": "TOOLING",
-   "desc": "KALI layer refuses any target outside loopback"
-  },
-  {
-   "name": "Kali Log",
-   "suite": "Bugython Kali",
-   "pillar": "TOOLING",
-   "desc": "append-only log of every tool check"
-  },
-  {
-   "name": "Leaderboards",
-   "suite": "Bugython Compete",
-   "pillar": "TOOLING",
-   "desc": "HuntStrong Signal · Titanic · House Prices"
-  },
-  {
-   "name": "Train",
-   "suite": "Bugython Compete",
-   "pillar": "TOOLING",
-   "desc": "one click raises your val score, posts to the board"
-  },
-  {
-   "name": "Submission Writer",
-   "suite": "Bugython Compete",
-   "pillar": "TOOLING",
-   "desc": "generates submission.csv into the notebook"
-  },
-  {
-   "name": "API Submit Guard",
-   "suite": "Bugython Compete",
-   "pillar": "TOOLING",
-   "desc": "SUBMIT=False — you flip it only when ready"
-  },
-  {
-   "name": "Competition Log",
-   "suite": "Bugython Compete",
-   "pillar": "TOOLING",
-   "desc": "every submission sealed to the proof chain"
   }
  ],
  "notes": [

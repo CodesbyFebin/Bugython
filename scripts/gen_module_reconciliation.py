@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconcile the 40 product modules (apps/web/src/modules.ts) with the 60-module
+"""Reconcile the product modules (apps/web/src/modules.ts) with the 60-module
 registry of the design reference (docs/design-reference/variants/unified-platform).
 
 Writes docs/module-reconciliation.json and prints a summary. Deterministic: the same

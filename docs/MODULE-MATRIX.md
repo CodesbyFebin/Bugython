@@ -1,7 +1,7 @@
-# 40-module wiring matrix
+# 60-module wiring matrix
 
 Legend: **wired** = a real server-side workflow exists and is exercised by a test.
-**partial** = real data, but a read-only or narrow slice of the module.
+**partial** = real server-backed functionality exists, but some reference capabilities or external integrations remain outstanding.
 **not implemented** = the route exists and says so; nothing is simulated.
 
 Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `ledger`,
@@ -89,9 +89,9 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 
 ## Totals
 
-- **40 wired** modules with a real server-side workflow
-- **0 partial**, **0 not implemented**
-- **0 not implemented** — every one of the 40 has a server-side workflow
+- **40 wired** original Bugython modules with server-side workflows
+- **20 partial** Agentsec / Blackboard / AgentGit modules with real workspace backing and explicitly documented remaining integrations
+- **0 dead module routes** — all 60 routes land on a functional module or owning workspace.
 
 ## Module pack 3 — the last 4 modules
 
@@ -132,7 +132,52 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 | AI Security Arena | agreement of baseline with human decisions | no model evaluation |
 | ModelBench | frozen 20-case set, accuracy/precision/recall | synthetic dataset, small |
 
-Every one of the 40 has a route in `apps/web/src/modules.ts`. The sidebar marks each
+## Bugython Forge — Agentic Git workspace (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 41 | Live Forge | `#/agentgit-repositories` | `GET/POST /agentgit/repos`, `GET/POST /agentgit/repos/{id}/branches`, `POST /agentgit/repos/{id}/files`, `GET/POST /agentgit/repos/{id}/members`, `GET /bundle` | ag_repos, ag_members, bare Git | same-tenant member; owner manages access and can revoke membership | partial — local Git hosting with repository RBAC and bundle export; external GitHub sync pending | `test_agentgit` |
+| 41 | Evidence | `#/agentgit-evidence` | `GET/POST /agentgit/repos/{id}/pulls, POST /pulls/{pull_id}/review, /refresh, /merge` | ag_pulls, ag_reviews, ag_events | repo member reviews; owner merges | partial — commit-SHA-pinned reviews; stale approvals rejected and cleared on refresh | `test_agentgit` |
+| 42 | Merkle | `#/agentgit-merkle` | `GET /agentgit/repos/{id}/commits, /file/{branch}/{path}, /pulls/{pull_id}/diff, /events/verify` | bare Git objects, ag_events | repository member | partial — real Git objects/diffs and full repository audit-chain verification; upstream Merkle adapter pending | `test_agentgit` |
+| 43 | Registry | `#/agentgit-registry` | `GET /agentgit/repos, /branches, /commits, /members` | ag_repos, ag_members, bare Git | repository member | partial — local repository and membership registry; model/snippet registry pending | `test_agentgit` |
+| 44 | Keys / CLI | `#/agentgit-keys-cli` | `GET /agentgit/repos, POST /agentgit/repos/{id}/files, GET /agentgit/repos/{id}/bundle` | ag_repos, local Git storage | repository writer | partial — portable bundle export; scoped AgentGit API keys and smart-HTTP CLI remain pending | `test_agentgit` |
+
+## Bugython Boards — collaborative blackboard (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 45 | Board | `#/blackboard-boards` | `GET/POST /blackboard/boards, /members, /regions` | bb_boards, bb_members, bb_regions | tenant owner/editor/viewer | partial — persistent multi-board CRUD and membership | `test_blackboard` |
+| 46 | Control Shell | `#/blackboard-control` | `GET/POST /blackboard/boards/{id}/tasks, /claim, /renew, /complete` | bb_tasks, bb_task_leases, bb_events | tenant editor; lease owner completes | partial — deterministic task orchestration; autonomous supervisor pending | `test_blackboard` |
+| 47 | MCP Playground | `#/blackboard-mcp` | `GET/POST /blackboard/boards/{id}/tools, POST /tools/{tool_id}/decision`; client-side scanner in SECURE | bb_tools, bb_events | tenant owner/editor; human review | partial — persistent MCP catalog and quarantine; no live tool invocation | `test_blackboard` |
+| 48 | Memory Plane | `#/blackboard-memory` | `POST /blackboard/boards/{id}/contributions, /search` | bb_regions, bb_contributions | tenant editor; region ACL | partial — attributed knowledge and retrieval; memory tiering pending | `test_blackboard` |
+| 49 | Xray Audit | `#/blackboard-audit` | `GET/POST /blackboard/boards/{id}/snapshots, /events` | bb_snapshots, bb_events | tenant member; owner creates snapshots | partial — append-only events and digest-verified snapshots | `test_blackboard` |
+
+## Bugython Kali — tool readiness catalogue (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 50 | Kali Readiness | `#/kali-readiness` | `GET/POST /notebooks, /notebooks/{id}/cells, /receipts` | notebooks, notebook_cells, notebook_receipts | tenant user | partial — tool catalogue acknowledgements, not binary probes | `test_notebooks` |
+| 51 | Install Guard | `#/kali-install-guard` | `POST /notebooks/{id}/cells, /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant user | partial — commented install-review template; no shell execution | `test_notebooks` |
+| 52 | Tool Checks | `#/kali-tool-checks` | `POST /notebooks/{id}/receipts` | notebook_receipts | tenant user | partial — catalogue acknowledgements; not verified installations | `test_notebooks` |
+| 53 | Scope Lock | `#/kali-scope-lock` | `POST /notebooks/{id}/cells, /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant user | partial — loopback-only guidance; no live scanner | `test_notebooks` |
+| 54 | Kali Log | `#/kali-audit-log` | `GET /notebooks/{id}/receipts` | notebook_receipts | tenant user | partial — hash-chained checklist history | `test_notebooks` |
+
+## Bugython Compete — competition workspaces (partial)
+
+| # | Module | Route | API | Tables | Access | Status | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 55 | Leaderboards | `#/compete-leaderboards` | `GET /notebooks, external official Kaggle links` | notebooks | user's hosted Kaggle account | partial — no fabricated rankings; live Kaggle leaderboard connector pending | `test_notebooks` |
+| 56 | Train | `#/compete-training` | `POST /notebooks/{id}/cells, GET /notebooks/{id}/export, POST /notebooks/{id}/external-export` | notebooks, notebook_cells, notebook_receipts | tenant user; user-owned Kaggle/Colab runtime | partial — Kaggle CLI and Colab upload packages; Bugython kernel remains simulated | `test_notebooks` |
+| 57 | Submission Writer | `#/compete-submission` | `POST /notebooks/{id}/cells, GET /notebooks/{id}/export, POST /notebooks/{id}/external-export` | notebooks, notebook_cells | tenant user | partial — hosted package preparation; external submission not performed | `test_notebooks` |
+| 58 | API Submit Guard | `#/compete-api-guard` | `POST /notebooks/{id}/cells` | notebooks, notebook_cells | tenant user | partial — SUBMIT=False guard; Kaggle API call not performed | `test_notebooks` |
+| 59 | Competition Log | `#/compete-audit-log` | `POST /notebooks/{id}/receipts, GET /notebooks/{id}/receipts` | notebook_receipts | tenant user | partial — template intent receipts; no external submission attestation | `test_notebooks` |
+| 60 | Agent Registry | `#/blackboard-agents` | `GET/POST /blackboard/boards/{id}/agents` | bb_agents, bb_events | tenant owner/editor | partial — persistent agent identity and declared capabilities; no model execution | `test_blackboard` |
+| 61 | A2A Handoffs | `#/blackboard-handoffs` | `GET/POST /blackboard/boards/{id}/handoffs, POST /handoffs/{id}/decision` | bb_handoffs, bb_agents, bb_events | tenant owner/editor; human transition | partial — persistent handoff queue; no external runtime dispatch | `test_blackboard` |
+
+
+Every one of the 62 has a route in `apps/web/src/modules.ts`.
+
+The 22 additional declared routes provide partial navigation to existing authenticated workspaces. Local Git requires explicit opt-in; the additional recovery helper, remote integration, and standalone executable reference are not qualified. Kali is a static catalogue and Compete is the existing local leaderboard plus source-only notebook export. No external execution or submissions are enabled.
 with a dot: emerald = wired, amber = partial, grey = not implemented.
 
 

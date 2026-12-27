@@ -95,7 +95,7 @@ def main():
         login("sp@x.io")
         expect(page.locator(".dashboard-workspaces .workspace-card")).to_have_count(3)
         expect(page.get_by_role("heading", name="Recent proof receipts")).to_be_visible()
-        expect(page.locator(".catalog-strip")).to_contain_text("40 declared product modules")
+        expect(page.locator(".catalog-strip")).to_contain_text("62 declared product modules")
         page.emulate_media(color_scheme="dark")
         assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(2, 6, 4)"
         page.emulate_media(color_scheme="light")

@@ -475,7 +475,7 @@ function ModulesView() {
   const list = useMemo(() => MODULES.filter((m) => (m.name + " " + m.suite + " " + m.what).toLowerCase().includes(q.toLowerCase())), [q]);
   return (
     <div>
-      <h2>MODULES <span className="muted">(40)</span></h2>
+      <h2>MODULES <span className="muted">({MODULES.length})</span></h2>
       <input className="search" placeholder="Search modules" aria-label="Search modules" value={q} onChange={(e) => setQ(e.target.value)} />
       {PILLARS.map((p) => (
         <div key={p.name}>
@@ -496,9 +496,9 @@ function ModulesView() {
   );
 }
 
-function LocalGit({me}: {me:Me}) {
+function LocalGit({me,initialTab}: {me:Me; initialTab?: "commits"|"branches"|"files"|"pulls"|"events"|"members"}) {
   const status=useLoad<{enabled:boolean;mode:string}>(()=>api("/agentgit/status"),[]);
-  return status.data?.enabled ? <AgentGitWorkspace me={me} /> :
+  return status.data?.enabled ? <AgentGitWorkspace me={me} initialTab={initialTab} /> :
     <p className="muted">Local Git workspace is disabled by default pending production storage and resource qualification.</p>;
 }
 export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
@@ -521,4 +521,22 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "modules" && <ModulesView />}
     </section>
   );
+}
+
+
+// Additional declared routes are navigation entry points, not production qualification.
+// Reuse the exact authenticated, tenant-scoped workspaces; no extra execution capability.
+export function UnifiedModuleWorkspace({mod,me}: {mod:(typeof MODULES)[number]; me:Me}) {
+  const title=<div className="item"><p className="k">{mod.suite}</p><h2>{mod.name}</h2><p className="muted small">{mod.what}</p><span className="pill warn">Partial integration</span></div>;
+  if(mod.suite==="Bugython Forge") {
+    const tab=mod.id==="registry"?"members": ["forgeevidence","merkle","keyscli"].includes(mod.id)?"events":"commits";
+    return <>{title}<LocalGit me={me} initialTab={tab}/></>;
+  }
+  if(mod.suite==="Bugython Boards") {
+    const tab=mod.id==="controlshell"?"tasks":mod.id==="memoryplane"?"memory":mod.id==="xrayaudit"?"snapshots":mod.id==="mcpplayground"?"tools":mod.id==="a2ahandoffs"?"handoffs":mod.id==="agentregistry"?"agents":"regions";
+    return <>{title}<BlackboardWorkspace key={mod.id} me={me} initialTab={tab}/></>;
+  }
+  if(mod.suite==="Bugython Kali") return <>{title}<Kali/></>;
+  if(mod.suite==="Bugython Compete") return <>{title}<Compete/><p className="muted">External training and submission are not enabled. Notebook source may be exported for manual review.</p><a href="#/lab">Open notebook</a></>;
+  return <>{title}<p className="muted">Open the owning workspace from the primary navigation.</p></>;
 }

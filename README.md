@@ -73,3 +73,7 @@ Bugython PR #3 is the active unmerged draft integration branch. Current head and
 ### RC31 controlled reconciliation
 
 See [RC31 reconciliation](docs/RC31-RECONCILIATION.md) for the additive Blackboard, source-only notebook export and default-disabled local Git review workspace, safeguards and open qualification gates.
+
+## RC34 integration review (draft only)
+
+See [RC34 reconciliation](docs/RC34-RECONCILIATION.md). This branch preserves the PR3 security baseline and adopts 22 partial catalog routes from PR4. It is not approved for release.

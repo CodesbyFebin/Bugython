@@ -2,9 +2,9 @@
   "schema": "bugython.feature-inventory.v1",
   "assurance": "static declarations and documented mappings only; no functional gate awarded",
   "counts": {
-    "modules": 40,
-    "suites": 8,
-    "pillars": 4,
+    "modules": 62,
+    "suites": 12,
+    "pillars": 7,
     "engines_qualified": 0,
     "openapi_paths": 178
   },
@@ -887,6 +887,439 @@
       "documented_tables": "federation_peers, federation_imports, events",
       "documented_access": "sponsor, judge, admin",
       "documented_test_refs": "test_extensions3",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "liveforge",
+      "name": "Live Forge",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/agentgit-repositories",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /agentgit/repos, GET/POST /agentgit/repos/{id}/branches, POST /agentgit/repos/{id}/files, GET/POST /agentgit/repos/{id}/members, GET /bundle",
+      "documented_api_paths": [
+        "/agentgit/repos",
+        "/agentgit/repos/",
+        "/bundle"
+      ],
+      "exact_openapi_path_matches": [
+        "/agentgit/repos"
+      ],
+      "documented_tables": "ag_repos, ag_members, bare Git",
+      "documented_access": "same-tenant member; owner manages access and can revoke membership",
+      "documented_test_refs": "test_agentgit",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "forgeevidence",
+      "name": "Evidence",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/agentgit-evidence",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /agentgit/repos/{id}/pulls, POST /pulls/{pull_id}/review, /refresh, /merge",
+      "documented_api_paths": [
+        "/agentgit/repos/",
+        "/merge",
+        "/pulls/",
+        "/refresh"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "ag_pulls, ag_reviews, ag_events",
+      "documented_access": "repo member reviews; owner merges",
+      "documented_test_refs": "test_agentgit",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "merkle",
+      "name": "Merkle",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/agentgit-merkle",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /agentgit/repos/{id}/commits, /file/{branch}/{path}, /pulls/{pull_id}/diff, /events/verify",
+      "documented_api_paths": [
+        "/agentgit/repos/",
+        "/events/verify",
+        "/file/",
+        "/pulls/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bare Git objects, ag_events",
+      "documented_access": "repository member",
+      "documented_test_refs": "test_agentgit",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "registry",
+      "name": "Registry",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/agentgit-registry",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /agentgit/repos, /branches, /commits, /members",
+      "documented_api_paths": [
+        "/agentgit/repos",
+        "/branches",
+        "/commits",
+        "/members"
+      ],
+      "exact_openapi_path_matches": [
+        "/agentgit/repos"
+      ],
+      "documented_tables": "ag_repos, ag_members, bare Git",
+      "documented_access": "repository member",
+      "documented_test_refs": "test_agentgit",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "keyscli",
+      "name": "Keys / CLI",
+      "suite": "Bugython Forge",
+      "pillar": "FORGE",
+      "route": "#/agentgit-keys-cli",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /agentgit/repos, POST /agentgit/repos/{id}/files, GET /agentgit/repos/{id}/bundle",
+      "documented_api_paths": [
+        "/agentgit/repos",
+        "/agentgit/repos/"
+      ],
+      "exact_openapi_path_matches": [
+        "/agentgit/repos"
+      ],
+      "documented_tables": "ag_repos, local Git storage",
+      "documented_access": "repository writer",
+      "documented_test_refs": "test_agentgit",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "boardworkspace",
+      "name": "Board",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-boards",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards, /members, /regions",
+      "documented_api_paths": [
+        "/blackboard/boards",
+        "/members",
+        "/regions"
+      ],
+      "exact_openapi_path_matches": [
+        "/blackboard/boards"
+      ],
+      "documented_tables": "bb_boards, bb_members, bb_regions",
+      "documented_access": "tenant owner/editor/viewer",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "controlshell",
+      "name": "Control Shell",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-control",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards/{id}/tasks, /claim, /renew, /complete",
+      "documented_api_paths": [
+        "/blackboard/boards/",
+        "/claim",
+        "/complete",
+        "/renew"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_tasks, bb_task_leases, bb_events",
+      "documented_access": "tenant editor; lease owner completes",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "mcpplayground",
+      "name": "MCP Playground",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-mcp",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards/{id}/tools, POST /tools/{tool_id}/decision; client-side scanner in SECURE",
+      "documented_api_paths": [
+        "/blackboard/boards/",
+        "/tools/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_tools, bb_events",
+      "documented_access": "tenant owner/editor; human review",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "memoryplane",
+      "name": "Memory Plane",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-memory",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /blackboard/boards/{id}/contributions, /search",
+      "documented_api_paths": [
+        "/blackboard/boards/",
+        "/search"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_regions, bb_contributions",
+      "documented_access": "tenant editor; region ACL",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "xrayaudit",
+      "name": "Xray Audit",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-audit",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards/{id}/snapshots, /events",
+      "documented_api_paths": [
+        "/blackboard/boards/",
+        "/events"
+      ],
+      "exact_openapi_path_matches": [
+        "/events"
+      ],
+      "documented_tables": "bb_snapshots, bb_events",
+      "documented_access": "tenant member; owner creates snapshots",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "agentregistry",
+      "name": "Agent Registry",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-agents",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards/{id}/agents",
+      "documented_api_paths": [
+        "/blackboard/boards/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_agents, bb_events",
+      "documented_access": "tenant owner/editor",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "a2ahandoffs",
+      "name": "A2A Handoffs",
+      "suite": "Bugython Boards",
+      "pillar": "COLLAB",
+      "route": "#/blackboard-handoffs",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /blackboard/boards/{id}/handoffs, POST /handoffs/{id}/decision",
+      "documented_api_paths": [
+        "/blackboard/boards/",
+        "/handoffs/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_handoffs, bb_agents, bb_events",
+      "documented_access": "tenant owner/editor; human transition",
+      "documented_test_refs": "test_blackboard",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "kalireadiness",
+      "name": "Kali Readiness",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali-readiness",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET/POST /notebooks, /notebooks/{id}/cells, /receipts",
+      "documented_api_paths": [
+        "/notebooks",
+        "/notebooks/",
+        "/receipts"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "installguard",
+      "name": "Install Guard",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali-install-guard",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /notebooks/{id}/cells, /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "toolchecks",
+      "name": "Tool Checks",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali-tool-checks",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebook_receipts",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "scopelock",
+      "name": "Scope Lock",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali-scope-lock",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /notebooks/{id}/cells, /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "kalilog",
+      "name": "Kali Log",
+      "suite": "Bugython Kali",
+      "pillar": "TOOLING",
+      "route": "#/kali-audit-log",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebook_receipts",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "leaderboards",
+      "name": "Leaderboards",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete-leaderboards",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "GET /notebooks, external official Kaggle links",
+      "documented_api_paths": [
+        "/notebooks"
+      ],
+      "exact_openapi_path_matches": [
+        "/notebooks"
+      ],
+      "documented_tables": "notebooks",
+      "documented_access": "user's hosted Kaggle account",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "train",
+      "name": "Train",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete-training",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export, POST /notebooks/{id}/external-export",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
+      "documented_access": "tenant user; user-owned Kaggle/Colab runtime",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "submissionwriter",
+      "name": "Submission Writer",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete-submission",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export, POST /notebooks/{id}/external-export",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "apisubmitguard",
+      "name": "API Submit Guard",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete-api-guard",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /notebooks/{id}/cells",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
+      "end_to_end_qualified": false
+    },
+    {
+      "id": "competitionlog",
+      "name": "Competition Log",
+      "suite": "Bugython Compete",
+      "pillar": "TOOLING",
+      "route": "#/compete-audit-log",
+      "component": "UnifiedModuleWorkspace",
+      "declared_ui_status": "partial",
+      "documented_api": "POST /notebooks/{id}/receipts, GET /notebooks/{id}/receipts",
+      "documented_api_paths": [
+        "/notebooks/"
+      ],
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebook_receipts",
+      "documented_access": "tenant user",
+      "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     }
   ]

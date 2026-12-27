@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, feat/ultimate-4.0-max-rc21]
+    branches: [main, feat/ultimate-4.0-max-rc21, integration/rc34-reconcile-pr3-pr4]
   pull_request:
   workflow_dispatch:
 

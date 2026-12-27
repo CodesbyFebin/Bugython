@@ -11,7 +11,7 @@ import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, Spons
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
 import { ExecutionCenter } from "./ExecutionCenter";
 import { Notebook } from "./Notebook";
-import { Unified, UNIFIED_VIEWS, type UnifiedView } from "./Unified";
+import { Unified, UnifiedModuleWorkspace, UNIFIED_VIEWS, type UnifiedView } from "./Unified";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
 
@@ -350,7 +350,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
     case "threatintelligence": page = <ThreatIntel me={me} />; break;
     case "benchmarkhub": page = <BenchmarkHub me={me} />; break;
     case "federationhub": page = <FederationHub me={me} />; break;
-    default: page = mod ? <NotImplemented mod={mod} /> : <NotFound route={route} />;
+    default: page = mod ? <UnifiedModuleWorkspace mod={mod} me={me} /> : <NotFound route={route} />;
   }
 
   const workspaces = [

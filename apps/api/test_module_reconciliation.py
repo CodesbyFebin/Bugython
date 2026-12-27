@@ -18,33 +18,34 @@ class ModuleReconciliation(unittest.TestCase):
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr or r.stdout)
 
-    def test_all_forty_product_modules_match_the_reference(self):
+    def test_original_forty_modules_retained_and_all_declared_routes_accounted_for(self):
         d = self.load()
         self.assertEqual(d["schema"], "bugython.module-reconciliation.v1")
-        self.assertEqual(d["product"]["modules"], 40)
-        self.assertEqual(len(d["matched"]), 40)
+        self.assertEqual(d["product"]["modules"], 62)
+        self.assertEqual(len(d["matched"]), 51)
+        self.assertTrue(set(['Arena', 'ChallengeHub', 'BugSubmit', 'Leaderboard', 'TeamSpace', 'ScopeGuard', 'ComplianceCenter', 'AdminControl', 'DisclosureCenter', 'DisputeCourt', 'ProofVault', 'ProofVerify', 'ReplayLab', 'ReceiptRegistry', 'TrustGraph', 'Hackbot AI', 'DuplicateIQ', 'AI Security Arena', 'ModelBench', 'AgentGovernance', 'CyberAcademy', 'SkillPassport', 'CyberLab', 'CampusLeague', 'TalentHub', 'SponsorHub', 'RewardLedger', 'ProgramMarketplace', 'ResearcherContracts', 'FundingCenter', 'TriageCenter', 'CVSS Studio', 'RemediationHub', 'DevSecOps Connect', 'RegressionGuard', 'SecurityAnalytics', 'SecurityKnowledgeGraph', 'ThreatIntelligence', 'BenchmarkHub', 'FederationHub']) <= {m["name"] for m in d["matched"]})
         self.assertEqual(d["suite_mismatches"], [])
-        self.assertEqual(d["missing_from_reference"], [])
+        self.assertEqual(len(d["missing_from_reference"]), 11)
 
-    def test_the_twenty_reference_only_modules_are_not_declared(self):
+    def test_reference_only_modules_are_not_silently_declared(self):
         d = self.load()
-        self.assertEqual(len(d["reference_only"]), 20)
+        self.assertEqual(len(d["reference_only"]), 9)
         matched = {m["name"] for m in d["matched"]}
         extra = {m["name"] for m in d["reference_only"]}
         self.assertFalse(matched & extra)
         self.assertEqual(sorted({m["suite"] for m in d["reference_only"]}),
-                         ["Bugython AgentGit", "Bugython Boards", "Bugython Compete", "Bugython Kali"])
+                         ["Bugython AgentGit", "Bugython Boards"])
 
     def test_pillars_and_reference_identity(self):
         import hashlib
         from pathlib import Path
         d = self.load()
-        self.assertEqual(d["product"]["pillars"], ["AGENT", "ATTACK", "DEFEND", "SECURE"])
+        self.assertEqual(d["product"]["pillars"], ["AGENT", "ATTACK", "COLLAB", "DEFEND", "FORGE", "SECURE", "TOOLING"])
         self.assertEqual(d["reference"]["pillars"], ["AGENT", "ATTACK", "COLLAB", "DEFEND", "SECURE", "TOOLING"])
         self.assertEqual(d["pillar_mismatches"], [])
         self.assertEqual(d["reference"]["modules"], 60)
         self.assertEqual(d["reference"]["suites"], 12)
-        self.assertEqual(d["product"]["suites"], 8)
+        self.assertEqual(d["product"]["suites"], 12)
         self.assertEqual(d["reference"]["sha256"], hashlib.sha256(
             (Path(ROOT) / d["reference"]["file"]).read_bytes()).hexdigest())
 

@@ -477,3 +477,7 @@ A new commit after this status section update will trigger a new exact-head run 
 - Production-like combined database/keyring and any separately used Git object-store recovery drill.
 
 **Release: NO-GO.** No 100/100 claim, production deployment, merge, tag or public release.
+
+## RC34 integration
+
+See RC34-RECONCILIATION.md for the exact branch reconciliation and current gates. Historical PR4 documents are not current qualification evidence.

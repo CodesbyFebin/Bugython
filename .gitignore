@@ -6,3 +6,9 @@ __pycache__/
 *.key
 dist/
 *.tsbuildinfo
+
+# AgentGit local bare repositories (runtime data, not source)
+apps/api/git-data/
+
+# Local dependency symlink or directory
+node_modules
