@@ -246,6 +246,8 @@ def update_task(store,user,bid,tid,d):
     state=str(d.get("state") or "")
     if state not in ("open","blocked","cancelled"): raise ValueError("in_progress and done transitions require an active task lease")
     with store.db:
+        if not getattr(store,"is_pg",False):
+            store.db.execute("BEGIN IMMEDIATE")
         row=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
         if not row: raise ValueError("unknown task")
         if row["state"]=="done" and state!="done" and user["role"]!="admin": raise PermissionError("only an admin may reopen a completed task")
