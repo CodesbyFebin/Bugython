@@ -136,11 +136,11 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 41 | Live Forge | `#/agentgit-repositories` | `GET/POST /agentgit/repos`, `GET/POST /agentgit/repos/{id}/branches`, `POST /agentgit/repos/{id}/files` | ag_repos, bare Git | tenant owner | partial — real local Git service; external GitHub sync pending | `test_agentgit` |
-| 41 | Evidence | `#/agentgit-evidence` | `GET/POST /agentgit/repos/{id}/pulls, POST /agentgit/repos/{id}/pulls/{pull_id}/review, /merge` | ag_pulls, ag_reviews, ag_events | same-tenant reviewer; owner merges | partial — review-gated local merges | `test_agentgit` |
-| 42 | Merkle | `#/agentgit-merkle` | `GET /agentgit/repos/{id}/commits, /file/{branch}/{path}, /pulls/{pull_id}/diff` | bare Git objects, ag_events | tenant member | partial — Git objects and diffs; independent AgentGit Merkle adapter pending | `test_agentgit` |
-| 43 | Registry | `#/agentgit-registry` | `GET /agentgit/repos, /branches, /commits` | ag_repos, bare Git | tenant member | partial — local repo registry; model/snippet registry pending | `test_agentgit` |
-| 44 | Keys / CLI | `#/agentgit-keys-cli` | `GET /agentgit/repos, POST /agentgit/repos/{id}/files` | ag_repos, local Git storage | repository owner | partial — local Git service; scoped AgentGit keys/CLI pending | `test_agentgit` |
+| 41 | Live Forge | `#/agentgit-repositories` | `GET/POST /agentgit/repos`, `GET/POST /agentgit/repos/{id}/branches`, `POST /agentgit/repos/{id}/files`, `GET/POST /agentgit/repos/{id}/members`, `GET /bundle` | ag_repos, ag_members, bare Git | same-tenant member; owner manages access | partial — local Git hosting with repository RBAC and bundle export; external GitHub sync pending | `test_agentgit` |
+| 41 | Evidence | `#/agentgit-evidence` | `GET/POST /agentgit/repos/{id}/pulls, POST /pulls/{pull_id}/review, /refresh, /merge` | ag_pulls, ag_reviews, ag_events | repo member reviews; owner merges | partial — commit-SHA-pinned reviews; stale approvals rejected and cleared on refresh | `test_agentgit` |
+| 42 | Merkle | `#/agentgit-merkle` | `GET /agentgit/repos/{id}/commits, /file/{branch}/{path}, /pulls/{pull_id}/diff, /events/verify` | bare Git objects, ag_events | repository member | partial — real Git objects/diffs and full repository audit-chain verification; upstream Merkle adapter pending | `test_agentgit` |
+| 43 | Registry | `#/agentgit-registry` | `GET /agentgit/repos, /branches, /commits, /members` | ag_repos, ag_members, bare Git | repository member | partial — local repository and membership registry; model/snippet registry pending | `test_agentgit` |
+| 44 | Keys / CLI | `#/agentgit-keys-cli` | `GET /agentgit/repos, POST /agentgit/repos/{id}/files, GET /agentgit/repos/{id}/bundle` | ag_repos, local Git storage | repository writer | partial — portable bundle export; scoped AgentGit API keys and smart-HTTP CLI remain pending | `test_agentgit` |
 
 ## Bugython Boards — collaborative blackboard (partial)
 
