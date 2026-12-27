@@ -148,7 +148,7 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 45 | Board | `#/blackboard-boards` | `GET/POST /blackboard/boards, /members, /regions` | bb_boards, bb_members, bb_regions | tenant owner/editor/viewer | partial — persistent multi-board CRUD and membership | `test_blackboard` |
 | 46 | Control Shell | `#/blackboard-control` | `GET/POST /blackboard/boards/{id}/tasks, /claim, /renew, /complete` | bb_tasks, bb_task_leases, bb_events | tenant editor; lease owner completes | partial — deterministic task orchestration; autonomous supervisor pending | `test_blackboard` |
-| 48 | MCP Playground | `#/blackboard-mcp` | Client-side SECURE tool-description scan; `POST /notebooks/{id}/receipts` for audit | notebook_receipts, browser-local hash pin | tenant user | partial — static detection only; no live MCP invocation or interception | `test_notebooks` |
+| 47 | MCP Playground | `#/blackboard-mcp` | `GET/POST /blackboard/boards/{id}/tools, POST /tools/{tool_id}/decision`; client-side scanner in SECURE | bb_tools, bb_events | tenant owner/editor; human review | partial — persistent MCP catalog and quarantine; no live tool invocation | `test_blackboard` |
 | 48 | Memory Plane | `#/blackboard-memory` | `POST /blackboard/boards/{id}/contributions, /search` | bb_regions, bb_contributions | tenant editor; region ACL | partial — attributed knowledge and retrieval; memory tiering pending | `test_blackboard` |
 | 49 | Xray Audit | `#/blackboard-audit` | `GET/POST /blackboard/boards/{id}/snapshots, /events` | bb_snapshots, bb_events | tenant member; owner creates snapshots | partial — append-only events and digest-verified snapshots | `test_blackboard` |
 
@@ -171,11 +171,13 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 | 57 | Submission Writer | `#/compete-submission` | `POST /notebooks/{id}/cells, GET /notebooks/{id}/export` | notebooks, notebook_cells | tenant user | partial — CSV writer template; external submission not performed | `test_notebooks` |
 | 58 | API Submit Guard | `#/compete-api-guard` | `POST /notebooks/{id}/cells` | notebooks, notebook_cells | tenant user | partial — SUBMIT=False guard; Kaggle API call not performed | `test_notebooks` |
 | 59 | Competition Log | `#/compete-audit-log` | `POST /notebooks/{id}/receipts, GET /notebooks/{id}/receipts` | notebook_receipts | tenant user | partial — template intent receipts; no external submission attestation | `test_notebooks` |
+| 60 | Agent Registry | `#/blackboard-agents` | `GET/POST /blackboard/boards/{id}/agents` | bb_agents, bb_events | tenant owner/editor | partial — persistent agent identity and declared capabilities; no model execution | `test_blackboard` |
+| 61 | A2A Handoffs | `#/blackboard-handoffs` | `GET/POST /blackboard/boards/{id}/handoffs, POST /handoffs/{id}/decision` | bb_handoffs, bb_agents, bb_events | tenant owner/editor; human transition | partial — persistent handoff queue; no external runtime dispatch | `test_blackboard` |
 
 
-Every one of the 60 has a route in `apps/web/src/modules.ts`.
+Every one of the 62 has a route in `apps/web/src/modules.ts`.
 
-The 20 added modules of the four Agentsec suites (Forge, Boards, Kali, Compete) have distinct routes and real workspace backing. Blackboard now has persistent boards, regions, members, contributions, tasks, leases, search, snapshots and event history. AgentGit now uses real local bare Git repositories with branches, commits, file browsing, pull requests, independent reviews and owner-gated merges. External GitHub sync, autonomous multi-agent/MCP execution, full model registry, live Kaggle leaderboards and actual Kaggle submissions remain outstanding. KALI actions are acknowledgements and templates, not binary installation tests; no Kali commands execute in Bugython. The sidebar marks each
+The 22 added modules of the four Agentsec suites (Forge, Boards, Kali, Compete) have distinct routes and real workspace backing. Blackboard now has persistent boards, regions, members, contributions, tasks, fenced leases, search, snapshots, agent identities, MCP tool descriptions, A2A handoff records and full event-chain verification. AgentGit now uses real local bare Git repositories with branches, commits, file browsing, pull requests, independent reviews and owner-gated merges. External GitHub sync, autonomous multi-agent/MCP execution, full model registry, live Kaggle leaderboards and actual Kaggle submissions remain outstanding. KALI actions are acknowledgements and templates, not binary installation tests; no Kali commands execute in Bugython. The sidebar marks each
 with a dot: emerald = wired, amber = partial, grey = not implemented.
 
 
