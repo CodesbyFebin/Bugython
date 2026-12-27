@@ -86,6 +86,57 @@ class Notebooks(base.Sec):
         self.assertEqual(code["execution_count"], 1)
         self.assertEqual(code["outputs"][0]["output_type"], "display_data")
 
+    def test_kaggle_external_package_has_cli_metadata_and_no_simulated_outputs(self):
+        import base64, io, json, zipfile
+        nb = self.make()
+        cell = self.add(nb["id"], "print('hosted execution only')")
+        self.q("/notebooks/%d/cells/%d/run" % (nb["id"], cell["id"]), {}, self.h)
+        st, pack = self.q("/notebooks/%d/external-export" % nb["id"],
+                          {"provider":"kaggle"}, self.h)
+        self.assertEqual(st, 200)
+        self.assertEqual(pack["execution_status"], "not_executed")
+        raw = base64.b64decode(pack["base64"])
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            self.assertIn("notebook.ipynb", z.namelist())
+            self.assertIn("kernel-metadata.json", z.namelist())
+            self.assertIn("proof_ledger.jsonl", z.namelist())
+            notebook = json.loads(z.read("notebook.ipynb"))
+            meta = json.loads(z.read("kernel-metadata.json"))
+            readme = z.read("README.md").decode()
+            self.assertEqual(meta["id"], "YOUR_KAGGLE_USERNAME/bugython-notebook")
+            self.assertTrue(notebook["metadata"]["bugython"]["preview_outputs_removed"])
+            code = [x for x in notebook["cells"] if x["cell_type"]=="code"][0]
+            self.assertIsNone(code["execution_count"])
+            self.assertEqual(code["outputs"], [])
+            self.assertIn("kaggle kernels push", readme)
+            self.assertIn("0600", readme)
+            self.assertNotIn("kaggle.json", z.namelist())
+
+    def test_colab_external_package_is_uploadable_and_does_not_claim_execution(self):
+        import base64, io, json, zipfile
+        nb = self.make()
+        st, pack = self.q("/notebooks/%d/external-export" % nb["id"],
+                          {"provider":"colab"}, self.h)
+        self.assertEqual(st, 200)
+        self.assertFalse(pack["manifest"]["remote_execution_performed"])
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(pack["base64"]))) as z:
+            self.assertIn("notebook.ipynb", z.namelist())
+            self.assertNotIn("kernel-metadata.json", z.namelist())
+            readme = z.read("README.md").decode()
+            self.assertIn("File -> Upload notebook", readme)
+            self.assertIn("no official remote Colab execution API", readme)
+            notebook = json.loads(z.read("notebook.ipynb"))
+            self.assertTrue(notebook["metadata"]["bugython"]["preview_outputs_removed"])
+
+    def test_external_export_rejects_unknown_provider_and_cross_tenant_access(self):
+        nb = self.make()
+        self.assertEqual(self.q("/notebooks/%d/external-export" % nb["id"],
+                                {"provider":"unknown"}, self.h)[0], 400)
+        self.s.create_user("other-notebook@x.io", base.PW, "hunter")
+        other = self.s.login("other-notebook@x.io", base.PW)
+        self.assertEqual(self.q("/notebooks/%d/external-export" % nb["id"],
+                                {"provider":"kaggle"}, other)[0], 400)
+
     def test_restart_clears_outputs_and_run_counts(self):
         nb = self.make()
         c = self.add(nb["id"], "print('hi')")
