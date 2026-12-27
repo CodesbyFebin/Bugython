@@ -10,7 +10,7 @@ type Ev={seq:number;prev_hash:string;hash:string;event:string;detail:string;crea
 type Agent={id:string;name:string;role:string;model:string;mode:string;capabilities:string[];state:string;created:number};
 type Tool={id:string;name:string;description:string;input_schema:string;digest:string;state:string;reason?:string;created:number};
 type Handoff={id:string;from_agent:string;to_agent:string;task_id?:string;message:string;state:string;created:number};
-export function BlackboardWorkspace({me,initialTab="regions"}:{me:Me;initialTab?:"regions"|"members"|"contributions"|"tasks"|"memory"|"snapshots"|"audit"}){
+export function BlackboardWorkspace({me,initialTab="regions"}:{me:Me;initialTab?:"regions"|"members"|"contributions"|"tasks"|"memory"|"agents"|"tools"|"handoffs"|"snapshots"|"audit"}){
  const boards=useLoad<{boards:Board[]}>(()=>api("/blackboard/boards"),[]);
  const [bid,setBid]=useState<number|null>(null),[tab,setTab]=useState(initialTab),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const path=bid?"/blackboard/boards/"+bid:null;
