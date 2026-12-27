@@ -40,7 +40,7 @@ class ReleaseArchiveTests(unittest.TestCase):
         contents = dict(self.files if files is None else files)
         contents["release/provenance.signed.json"] = json.dumps(signed or self.envelope()).encode()
         contents["SHA256SUMS"] = (checksum if checksum is not None else
-            "".join(verifier.digest(v) + "  " + k + "\\n" for k, v in sorted(contents.items()))).encode()
+            "".join(verifier.digest(v) + "  " + k + "\n" for k, v in sorted(contents.items()))).encode()
         with zipfile.ZipFile(self.path, "w") as z:
             for k, v in contents.items():
                 z.writestr("release/" + k, v)
