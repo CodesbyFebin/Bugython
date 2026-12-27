@@ -18,15 +18,15 @@ class AgentGitTests(base.Sec):
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/files",{"branch":"main","path":"bad.txt","content":"direct push"},self.h)[0],403)
   st,b=self.q("/agentgit/repos/"+rid+"/branches",t=self.h)
   self.assertEqual(st,200);self.assertIn("main",b["branches"])
-  st,br=self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature/test","from":"main"},self.h)
+  st,br=self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature-test","from":"main"},self.h)
   self.assertEqual(st,201)
-  st,commit=self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature/test","path":"src/hello.txt","content":"hello from real git\n","message":"Add hello file"},self.h)
+  st,commit=self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-test","path":"src/hello.txt","content":"hello from real git\n","message":"Add hello file"},self.h)
   self.assertEqual(st,201);self.assertEqual(len(commit["commit"]),40)
-  st,filedata=self.q("/agentgit/repos/"+rid+"/file/feature/test/src/hello.txt",t=self.h)
+  st,filedata=self.q("/agentgit/repos/"+rid+"/file/feature-test/src/hello.txt",t=self.h)
   self.assertEqual(st,200);self.assertEqual(filedata["content"],"hello from real git\\n")
   st,log=self.q("/agentgit/repos/"+rid+"/commits",t=self.h)
   self.assertEqual(st,200);self.assertTrue(any(x["sha"]==commit["commit"] for x in log["commits"]))
-  st,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Add hello","source_branch":"feature/test","target_branch":"main"},self.h)
+  st,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Add hello","source_branch":"feature-test","target_branch":"main"},self.h)
   self.assertEqual(st,201)
  def test_reject_path_traversal_and_unsafe_branch(self):
   _,r=self.q("/agentgit/repos",{"name":"safe-repo"},self.h);rid=r["id"]
@@ -41,9 +41,9 @@ class AgentGitTests(base.Sec):
   self.assertEqual(self.q("/agentgit/repos",t=self.h)[0],200)
  def test_reviewed_pull_request_merges_real_git_refs(self):
   _,r=self.q("/agentgit/repos",{"name":"merge-repo"},self.h);rid=r["id"]
-  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature/merge","from":"main"},self.h)
-  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature/merge","path":"merged.txt","content":"merged\n"},self.h)
-  _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Merge feature","source_branch":"feature/merge","target_branch":"main"},self.h)
+  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature-merge","from":"main"},self.h)
+  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-merge","path":"merged.txt","content":"merged\n"},self.h)
+  _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Merge feature","source_branch":"feature-merge","target_branch":"main"},self.h)
   hunter=self.s.user_for_token(self.h)
   self.s.create_user("reviewer@x.io",base.PW,"judge",hunter["tenant"])
   reviewer=self.s.login("reviewer@x.io",base.PW)
@@ -56,9 +56,9 @@ class AgentGitTests(base.Sec):
 
  def test_pull_request_author_cannot_approve_own_change(self):
   _,r=self.q("/agentgit/repos",{"name":"review-repo"},self.h);rid=r["id"]
-  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature/review","from":"main"},self.h)
-  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature/review","path":"x.txt","content":"x"},self.h)
-  _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Review","source_branch":"feature/review","target_branch":"main"},self.h)
+  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature-review","from":"main"},self.h)
+  self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-review","path":"x.txt","content":"x"},self.h)
+  _,p=self.q("/agentgit/repos/"+rid+"/pulls",{"title":"Review","source_branch":"feature-review","target_branch":"main"},self.h)
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/pulls/"+p["id"]+"/review",{"decision":"approved"},self.h)[0],403)
 
 for _n in [n for n in dir(base.Sec) if n.startswith("test_")]:
