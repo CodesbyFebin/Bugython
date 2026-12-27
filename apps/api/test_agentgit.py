@@ -85,6 +85,7 @@ class AgentGitTests(base.Sec):
   owner=self.s.user_for_token(self.h)
   self.s.create_user("repo-reader@x.io",base.PW,"hunter",owner["tenant"])
   reader=self.s.login("repo-reader@x.io",base.PW)
+  reader_user_id=self.s.user_for_token(reader)["id"]
   self.assertEqual(self.q("/agentgit/repos",t=reader)[1]["repositories"],[])
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=reader)[0],403)
   st,added=self.q("/agentgit/repos/"+rid+"/members",{"email":"repo-reader@x.io","role":"reader"},self.h)
@@ -95,6 +96,9 @@ class AgentGitTests(base.Sec):
   st,updated=self.q("/agentgit/repos/"+rid+"/members",{"email":"repo-reader@x.io","role":"writer"},self.h)
   self.assertEqual(st,201);self.assertEqual(updated["role"],"writer")
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",{"name":"writer-branch","from":"main"},reader)[0],201)
+  st,removed=self.q("/agentgit/repos/"+rid+"/members/"+str(reader_user_id)+"/remove",{},self.h)
+  self.assertEqual(st,200)
+  self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=reader)[0],403)
   self.s.create_user("other-tenant@x.io",base.PW,"sponsor")
   other=self.s.login("other-tenant@x.io",base.PW)
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=other)[0],400)
