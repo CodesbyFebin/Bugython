@@ -42,6 +42,27 @@ class Protocol(base.Sec):
         self.assertEqual(st, 200)
         self.assertEqual(l["anchors"][0]["root"], a["merkle_root"])
 
+    def test_offline_cli_verifies_an_exported_bundle(self):
+        import json, os, subprocess, sys, tempfile
+        self.q("/identity/agents", {"name": "scout"}, self.h)
+        st, b = self.q("/receipts/export", t=self.h)
+        self.assertEqual(st, 200)
+        cli = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                           "apps", "verifier", "osrp", "cli.py")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
+            json.dump(b, fh); path = fh.name
+        r = subprocess.run([sys.executable, cli, "bundle", path], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("VERIFIED", r.stdout)
+        bad = {"receipts": [dict(x) for x in b["receipts"]]}
+        bad["receipts"][0]["payload"] = dict(bad["receipts"][0]["payload"], event_type="finding.validated")
+        with open(path, "w") as fh:
+            json.dump(bad, fh)
+        r = subprocess.run([sys.executable, cli, "bundle", path], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("REJECTED", r.stdout)
+        os.unlink(path)
+
     # ---------------------------------------------------------------- identity
     def test_identity_issue_delegate_revoke(self):
         st, i = self.q("/identity/agents", {"name": "attack-01", "tools": ["read"]}, self.h)
