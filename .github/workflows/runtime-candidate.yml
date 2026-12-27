@@ -19,7 +19,7 @@ jobs:
       attestations: write
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      ARCHIVE: Bugython-Ultimate-4.0-MAX-PRO-RC30.2-RUNTIME-CANDIDATE-linux-x86_64.zip
+      ARCHIVE: Bugython-Ultimate-4.0-MAX-PRO-RC33-RUNTIME-CANDIDATE-linux-x86_64.zip
     steps:
       - name: Checkout exact SHA-256 commit
         run: |
