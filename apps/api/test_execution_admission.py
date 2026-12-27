@@ -128,19 +128,26 @@ class Admission(preflight.Authorization):
 
     def test_concurrent_admits_consume_the_approval_once(self):
         import threading
+        import time as _time
         import execution_admission as ad
         _, a = self.issued()
         user = self.s.user_for_token(self.sp)
-        results, errors = [], []
+        granted, denied, gave_up = [], [], []
 
         def worker(i):
-            try:
-                st, _ = ad.admit(self.s, user, {"approval_id": a["id"],
-                                                "receipt_sha256": a["receipt"]["sha256"],
-                                                "idempotency_key": "race-%d" % i})
-                results.append(st)
-            except Exception as e:                      # the loser of the race may get a lock error
-                errors.append(str(e))
+            for _ in range(60):
+                try:
+                    st, _ = ad.admit(self.s, user, {"approval_id": a["id"],
+                                                    "receipt_sha256": a["receipt"]["sha256"],
+                                                    "idempotency_key": "race-%d" % i})
+                    granted.append(st)
+                    return
+                except Exception as e:                  # lock contention: retry like a client would
+                    if "already been admitted" in str(e):
+                        denied.append(str(e))
+                        return
+                    _time.sleep(0.05)
+            gave_up.append(i)
 
         ts = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
         for t in ts:
@@ -150,7 +157,9 @@ class Admission(preflight.Authorization):
         n = self.s.db.execute("SELECT COUNT(*) FROM execution_admissions WHERE approval_id=?",
                               (a["id"],)).fetchone()[0]
         self.assertEqual(n, 1)                          # exactly one admission, whatever the race
-        self.assertLessEqual(results.count(201), 1)
+        self.assertEqual(len(granted), 1)
+        self.assertEqual(len(denied), 3)                # the other three are told it is taken
+        self.assertEqual(gave_up, [])
 
     def test_tenant_isolation_and_listing(self):
         _, a = self.issued()
