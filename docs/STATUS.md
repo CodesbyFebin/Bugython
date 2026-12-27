@@ -13,7 +13,7 @@ The product now declares 62 unique module routes across 12 suites and seven pill
 - **COMPETE:** official competition links, training/submission templates and `SUBMIT=False` API guard; no fabricated scores or actual Kaggle submission.
 - **SECURE:** static MCP/tool-description heuristic scanner; it does not intercept live tool calls or enforce D4.
 
-OpenAPI is updated to 175 paths / 200 operations. Static inventory and module reconciliation are regenerated for 62 unique routes; Agent Registry and A2A Handoffs are product additions beyond the uploaded 60-module reference.
+OpenAPI is updated to 176 paths / 201 operations. Static inventory and module reconciliation are regenerated for 62 unique routes; Agent Registry and A2A Handoffs are product additions beyond the uploaded 60-module reference.
 
 **Qualification is pending:** latest exact-head CI is queued. Do not claim green CI, cross-browser qualification, accessibility sign-off, PostgreSQL backup/restore or production readiness until fresh runs on the exact PR head pass. Manual Kaggle/Colab import and persistent Git-volume recovery checks also remain.
 
