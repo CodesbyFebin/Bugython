@@ -33,9 +33,12 @@ def _axe_path():
 AXE = _axe_path()
 
 
+UNIFIED_VIEWS = ["command", "attack", "defend", "secure", "proof", "modules"]
+
+
 def routes():
     src = open(os.path.join(ROOT, "apps", "web", "src", "modules.ts"), encoding="utf-8").read()
-    return re.findall(r'route: "([a-z]+)"', src)
+    return re.findall(r'route: "([a-z]+)"', src) + UNIFIED_VIEWS
 
 
 def main():

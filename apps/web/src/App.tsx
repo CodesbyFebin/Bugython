@@ -10,6 +10,7 @@ import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, Spons
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
 import { ExecutionCenter } from "./ExecutionCenter";
 import { Notebook } from "./Notebook";
+import { Unified, UNIFIED_VIEWS, type UnifiedView } from "./Unified";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
 
@@ -234,8 +235,11 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   );
 
   let page: React.ReactNode;
+  const unified = UNIFIED_VIEWS.find((v) => v.id === route);
   switch (route) {
     case "dashboard": page = <Dashboard me={me} />; break;
+    case "command": case "attack": case "defend": case "secure": case "proof": case "modules":
+      page = <Unified view={route as UnifiedView} me={me} />; break;
     case "execution": page = <ExecutionCenter me={me} />; break;
     case "notebook": page = <Notebook me={me} />; break;
     case "arena": page = <Arena me={me} />; break;
@@ -292,6 +296,11 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
         <input className="search" placeholder="Search modules" aria-label="Search modules"
           value={q} onChange={(e) => setQ(e.target.value)} />
         <nav aria-label="Module navigation">
+          <div className="unified-views" aria-label="Unified views">
+            {UNIFIED_VIEWS.map((v) => (
+              <a key={v.id} className={`nav-link ${route === v.id ? "active" : ""}`} href={`#/${v.id}`}>{v.label}</a>
+            ))}
+          </div>
           <a className={`nav-link ${route === "dashboard" ? "active" : ""}`} href="#/dashboard">Dashboard</a>
           <a className={`nav-link ${route === "execution" ? "active" : ""}`} href="#/execution">Execution (HackaSandbox)</a>
           <a className={`nav-link ${route === "notebook" ? "active" : ""}`} href="#/notebook">Notebook (simulated)</a>
@@ -324,7 +333,7 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
       <div className="main">
         <header className="topbar">
-          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
+          <div className="crumb">{mod ? `${mod.suite} · ${mod.name}` : unified ? `Unified · ${unified.label}` : route === "dashboard" ? "Workspace" : route === "execution" ? "Execution center · HackaSandbox" : route === "notebook" ? "Notebook · simulated kernel" : "Module"}</div>
           <div className="who">
             <span className="pill">{me.role}</span>
             <span className="muted">{me.email}</span>

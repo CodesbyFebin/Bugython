@@ -63,6 +63,9 @@ interface is the 40-module SPA in `apps/web/src`.
 
 Like the other references it speaks `records.*`, not the Bugython REST API, and is not wired.
 
+The stored copy is the **rebranded** `Agentsec+Hacker+Green_2_.tar.gz` (BugBountython → Bugython in
+six strings, 1,339 lines); the earlier `_1_` archive differs only in that branding.
+
 ## Variant received 2026-12-27 — `variants/bugython-unified/`
 
 `Bugython+Unified.tar.gz` (1,110 lines + 3 hero images) — the design that lines up with the

@@ -380,3 +380,13 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   (notebooks + cells, run one / run all, tenant-scoped) — `docs/NOTEBOOK.md`.
 - SPA page `#/notebook` (`apps/web/src/Notebook.tsx`): cell editor, four output kinds, variables.
 - 6 tests (`apps/api/test_notebooks.py`); OpenAPI 137 paths / 148 operations.
+
+## RC28 slice — Unified layout adopted in the SPA
+
+- `apps/web/src/Unified.tsx`: the six views COMMAND · ATTACK · DEFEND · SECURE · PROOF · MODULES
+  from the `variants/bugython-unified` reference, over the same 40 modules
+  (`docs/UNIFIED-LAYOUT.md`).
+- Wired to the REST API: `GET /stats` for the COMMAND counts, `GET /checkpoints` and
+  `POST /checkpoints/<id>/verify` for PROOF. Agent roster / ASI table / role bundles are the
+  reference's static taxonomy, labelled as a catalogue.
+- `tests/a11y_audit.py` walks the six views in every role: 240 pages, 0 violations; e2e SPA passes.

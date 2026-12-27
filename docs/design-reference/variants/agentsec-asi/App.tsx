@@ -235,7 +235,7 @@ function makeReceipt(prev: Receipt | null, action: string, detail: string): Rece
   return { n, time, action, detail, prev: prevHash, hash };
 }
 function bootReceipts(): Receipt[] {
-  const a = makeReceipt(null, "CONSOLE_BOOT", "BugBountython arena initialized, genesis receipt");
+  const a = makeReceipt(null, "CONSOLE_BOOT", "Bugython arena initialized, genesis receipt");
   const b = makeReceipt(a, "HUNTERS_DEPLOYED", "RECON-01 + 6 specialist hunter agents standing by");
   return [a, b];
 }
@@ -283,7 +283,7 @@ export default function App() {
   const draftKey = useRef<{ key: string; fingerprint: string }>({ key: newKey(), fingerprint: "" });
 
   const [log, setLog] = useState<LogLine[]>([
-    { id: 1, kind: "sys", text: "bugbountython arena v1.0 — agents hunt agents" },
+    { id: 1, kind: "sys", text: "bugython arena v1.0 — agents hunt agents" },
     { id: 2, kind: "sys", text: "loop: HUNT findings → bounty board → DEFEND gates → SECURE re-test → payout" },
     { id: 3, kind: "warn", text: "default gates D1+D4+D7 armed. pick a target, run the hunt." },
   ]);
@@ -646,14 +646,14 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] tracking-[0.2em]" style={{ color: "var(--dim)" }}>
             <span className="inline-flex items-center gap-2">
               <span className="pulse-dot inline-block h-2 w-2" style={{ background: "var(--green)" }} />
-              BUGBOUNTYTHON // AGENTS HUNT AGENTS
+              BUGYTHON // AGENTS HUNT AGENTS
             </span>
             <span className="hidden md:inline">OWASP TOP 10 FOR AGENTIC APPLICATIONS · ASI01–ASI10</span>
             <span className="ml-auto hidden sm:inline">root@arena:~$ ./hunt --proof-over-promises</span>
           </div>
           <div className="flicker glow mt-1 font-extrabold leading-none tracking-[0.04em]"
             style={{ color: "var(--green)", fontSize: "clamp(1.9rem,6.5vw,4rem)" }}>
-            BUG<span style={{ color: "var(--text)" }}>BOUNTY</span>THON
+            BUGY<span style={{ color: "var(--text)" }}>THON</span>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <h1 className="text-base font-bold tracking-[0.14em] sm:text-lg">
@@ -1119,7 +1119,7 @@ export default function App() {
                   <div className="border px-3 py-3" style={{ borderColor: "var(--line-bright)", background: "var(--panel-3)" }}>
                     <div className="text-[11px] font-extrabold tracking-[0.22em]" style={{ color: "var(--green)" }}>THE SOLUTION</div>
                     <p className="mt-1.5 text-sm leading-relaxed">
-                      BugBountython fields autonomous hunter agents — INJECTOR, TOOL-REAPER, PRIV-HUNTER and friends —
+                      Bugython fields autonomous hunter agents — INJECTOR, TOOL-REAPER, PRIV-HUNTER and friends —
                       against target agents. Every finding becomes a priced bounty on a saved board. Defense gates
                       patch it, a secure re-hunt verifies the fix, and only then does the hunter get paid.
                     </p>
@@ -1249,7 +1249,7 @@ export default function App() {
         </div>
 
         <footer className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[10px] tracking-[0.18em]" style={{ color: "var(--faint)" }}>
-          <span>BUGBOUNTYTHON · AGENTS HUNT AGENTS</span>
+          <span>BUGYTHON · AGENTS HUNT AGENTS</span>
           <span>ASI01–ASI10 · OWASP AGENTIC TOP 10</span>
           <span>HUNT → DEFEND → SECURE → PAYOUT</span>
           <span className="ml-auto">EOF_</span>

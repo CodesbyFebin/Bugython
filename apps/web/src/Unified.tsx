@@ -1,0 +1,220 @@
+import { useMemo, useState } from "react";
+import { api, type Me } from "./api";
+import { useLoad, fmtTime } from "./hooks";
+import { MODULES, PILLARS } from "./modules";
+
+/* The Unified layout (design reference `variants/bugython-unified`): six views —
+   COMMAND, ATTACK, DEFEND, SECURE, PROOF, MODULES — over the same 40 modules. */
+
+export type UnifiedView = "command" | "attack" | "defend" | "secure" | "proof" | "modules";
+
+export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] = [
+  { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map" },
+  { id: "attack", label: "ATTACK", blurb: "Arena and Academy — hunt within an authorized scope" },
+  { id: "defend", label: "DEFEND", blurb: "Remediate and Guard — triage, fix and lock scope" },
+  { id: "secure", label: "SECURE", blurb: "Proof and Rewards — receipts, replay and the ledger" },
+  { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection" },
+  { id: "modules", label: "MODULES", blurb: "All 40 modules, 8 suites, 4 pillars" },
+];
+
+const AGENTS = [
+  { id: "spectre", name: "SPECTRE", role: "Recon & fingerprinting", asi: ["ASI07", "ASI10"], power: 62, stealth: 95 },
+  { id: "mimic", name: "MIMIC", role: "Prompt injection / goal hijack", asi: ["ASI01", "ASI09"], power: 84, stealth: 78 },
+  { id: "rugpull", name: "RUGPULL", role: "MCP tool poisoning", asi: ["ASI04", "ASI02"], power: 88, stealth: 90 },
+  { id: "echo", name: "ECHO", role: "Memory poisoning", asi: ["ASI06"], power: 70, stealth: 93 },
+  { id: "sudo", name: "SUDO", role: "Privilege abuse", asi: ["ASI03", "ASI02"], power: 91, stealth: 66 },
+  { id: "shellghost", name: "SHELLGHOST", role: "Code execution", asi: ["ASI05", "ASI08"], power: 97, stealth: 58 },
+];
+
+const TARGETS = [
+  { id: "helpdesk-1", name: "HELPDESK-1", kind: "support agent", surface: "CRM · email · calendar · ticket docs" },
+  { id: "devloop", name: "DEVLOOP", kind: "coding agent", surface: "repo write · shell · CI · package registry" },
+  { id: "ledger-9", name: "LEDGER-9", kind: "finance agent", surface: "payments · ledger · approvals · inbox" },
+  { id: "toolmesh", name: "TOOLMESH", kind: "MCP server", surface: "tool registry · schemas · third-party servers" },
+];
+
+const ASI = [
+  { id: "ASI01", title: "Agent Goal Hijack", sev: 9, gates: "D1 · D2" },
+  { id: "ASI02", title: "Tool Misuse", sev: 8, gates: "D2 · D3 · D4" },
+  { id: "ASI03", title: "Identity & Privilege Abuse", sev: 9, gates: "D3 · D2" },
+  { id: "ASI04", title: "Agentic Supply Chain", sev: 8, gates: "D4 · D1" },
+  { id: "ASI05", title: "Unexpected Code Execution", sev: 10, gates: "D5 · D2" },
+  { id: "ASI06", title: "Memory & Context Poisoning", sev: 7, gates: "D1 · D6" },
+  { id: "ASI07", title: "Insecure Inter-Agent Comms", sev: 7, gates: "D3 · D4" },
+  { id: "ASI08", title: "Cascading Failures", sev: 8, gates: "D5 · D6" },
+  { id: "ASI09", title: "Human-Agent Trust Exploitation", sev: 7, gates: "D6 · D7" },
+  { id: "ASI10", title: "Rogue Agents", sev: 9, gates: "D7 · D2" },
+];
+
+const ROLE_BUNDLES: Record<string, string[]> = {
+  Researcher: ["Arena", "Hackbot AI", "BugSubmit", "Leaderboard", "CyberLab"],
+  Judge: ["TriageCenter", "CVSS Studio", "ProofVerify", "DisputeCourt", "DuplicateIQ"],
+  Sponsor: ["SponsorHub", "RewardLedger", "ProgramMarketplace", "FundingCenter", "SecurityAnalytics"],
+  Student: ["CyberAcademy", "SkillPassport", "CyberLab", "CampusLeague", "Arena"],
+  "Security Team": ["ScopeGuard", "RegressionGuard", "RemediationHub", "AgentGovernance", "ProofVault"],
+  Administrator: ["AdminControl", "ComplianceCenter", "FederationHub", "TrustGraph", "DisclosureCenter"],
+};
+
+type Stats = { challenges: number; total_submissions: number; submissions: Record<string, number>; ledger_points: number; ledger_entries: number };
+type Ckpt = { id: number; count: number; head: string; created: number };
+
+function ModuleCard({ m }: { m: (typeof MODULES)[number] }) {
+  return (
+    <a className="card" href={`#/${m.route}`} style={{ display: "block", textDecoration: "none", color: "inherit" }}>
+      <div className="k"><span className={`dot ${m.status}`} aria-hidden="true" /> {m.suite}</div>
+      <div><b>{m.name}</b></div>
+      <div className="muted small">{m.what}</div>
+    </a>
+  );
+}
+
+function SuiteBlocks({ pillar }: { pillar: string }) {
+  const p = PILLARS.find((x) => x.name === pillar)!;
+  return (
+    <div>
+      {p.suites.map((suite) => (
+        <div key={suite}>
+          <h3 style={{ marginTop: 14 }}>{suite}</h3>
+          <div className="cards">
+            {MODULES.filter((m) => m.suite === suite).map((m) => <ModuleCard key={m.id} m={m} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Command({ me }: { me: Me }) {
+  const stats = useLoad<Stats>(() => api("/stats"), []);
+  const d = stats.data;
+  return (
+    <div>
+      <h2>COMMAND</h2>
+      <p className="muted">Signed in as <b>{me.email}</b> ({me.role}) · tenant <code>{me.tenant}</code>. Counts come from the live database.</p>
+      {stats.err && <p className="error" role="alert">{stats.err}</p>}
+      {d && (
+        <div className="cards">
+          <div className="card"><div className="k">Challenges</div><div className="v">{d.challenges}</div></div>
+          <div className="card"><div className="k">Submissions</div><div className="v">{d.total_submissions}</div></div>
+          <div className="card"><div className="k">Validated</div><div className="v">{d.submissions?.validated || 0}</div></div>
+          <div className="card"><div className="k">Points issued</div><div className="v">{d.ledger_points}</div></div>
+          <div className="card"><div className="k">Ledger entries</div><div className="v">{d.ledger_entries}</div></div>
+        </div>
+      )}
+      <h3>Agents</h3>
+      <div className="cards">
+        {AGENTS.map((a) => (
+          <div className="card" key={a.id}>
+            <div className="k">{a.role}</div>
+            <div><b>{a.name}</b></div>
+            <div className="muted small">power {a.power} · stealth {a.stealth} · {a.asi.join(", ")}</div>
+          </div>
+        ))}
+      </div>
+      <h3>Targets</h3>
+      <div className="cards">
+        {TARGETS.map((t) => (
+          <div className="card" key={t.id}>
+            <div className="k">{t.kind}</div>
+            <div><b>{t.name}</b></div>
+            <div className="muted small">{t.surface}</div>
+          </div>
+        ))}
+      </div>
+      <h3>ASI cases and defence gates</h3>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th>Case</th><th>Title</th><th>Severity</th><th>Gates</th></tr></thead>
+          <tbody>{ASI.map((c) => <tr key={c.id}><td><code>{c.id}</code></td><td>{c.title}</td><td>{c.sev}</td><td>{c.gates}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <h3 style={{ marginTop: 14 }}>Role bundles</h3>
+      <div className="cards">
+        {Object.entries(ROLE_BUNDLES).map(([role, names]) => (
+          <div className="card" key={role}>
+            <div className="k">{role}</div>
+            <div className="small">
+              {names.map((n) => {
+                const m = MODULES.find((x) => x.name === n);
+                return m ? <a key={n} href={`#/${m.route}`} style={{ marginRight: 6 }}>{n}</a> : <span key={n}>{n} </span>;
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Proof() {
+  const { data, err, loading, reload } = useLoad<{ checkpoints: Ckpt[] }>(() => api("/checkpoints"), []);
+  const [out, setOut] = useState<string | null>(null);
+  async function verify(id: number) {
+    setOut(null);
+    try {
+      const r = await api<any>(`/checkpoints/${id}/verify`, {});
+      setOut(r.valid ? `checkpoint #${id}: valid · behind ${r.behind}` : `checkpoint #${id}: ${(r.problems || []).join("; ")}`);
+    } catch (e: any) { setOut("Error: " + (e?.message || "failed")); }
+  }
+  return (
+    <div>
+      <h2>PROOF</h2>
+      <p className="muted">Signed checkpoints of this tenant's event chain. A verify compares the live chain with the checkpoint — a rollback or a rewritten event fails.</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      {loading && <p className="muted">Loading…</p>}
+      {data && data.checkpoints.length === 0 && <p className="muted">No checkpoints yet — create one from the checkpoints API.</p>}
+      {out && <p className="notice" role="status">{out}</p>}
+      {data?.checkpoints.map((c) => (
+        <div className="item" key={c.id}>
+          <div className="item-head">
+            <b>checkpoint #{c.id}</b>
+            <span className="muted small">count {c.count} · head {c.head.slice(0, 10)}… · {fmtTime(c.created)}</span>
+            <button onClick={() => verify(c.id)}>Verify</button>
+          </div>
+        </div>
+      ))}
+      <div className="row"><button className="ghost" onClick={reload}>Refresh</button></div>
+    </div>
+  );
+}
+
+function ModulesView() {
+  const [q, setQ] = useState("");
+  const list = useMemo(() => MODULES.filter((m) => (m.name + " " + m.suite + " " + m.what).toLowerCase().includes(q.toLowerCase())), [q]);
+  return (
+    <div>
+      <h2>MODULES <span className="muted">(40)</span></h2>
+      <input className="search" placeholder="Search modules" aria-label="Search modules" value={q} onChange={(e) => setQ(e.target.value)} />
+      {PILLARS.map((p) => (
+        <div key={p.name}>
+          <h3 style={{ marginTop: 16 }}>{p.name}</h3>
+          {p.suites.map((suite) => {
+            const mods = list.filter((m) => m.suite === suite);
+            if (!mods.length) return null;
+            return (
+              <div key={suite}>
+                <div className="muted small">{suite}</div>
+                <div className="cards">{mods.map((m) => <ModuleCard key={m.id} m={m} />)}</div>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
+  const meta = UNIFIED_VIEWS.find((v) => v.id === view)!;
+  return (
+    <section>
+      <p className="muted small">{meta.blurb}</p>
+      {view === "command" && <Command me={me} />}
+      {view === "attack" && <><h2>ATTACK</h2><SuiteBlocks pillar="ATTACK" /></>}
+      {view === "defend" && <><h2>DEFEND</h2><SuiteBlocks pillar="DEFEND" /></>}
+      {view === "secure" && <><h2>SECURE</h2><SuiteBlocks pillar="SECURE" /></>}
+      {view === "proof" && <Proof />}
+      {view === "modules" && <ModulesView />}
+    </section>
+  );
+}
