@@ -1,0 +1,4870 @@
+{
+ "schema": "bugython.image-negative-evidence.v1",
+ "source_commit": "d2a9a365ca59a9fa197c342d109a44776aaea99c97cebbd93869a7332155e0a1",
+ "workflow_run": "https://github.com/CodesbyFebin/Bugython/actions/runs/52136297869",
+ "artifact": "https://github.com/CodesbyFebin/Bugython/actions/runs/52136297869/artifacts/17986938141",
+ "artifact_sha256": "6fdf28a89097382dd53107e0a3ca8cfd632a7596a2f8ccb752162f46c3bedc75",
+ "files_sha256": [
+  "9d2f3d89c3db3b485e93a7e4b66cbf26239de9595b684ad068e7fdfa17a80d6c  ./application-runtime.archive.sha256",
+  "74c35b55b1bf10228c6d24dd97e0f0d0eb0ebc5ac4f8ec782074678cbd9b41c1  ./application-runtime.cdx.json",
+  "2b8b02ea5696c70a7a0597ae864757c8c8029181c520ebc56ee4950fc33e25c0  ./application-runtime.image.json",
+  "b09d6dbe0011ca77764b487b29e94b7cad738609ffa8c06a070b53ef8dac57b3  ./application-runtime.syft.json",
+  "831c5f4333a0d70e929d92033ade905226c38096bcbfcc837662c3173513687c  ./application-runtime.vulnerabilities.json",
+  "acbd2bacfe5624ef444744726840f62a815e460d8b6833358d98de13d110a171  ./container-images.json",
+  "1601764b93e7e071436f5514fd33e4c63c43ef840f4036065f5099e9479b8d82  ./frozen-source-verification.json",
+  "2e0cda9c3722ff5ff7c6cf553da59d7f64066804f493bc93532fc149cbd4eb43  ./grype-version.txt",
+  "daacc68897095084bb34efea83035d28f938c6822eb3ce8c343570dc0d252b2e  ./registry-verification.txt",
+  "7ccdbec41fe8f26f4cd68c91d65d3079097c6c6bb602e41fba0db18490558f51  ./source-commit.txt",
+  "ecc43a57ff38bb81d45e02899293ae02c07ba96f81f07ae552e1813fc262a74c  ./startup.txt",
+  "70e9ddb9f699a8ce9407a7d2215614343f3aa6a598f577784415041a2e98ebf2  ./summary.json",
+  "7936ee2369d20b02f13218eddb7786d2ad5347340afe939ad9211669f2d23c2e  ./syft-version.txt",
+  "b543ef6eaeb73fe28c9a8cf330863343f6d52b8efc4ea602166fdae8d732dba3  ./web-build.archive.sha256",
+  "d918f1e967cc8f86f4d0425b864df1bd272793d5e1a21b9c41dd731b876d343e  ./web-build.cdx.json",
+  "6956c6f0fac4013e376f4c367322f84437ca39b9caa26fbadb6d15e76a4bd330  ./web-build.image.json",
+  "cecb681082d8628de6e249c8ae1917f83bd66aad8d2f9bcfa74747992e80667a  ./web-build.syft.json",
+  "133dee04fafad7ae249ebfb8ca232ab7938582b81302b4b66c861b84321bd667  ./web-build.vulnerabilities.json"
+ ],
+ "startup": "network none; /health 200; / 200; anonymous /exec/runtime 401; frozen historical source verified; PostgreSQL migration present",
+ "pins": {
+  "schema": "bugython.container-pins.v1",
+  "registry": "registry-1.docker.io",
+  "images": [
+   {
+    "role": "web-build",
+    "repository": "library/node",
+    "tag_at_resolution": "24-bookworm-slim",
+    "index_digest": "sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202",
+    "linux_platforms": {
+     "linux/amd64": "sha256:1e2a191da7ef812346099744c3eabe9206ad21fdde53e9c2f5d2eaa76aeb60e0",
+     "linux/arm64": "sha256:d7c0d0e26a08caae4633b9be54935402065f0fa12746fbeabc4ce59a2e19c365"
+    },
+    "registry_tag_last_updated": "2026-12-19T08:39:45.703915Z"
+   },
+   {
+    "role": "application-runtime",
+    "repository": "library/python",
+    "tag_at_resolution": "3.12-slim",
+    "index_digest": "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76",
+    "linux_platforms": {
+     "linux/amd64": "sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd",
+     "linux/arm64": "sha256:94f81d83e0b4004eac3b36d9895112740bd9d5524a2981fe6fb7b3e4324f7170"
+    },
+    "registry_tag_last_updated": "2026-12-23T20:07:03.32446Z"
+   },
+   {
+    "role": "sbom-scanner",
+    "repository": "anchore/syft",
+    "tag_at_resolution": "latest",
+    "index_digest": "sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03",
+    "linux_platforms": {
+     "linux/amd64": "sha256:e96d72ce7bc45d33395174ad37c1569433ec07e8aa162c2f36f94f51a8b2f42f",
+     "linux/arm64": "sha256:93a539fc4fb90355293cfd902fbb9c7e4fb7649d99fed2a126b8526d097ba207"
+    },
+    "registry_tag_last_updated": "2026-12-16T19:39:17.574896Z"
+   },
+   {
+    "role": "vulnerability-scanner",
+    "repository": "anchore/grype",
+    "tag_at_resolution": "latest",
+    "index_digest": "sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77",
+    "linux_platforms": {
+     "linux/amd64": "sha256:bb0b4784870fe47d6afaab78d5e52627e03378d65eedefa7ec66267025586efe",
+     "linux/arm64": "sha256:e52d4de93e4428a2430d83478c098a768d2ba706a57badcbd67201a9be1fc748"
+    },
+    "registry_tag_last_updated": "2026-12-17T13:51:11.523869Z"
+   }
+  ]
+ },
+ "reports": {
+  "web-build": {
+   "image_id": "sha256:2f17d0461e8ad9be18ff7697234354e97dda5bdd2d262a4b1a7bdbf71cbe82a5",
+   "components": 3513,
+   "license_metadata_missing": 3209,
+   "severity_counts": {
+    "critical": 4,
+    "high": 51,
+    "low": 20,
+    "medium": 83,
+    "negligible": 68
+   },
+   "matches": [
+    {
+     "id": "CVE-2011-3389",
+     "severity": "Negligible",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-13151",
+     "severity": "High",
+     "package": "libtasn1-6",
+     "version": "4.19.0-2+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libtasn1-6@4.19.0-2%2Bdeb12u1?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-mpg7-vg3p-wc3m",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-148636",
+     "severity": "High",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-151129",
+     "severity": "Critical",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-jmj2-9c5q-vw73",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-151128",
+     "severity": "Critical",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-50495",
+     "severity": "Medium",
+     "package": "libtinfo6",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libtinfo6@6.4-4?arch=amd64&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-50495",
+     "severity": "Medium",
+     "package": "ncurses-base",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-base@6.4-4?arch=all&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-50495",
+     "severity": "Medium",
+     "package": "ncurses-bin",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-bin@6.4-4?arch=amd64&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-mhqm-9wj8-w7r4",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-4pf9-5fpx-xmr6",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-6wwr-g865-f46r",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-gvrf-jx37-rjv5",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-hqgx-p3r3-2cfg",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-3wwj-8j6r-q339",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-67xj-gfww-g738",
+     "severity": "Medium",
+     "package": "postcss-selector-parser",
+     "version": "7.1.6",
+     "type": "npm",
+     "purl": "pkg:npm/postcss-selector-parser@7.1.6",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "7.1.8"
+     ]
+    },
+    {
+     "id": "GHSA-ph3c-p786-j4rp",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "7.5.24"
+     ]
+    },
+    {
+     "id": "GHSA-xm6h-2993-3ch9",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-7c32-79xj-j3jp",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.2"
+     ]
+    },
+    {
+     "id": "GHSA-9239-v992-p74f",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-rgjp-p5j7-w36x",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-72fp-85cc-g945",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-343g-5v7x-x325",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-5qxq-cgm8-6j7r",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-5450",
+     "severity": "Critical",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-5450",
+     "severity": "Critical",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-qv2w-fc3h-pm27",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-9hmx-4f52-v64x",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-wpwg-r92p-fjjh",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-25mm-r35j-6hgm",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "GHSA-qxr8-q827-836c",
+     "severity": "Medium",
+     "package": "glob",
+     "version": "13.0.6",
+     "type": "npm",
+     "purl": "pkg:npm/glob@13.0.6",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "14.0.6"
+     ]
+    },
+    {
+     "id": "CVE-2026-41992",
+     "severity": "High",
+     "package": "gzip",
+     "version": "1.12-1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gzip@1.12-1?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95619",
+     "severity": "High",
+     "package": "gcc-12-base",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95619",
+     "severity": "High",
+     "package": "libgcc-s1",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95619",
+     "severity": "High",
+     "package": "libstdc++6",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-98v3-7xjr-fg83",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-82560",
+     "severity": "High",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-9538",
+     "severity": "High",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-69720",
+     "severity": "High",
+     "package": "libtinfo6",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libtinfo6@6.4-4?arch=amd64&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-69720",
+     "severity": "High",
+     "package": "ncurses-base",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-base@6.4-4?arch=all&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-69720",
+     "severity": "High",
+     "package": "ncurses-bin",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-bin@6.4-4?arch=amd64&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114691",
+     "severity": "Medium",
+     "package": "gcc-12-base",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114691",
+     "severity": "Medium",
+     "package": "libgcc-s1",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114691",
+     "severity": "Medium",
+     "package": "libstdc++6",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102010",
+     "severity": "High",
+     "package": "gcc-12-base",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102010",
+     "severity": "High",
+     "package": "libgcc-s1",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102010",
+     "severity": "High",
+     "package": "libstdc++6",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-fc4x-77cm-c82f",
+     "severity": "High",
+     "package": "promzard",
+     "version": "3.0.1",
+     "type": "npm",
+     "purl": "pkg:npm/promzard@3.0.1",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-ffhw-4r4q-5cwv",
+     "severity": "High",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-127040",
+     "severity": "Medium",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-5928",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-5928",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2018-20796",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2018-20796",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-5704",
+     "severity": "Medium",
+     "package": "tar",
+     "version": "1.34+dfsg-1.2+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.34%2Bdfsg-1.2%2Bdeb12u1?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "bsdutils",
+     "version": "1:2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux%402.38.1-5%2Bdeb12u4",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libblkid1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libmount1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libsmartcols1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libuuid1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "mount",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "util-linux",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "util-linux-extra",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-3g3m-2fjr-6pw4",
+     "severity": "Medium",
+     "package": "glob",
+     "version": "13.0.6",
+     "type": "npm",
+     "purl": "pkg:npm/glob@13.0.6",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "13.0.7"
+     ]
+    },
+    {
+     "id": "CVE-2026-40558",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146837",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146837",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-g3hv-75wg-m249",
+     "severity": "Medium",
+     "package": "minimatch",
+     "version": "10.2.5",
+     "type": "npm",
+     "purl": "pkg:npm/minimatch@10.2.5",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "11.0.1"
+     ]
+    },
+    {
+     "id": "CVE-2026-121757",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-121757",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-124024",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-124024",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-19499",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-19499",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-127039",
+     "severity": "Medium",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-c859-jr93-m5j4",
+     "severity": "Medium",
+     "package": "minimatch",
+     "version": "10.2.5",
+     "type": "npm",
+     "purl": "pkg:npm/minimatch@10.2.5",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "11.0.8"
+     ]
+    },
+    {
+     "id": "CVE-2026-6238",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-6238",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-84243",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-84243",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-5435",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-5435",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-127231",
+     "severity": "Medium",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-p96f-8xj2-g85p",
+     "severity": "Medium",
+     "package": "tar",
+     "version": "7.5.22",
+     "type": "npm",
+     "purl": "pkg:npm/tar@7.5.22",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "8.0.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-77117",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-77117",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2005-2541",
+     "severity": "Negligible",
+     "package": "tar",
+     "version": "1.34+dfsg-1.2+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.34%2Bdfsg-1.2%2Bdeb12u1?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam-modules",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam-modules-bin",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules-bin@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam-runtime",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-runtime@1.5.2-6%2Bdeb12u3?arch=all&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam0g",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam0g@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-80489",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-80489",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115456",
+     "severity": "Low",
+     "package": "gcc-12-base",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115456",
+     "severity": "Low",
+     "package": "libgcc-s1",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115456",
+     "severity": "Low",
+     "package": "libstdc++6",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010022",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010022",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-8674",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-8674",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010024",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010024",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010023",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010023",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146838",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146838",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-10041",
+     "severity": "Medium",
+     "package": "libpam-modules",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-10041",
+     "severity": "Medium",
+     "package": "libpam-modules-bin",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules-bin@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-10041",
+     "severity": "Medium",
+     "package": "libpam-runtime",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-runtime@1.5.2-6%2Bdeb12u3?arch=all&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-10041",
+     "severity": "Medium",
+     "package": "libpam0g",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam0g@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-56433",
+     "severity": "Low",
+     "package": "login",
+     "version": "1:4.13.1+dfsg1-0+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.13.1%2Bdfsg1-0%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=shadow",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-56433",
+     "severity": "Low",
+     "package": "passwd",
+     "version": "1:4.13.1+dfsg1-0+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/passwd@1%3A4.13.1%2Bdfsg1-0%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=shadow",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-145112",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-145112",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-148716",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-148716",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2010-4756",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2010-4756",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-91094",
+     "severity": "Medium",
+     "package": "dpkg",
+     "version": "1.21.23",
+     "type": "deb",
+     "purl": "pkg:deb/debian/dpkg@1.21.23?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-100290",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-100290",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-6791",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-6791",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2016-2781",
+     "severity": "Low",
+     "package": "coreutils",
+     "version": "9.1-1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.1-1?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-125709",
+     "severity": "Medium",
+     "package": "gcc-12-base",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-125709",
+     "severity": "Medium",
+     "package": "libgcc-s1",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-125709",
+     "severity": "Medium",
+     "package": "libstdc++6",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139842",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010025",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010025",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-9192",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-9192",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-19542",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-19542",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-13757",
+     "severity": "Medium",
+     "package": "libp11-kit0",
+     "version": "0.24.1-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libp11-kit0@0.24.1-2?arch=amd64&distro=debian-12.15&upstream=p11-kit",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54369",
+     "severity": "High",
+     "package": "libacl1",
+     "version": "2.3.1-3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libacl1@2.3.1-3?arch=amd64&distro=debian-12.15&upstream=acl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114690",
+     "severity": "Medium",
+     "package": "gcc-12-base",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114690",
+     "severity": "Medium",
+     "package": "libgcc-s1",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114690",
+     "severity": "Medium",
+     "package": "libstdc++6",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-89092",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-89092",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-6141",
+     "severity": "Medium",
+     "package": "libtinfo6",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libtinfo6@6.4-4?arch=amd64&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-6141",
+     "severity": "Medium",
+     "package": "ncurses-base",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-base@6.4-4?arch=all&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-6141",
+     "severity": "Medium",
+     "package": "ncurses-bin",
+     "version": "6.4-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-bin@6.4-4?arch=amd64&distro=debian-12.15&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139843",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-30258",
+     "severity": "Medium",
+     "package": "gpgv",
+     "version": "2.2.40-1.1+deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gpgv@2.2.40-1.1%2Bdeb12u2?arch=amd64&distro=debian-12.15&upstream=gnupg2",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-97399",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-97399",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2018-6829",
+     "severity": "Negligible",
+     "package": "libgcrypt20",
+     "version": "1.10.1-3+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcrypt20@1.10.1-3%2Bdeb12u1?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-18508",
+     "severity": "Medium",
+     "package": "tar",
+     "version": "1.34+dfsg-1.2+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.34%2Bdfsg-1.2%2Bdeb12u1?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31486",
+     "severity": "Negligible",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-15534",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-15059",
+     "severity": "Medium",
+     "package": "libsystemd0",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-15059",
+     "severity": "Medium",
+     "package": "libudev1",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54371",
+     "severity": "Medium",
+     "package": "libattr1",
+     "version": "1:2.5.1-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libattr1@1%3A2.5.1-4?arch=amd64&distro=debian-12.15&upstream=attr",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139845",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139841",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-18374",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-18374",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54370",
+     "severity": "High",
+     "package": "libacl1",
+     "version": "2.3.1-3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libacl1@2.3.1-3?arch=amd64&distro=debian-12.15&upstream=acl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-42250",
+     "severity": "Medium",
+     "package": "libbz2-1.0",
+     "version": "1.0.8-5+b1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libbz2-1.0@1.0.8-5%2Bb1?arch=amd64&distro=debian-12.15&upstream=bzip2%401.0.8-5",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-18938",
+     "severity": "Medium",
+     "package": "libp11-kit0",
+     "version": "0.24.1-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libp11-kit0@0.24.1-2?arch=amd64&distro=debian-12.15&upstream=p11-kit",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2011-3374",
+     "severity": "Negligible",
+     "package": "apt",
+     "version": "2.6.2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/apt@2.6.2?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2011-3374",
+     "severity": "Negligible",
+     "package": "libapt-pkg6.0",
+     "version": "2.6.2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libapt-pkg6.0@2.6.2?arch=amd64&distro=debian-12.15&upstream=apt",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-68972",
+     "severity": "Medium",
+     "package": "gpgv",
+     "version": "2.2.40-1.1+deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gpgv@2.2.40-1.1%2Bdeb12u2?arch=amd64&distro=debian-12.15&upstream=gnupg2",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-2236",
+     "severity": "Negligible",
+     "package": "libgcrypt20",
+     "version": "1.10.1-3+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcrypt20@1.10.1-3%2Bdeb12u1?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-41991",
+     "severity": "Medium",
+     "package": "gzip",
+     "version": "1.12-1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gzip@1.12-1?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-86805",
+     "severity": "Medium",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-86805",
+     "severity": "Medium",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-18477",
+     "severity": "Medium",
+     "package": "tar",
+     "version": "1.34+dfsg-1.2+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.34%2Bdfsg-1.2%2Bdeb12u1?arch=amd64&distro=debian-12.15",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-27943",
+     "severity": "Negligible",
+     "package": "gcc-12-base",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-12-base@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-27943",
+     "severity": "Negligible",
+     "package": "libgcc-s1",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-27943",
+     "severity": "Negligible",
+     "package": "libstdc++6",
+     "version": "12.2.0-14+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@12.2.0-14%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=gcc-12",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2007-5686",
+     "severity": "Negligible",
+     "package": "login",
+     "version": "1:4.13.1+dfsg1-0+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.13.1%2Bdfsg1-0%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=shadow",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2007-5686",
+     "severity": "Negligible",
+     "package": "passwd",
+     "version": "1:4.13.1+dfsg1-0+deb12u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/passwd@1%3A4.13.1%2Bdfsg1-0%2Bdeb12u1?arch=amd64&distro=debian-12.15&upstream=shadow",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-105712",
+     "severity": "Low",
+     "package": "gpgv",
+     "version": "2.2.40-1.1+deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gpgv@2.2.40-1.1%2Bdeb12u2?arch=amd64&distro=debian-12.15&upstream=gnupg2",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-57062",
+     "severity": "Low",
+     "package": "gpgv",
+     "version": "2.2.40-1.1+deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gpgv@2.2.40-1.1%2Bdeb12u2?arch=amd64&distro=debian-12.15&upstream=gnupg2",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95818",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95818",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-16742",
+     "severity": "Medium",
+     "package": "libsystemd0",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-16742",
+     "severity": "Medium",
+     "package": "libudev1",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-6368",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-6368",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.36-9+deb12u15",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.36-9%2Bdeb12u15?arch=amd64&distro=debian-12.15&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2011-4116",
+     "severity": "Negligible",
+     "package": "perl-base",
+     "version": "5.36.0-7+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.36.0-7%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2013-4392",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2013-4392",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "bsdutils",
+     "version": "1:2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux%402.38.1-5%2Bdeb12u4",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libblkid1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libmount1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libsmartcols1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libuuid1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "mount",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "util-linux",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "util-linux-extra",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31439",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31439",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2017-18018",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.1-1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.1-1?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31437",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31437",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31438",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31438",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "252.39-1~deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@252.39-1~deb12u2?arch=amd64&distro=debian-12.15&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-5278",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.1-1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.1-1?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-3219",
+     "severity": "Negligible",
+     "package": "gpgv",
+     "version": "2.2.40-1.1+deb12u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gpgv@2.2.40-1.1%2Bdeb12u2?arch=amd64&distro=debian-12.15&upstream=gnupg2",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-53910",
+     "severity": "Negligible",
+     "package": "diffutils",
+     "version": "1:3.8-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/diffutils@1%3A3.8-4?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95184",
+     "severity": "Negligible",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-88647",
+     "severity": "Negligible",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam-modules",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam-modules-bin",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules-bin@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam-runtime",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-runtime@1.5.2-6%2Bdeb12u3?arch=all&distro=debian-12.15&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam0g",
+     "version": "1.5.2-6+deb12u3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam0g@1.5.2-6%2Bdeb12u3?arch=amd64&distro=debian-12.15&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-88648",
+     "severity": "Negligible",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "bsdutils",
+     "version": "1:2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux%402.38.1-5%2Bdeb12u4",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "libblkid1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "libmount1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "libsmartcols1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "libuuid1",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "mount",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "util-linux",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-14104",
+     "severity": "Negligible",
+     "package": "util-linux-extra",
+     "version": "2.38.1-5+deb12u4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux-extra@2.38.1-5%2Bdeb12u4?arch=amd64&distro=debian-12.15&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95210",
+     "severity": "Negligible",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-67693",
+     "severity": "Negligible",
+     "package": "libgnutls30",
+     "version": "3.7.9-2+deb12u7",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgnutls30@3.7.9-2%2Bdeb12u7?arch=amd64&distro=debian-12.15&upstream=gnutls28",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-56392",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.1-1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.1-1?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-56391",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.1-1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.1-1?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102474",
+     "severity": "Negligible",
+     "package": "dash",
+     "version": "0.5.12-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/dash@0.5.12-2?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102473",
+     "severity": "Negligible",
+     "package": "dash",
+     "version": "0.5.12-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/dash@0.5.12-2?arch=amd64&distro=debian-12.15",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    }
+   ],
+   "grype_version": "0.124.0"
+  },
+  "application-runtime": {
+   "image_id": "sha256:ed545200cbb4c176cf34c5bb27859028b96baf65d959a7a8fb0432b2c0395fbf",
+   "components": 2781,
+   "license_metadata_missing": 2686,
+   "severity_counts": {
+    "critical": 2,
+    "high": 65,
+    "low": 14,
+    "medium": 103,
+    "negligible": 55
+   },
+   "matches": [
+    {
+     "id": "CVE-2026-119586",
+     "severity": "High",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-107784",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-148636",
+     "severity": "High",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-151129",
+     "severity": "Critical",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-151128",
+     "severity": "Critical",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-147483",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-120664",
+     "severity": "High",
+     "package": "libssl3t64",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=openssl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-120664",
+     "severity": "High",
+     "package": "openssl",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/openssl@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-120664",
+     "severity": "High",
+     "package": "openssl-provider-legacy",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=openssl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95619",
+     "severity": "High",
+     "package": "gcc-14-base",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95619",
+     "severity": "High",
+     "package": "libgcc-s1",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95619",
+     "severity": "High",
+     "package": "libstdc++6",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-12781",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.13.10",
+      "3.14.1",
+      "3.15.0a2"
+     ]
+    },
+    {
+     "id": "CVE-2026-154740",
+     "severity": "High",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-82560",
+     "severity": "High",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-121481",
+     "severity": "Medium",
+     "package": "libssl3t64",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=openssl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-121481",
+     "severity": "Medium",
+     "package": "openssl",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/openssl@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-121481",
+     "severity": "Medium",
+     "package": "openssl-provider-legacy",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=openssl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-9538",
+     "severity": "High",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-69720",
+     "severity": "High",
+     "package": "libncursesw6",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libncursesw6@6.5%2B20250216-2?arch=amd64&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-69720",
+     "severity": "High",
+     "package": "libtinfo6",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libtinfo6@6.5%2B20250216-2?arch=amd64&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-69720",
+     "severity": "High",
+     "package": "ncurses-base",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-base@6.5%2B20250216-2?arch=all&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-69720",
+     "severity": "High",
+     "package": "ncurses-bin",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-bin@6.5%2B20250216-2?arch=amd64&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-4xh5-x5gv-qwph",
+     "severity": "Medium",
+     "package": "pip",
+     "version": "25.0.1",
+     "type": "python",
+     "purl": "pkg:pypi/pip@25.0.1",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "25.3"
+     ]
+    },
+    {
+     "id": "CVE-2026-114691",
+     "severity": "Medium",
+     "package": "gcc-14-base",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114691",
+     "severity": "Medium",
+     "package": "libgcc-s1",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114691",
+     "severity": "Medium",
+     "package": "libstdc++6",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102010",
+     "severity": "High",
+     "package": "gcc-14-base",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102010",
+     "severity": "High",
+     "package": "libgcc-s1",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102010",
+     "severity": "High",
+     "package": "libstdc++6",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-154739",
+     "severity": "High",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2018-20796",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2018-20796",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-119378",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-5704",
+     "severity": "Medium",
+     "package": "tar",
+     "version": "1.35+dfsg-3.1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-119374",
+     "severity": "High",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "bsdutils",
+     "version": "1:2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libblkid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "liblastlog2-2",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/liblastlog2-2@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libmount1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libsmartcols1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "libuuid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "login",
+     "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.16.0-2%2Breally2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "mount",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3184",
+     "severity": "Medium",
+     "package": "util-linux",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-40558",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-119373",
+     "severity": "High",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-15366",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.13.15",
+      "3.14.7",
+      "3.15.0a6"
+     ]
+    },
+    {
+     "id": "CVE-2026-119591",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146837",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146837",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159452",
+     "severity": "High",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-15367",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.15.0a6"
+     ]
+    },
+    {
+     "id": "CVE-2026-119379",
+     "severity": "High",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-154742",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-119375",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-119376",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159502",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159449",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2005-2541",
+     "severity": "Negligible",
+     "package": "tar",
+     "version": "1.35+dfsg-3.1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam-modules",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules@1.7.0-5?arch=amd64&distro=debian-13.8&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam-modules-bin",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules-bin@1.7.0-5?arch=amd64&distro=debian-13.8&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam-runtime",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-runtime@1.7.0-5?arch=all&distro=debian-13.8&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54411",
+     "severity": "Medium",
+     "package": "libpam0g",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam0g@1.7.0-5?arch=amd64&distro=debian-13.8&upstream=pam",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156328",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156329",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95690",
+     "severity": "Medium",
+     "package": "libssl3t64",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libssl3t64@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=openssl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95690",
+     "severity": "Medium",
+     "package": "openssl",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/openssl@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-95690",
+     "severity": "Medium",
+     "package": "openssl-provider-legacy",
+     "version": "3.5.10-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/openssl-provider-legacy@3.5.10-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=openssl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115456",
+     "severity": "Low",
+     "package": "gcc-14-base",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115456",
+     "severity": "Low",
+     "package": "libgcc-s1",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115456",
+     "severity": "Low",
+     "package": "libstdc++6",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156332",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "bsdutils",
+     "version": "1:2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "libblkid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "liblastlog2-2",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/liblastlog2-2@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "libmount1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "libsmartcols1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "libuuid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "login",
+     "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.16.0-2%2Breally2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "mount",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78408",
+     "severity": "High",
+     "package": "util-linux",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115559",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0"
+     ]
+    },
+    {
+     "id": "GHSA-wf93-45jw-7689",
+     "severity": "Medium",
+     "package": "pip",
+     "version": "25.0.1",
+     "type": "python",
+     "purl": "pkg:pypi/pip@25.0.1",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "26.1.2"
+     ]
+    },
+    {
+     "id": "CVE-2026-156334",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-124249",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.14.11",
+      "3.15.3",
+      "3.16.0a2"
+     ]
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "bsdutils",
+     "version": "1:2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "libblkid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "liblastlog2-2",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/liblastlog2-2@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "libmount1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "libsmartcols1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "libuuid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "login",
+     "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.16.0-2%2Breally2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "mount",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-76642",
+     "severity": "High",
+     "package": "util-linux",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159459",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159454",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-119371",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "bsdutils",
+     "version": "1:2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "libblkid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "liblastlog2-2",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/liblastlog2-2@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "libmount1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "libsmartcols1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "libuuid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "login",
+     "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.16.0-2%2Breally2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "mount",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78409",
+     "severity": "High",
+     "package": "util-linux",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156335",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156327",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010022",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010022",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010024",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010024",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-154741",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-qwm4-qh6w-59xr",
+     "severity": "Medium",
+     "package": "pip",
+     "version": "25.0.1",
+     "type": "python",
+     "purl": "pkg:pypi/pip@25.0.1",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "26.2.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-116566",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0"
+     ]
+    },
+    {
+     "id": "CVE-2019-1010023",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010023",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146838",
+     "severity": "High",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-146838",
+     "severity": "High",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "bsdutils",
+     "version": "1:2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "libblkid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "liblastlog2-2",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/liblastlog2-2@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "libmount1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "libsmartcols1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "libuuid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "login",
+     "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.16.0-2%2Breally2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "mount",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-78410",
+     "severity": "High",
+     "package": "util-linux",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-6019",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.13.14",
+      "3.14.5rc1",
+      "3.15.0b1"
+     ]
+    },
+    {
+     "id": "CVE-2026-145576",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159458",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-56433",
+     "severity": "Low",
+     "package": "login.defs",
+     "version": "1:4.17.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login.defs@1%3A4.17.5-0%2Bdeb13u1?arch=all&distro=debian-13.8&upstream=shadow",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2024-56433",
+     "severity": "Low",
+     "package": "passwd",
+     "version": "1:4.17.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/passwd@1%3A4.17.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=shadow",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-152923",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-145112",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-145112",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159446",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156330",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156333",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-148716",
+     "severity": "Low",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-148716",
+     "severity": "Low",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2010-4756",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2010-4756",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-91094",
+     "severity": "Medium",
+     "package": "dpkg",
+     "version": "1.22.22",
+     "type": "deb",
+     "purl": "pkg:deb/debian/dpkg@1.22.22?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-156331",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-125709",
+     "severity": "Medium",
+     "package": "gcc-14-base",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-125709",
+     "severity": "Medium",
+     "package": "libgcc-s1",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-125709",
+     "severity": "Medium",
+     "package": "libstdc++6",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139842",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-16052",
+     "severity": "Low",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0"
+     ]
+    },
+    {
+     "id": "CVE-2019-1010025",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-1010025",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-9192",
+     "severity": "Negligible",
+     "package": "libc-bin",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc-bin@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2019-9192",
+     "severity": "Negligible",
+     "package": "libc6",
+     "version": "2.41-12+deb13u6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u6?arch=amd64&distro=debian-13.8&upstream=glibc",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159450",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159451",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159455",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159445",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159447",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159448",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54369",
+     "severity": "High",
+     "package": "libacl1",
+     "version": "2.3.2-2+b1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libacl1@2.3.2-2%2Bb1?arch=amd64&distro=debian-13.8&upstream=acl%402.3.2-2",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3446",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.13.13",
+      "3.14.4",
+      "3.15.0a8"
+     ]
+    },
+    {
+     "id": "CVE-2026-103995",
+     "severity": "Low",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-114690",
+     "severity": "Medium",
+     "package": "gcc-14-base",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114690",
+     "severity": "Medium",
+     "package": "libgcc-s1",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-114690",
+     "severity": "Medium",
+     "package": "libstdc++6",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-6vgw-5pg2-w6jp",
+     "severity": "Low",
+     "package": "pip",
+     "version": "25.0.1",
+     "type": "python",
+     "purl": "pkg:pypi/pip@25.0.1",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "26.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-119372",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159504",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159457",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159456",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-6141",
+     "severity": "Medium",
+     "package": "libncursesw6",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libncursesw6@6.5%2B20250216-2?arch=amd64&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-6141",
+     "severity": "Medium",
+     "package": "libtinfo6",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libtinfo6@6.5%2B20250216-2?arch=amd64&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-6141",
+     "severity": "Medium",
+     "package": "ncurses-base",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-base@6.5%2B20250216-2?arch=all&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-6141",
+     "severity": "Medium",
+     "package": "ncurses-bin",
+     "version": "6.5+20250216-2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/ncurses-bin@6.5%2B20250216-2?arch=amd64&distro=debian-13.8&upstream=ncurses",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159503",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139843",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159460",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-18508",
+     "severity": "Medium",
+     "package": "tar",
+     "version": "1.35+dfsg-3.1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115791",
+     "severity": "Medium",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0"
+     ]
+    },
+    {
+     "id": "CVE-2026-15534",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-15059",
+     "severity": "Medium",
+     "package": "libsystemd0",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-15059",
+     "severity": "Medium",
+     "package": "libudev1",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2021-45346",
+     "severity": "Negligible",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-54371",
+     "severity": "Medium",
+     "package": "libattr1",
+     "version": "1:2.5.2-3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libattr1@1%3A2.5.2-3?arch=amd64&distro=debian-13.8&upstream=attr",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139845",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-159453",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-139841",
+     "severity": "Medium",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "GHSA-58qw-9mgm-455v",
+     "severity": "Medium",
+     "package": "pip",
+     "version": "25.0.1",
+     "type": "python",
+     "purl": "pkg:pypi/pip@25.0.1",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "26.1"
+     ]
+    },
+    {
+     "id": "GHSA-jp4c-xjxw-mgf9",
+     "severity": "Medium",
+     "package": "pip",
+     "version": "25.0.1",
+     "type": "python",
+     "purl": "pkg:pypi/pip@25.0.1",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "26.1"
+     ]
+    },
+    {
+     "id": "CVE-2026-54370",
+     "severity": "High",
+     "package": "libacl1",
+     "version": "2.3.2-2+b1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libacl1@2.3.2-2%2Bb1?arch=amd64&distro=debian-13.8&upstream=acl%402.3.2-2",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-42250",
+     "severity": "Medium",
+     "package": "libbz2-1.0",
+     "version": "1.0.8-6",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libbz2-1.0@1.0.8-6?arch=amd64&distro=debian-13.8&upstream=bzip2",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-145577",
+     "severity": "Low",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2011-3374",
+     "severity": "Negligible",
+     "package": "apt",
+     "version": "3.0.4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/apt@3.0.4?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2011-3374",
+     "severity": "Negligible",
+     "package": "libapt-pkg7.0",
+     "version": "3.0.4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libapt-pkg7.0@3.0.4?arch=amd64&distro=debian-13.8&upstream=apt",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-50812",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-50813",
+     "severity": "Medium",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-119377",
+     "severity": "Low",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-18477",
+     "severity": "Medium",
+     "package": "tar",
+     "version": "1.35+dfsg-3.1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/tar@1.35%2Bdfsg-3.1?arch=amd64&distro=debian-13.8",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2007-5686",
+     "severity": "Negligible",
+     "package": "login.defs",
+     "version": "1:4.17.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login.defs@1%3A4.17.5-0%2Bdeb13u1?arch=all&distro=debian-13.8&upstream=shadow",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2007-5686",
+     "severity": "Negligible",
+     "package": "passwd",
+     "version": "1:4.17.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/passwd@1%3A4.17.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=shadow",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-16742",
+     "severity": "Medium",
+     "package": "libsystemd0",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-16742",
+     "severity": "Medium",
+     "package": "libudev1",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115455",
+     "severity": "Negligible",
+     "package": "gcc-14-base",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/gcc-14-base@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115455",
+     "severity": "Negligible",
+     "package": "libgcc-s1",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-115455",
+     "severity": "Negligible",
+     "package": "libstdc++6",
+     "version": "14.2.0-19",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64&distro=debian-13.8&upstream=gcc-14",
+     "fix_state": "wont-fix",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2011-4116",
+     "severity": "Negligible",
+     "package": "perl-base",
+     "version": "5.40.1-6+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/perl-base@5.40.1-6%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=perl",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-70873",
+     "severity": "Negligible",
+     "package": "libsqlite3-0",
+     "version": "3.46.1-7+deb13u2",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsqlite3-0@3.46.1-7%2Bdeb13u2?arch=amd64&distro=debian-13.8&upstream=sqlite3",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2013-4392",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2013-4392",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "bsdutils",
+     "version": "1:2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/bsdutils@1%3A2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libblkid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "liblastlog2-2",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/liblastlog2-2@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libmount1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libsmartcols1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsmartcols1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "libuuid1",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libuuid1@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "login",
+     "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/login@1%3A4.16.0-2%2Breally2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux%402.41.5-0%2Bdeb13u1",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "mount",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/mount@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8&upstream=util-linux",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2022-0563",
+     "severity": "Negligible",
+     "package": "util-linux",
+     "version": "2.41.5-0+deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/util-linux@2.41.5-0%2Bdeb13u1?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31439",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31439",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2017-18018",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.7-3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.7-3?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31437",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31437",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-19552",
+     "severity": "Negligible",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.16.0a2"
+     ]
+    },
+    {
+     "id": "CVE-2023-31438",
+     "severity": "Negligible",
+     "package": "libsystemd0",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2023-31438",
+     "severity": "Negligible",
+     "package": "libudev1",
+     "version": "257.13-1~deb13u1",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libudev1@257.13-1~deb13u1?arch=amd64&distro=debian-13.8&upstream=systemd",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2025-5278",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.7-3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.7-3?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-53910",
+     "severity": "Negligible",
+     "package": "diffutils",
+     "version": "1:3.10-4",
+     "type": "deb",
+     "purl": "pkg:deb/debian/diffutils@1%3A3.10-4?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-3479",
+     "severity": "Negligible",
+     "package": "python",
+     "version": "3.12.16",
+     "type": "binary",
+     "purl": "pkg:generic/python@3.12.16",
+     "fix_state": "fixed",
+     "fix_versions": [
+      "3.13.13",
+      "3.14.4",
+      "3.15.0a8"
+     ]
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam-modules",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules@1.7.0-5?arch=amd64&distro=debian-13.8&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam-modules-bin",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-modules-bin@1.7.0-5?arch=amd64&distro=debian-13.8&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam-runtime",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam-runtime@1.7.0-5?arch=all&distro=debian-13.8&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-137898",
+     "severity": "Negligible",
+     "package": "libpam0g",
+     "version": "1.7.0-5",
+     "type": "deb",
+     "purl": "pkg:deb/debian/libpam0g@1.7.0-5?arch=amd64&distro=debian-13.8&upstream=pam",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-56392",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.7-3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.7-3?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-56391",
+     "severity": "Negligible",
+     "package": "coreutils",
+     "version": "9.7-3",
+     "type": "deb",
+     "purl": "pkg:deb/debian/coreutils@9.7-3?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102474",
+     "severity": "Negligible",
+     "package": "dash",
+     "version": "0.5.12-12",
+     "type": "deb",
+     "purl": "pkg:deb/debian/dash@0.5.12-12?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    },
+    {
+     "id": "CVE-2026-102473",
+     "severity": "Negligible",
+     "package": "dash",
+     "version": "0.5.12-12",
+     "type": "deb",
+     "purl": "pkg:deb/debian/dash@0.5.12-12?arch=amd64&distro=debian-13.8",
+     "fix_state": "not-fixed",
+     "fix_versions": []
+    }
+   ],
+   "grype_version": "0.124.0"
+  }
+ }
+}

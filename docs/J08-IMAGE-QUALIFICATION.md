@@ -10,7 +10,7 @@ manifest identities resolved from Docker Hub metadata and independently compared
 with the registry response header and SHA-256 of the exact registry manifest bytes.
 `Dockerfile` uses immutable references. The web build moves from EOL Node 20 to
 Node 24 (the supported LTS line already used for HackaSandbox); Python stays 3.12.
-Both actual base references have linux/amd64 and linux/arm64 entries. This is
+The current draft candidate uses official Alpine/musl base images after the Debian scan identified unresolved distribution advisories. CPython 3.12 musllinux x86_64 and aarch64 wheels are available for cffi, cryptography and psycopg-binary; the Docker build requires binary wheels. The separate glibc Linux runtime bundle is not changed. Both actual base references have linux/amd64 and linux/arm64 entries. This is
 identity coverage, not an assertion both platforms have been executed.
 
 The Dockerfile now also copies the PostgreSQL migration directory needed by the
@@ -38,8 +38,25 @@ SBOMs, both vulnerability reports, scanner versions, license-metadata summary,
 and SHA256SUMS. The workflow rejects invalid/missing inventory and fails on any
 high/critical vulnerability in either image. Failed scan reports are retained.
 
-Scanner findings are dependency intelligence, not proof of exploitability; missing
+The source and installed-image workflow action references are pinned to exact official action commits. Scanner findings are dependency intelligence, not proof of exploitability; missing
 license metadata is recorded, not declared allowed. The scan database is refreshed
 at run time. Full legal/license review, complete runtime protection, external
 signer custody, physical isolation and production qualification remain separate
 gates. No new final ZIP or release is created.
+
+## Retained Debian baseline and Alpine candidate
+
+Exact-head Debian build and startup succeeded on `d2a9a36` but the image gate
+failed. Its source CI was green (7/7). The independently downloaded evidence ZIP
+matched its GitHub SHA-256 and internal checksums. A compact inventory of every
+advisory match, severity and fix state plus the original image identities and
+artifact checksums is retained in [J08-IMAGE-BASELINE-d2a9a36.json](J08-IMAGE-BASELINE-d2a9a36.json).
+
+| Debian image | Components | Critical | High | Moderate | Low | Negligible |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Web build | 3513 | 4 | 51 | 83 | 20 | 68 |
+| Application runtime | 2781 | 2 | 65 | 103 | 14 | 55 |
+
+No advisories were ignored or reclassified. The Alpine alternative changes the
+OS package ecosystem (apk rather than deb); real built-image scans determine
+whether the candidate reduces risk. No clean scan is claimed in advance.
