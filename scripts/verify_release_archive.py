@@ -13,6 +13,7 @@ import stat
 import sys
 import zipfile
 from pathlib import PurePosixPath
+from archive_paths import portable_path, path_key
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 MAX_FILES = 10000
@@ -54,11 +55,7 @@ def parse_json(data):
 
 
 def safe_path(name):
-    return (isinstance(name, str) and bool(name) and "\\" not in name
-            and not re.search(r"[\x00-\x1f\x7f:]", name)
-            and not name.startswith("/") and
-            all(part not in ("", ".", "..", ".git", "_.git", "node_modules", "__pycache__")
-                for part in name.split("/")))
+    return portable_path(name)
 
 
 def read_inventory(archive):
@@ -66,6 +63,7 @@ def read_inventory(archive):
     require(0 < len(infos) <= MAX_FILES, "archive entry count outside bounds")
     require(sum(info.file_size for info in infos) <= MAX_TOTAL_BYTES, "archive exceeds size limit")
     seen = set()
+    canonical_names = set()
     inventory = {}
     roots = set()
     for info in infos:
@@ -74,6 +72,9 @@ def read_inventory(archive):
                 "unsafe/non-canonical archive path")
         require(name not in seen, "duplicate archive member")
         seen.add(name)
+        key = path_key(name)
+        require(key not in canonical_names, "case/Unicode-colliding archive member")
+        canonical_names.add(key)
         require(len(PurePosixPath(name).parts) >= 2, "missing archive root")
         root, rel = name.split("/", 1)
         roots.add(root)
@@ -92,6 +93,10 @@ def read_inventory(archive):
                 h.update(chunk)
         require(actual == info.file_size, "archive member size mismatch")
         inventory[rel] = (h.hexdigest(), actual, info)
+    for key in canonical_names:
+        parts = key.split("/")
+        require(not any("/".join(parts[:i]) in canonical_names for i in range(1, len(parts))),
+                "archive file/directory collision")
     require(len(roots) == 1 and len(inventory) == len(infos), "multiple archive roots or colliding paths")
     return inventory
 

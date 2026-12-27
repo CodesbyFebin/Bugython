@@ -193,3 +193,26 @@ outputs. Actual repeated-build, fixture extraction and provenance tests passed
 7/7 locally, including self-inclusion and untracked-secret regression cases.
 This is source-archive tooling, not a signed release or proof of clean build
 environment, complete combined SBOM, signer custody or runtime qualification.
+
+## RC24.3 / RC29 / RC30 source hardening (2026-12-27)
+
+- Exact input head `98153dabad1b006df52d5aef1b1c1fc682a4fcaa91a69ed9bd6304f248f9412b`,
+  prior CI [52095949465](https://github.com/CodesbyFebin/Bugython/actions/runs/52095949465) successful.
+- Admission defects reproduced on an extracted baseline; five new regressions
+  fail there and pass after fail-closed authorization, expiry and idempotency
+  hardening. Separate database connections exercise actual concurrency.
+- RC29: deterministic source SBOM now inventories every component and graph
+  edge of the *frozen*, manifest-verified upstream BOM, as well as pinned Python
+  requirements and npm lockfile dependencies. Both official schema versions
+  are validated and missing validation is an error. This is not a deployed
+  container/OS/model inventory or a vulnerability assessment.
+- RC30: archive builder and offline verifier reject unsafe, credential/runtime
+  and ambiguous case/Unicode paths. Extracted-tree packaging will exclude
+  local databases and credentials; tracked sensitive paths fail closed.
+- Existing signed provenance in the repository is historical; a new archive
+  needs a matching manifest signed after source selection. Embedded or locally
+  pinned test keys do not qualify independent production signer custody.
+- Unclosed gates: runtime host/evidence linkage, real multi-model defensive
+  evaluation, independent checkpoint custody, complete functional feature
+  and human accessibility review, independent assessment, deployed-artifact
+  SBOM and external signing. No FINAL or 100/100 claim; no execution enabled.

@@ -55,6 +55,21 @@ class Provenance(base.Sec):
         self.assertFalse(ok)
         self.assertTrue(any("files_digest" in p or "changed file" in p for p in problems), problems)
 
+    def test_extracted_source_excludes_local_runtime_secrets(self):
+        import build_release, pathlib, zipfile
+        root = pathlib.Path(self.tree())
+        for name in (".env", "live.key.ring", "data.sqlite3", "server.pem"):
+            (root / name).write_text("test-only, never ship")
+        (root / ".env.example").write_text("NAME=")
+        path, _, _ = build_release.build(str(root), "preview.zip", tempfile.mkdtemp())
+        with zipfile.ZipFile(path) as archive:
+            self.assertIn("preview/.env.example", archive.namelist())
+            self.assertNotIn("preview/.env", archive.namelist())
+            for entry in archive.namelist():
+                self.assertNotIn("live.key.ring", entry)
+                self.assertNotIn("data.sqlite3", entry)
+                self.assertNotIn("server.pem", entry)
+
     def test_archive_is_reproducible(self):
         import build_release
         root = self.tree()

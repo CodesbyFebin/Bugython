@@ -113,6 +113,23 @@ class ReleaseArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate archive"):
             verifier.verify(self.path)
 
+    def test_sensitive_runtime_paths_are_denied(self):
+        for path in ("release/.env", "release/data.sqlite3", "release/keys/signing.key.ring"):
+            with self.subTest(path=path):
+                self.make(extra=(path, b"test-only"))
+                with self.assertRaisesRegex(ValueError, "unsafe"):
+                    verifier.verify(self.path)
+
+    def test_casefold_collision_is_denied(self):
+        self.make(extra=("release/readme.md", b"duplicate on case-insensitive filesystems"))
+        with self.assertRaisesRegex(ValueError, "colliding"):
+            verifier.verify(self.path)
+
+    def test_file_directory_collision_is_denied(self):
+        self.make(extra=("release/README.md/child", b"collision"))
+        with self.assertRaisesRegex(ValueError, "file/directory collision"):
+            verifier.verify(self.path)
+
     def test_duplicate_json_fields(self):
         with self.assertRaisesRegex(ValueError, "duplicate JSON"):
             verifier.parse_json(b'{"x":1,"x":2}')

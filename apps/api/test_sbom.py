@@ -29,12 +29,21 @@ class Sbom(unittest.TestCase):
             self.assertTrue(c.get("version"), c)
             self.assertTrue(c.get("purl", "").startswith("pkg:"), c["name"])
 
+    def test_complete_vendored_inventory(self):
+        source = json.load(open(os.path.join(ROOT, "integrations", "hackasandbox", "source", "docs", "sbom.cdx.json"), encoding="utf-8"))
+        vendor = next(c for c in self.bom["components"] if c["bom-ref"] == "hackasandbox-sovereign-os")
+        self.assertEqual(len(vendor["components"]), len(source["components"]))
+        for original, imported in zip(source["components"], vendor["components"]):
+            self.assertEqual(imported, {**original, "bom-ref": "hackasandbox:" + original["bom-ref"]})
+        self.assertTrue(any(c["name"] == "psycopg-binary" for c in self.bom["components"]))
+        self.assertTrue(any(c["name"] == "typing-extensions" for c in self.bom["components"]))
+        refs = {d["ref"] for d in self.bom["dependencies"]}
+        self.assertIn("hackasandbox-sovereign-os", refs)
+        self.assertTrue(all("hackasandbox:" + c["bom-ref"] in refs for c in source["components"]))
+
     def test_validates_against_the_official_schema(self):
-        try:
-            from cyclonedx.validation.json import JsonStrictValidator
-            from cyclonedx.schema import SchemaVersion
-        except ImportError:
-            self.skipTest("cyclonedx validator not installed (pip install cyclonedx-bom)")
+        from cyclonedx.validation.json import JsonStrictValidator
+        from cyclonedx.schema import SchemaVersion
         err = JsonStrictValidator(SchemaVersion.V1_6).validate_str(json.dumps(self.bom))
         self.assertIsNone(err, str(err)[:300])
 

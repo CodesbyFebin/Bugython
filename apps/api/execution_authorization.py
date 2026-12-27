@@ -233,32 +233,38 @@ def approve(store, user, d):
     return 200, {"id": row["id"], "state": "approved", "receipt": receipt, "executionEnabled": False}
 
 
-def validate(store, user, d):
+def validate_locked(store, user, d):
+    """Validate inside the caller's write transaction; retain the approval row lock."""
     _fields(d, ("id", "receipt_sha256"))
     if user["role"] not in ("sponsor", "judge", "admin"):
         raise PermissionError("tenant staff required")
+    row = _record(store, user["tenant"], d["id"])
+    if row["state"] != "approved" or not row["receipt"]:
+        raise PermissionError("no active approval")
+    r = json.loads(row["receipt"])
+    signed_request = json.loads(row["request_json"])
+    proposed = signed_request["payload"]
+    p = r["payload"]
+    if (not app.verify_receipt(signed_request) or proposed["schema"] != REQUEST_SCHEMA
+            or proposed["tenant"] != user["tenant"] or proposed["id"] != row["id"]
+            or r["sha256"] != d["receipt_sha256"] or not app.verify_receipt(r)
+            or p["type"] != "workload_authorization" or p["schema"] != APPROVAL_SCHEMA or p["purpose"] != "authorization_preflight_only"
+            or p["executionEnabled"] is not False or p["tenant"] != user["tenant"] or p["id"] != row["id"]
+            or p["request_sha256"] != signed_request["sha256"] or p["binding"] != proposed["binding"]
+            or p["requester_id"] != proposed["requester_id"] or p["approver_id"] == p["requester_id"]
+            or not p["approved_at"] <= int(time.time()) < p["expires_at"]):
+        raise PermissionError("invalid, expired, legacy or altered approval")
+    _actor(store, p["requester_id"], user["tenant"], "sponsor")
+    _actor(store, p["approver_id"], user["tenant"], "judge")
+    if _current_binding(store, user["tenant"], p["binding"]) != p["binding"]:
+        raise PermissionError("scope, catalog or runtime pin changed")
+    return r
+
+
+def validate(store, user, d):
     with store.db:
         store.db.execute("BEGIN IMMEDIATE")
-        row = _record(store, user["tenant"], d["id"])
-        if row["state"] != "approved" or not row["receipt"]:
-            raise PermissionError("no active approval")
-        r = json.loads(row["receipt"])
-        signed_request = json.loads(row["request_json"])
-        proposed = signed_request["payload"]
-        p = r["payload"]
-        if (not app.verify_receipt(signed_request) or proposed["schema"] != REQUEST_SCHEMA
-                or proposed["tenant"] != user["tenant"] or proposed["id"] != row["id"]
-                or r["sha256"] != d["receipt_sha256"] or not app.verify_receipt(r)
-                or p["type"] != "workload_authorization" or p["schema"] != APPROVAL_SCHEMA or p["purpose"] != "authorization_preflight_only"
-                or p["executionEnabled"] is not False or p["tenant"] != user["tenant"] or p["id"] != row["id"]
-                or p["request_sha256"] != signed_request["sha256"] or p["binding"] != proposed["binding"]
-                or p["requester_id"] != proposed["requester_id"] or p["approver_id"] == p["requester_id"]
-                or not p["approved_at"] <= int(time.time()) < p["expires_at"]):
-            raise PermissionError("invalid, expired, legacy or altered approval")
-        _actor(store, p["requester_id"], user["tenant"], "sponsor")
-        _actor(store, p["approver_id"], user["tenant"], "judge")
-        if _current_binding(store, user["tenant"], p["binding"]) != p["binding"]:
-            raise PermissionError("scope, catalog or runtime pin changed")
+        r = validate_locked(store, user, d)
     return 200, {"authorizationVerified": True, "receipt_sha256": r["sha256"],
                  "executionEnabled": False, "reason": "Independent runtime isolation and single-use admission not qualified"}
 

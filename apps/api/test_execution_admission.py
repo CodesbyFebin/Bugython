@@ -113,53 +113,122 @@ class Admission(preflight.Authorization):
         self.assertEqual(self.q("/execution-admission/%d/reclaim" % aid, {}, self.sp)[0], 400)
 
     def test_expired_approval_blocks_renew_and_complete(self):
-        import time as _t
+        from unittest.mock import patch
         _, a = self.issued()
         _, adm = self.admit(a)
         aid = adm["id"]
-        self.s.db.execute("UPDATE execution_approvals SET state='approved' WHERE id=?", (a["id"],))
+        expiry = a["receipt"]["payload"]["expires_at"]
+        # Emulate the old code's overlong lease; the signed approval must still win.
+        self.s.db.execute("UPDATE execution_admissions SET lease_expires=? WHERE id=?", (expiry + 120, aid))
         self.s.db.commit()
-        # force the approval expiry into the past by rewriting its signed payload is not possible,
-        # so assert the guard directly on the helper instead
-        import execution_admission as ad
-        rec = ad.ea._record(self.s, "sp@x.io", a["id"])
-        self.assertEqual(rec["state"], "approved")
-        self.assertIsNone(ad._approval_state(self.s, {"tenant": "sp@x.io", "approval_id": a["id"]}))
+        with patch("time.time", return_value=expiry + 1):
+            self.assertEqual(self.q("/execution-admission/%d/renew" % aid,
+                                    {"lease_token": adm["lease_token"]}, self.sp)[0], 400)
+            self.assertEqual(self.q("/execution-admission/%d/complete" % aid,
+                                    {"lease_token": adm["lease_token"], "outcome": "succeeded"}, self.sp)[0], 400)
+        self.assertEqual(self.q("/execution-admission/%d" % aid, t=self.sp)[1]["state"], "revoked")
+
+    def test_duplicate_key_cannot_return_another_approvals_lease(self):
+        _, a = self.issued()
+        self.assertEqual(self.admit(a)[0], 201)
+        self.clock += 30
+        _, b = self.issued()
+        status, rejected = self.admit(b)
+        self.assertEqual(status, 400, rejected)
+        self.assertNotIn("lease_token", rejected)
+        self.assertEqual(self.admit(b, key="distinct")[0], 201)
+
+    def test_terminal_admission_replay_does_not_return_token(self):
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        self.assertEqual(self.q("/execution-admission/%d/cancel" % adm["id"], {}, self.sp)[0], 200)
+        status, rejected = self.admit(a)
+        self.assertEqual(status, 400, rejected)
+        self.assertNotIn("lease_token", rejected)
+
+    def test_revoked_approval_cannot_reclaim_expired_lease(self):
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        aid = adm["id"]
+        self.s.db.execute("UPDATE execution_admissions SET lease_expires=? WHERE id=?", (time.time()-1, aid))
+        self.s.db.commit()
+        self.assertEqual(self.q("/execution-authorization/revoke", {"id": a["id"]}, self.sp)[0], 200)
+        self.assertEqual(self.q("/execution-admission/%d/reclaim" % aid, {}, self.sp)[0], 400)
+        self.assertEqual(self.q("/execution-admission/%d/staging" % aid, t=self.sp)[0], 400)
+
+    def test_renewal_and_reclaim_cannot_extend_beyond_signed_expiry(self):
+        from unittest.mock import patch
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        aid = adm["id"]
+        expiry = a["receipt"]["payload"]["expires_at"]
+        self.s.db.execute("UPDATE execution_admissions SET lease_expires=? WHERE id=?", (expiry - 1, aid))
+        self.s.db.commit()
+        with patch("time.time", return_value=expiry - 2):
+            st, renewed = self.q("/execution-admission/%d/renew" % aid,
+                                 {"lease_token": adm["lease_token"]}, self.sp)
+            self.assertEqual(st, 200, renewed)
+            self.assertLessEqual(renewed["lease_expires"], expiry)
+        self.s.db.execute("UPDATE execution_admissions SET lease_expires=? WHERE id=?", (expiry - 3, aid))
+        self.s.db.commit()
+        with patch("time.time", return_value=expiry - 2):
+            st, reclaimed = self.q("/execution-admission/%d/reclaim" % aid, {}, self.sp)
+            self.assertEqual(st, 200, reclaimed)
+            self.assertLessEqual(reclaimed["lease_expires"], expiry)
+
+    def test_changed_runtime_pin_denies_renewal_and_completion(self):
+        from unittest.mock import patch
+        _, a = self.issued()
+        _, adm = self.admit(a)
+        aid = adm["id"]
+        with patch.dict("os.environ", {"BUGYTHON_SANDBOX_PROJECT": "bugython-other"}):
+            self.assertEqual(self.q("/execution-admission/%d/renew" % aid,
+                                    {"lease_token": adm["lease_token"]}, self.sp)[0], 403)
+            self.assertEqual(self.q("/execution-admission/%d/complete" % aid,
+                                    {"lease_token": adm["lease_token"], "outcome": "succeeded"}, self.sp)[0], 403)
 
     def test_concurrent_admits_consume_the_approval_once(self):
         import threading
-        import time as _time
+        import app
         import execution_admission as ad
         _, a = self.issued()
         user = self.s.user_for_token(self.sp)
-        granted, denied, gave_up = [], [], []
+        self.s.db.commit()
+        # Separate physical connections on both SQLite and PostgreSQL, not
+        # conflicting transaction scopes on a single shared connection.
+        stores = [app.Store(self.path) for _ in range(4)]
+        for st in stores:
+            ad._ready(st)
+        gate = threading.Barrier(len(stores))
+        granted, denied, unexpected = [], [], []
 
-        def worker(i):
-            for _ in range(60):
-                try:
-                    st, _ = ad.admit(self.s, user, {"approval_id": a["id"],
-                                                    "receipt_sha256": a["receipt"]["sha256"],
-                                                    "idempotency_key": "race-%d" % i})
-                    granted.append(st)
-                    return
-                except Exception as e:                  # lock contention: retry like a client would
-                    if "already been admitted" in str(e):
-                        denied.append(str(e))
-                        return
-                    _time.sleep(0.05)
-            gave_up.append(i)
+        def worker(i, st):
+            gate.wait(timeout=10)
+            try:
+                code, _ = ad.admit(st, user, {"approval_id": a["id"],
+                                              "receipt_sha256": a["receipt"]["sha256"],
+                                              "idempotency_key": "race-%d" % i})
+                granted.append(code)
+            except ValueError as exc:
+                denied.append(str(exc))
+            except Exception as exc:
+                unexpected.append(repr(exc))
+            finally:
+                st.db.close()
 
-        ts = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
+        ts = [threading.Thread(target=worker, args=(i, st)) for i, st in enumerate(stores)]
         for t in ts:
             t.start()
         for t in ts:
-            t.join()
+            t.join(timeout=15)
+        self.assertFalse(any(t.is_alive() for t in ts))
         n = self.s.db.execute("SELECT COUNT(*) FROM execution_admissions WHERE approval_id=?",
                               (a["id"],)).fetchone()[0]
-        self.assertEqual(n, 1)                          # exactly one admission, whatever the race
-        self.assertEqual(len(granted), 1)
-        self.assertEqual(len(denied), 3)                # the other three are told it is taken
-        self.assertEqual(gave_up, [])
+        self.assertEqual(n, 1)
+        self.assertEqual(granted, [201])
+        self.assertEqual(len(denied), 3)
+        self.assertTrue(all("already been admitted" in msg for msg in denied), denied)
+        self.assertEqual(unexpected, [])
 
     def test_tenant_isolation_and_listing(self):
         _, a = self.issued()

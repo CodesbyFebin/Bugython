@@ -40,6 +40,8 @@ jobs:
         run: cd apps/web && npm ci && npm run build
       - name: api tests (SQLite, includes the OpenAPI, SDK and SBOM tests)
         run: python3 -m unittest discover -s apps/api -v
+      - name: Combined source SBOM schema and inventory are in sync
+        run: python3 scripts/gen_sbom.py --check
       - name: OpenAPI spec is in sync with the routes
         run: python3 scripts/gen_openapi.py && git diff --exit-code docs/openapi.json
       - name: Static module inventory is in sync

@@ -51,8 +51,9 @@ def _ready(store):
     store._admission_ready = True
 
 
-def _row(store, tenant, aid):
-    r = store.db.execute("SELECT * FROM execution_admissions WHERE id=? AND tenant=?", (aid, tenant)).fetchone()
+def _row(store, tenant, aid, lock=False):
+    r = store.db.execute("SELECT * FROM execution_admissions WHERE id=? AND tenant=?" +
+                         (store.fu() if lock else ""), (aid, tenant)).fetchone()
     if not r:
         raise ValueError("unknown admission")
     return dict(r)
@@ -98,40 +99,61 @@ def _check_lease(r, token):
         raise ValueError("lease expired")
 
 
+def _staff(user):
+    if user["role"] not in ("sponsor", "judge", "admin"):
+        raise PermissionError("tenant staff required")
+
+
+def _lease_row(store, user, aid):
+    # Always acquire approval before admission to match admission's lock order.
+    r = _row(store, user["tenant"], aid)
+    ea._record(store, user["tenant"], r["approval_id"])
+    return _row(store, user["tenant"], aid, lock=True)
+
+
+def _current_approval(store, user, r):
+    return ea.validate_locked(store, user, {"id": r["approval_id"],
+                                           "receipt_sha256": r["receipt_sha256"]})["payload"]
+
+
 def admit(store, user, d):
     _ready(store)
     if user["role"] not in ("sponsor", "judge", "admin"):
         raise PermissionError("tenant staff required")
-    approval_id = str(d.get("approval_id", ""))
-    receipt_sha = str(d.get("receipt_sha256", ""))
-    idem = str(d.get("idempotency_key", ""))[:120]
-    if not approval_id or not receipt_sha or not idem:
-        raise ValueError("approval_id, receipt_sha256 and idempotency_key are required")
-    # 1. the approval must still validate (signatures, tenant, expiry, scope, catalog, runtime pin)
-    ea.validate(store, user, {"id": approval_id, "receipt_sha256": receipt_sha})
+    ea._fields(d, ("approval_id", "receipt_sha256", "idempotency_key"))
+    approval_id = d["approval_id"]
+    receipt_sha = d["receipt_sha256"]
+    idem = d["idempotency_key"]
+    if len(idem) > 120:
+        raise ValueError("idempotency key too long")
     with store.db:
         store.db.execute("BEGIN IMMEDIATE")
-        prev = store.db.execute("SELECT * FROM execution_admissions WHERE idempotency_key=?", (idem,)).fetchone()
+        # Validation, consumption and state transitions share one transaction.
+        approval = ea.validate_locked(store, user, {"id": approval_id, "receipt_sha256": receipt_sha})["payload"]
+        prev = store.db.execute("SELECT * FROM execution_admissions WHERE idempotency_key=?" + store.fu(), (idem,)).fetchone()
         if prev:                                      # idempotent replay: same admission, same lease
             if prev["tenant"] != user["tenant"]:
                 raise PermissionError("idempotency key belongs to another tenant")
+            if prev["approval_id"] != approval_id or prev["receipt_sha256"] != receipt_sha:
+                raise ValueError("idempotency key is bound to another approval")
+            if prev["state"] != "leased" or prev["lease_expires"] <= time.time():
+                raise ValueError("idempotent admission has no live lease")
             return 200, dict(_view(dict(prev)), replayed=True, lease_token=prev["lease_token"])
-        _sweep(store, user["tenant"])
-        row = ea._record(store, user["tenant"], approval_id)
         taken = store.db.execute("SELECT 1 FROM execution_admissions WHERE approval_id=?", (approval_id,)).fetchone()
         if taken:                                     # single use: the approval was already consumed
             raise ValueError("this approval has already been admitted")
         token = secrets.token_urlsafe(24)
         now = time.time()
-        approval = json.loads(row["receipt"])["payload"]
         lease_until = min(now + LEASE_SECONDS, approval["expires_at"])
         if lease_until <= now:
             raise PermissionError("the approval expires too soon to admit")
         cur = store.db.execute(
-            "INSERT INTO execution_admissions(tenant,approval_id,receipt_sha256,workload_id,state,lease_token,"
+            "INSERT OR IGNORE INTO execution_admissions(tenant,approval_id,receipt_sha256,workload_id,state,lease_token,"
             "lease_epoch,lease_expires,idempotency_key,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (user["tenant"], approval_id, receipt_sha, approval["binding"]["workload_id"], "leased", token, 1,
              lease_until, idem, now, now))
+        if cur.rowcount != 1:
+            raise ValueError("approval or idempotency key was already consumed")
         aid = cur.lastrowid
     store.audit(user["id"], "execution_admitted", "%s %s" % (aid, approval_id))
     return 201, dict(_view(_row(store, user["tenant"], aid)), lease_token=token)
@@ -139,15 +161,18 @@ def admit(store, user, d):
 
 def renew(store, user, aid, d):
     _ready(store)
+    _staff(user)
     with store.db:
         store.db.execute("BEGIN IMMEDIATE")
-        _sweep(store, user["tenant"])
-        r = _row(store, user["tenant"], aid)
+        r = _lease_row(store, user, aid)
         _check_lease(r, d.get("lease_token"))
         why = _approval_state(store, r)
         if why:
             raise ValueError(why)
-        until = min(time.time() + LEASE_SECONDS, r["lease_expires"] + LEASE_SECONDS)
+        approval = _current_approval(store, user, r)
+        until = min(time.time() + LEASE_SECONDS, approval["expires_at"])
+        if until <= time.time():
+            raise ValueError("approval expired")
         store.db.execute("UPDATE execution_admissions SET lease_expires=?, updated=? WHERE id=?",
                          (until, time.time(), aid))
     return 200, _view(_row(store, user["tenant"], aid))
@@ -155,19 +180,20 @@ def renew(store, user, aid, d):
 
 def complete(store, user, aid, d):
     _ready(store)
+    _staff(user)
     outcome = str(d.get("outcome", ""))
     if outcome not in ("succeeded", "failed"):
         raise ValueError("outcome must be succeeded or failed")
     with store.db:
         store.db.execute("BEGIN IMMEDIATE")
-        _sweep(store, user["tenant"])
-        r = _row(store, user["tenant"], aid)
+        r = _lease_row(store, user, aid)
         _check_lease(r, d.get("lease_token"))
         why = _approval_state(store, r)               # a revoked or expired approval stops the lease
         if why:
             store.db.execute("UPDATE execution_admissions SET state='revoked', updated=? WHERE id=?",
                              (time.time(), aid))
         else:
+            _current_approval(store, user, r)
             now = time.time()
             store.db.execute("UPDATE execution_admissions SET state='completed', outcome=?, completed_at=?, "
                              "updated=? WHERE id=?", (outcome, now, now, aid))
@@ -184,8 +210,8 @@ def cancel(store, user, aid, d):
         raise PermissionError("tenant staff required")
     with store.db:
         store.db.execute("BEGIN IMMEDIATE")
-        r = _row(store, user["tenant"], aid)
-        if r["state"] in ("completed", "cancelled"):
+        r = _row(store, user["tenant"], aid, lock=True)
+        if r["state"] in ("completed", "cancelled", "revoked"):
             raise ValueError("admission is %s" % r["state"])
         now = time.time()
         store.db.execute("UPDATE execution_admissions SET state='cancelled', cancelled_at=?, updated=? WHERE id=?",
@@ -201,16 +227,22 @@ def reclaim(store, user, aid, d):
         raise PermissionError("tenant staff required")
     with store.db:
         store.db.execute("BEGIN IMMEDIATE")
-        _sweep(store, user["tenant"])
-        r = _row(store, user["tenant"], aid)
+        r = _lease_row(store, user, aid)
         if r["state"] not in ("expired", "leased"):
             raise ValueError("admission is %s" % r["state"])
         if r["state"] == "leased" and r["lease_expires"] > time.time():
             raise ValueError("the lease is still live")
+        why = _approval_state(store, r)
+        if why:
+            raise ValueError(why)
+        approval = _current_approval(store, user, r)
         token = secrets.token_urlsafe(24)
         now = time.time()
+        until = min(now + LEASE_SECONDS, approval["expires_at"])
+        if until <= now:
+            raise ValueError("approval expired")
         store.db.execute("UPDATE execution_admissions SET state='leased', lease_token=?, lease_epoch=lease_epoch+1, "
-                         "lease_expires=?, updated=? WHERE id=?", (token, now + LEASE_SECONDS, now, aid))
+                         "lease_expires=?, updated=? WHERE id=?", (token, until, now, aid))
     store.audit(user["id"], "execution_admission_reclaimed", str(aid))
     return 200, dict(_view(_row(store, user["tenant"], aid)), lease_token=token)
 
@@ -218,12 +250,16 @@ def reclaim(store, user, aid, d):
 def staging(store, user, aid):
     """The exact bytes a runtime must stage for this admission — from the pinned catalog."""
     _ready(store)
-    r = _row(store, user["tenant"], aid)
-    w = workloads.workload(r["workload_id"])
-    if not w:
-        raise ValueError("workload is no longer in the pinned catalog")
-    appr = ea._record(store, user["tenant"], r["approval_id"])
-    binding = json.loads(appr["receipt"])["payload"]["binding"]
+    _staff(user)
+    with store.db:
+        store.db.execute("BEGIN IMMEDIATE")
+        r = _lease_row(store, user, aid)
+        if r["state"] != "leased" or r["lease_expires"] <= time.time():
+            raise ValueError("admission has no live lease")
+        binding = _current_approval(store, user, r)["binding"]
+        w = workloads.workload(r["workload_id"])
+        if not w:
+            raise ValueError("workload is no longer in the pinned catalog")
     if binding["source_digest"] != w["source_digest"]:
         raise ValueError("the catalog source digest changed since the approval was signed")
     return 200, {"admission_id": aid, "workload_id": w["id"], "source_digest": w["source_digest"],
@@ -262,6 +298,7 @@ def dispatch(method, path, user, data=None):
     _ready(store)
     parts = [p for p in path.strip("/").split("/") if p]
     try:
+        _staff(user)
         if method == "GET":
             if path.rstrip("/") == "/execution-admission":
                 return list_admissions(store, user)

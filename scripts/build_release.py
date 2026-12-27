@@ -13,9 +13,10 @@ Writes:  <name>            the archive (in --out, default ./release)
          <archive>/SHA256SUMS   per-file checksums inside the archive
 """
 import hashlib, os, subprocess, sys, zipfile
+from archive_paths import EXCLUDED_DIRS, sensitive, portable_path, path_key
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXCLUDE_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
+EXCLUDE_DIRS = EXCLUDED_DIRS
 EXCLUDE_SUFFIX = (".pyc", ".pyo")
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
 
@@ -37,12 +38,20 @@ def files(root):
             for name in names:
                 candidates.append(os.path.relpath(os.path.join(base, name), root))
     out = []
+    seen = set()
     for candidate in candidates:
         rel = candidate.replace(os.sep, "/")
         full = os.path.join(root, candidate)
         if (rel == "SHA256SUMS" or rel.endswith(EXCLUDE_SUFFIX)
                 or (rel.startswith("release/") and rel.endswith((".zip", ".zip.sha256")))):
             continue
+        if sensitive(rel):
+            if os.path.exists(os.path.join(root, ".git")):
+                raise ValueError("tracked credential/runtime path must be reviewed: " + rel)
+            continue
+        if not portable_path(rel) or path_key(rel) in seen:
+            raise ValueError("unsafe or colliding release path: " + rel)
+        seen.add(path_key(rel))
         if os.path.islink(full) or not os.path.isfile(full):
             if os.path.exists(os.path.join(root, ".git")):
                 raise ValueError("missing or non-regular tracked source: " + rel)

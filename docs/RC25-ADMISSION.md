@@ -34,3 +34,21 @@ gives it a lease a worker must hold.
 End-to-end durable execution (a worker that actually consumes the lease on rootless
 infrastructure), rollback-safe authorization, and recovery tests against the HackaSandbox
 runtime — RC24 containment and the rest of RC25.
+
+## RC24.3 hardening update (2026-12-27)
+
+The approved workload remains an authorization-only record: `execution_enabled`
+stays false and downstream execution is not enabled. Admission now validates
+the signed approval in the same database transaction as single-use consumption.
+Idempotency binds the exact approval and receipt and never returns a cancelled,
+completed or expired lease. Renewal and reclaim are bounded by signed approval
+expiry; revoked, expired or changed policy/runtime approvals cannot be reused.
+Lease transitions lock approval then admission in PostgreSQL and use SQLite
+write transactions; concurrent tests use four independent connections.
+
+Five regression cases reproduced on the previous head and passed after the fix:
+wrong-approval idempotency replay, terminal token replay, revoked reclaim,
+renewal beyond signed expiry, and changed runtime pin. The admission suite
+passed 15/15 with SQLite and 15/15 with real PostgreSQL 16.2 in isolated
+loopback tests. No claim is made about integrated runtime containment or
+independent signer custody.
