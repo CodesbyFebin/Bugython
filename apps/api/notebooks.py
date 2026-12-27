@@ -202,6 +202,29 @@ def list_receipts(store, user, nid):
                  "simulated_kernel": True}
 
 
+def record_receipt(store, user, nid, d):
+    """Append a tenant-scoped, hash-chained workspace action receipt."""
+    _ready(store)
+    _nb(store, user, nid)
+    action = str(d.get("action") or "").strip().upper()
+    detail = str(d.get("detail") or "").strip()
+    if not action or len(action) > 48 or not all(c.isalnum() or c == "_" for c in action):
+        raise ValueError("action must be 1-48 uppercase letters, digits or underscores")
+    if not detail or len(detail) > 1000:
+        raise ValueError("detail must be 1-1000 characters")
+    actor = str(user.get("email") or user.get("id") or "authenticated-user")[:254]
+    with store.db:
+        digest = _receipt(store, nid, actor, action, detail)
+        _touch(store, nid)
+        row = store.db.execute(
+            "SELECT seq, hash, prev, actor, action, detail, ts FROM notebook_receipts WHERE notebook_id=? AND hash=?",
+            (nid, digest),
+        ).fetchone()
+    return 201, {"receipt": {"seq": row["seq"], "hash": row["hash"], "prev": row["prev"],
+                              "actor": row["actor"], "action": row["action"],
+                              "detail": row["detail"], "ts": row["ts"]}}
+
+
 def export_ipynb(store, user, nid):
     """nbformat 4.5 export. Outputs are the simulated ones; the metadata says so."""
     _ready(store)
@@ -289,6 +312,8 @@ def dispatch(method, path, user, data=None):
                 return create_notebook(store, user, data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "cells":
                 return add_cell(store, user, int(parts[1]), data or {})
+            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "receipts":
+                return record_receipt(store, user, int(parts[1]), data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "run":
                 return run_all(store, user, int(parts[1]), data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "restart":
