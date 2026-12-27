@@ -51,9 +51,9 @@ for ident, name, suite, route, status in re.findall(module_re, src):
                     "documented_access": fields[5].replace('`', ""),
                     "documented_test_refs": fields[7].replace('`', ""),
                     "end_to_end_qualified": False})
-assert len(modules) == len(rows) == 60
-assert len({m["id"] for m in modules}) == 60
-assert len({m["route"] for m in modules}) == 60          # every module has its own route
+assert len(modules) == len(rows) == 62
+assert len({m["id"] for m in modules}) == 62
+assert len({m["route"] for m in modules}) == 62          # every module has its own route
 assert len(pillars) == 12 and len(set(pillars.values())) == 7
 result = {"schema": "bugython.feature-inventory.v1",
           "assurance": "static declarations and documented mappings only; no functional gate awarded",
