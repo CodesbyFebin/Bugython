@@ -42,7 +42,6 @@ docker volume create "$volume" >/dev/null
 docker run -d --name "$container" --network none --cap-drop ALL --security-opt no-new-privileges \
   -v "$volume:/data" --tmpfs /tmp:rw,nosuid,nodev,size=64m \
   -e HOST=127.0.0.1 -e BUGYTHON_KEY_PASS="$pass" "bugython-runtime:$sha" >/dev/null
-unset pass
 ready=0
 for _ in $(seq 1 30); do
   if docker exec "$container" python -c 'import urllib.request,json; assert json.load(urllib.request.urlopen("http://127.0.0.1:8787/health",timeout=2))["ok"]' 2>/dev/null; then ready=1; break; fi
@@ -67,11 +66,9 @@ docker exec "$container" python /app/scripts/git_storage_backup.py backup --root
 docker exec "$container" python /app/scripts/git_storage_backup.py verify --archive /data/agentgit-recovery.tar.gz > "$out/git-volume-verify.json"
 docker rm -f "$container" >/dev/null
 # A new container with the same named volume must recover the original refs and objects.
-pass=$(python3 -c 'import secrets; print(secrets.token_hex(32))')
 docker run -d --name "$container" --network none --cap-drop ALL --security-opt no-new-privileges \
   -v "$volume:/data" --tmpfs /tmp:rw,nosuid,nodev,size=64m \
   -e HOST=127.0.0.1 -e BUGYTHON_KEY_PASS="$pass" "bugython-runtime:$sha" >/dev/null
-unset pass
 ready=0
 for _ in $(seq 1 30); do
   if docker exec "$container" python -c 'import urllib.request,json; assert json.load(urllib.request.urlopen("http://127.0.0.1:8787/health",timeout=2))["ok"]' 2>/dev/null; then ready=1; break; fi
@@ -83,6 +80,7 @@ docker exec "$container" git --git-dir=/data/agentgit/tenant/smoke.git show refs
 docker exec "$container" python /app/scripts/git_storage_backup.py verify --archive /data/agentgit-recovery.tar.gz > "$out/git-volume-after-restart.json"
 printf '%s\n' 'network none; /health 200; / 200; anonymous /exec/runtime 401; frozen historical source verified; PostgreSQL migration present; Git bare repo and verified archive survived container replacement on named /data volume' > "$out/startup.txt"
 docker rm -f "$container" >/dev/null
+unset pass
 
 for role in web-build application-runtime; do
   if [[ "$role" == web-build ]]; then image="bugython-web-build:$sha"; else image="bugython-runtime:$sha"; fi
