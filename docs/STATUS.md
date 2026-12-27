@@ -294,7 +294,7 @@ Git history were not touched. See `docs/REBRAND.md`. Test count 108 → 113.
 - **Accessibility manual review** (`tests/a11y_manual_review.py` →
   `docs/ACCESSIBILITY-MANUAL-REVIEW.md`): 14 scripted manual checks; 3 findings fixed
   (unlabelled `<nav>`, no skip link, no live regions for messages); 14/14 now pass.
-- OpenAPI 101 paths / 109 operations, SDK regenerated (109 methods); test count 124 → 138.
+- OpenAPI 165 paths / 185 operations, SDK regenerated (109 methods); test count 124 → 138.
 
 ## Fourteenth slice — Bugython 4.0 × HackaSandbox
 
