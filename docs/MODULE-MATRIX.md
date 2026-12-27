@@ -1,7 +1,7 @@
 # 60-module wiring matrix
 
 Legend: **wired** = a real server-side workflow exists and is exercised by a test.
-**partial** = real data, but a read-only or narrow slice of the module.
+**partial** = real server-backed functionality exists, but some reference capabilities or external integrations remain outstanding.
 **not implemented** = the route exists and says so; nothing is simulated.
 
 Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `ledger`,
@@ -89,9 +89,9 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 
 ## Totals
 
-- **40 wired** modules with a real server-side workflow
-- **0 partial**, **0 not implemented**
-- **0 not implemented** — every one of the 40 has a server-side workflow
+- **40 wired** original Bugython modules with server-side workflows
+- **20 partial** Agentsec / Blackboard / AgentGit modules with real workspace backing and explicitly documented remaining integrations
+- **0 dead module routes** — all 60 routes land on a functional module or owning workspace.
 
 ## Module pack 3 — the last 4 modules
 
