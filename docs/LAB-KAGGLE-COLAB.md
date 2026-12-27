@@ -15,6 +15,7 @@ Implemented frontend workflows:
 - Export Kaggle CLI packages containing a clean notebook, `kernel-metadata.json`, workspace receipt ledger and source SHA-256 manifest.
 - Export Google Colab upload packages with the clean notebook, receipt ledger and source manifest.
 - Imported hosted notebooks are treated as untrusted source: prior outputs and execution counts are discarded.
+- JavaScript and Bash cells are preserved as fenced Markdown in Kaggle/Colab Python exports so they are not accidentally executed as Python.
 - Browse educational dataset/model catalogues and insert loader templates.
 - View notebook receipts from the tenant-scoped notebook receipt chain.
 
