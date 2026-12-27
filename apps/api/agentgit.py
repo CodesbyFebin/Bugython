@@ -22,6 +22,7 @@ CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
 def _ensure(store):
  if getattr(store,"_ag_ready",False):return
  os.makedirs(ROOT,mode=0o700,exist_ok=True)
+ os.makedirs(os.path.join(ROOT,"empty-template"),mode=0o700,exist_ok=True)
  if not getattr(store,"is_pg",False):
   store.db.executescript(SCHEMA)
   store.db.execute("INSERT OR IGNORE INTO ag_members(repo_id,tenant,user_id,role,created) SELECT id,tenant,owner_id,'owner',created FROM ag_repos")
@@ -31,7 +32,7 @@ def _ensure(store):
   store.db.commit()
  store._ag_ready=True
 def _git(args,cwd=None,timeout=20,strip=True):
- env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_TEMPLATE_DIR":"/dev/null","GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"core.hooksPath","GIT_CONFIG_VALUE_0":"/dev/null"}
+ env={"PATH":os.environ.get("PATH","/usr/bin:/bin"),"HOME":os.environ.get("HOME","/tmp"),"GIT_TERMINAL_PROMPT":"0","GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_TEMPLATE_DIR":os.path.join(ROOT,"empty-template"),"GIT_CONFIG_COUNT":"1","GIT_CONFIG_KEY_0":"core.hooksPath","GIT_CONFIG_VALUE_0":"/dev/null"}
  p=subprocess.run(["git"]+args,cwd=cwd,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=timeout)
  if p.returncode: raise ValueError((p.stderr.strip() or "git command failed")[:1200])
  return p.stdout.strip() if strip else p.stdout
