@@ -190,7 +190,7 @@ def create_contribution(store,user,bid,d):
     return 201,{"id":cid,"board_id":bid,"region_id":rid,"agent":agent,"content":content,"source":source,"model":model,"tokens":tokens,"cost_usd":cost,"state":state,"reason":flagged,"created":now,"seq":seq}
 
 def decide_contribution(store,user,bid,cid,d):
-    _board(store,user,bid,True)
+    _, member = _board(store,user,bid,True)
     state=str(d.get("state") or "")
     reason=str(d.get("reason") or "").strip()
     if state not in ("accepted","rejected","quarantined","active"): raise ValueError("invalid contribution state")
