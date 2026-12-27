@@ -267,3 +267,38 @@ CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
 
 
 -- Blackboard snapshots and fenced task leases.
+
+-- Receipt protocol v1 (blueprint prompts 1-12): additive tables
+CREATE TABLE IF NOT EXISTS receipt_index(receipt_id TEXT PRIMARY KEY, tenant TEXT NOT NULL, seq INTEGER NOT NULL,
+  sha256 TEXT NOT NULL, event_type TEXT NOT NULL, actor_id TEXT, delegation TEXT, scope_token_hash TEXT,
+  subject_hash TEXT, policy_engine TEXT, policy_result TEXT, policy_version TEXT, created DOUBLE PRECISION NOT NULL);
+CREATE INDEX IF NOT EXISTS receipt_index_tenant ON receipt_index(tenant, seq);
+CREATE TABLE IF NOT EXISTS receipt_anchors(id SERIAL PRIMARY KEY, tenant TEXT NOT NULL, count INTEGER NOT NULL,
+  root TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, receipt_sha TEXT);
+CREATE TABLE IF NOT EXISTS agent_identities(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, name TEXT NOT NULL,
+  owner_id INTEGER NOT NULL, parent_id TEXT, delegation TEXT NOT NULL, model TEXT, tools TEXT NOT NULL,
+  created DOUBLE PRECISION NOT NULL, expires DOUBLE PRECISION NOT NULL, revoked INTEGER NOT NULL DEFAULT 0,
+  revoked_reason TEXT, credential_hash TEXT);
+CREATE TABLE IF NOT EXISTS scope_tokens(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, engagement TEXT,
+  targets TEXT NOT NULL, tool_classes TEXT NOT NULL, rate_limit INTEGER, budget_cap REAL,
+  spent REAL NOT NULL DEFAULT 0, expires DOUBLE PRECISION NOT NULL, kill_conditions TEXT,
+  version INTEGER NOT NULL DEFAULT 1, revoked INTEGER NOT NULL DEFAULT 0, created_by INTEGER,
+  created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS mcp_servers(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, name TEXT NOT NULL, url TEXT,
+  created DOUBLE PRECISION NOT NULL, created_by INTEGER);
+CREATE TABLE IF NOT EXISTS mcp_tools(id TEXT PRIMARY KEY, server_id TEXT NOT NULL, tenant TEXT NOT NULL,
+  name TEXT NOT NULL, description TEXT NOT NULL, description_hash TEXT NOT NULL, version TEXT NOT NULL,
+  risk TEXT NOT NULL, created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS import_findings(id SERIAL PRIMARY KEY, tenant TEXT NOT NULL, batch TEXT NOT NULL,
+  title TEXT NOT NULL, severity TEXT, rule TEXT, location TEXT, receipt_sha TEXT, created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS asi_results(id SERIAL PRIMARY KEY, tenant TEXT NOT NULL, agent_ref TEXT NOT NULL,
+  test_id TEXT NOT NULL, passed INTEGER NOT NULL, note TEXT, receipt_sha TEXT, created DOUBLE PRECISION NOT NULL,
+  UNIQUE(tenant, agent_ref, test_id));
+CREATE TABLE IF NOT EXISTS escrows(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, subject TEXT NOT NULL,
+  amount REAL NOT NULL, condition TEXT NOT NULL, state TEXT NOT NULL, created DOUBLE PRECISION NOT NULL,
+  released DOUBLE PRECISION, receipt_sha TEXT);
+CREATE TABLE IF NOT EXISTS retest_records(id SERIAL PRIMARY KEY, tenant TEXT NOT NULL, submission_id INTEGER NOT NULL,
+  commit_ref TEXT, result TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, created_by INTEGER, receipt_sha TEXT);
+CREATE TABLE IF NOT EXISTS credentials(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, subject TEXT NOT NULL,
+  claims TEXT NOT NULL, expires DOUBLE PRECISION NOT NULL, revoked INTEGER NOT NULL DEFAULT 0,
+  created DOUBLE PRECISION NOT NULL, receipt_sha TEXT);

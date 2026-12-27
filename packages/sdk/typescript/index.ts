@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 5ce0d4c81c9a24da68626df19e087b2c95df9d412e194d3c498082f7ca8fc65a).
+ * Generated from docs/openapi.json (spec sha256: 66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "5ce0d4c81c9a24da68626df19e087b2c95df9d412e194d3c498082f7ca8fc65a";
+export const SPEC_SHA256 = "66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee";
 
 export class ApiError extends Error {
   status: number;
@@ -1034,6 +1034,171 @@ export class BugythonClient {
   /** Restart the simulated kernel (clears outputs) (POST /notebooks/{id}/restart) */
   async postNotebooksIdRestart(path_id: string | number): Promise<any> {
     const out = await this.request("POST", "/notebooks/{id}/restart".replace("{id}", encodeURIComponent(String(path_id))), {  });
+    return out;
+  }
+  /** Receipt event types of protocol v1 (GET /receipts/types) */
+  async getReceiptsTypes(): Promise<any> {
+    const out = await this.request("GET", "/receipts/types");
+    return out;
+  }
+  /** Recent receipts of my tenant (index) (GET /receipts) */
+  async getReceipts(): Promise<any> {
+    const out = await this.request("GET", "/receipts");
+    return out;
+  }
+  /** One receipt with its signed payload (GET /receipts/{id}) */
+  async getReceiptsId(path_id: string | number): Promise<any> {
+    const out = await this.request("GET", "/receipts/{id}".replace("{id}", encodeURIComponent(String(path_id))));
+    return out;
+  }
+  /** Export my tenant's receipts as a verifiable bundle (GET /receipts/export) */
+  async getReceiptsExport(): Promise<any> {
+    const out = await this.request("GET", "/receipts/export");
+    return out;
+  }
+  /** Verify a receipt bundle offline-style (signatures + links) (POST /receipts/verify) */
+  async postReceiptsVerify(bundle: any, expected?: any): Promise<any> {
+    const out = await this.request("POST", "/receipts/verify", { "bundle": bundle, "expected": expected });
+    return out;
+  }
+  /** Compute and store a Merkle anchor over my receipts (POST /receipts/anchor) */
+  async postReceiptsAnchor(): Promise<any> {
+    const out = await this.request("POST", "/receipts/anchor", {  });
+    return out;
+  }
+  /** Merkle anchors of my tenant (GET /receipts/anchors) */
+  async getReceiptsAnchors(): Promise<any> {
+    const out = await this.request("GET", "/receipts/anchors");
+    return out;
+  }
+  /** Agent identities of my tenant (GET /identity/agents) */
+  async getIdentityAgents(): Promise<any> {
+    const out = await this.request("GET", "/identity/agents");
+    return out;
+  }
+  /** Issue an agent identity (POST /identity/agents) */
+  async postIdentityAgents(name: any, model?: any, tools?: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/identity/agents", { "name": name, "model": model, "tools": tools, "expires_in_seconds": expires_in_seconds });
+    return out;
+  }
+  /** One agent identity (GET /identity/agents/{id}) */
+  async getIdentityAgentsId(path_id: string | number): Promise<any> {
+    const out = await this.request("GET", "/identity/agents/{id}".replace("{id}", encodeURIComponent(String(path_id))));
+    return out;
+  }
+  /** Delegate a child agent identity (POST /identity/agents/{id}/delegate) */
+  async postIdentityAgentsIdDelegate(path_id: string | number, name: any, tools?: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/identity/agents/{id}/delegate".replace("{id}", encodeURIComponent(String(path_id))), { "name": name, "tools": tools, "expires_in_seconds": expires_in_seconds });
+    return out;
+  }
+  /** Revoke an agent identity (POST /identity/agents/{id}/revoke) */
+  async postIdentityAgentsIdRevoke(path_id: string | number, reason?: any): Promise<any> {
+    const out = await this.request("POST", "/identity/agents/{id}/revoke".replace("{id}", encodeURIComponent(String(path_id))), { "reason": reason });
+    return out;
+  }
+  /** Scope tokens of my tenant (GET /scope/tokens) */
+  async getScopeTokens(): Promise<any> {
+    const out = await this.request("GET", "/scope/tokens");
+    return out;
+  }
+  /** Issue a signed scope token (POST /scope/tokens) */
+  async postScopeTokens(targets: any, tool_classes?: any, budget_cap?: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/scope/tokens", { "targets": targets, "tool_classes": tool_classes, "budget_cap": budget_cap, "expires_in_seconds": expires_in_seconds });
+    return out;
+  }
+  /** One scope token (GET /scope/tokens/{id}) */
+  async getScopeTokensId(path_id: string | number): Promise<any> {
+    const out = await this.request("GET", "/scope/tokens/{id}".replace("{id}", encodeURIComponent(String(path_id))));
+    return out;
+  }
+  /** Authorize a tool call against a scope token (POST /scope/authorize) */
+  async postScopeAuthorize(token_id: any, target: any, tool: any, cost?: any): Promise<any> {
+    const out = await this.request("POST", "/scope/authorize", { "token_id": token_id, "target": target, "tool": tool, "cost": cost });
+    return out;
+  }
+  /** Register an MCP server with pinned tool descriptions (POST /mcp/servers) */
+  async postMcpServers(name: any, tools: any, url?: any): Promise<any> {
+    const out = await this.request("POST", "/mcp/servers", { "name": name, "tools": tools, "url": url });
+    return out;
+  }
+  /** Registered MCP tools (GET /mcp/tools) */
+  async getMcpTools(): Promise<any> {
+    const out = await this.request("GET", "/mcp/tools");
+    return out;
+  }
+  /** Check a tool description against its pinned hash (POST /mcp/tools/{id}/check) */
+  async postMcpToolsIdCheck(path_id: string | number, description: any): Promise<any> {
+    const out = await this.request("POST", "/mcp/tools/{id}/check".replace("{id}", encodeURIComponent(String(path_id))), { "description": description });
+    return out;
+  }
+  /** Import SARIF findings as receipts (POST /imports/sarif) */
+  async postImportsSarif(sarif: any): Promise<any> {
+    const out = await this.request("POST", "/imports/sarif", { "sarif": sarif });
+    return out;
+  }
+  /** OWASP ASI01-ASI10 test pack (GET /asi/pack) */
+  async getAsiPack(): Promise<any> {
+    const out = await this.request("GET", "/asi/pack");
+    return out;
+  }
+  /** Record an ASI test result and score (POST /asi/evaluate) */
+  async postAsiEvaluate(agent_ref: any, test_id: any, passed: any): Promise<any> {
+    const out = await this.request("POST", "/asi/evaluate", { "agent_ref": agent_ref, "test_id": test_id, "passed": passed });
+    return out;
+  }
+  /** Compliance evidence pack (dpdp, certin, eu-ai-act) (GET /compliance/pack) */
+  async getCompliancePack(): Promise<any> {
+    const out = await this.request("GET", "/compliance/pack");
+    return out;
+  }
+  /** Guardian kill: revoke an agent identity and its delegates (POST /guardian/kill) */
+  async postGuardianKill(identity_id: any, reason?: any): Promise<any> {
+    const out = await this.request("POST", "/guardian/kill", { "identity_id": identity_id, "reason": reason });
+    return out;
+  }
+  /** Retest records of my tenant (GET /retests) */
+  async getRetests(): Promise<any> {
+    const out = await this.request("GET", "/retests");
+    return out;
+  }
+  /** Record a retest result (passed or failed) (POST /retests) */
+  async postRetests(submission_id: any, result: any, commit?: any): Promise<any> {
+    const out = await this.request("POST", "/retests", { "submission_id": submission_id, "result": result, "commit": commit });
+    return out;
+  }
+  /** Escrows of my tenant (GET /escrows) */
+  async getEscrows(): Promise<any> {
+    const out = await this.request("GET", "/escrows");
+    return out;
+  }
+  /** Fund a bounty escrow (POST /escrows) */
+  async postEscrows(subject: any, amount: any, condition?: any): Promise<any> {
+    const out = await this.request("POST", "/escrows", { "subject": subject, "amount": amount, "condition": condition });
+    return out;
+  }
+  /** Release an escrow only when its condition receipt exists (POST /escrows/{id}/release) */
+  async postEscrowsIdRelease(path_id: string | number): Promise<any> {
+    const out = await this.request("POST", "/escrows/{id}/release".replace("{id}", encodeURIComponent(String(path_id))), {  });
+    return out;
+  }
+  /** Issue a signed credential (SkillPassport) (POST /credentials) */
+  async postCredentials(subject: any, claims: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/credentials", { "subject": subject, "claims": claims, "expires_in_seconds": expires_in_seconds });
+    return out;
+  }
+  /** One credential with its signed receipt (GET /credentials/{id}) */
+  async getCredentialsId(path_id: string | number): Promise<any> {
+    const out = await this.request("GET", "/credentials/{id}".replace("{id}", encodeURIComponent(String(path_id))));
+    return out;
+  }
+  /** Verify a credential signature, expiry and revocation (POST /credentials/{id}/verify) */
+  async postCredentialsIdVerify(path_id: string | number): Promise<any> {
+    const out = await this.request("POST", "/credentials/{id}/verify".replace("{id}", encodeURIComponent(String(path_id))), {  });
+    return out;
+  }
+  /** Revoke a credential (POST /credentials/{id}/revoke) */
+  async postCredentialsIdRevoke(path_id: string | number, reason?: any): Promise<any> {
+    const out = await this.request("POST", "/credentials/{id}/revoke".replace("{id}", encodeURIComponent(String(path_id))), { "reason": reason });
     return out;
   }
   /** Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts) */

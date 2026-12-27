@@ -1,6 +1,6 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 5ce0d4c81c9a24da68626df19e087b2c95df9d412e194d3c498082f7ca8fc65a).
+Generated from docs/openapi.json (spec sha256: 66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote
 
-SPEC_SHA256 = "5ce0d4c81c9a24da68626df19e087b2c95df9d412e194d3c498082f7ca8fc65a"
+SPEC_SHA256 = "66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee"
 
 
 class ApiError(Exception):
@@ -1052,6 +1052,171 @@ class BugythonClient:
     def post_notebooks_id_restart(self, path_id):
         """Restart the simulated kernel (clears outputs) (POST /notebooks/{id}/restart)"""
         out = self._request("POST", '/notebooks/{id}/restart'.replace('{id}', quote(str(path_id), safe='')), {})
+        return out
+
+    def get_receipts_types(self):
+        """Receipt event types of protocol v1 (GET /receipts/types)"""
+        out = self._request("GET", '/receipts/types')
+        return out
+
+    def get_receipts(self):
+        """Recent receipts of my tenant (index) (GET /receipts)"""
+        out = self._request("GET", '/receipts')
+        return out
+
+    def get_receipts_id(self, path_id):
+        """One receipt with its signed payload (GET /receipts/{id})"""
+        out = self._request("GET", '/receipts/{id}'.replace('{id}', quote(str(path_id), safe='')))
+        return out
+
+    def get_receipts_export(self):
+        """Export my tenant's receipts as a verifiable bundle (GET /receipts/export)"""
+        out = self._request("GET", '/receipts/export')
+        return out
+
+    def post_receipts_verify(self, bundle, expected=None):
+        """Verify a receipt bundle offline-style (signatures + links) (POST /receipts/verify)"""
+        out = self._request("POST", '/receipts/verify', {'bundle': bundle, 'expected': expected})
+        return out
+
+    def post_receipts_anchor(self):
+        """Compute and store a Merkle anchor over my receipts (POST /receipts/anchor)"""
+        out = self._request("POST", '/receipts/anchor', {})
+        return out
+
+    def get_receipts_anchors(self):
+        """Merkle anchors of my tenant (GET /receipts/anchors)"""
+        out = self._request("GET", '/receipts/anchors')
+        return out
+
+    def get_identity_agents(self):
+        """Agent identities of my tenant (GET /identity/agents)"""
+        out = self._request("GET", '/identity/agents')
+        return out
+
+    def post_identity_agents(self, name, model=None, tools=None, expires_in_seconds=None):
+        """Issue an agent identity (POST /identity/agents)"""
+        out = self._request("POST", '/identity/agents', {'name': name, 'model': model, 'tools': tools, 'expires_in_seconds': expires_in_seconds})
+        return out
+
+    def get_identity_agents_id(self, path_id):
+        """One agent identity (GET /identity/agents/{id})"""
+        out = self._request("GET", '/identity/agents/{id}'.replace('{id}', quote(str(path_id), safe='')))
+        return out
+
+    def post_identity_agents_id_delegate(self, path_id, name, tools=None, expires_in_seconds=None):
+        """Delegate a child agent identity (POST /identity/agents/{id}/delegate)"""
+        out = self._request("POST", '/identity/agents/{id}/delegate'.replace('{id}', quote(str(path_id), safe='')), {'name': name, 'tools': tools, 'expires_in_seconds': expires_in_seconds})
+        return out
+
+    def post_identity_agents_id_revoke(self, path_id, reason=None):
+        """Revoke an agent identity (POST /identity/agents/{id}/revoke)"""
+        out = self._request("POST", '/identity/agents/{id}/revoke'.replace('{id}', quote(str(path_id), safe='')), {'reason': reason})
+        return out
+
+    def get_scope_tokens(self):
+        """Scope tokens of my tenant (GET /scope/tokens)"""
+        out = self._request("GET", '/scope/tokens')
+        return out
+
+    def post_scope_tokens(self, targets, tool_classes=None, budget_cap=None, expires_in_seconds=None):
+        """Issue a signed scope token (POST /scope/tokens)"""
+        out = self._request("POST", '/scope/tokens', {'targets': targets, 'tool_classes': tool_classes, 'budget_cap': budget_cap, 'expires_in_seconds': expires_in_seconds})
+        return out
+
+    def get_scope_tokens_id(self, path_id):
+        """One scope token (GET /scope/tokens/{id})"""
+        out = self._request("GET", '/scope/tokens/{id}'.replace('{id}', quote(str(path_id), safe='')))
+        return out
+
+    def post_scope_authorize(self, token_id, target, tool, cost=None):
+        """Authorize a tool call against a scope token (POST /scope/authorize)"""
+        out = self._request("POST", '/scope/authorize', {'token_id': token_id, 'target': target, 'tool': tool, 'cost': cost})
+        return out
+
+    def post_mcp_servers(self, name, tools, url=None):
+        """Register an MCP server with pinned tool descriptions (POST /mcp/servers)"""
+        out = self._request("POST", '/mcp/servers', {'name': name, 'tools': tools, 'url': url})
+        return out
+
+    def get_mcp_tools(self):
+        """Registered MCP tools (GET /mcp/tools)"""
+        out = self._request("GET", '/mcp/tools')
+        return out
+
+    def post_mcp_tools_id_check(self, path_id, description):
+        """Check a tool description against its pinned hash (POST /mcp/tools/{id}/check)"""
+        out = self._request("POST", '/mcp/tools/{id}/check'.replace('{id}', quote(str(path_id), safe='')), {'description': description})
+        return out
+
+    def post_imports_sarif(self, sarif):
+        """Import SARIF findings as receipts (POST /imports/sarif)"""
+        out = self._request("POST", '/imports/sarif', {'sarif': sarif})
+        return out
+
+    def get_asi_pack(self):
+        """OWASP ASI01-ASI10 test pack (GET /asi/pack)"""
+        out = self._request("GET", '/asi/pack')
+        return out
+
+    def post_asi_evaluate(self, agent_ref, test_id, passed):
+        """Record an ASI test result and score (POST /asi/evaluate)"""
+        out = self._request("POST", '/asi/evaluate', {'agent_ref': agent_ref, 'test_id': test_id, 'passed': passed})
+        return out
+
+    def get_compliance_pack(self):
+        """Compliance evidence pack (dpdp, certin, eu-ai-act) (GET /compliance/pack)"""
+        out = self._request("GET", '/compliance/pack')
+        return out
+
+    def post_guardian_kill(self, identity_id, reason=None):
+        """Guardian kill: revoke an agent identity and its delegates (POST /guardian/kill)"""
+        out = self._request("POST", '/guardian/kill', {'identity_id': identity_id, 'reason': reason})
+        return out
+
+    def get_retests(self):
+        """Retest records of my tenant (GET /retests)"""
+        out = self._request("GET", '/retests')
+        return out
+
+    def post_retests(self, submission_id, result, commit=None):
+        """Record a retest result (passed or failed) (POST /retests)"""
+        out = self._request("POST", '/retests', {'submission_id': submission_id, 'result': result, 'commit': commit})
+        return out
+
+    def get_escrows(self):
+        """Escrows of my tenant (GET /escrows)"""
+        out = self._request("GET", '/escrows')
+        return out
+
+    def post_escrows(self, subject, amount, condition=None):
+        """Fund a bounty escrow (POST /escrows)"""
+        out = self._request("POST", '/escrows', {'subject': subject, 'amount': amount, 'condition': condition})
+        return out
+
+    def post_escrows_id_release(self, path_id):
+        """Release an escrow only when its condition receipt exists (POST /escrows/{id}/release)"""
+        out = self._request("POST", '/escrows/{id}/release'.replace('{id}', quote(str(path_id), safe='')), {})
+        return out
+
+    def post_credentials(self, subject, claims, expires_in_seconds=None):
+        """Issue a signed credential (SkillPassport) (POST /credentials)"""
+        out = self._request("POST", '/credentials', {'subject': subject, 'claims': claims, 'expires_in_seconds': expires_in_seconds})
+        return out
+
+    def get_credentials_id(self, path_id):
+        """One credential with its signed receipt (GET /credentials/{id})"""
+        out = self._request("GET", '/credentials/{id}'.replace('{id}', quote(str(path_id), safe='')))
+        return out
+
+    def post_credentials_id_verify(self, path_id):
+        """Verify a credential signature, expiry and revocation (POST /credentials/{id}/verify)"""
+        out = self._request("POST", '/credentials/{id}/verify'.replace('{id}', quote(str(path_id), safe='')), {})
+        return out
+
+    def post_credentials_id_revoke(self, path_id, reason=None):
+        """Revoke a credential (POST /credentials/{id}/revoke)"""
+        out = self._request("POST", '/credentials/{id}/revoke'.replace('{id}', quote(str(path_id), safe='')), {'reason': reason})
         return out
 
     def get_notebooks_id_receipts(self, path_id):
