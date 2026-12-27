@@ -1,5 +1,5 @@
 """AgentGit local bare Git repository and reviewed merge tests."""
-import os,tempfile,shutil
+import os,tempfile,shutil,subprocess,sys
 import test_security as base
 import agentgit
 
@@ -112,6 +112,34 @@ class AgentGitTests(base.Sec):
   self.s.create_user("other-tenant@x.io",base.PW,"sponsor")
   other=self.s.login("other-tenant@x.io",base.PW)
   self.assertEqual(self.q("/agentgit/repos/"+rid+"/branches",t=other)[0],400)
+
+ def test_git_volume_backup_restore_recovers_refs_and_objects(self):
+  _,repo=self.q("/agentgit/repos",{"name":"recovery-repo"},self.h);rid=repo["id"]
+  self.q("/agentgit/repos/"+rid+"/branches",{"name":"feature-recovery","from":"main"},self.h)
+  _,commit=self.q("/agentgit/repos/"+rid+"/files",{"branch":"feature-recovery","path":"proof/recovery.txt","content":"persistent Git volume recovery\n","message":"Add recovery proof"},self.h)
+  row=self.s.db.execute("SELECT path FROM ag_repos WHERE id=?",(rid,)).fetchone()
+  git_path=row["path"]
+  self.assertTrue(os.path.isdir(git_path))
+  root=agentgit.ROOT
+  archive=os.path.join(tempfile.gettempdir(),"bugython-git-recovery-"+rid+".tar.gz")
+  script=os.path.abspath(os.path.join(os.path.dirname(__file__),"..","..","scripts","git_storage_backup.py"))
+  try:
+   subprocess.run([sys.executable,script,"backup","--root",root,"--out",archive],check=True,capture_output=True,text=True)
+   subprocess.run([sys.executable,script,"verify","--archive",archive],check=True,capture_output=True,text=True)
+   shutil.rmtree(root)
+   subprocess.run([sys.executable,script,"restore","--archive",archive,"--root",root],check=True,capture_output=True,text=True)
+   agentgit._ag_ready=False
+   st,branches=self.q("/agentgit/repos/"+rid+"/branches",t=self.h)
+   self.assertEqual(st,200);self.assertIn("feature-recovery",branches["branches"])
+   st,content=self.q("/agentgit/repos/"+rid+"/file/feature-recovery/proof/recovery.txt",t=self.h)
+   self.assertEqual(st,200);self.assertEqual(content["content"],"persistent Git volume recovery\n")
+   st,log=self.q("/agentgit/repos/"+rid+"/commits?branch=feature-recovery",None,self.h)
+   self.assertEqual(st,200);self.assertTrue(any(x["sha"]==commit["commit"] for x in log["commits"]))
+   self.assertEqual(subprocess.run(["git","--git-dir",git_path,"fsck","--full"],capture_output=True).returncode,0)
+   refused=subprocess.run([sys.executable,script,"restore","--archive",archive,"--root",root],capture_output=True,text=True)
+   self.assertNotEqual(refused.returncode,0)
+  finally:
+   if os.path.exists(archive):os.unlink(archive)
 
  def test_repository_bundle_exports_a_real_git_bundle(self):
   _,r=self.q("/agentgit/repos",{"name":"bundle-repo"},self.h);rid=r["id"]
