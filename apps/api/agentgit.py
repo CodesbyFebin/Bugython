@@ -89,6 +89,21 @@ def _create_branch(store,user,repo,d):
  _git(["--git-dir",repo["path"],"branch",name,base])
  with store.db:_event(store,user,repo["id"],"BRANCH_CREATED",name+" from "+base)
  return 201,{"name":name,"from":base}
+def _tree(repo,branch):
+ branch=_safe_branch(branch or repo["default_branch"])
+ out=_git(["--git-dir",repo["path"],"ls-tree","-r","--name-only",branch])
+ return 200,{"branch":branch,"files":out.splitlines() if out else []}
+def _read_file(repo,branch,path):
+ branch=_safe_branch(branch);path=_safe_path(path)
+ out=_git(["--git-dir",repo["path"],"show",branch+":"+path],timeout=15)
+ if len(out.encode())>500000: raise ValueError("file exceeds 500 KB read limit")
+ return 200,{"branch":branch,"path":path,"content":out}
+def _pull_diff(store,user,repo,pid):
+ pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?",(pid,repo["id"],user["tenant"])).fetchone()
+ if not pull:raise ValueError("unknown pull request")
+ out=_git(["--git-dir",repo["path"],"diff","--no-ext-diff","--no-color",pull["target_branch"]+"..."+pull["source_branch"],"--stat"])
+ patch=_git(["--git-dir",repo["path"],"diff","--no-ext-diff","--no-color",pull["target_branch"]+"..."+pull["source_branch"]])
+ return 200,{"stat":out[:12000],"patch":patch[:60000],"truncated":len(patch)>60000}
 def _write_file(store,user,repo,d):
  branch=_safe_branch(d.get("branch") or repo["default_branch"])
  if branch==repo["default_branch"]:raise PermissionError("default branch is protected; create a feature branch and use a reviewed pull request")
@@ -178,6 +193,9 @@ def dispatch(method,path,user,d=None):
    if len(p)==4 and p[3]=="branches" and method=="GET":return _branches(repo)
    if len(p)==4 and p[3]=="branches" and method=="POST":return _create_branch(store,user,repo,d)
    if len(p)==4 and p[3]=="commits" and method=="GET":return _log(repo,d.get("branch"))
+   if len(p)==5 and p[3]=="files" and method=="GET":return _tree(repo,p[4])
+   if len(p)>=6 and p[3]=="file" and method=="GET":return _read_file(repo,p[4],"/".join(p[5:]))
+   if len(p)==6 and p[3]=="pulls" and p[5]=="diff" and method=="GET":return _pull_diff(store,user,repo,p[4])
    if len(p)==4 and p[3]=="files" and method=="POST":return _write_file(store,user,repo,d)
    if len(p)==4 and p[3]=="pulls" and method=="GET":return _pulls(store,user,repo)
    if len(p)==4 and p[3]=="pulls" and method=="POST":return _create_pull(store,user,repo,d)
