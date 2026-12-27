@@ -152,3 +152,18 @@ Boot family: `BOOT_MS = 20000`, a 40-entry `BOOT_MODULES` list (`kernel`, `recei
 `bootRun`, `bootRowHTML`, `bootPhaseFor`, `finish`, `tick`, `onKey`. It runs once per session
 (`sessionStorage` flag) and has a **skip** button. Still simulated: the rows are a timer, not a
 readiness probe. Same caveat as the Boot family — not adopted in the SPA, which shows real API state.
+
+## Adopted: the Boot template's boot screen and dashboard layout
+
+`Bugython+Boot_2_.tar.gz` (identical to `variants/boot/`) is the template the SPA now follows in two places,
+with every figure and line taken from the API:
+
+- **Boot overlay** (`apps/web/src/Boot.tsx`) — the template's boot screen, once per browser session and
+  skippable. Each line is a real call: `GET /health`, `/me`, `/stats`, `/checkpoints`, `/workloads`,
+  `/notebooks`; a line is `[OK]` only when the call succeeded and `[WARN]` with the error when it did not.
+  The template's fixed 20-second timeline and its invented numbers ("1,248 seals OK", "40 modules loaded")
+  were not carried over.
+- **Dashboard** (`Dashboard` in `apps/web/src/App.tsx`) — the template's stat cards, three lane cards and a
+  recent-receipts table, fed by `GET /stats`, `GET /checkpoints` and `GET /events`. The template's
+  "1,937 threats blocked", "1,248 receipts sealed" and "3/3 agents online" are hard-coded in its source and
+  are not used; the receipts table shows the real chain (sponsor/judge/admin) or says who can read it.

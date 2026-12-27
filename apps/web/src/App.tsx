@@ -10,6 +10,7 @@ import { AgentGovernance, CyberAcademy, CyberLab, CampusLeague, TalentHub, Spons
 import { ScopeGuard, AdminControl, DuplicateIQ, RegressionGuard, SecurityPanel } from "./PagesExt4";
 import { ExecutionCenter } from "./ExecutionCenter";
 import { Notebook } from "./Notebook";
+import { BootOverlay, BOOT_KEY } from "./Boot";
 import { Unified, UnifiedModuleWorkspace, UNIFIED_VIEWS, UNIFIED_GROUPS, type UnifiedView } from "./Unified";
 import { KnowledgeGraph, ThreatIntel, BenchmarkHub, FederationHub } from "./PagesExt3";
 import "./styles.css";
@@ -361,22 +362,66 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
 
 /* ------------------------------------------------------------------ pages */
 
+function StatCard({ label, value, sub }: { label: string; value: string | number; sub: string }) {
+  return (
+    <div className="statcard">
+      <div className="k">{label}</div>
+      <div className="v">{value}</div>
+      <div className="muted small">{sub}</div>
+    </div>
+  );
+}
+
+/* The dashboard layout of the Bugython Boot template — stat cards, three agent lanes, a
+   receipts table — but every figure is read from the API. The template's 1,937 / 1,248 /
+   3-of-3 were hard-coded; none of that is repeated here. */
 function Dashboard({ me }: { me: Me }) {
-  const { data, err, loading } = useLoad<Stats>(() => api("/stats"), []);
+  const stats = useLoad<Stats>(() => api("/stats"), []);
+  const ck = useLoad<{ checkpoints: { id: number; count: number; head: string; created: number }[] }>(() => api("/checkpoints"), []);
+  const ev = useLoad<EventLog>(() => api("/events"), []);
+  const d = stats.data;
+  const anchors = ck.data?.checkpoints?.length ?? 0;
+  const events = (ev.data?.events || []).slice(-6).reverse();
   return (
     <section>
       <h2>Dashboard</h2>
-      <p className="muted">Signed in as <b>{me.email}</b> ({me.role}). Counts below come from the live database.</p>
-      {err && <p className="error" role="alert">{err}</p>}
-      {loading && <p className="muted">Loading…</p>}
-      {data && (
-        <div className="cards">
-          <div className="card"><div className="k">Challenges</div><div className="v">{data.challenges}</div></div>
-          <div className="card"><div className="k">Submissions</div><div className="v">{data.total_submissions}</div></div>
-          <div className="card"><div className="k">Validated</div><div className="v">{data.submissions.validated || 0}</div></div>
-          <div className="card"><div className="k">Ledger (records)</div><div className="v">{fmtMoney(data.ledger_total_inr)}</div></div>
-          <div className="card"><div className="k">Points issued</div><div className="v">{data.ledger_points}</div></div>
-          <div className="card"><div className="k">Ledger entries</div><div className="v">{data.ledger_entries}</div></div>
+      <p className="muted">Signed in as <b>{me.email}</b> ({me.role}) · tenant <code>{me.tenant}</code>. Every figure below is read from the live database.</p>
+      {stats.err && <p className="error" role="alert">{stats.err}</p>}
+      {stats.loading && <p className="muted">Loading…</p>}
+      {d && (
+        <div className="dashgrid">
+          <StatCard label="CHALLENGES" value={d.challenges} sub="in this tenant" />
+          <StatCard label="SUBMISSIONS" value={d.total_submissions} sub={`${d.submissions?.validated || 0} validated`} />
+          <StatCard label="POINTS ISSUED" value={d.ledger_points} sub={`${d.ledger_entries} ledger entries`} />
+          <StatCard label="CHECKPOINT ANCHORS" value={anchors} sub={anchors ? "signed chain anchors" : "none yet"} />
+        </div>
+      )}
+      {d && (
+        <div className="lanes">
+          <div className="lanecard"><div className="k">ATTACK · HUNT</div><div className="muted small">{d.challenges} challenges · {d.total_submissions} submissions</div><div className="v">{d.total_submissions}</div></div>
+          <div className="lanecard"><div className="k">DEFEND · TRIAGE</div><div className="muted small">{d.submissions?.validated || 0} validated · {Object.keys(d.submissions || {}).length} states in use</div><div className="v">{d.submissions?.validated || 0}</div></div>
+          <div className="lanecard"><div className="k">SECURE · PROOF</div><div className="muted small">{anchors} checkpoint anchors · ledger {fmtMoney(d.ledger_total_inr)}</div><div className="v">{anchors}</div></div>
+        </div>
+      )}
+      <h3>Recent proof receipts</h3>
+      {ev.err ? (
+        <p className="muted small">The tenant event chain is readable by sponsor, judge and admin accounts: {ev.err}</p>
+      ) : events.length === 0 ? (
+        <p className="muted small">No events in the chain yet.</p>
+      ) : (
+        <div style={{ overflowX: "auto" }}>
+          <table>
+            <thead><tr><th>Seq</th><th>Type</th><th>Tenant</th><th>Hash</th><th>Status</th></tr></thead>
+            <tbody>{events.map((e) => (
+              <tr key={e.sha256}>
+                <td>{e.payload?.seq}</td>
+                <td>{e.payload?.type}</td>
+                <td>{e.payload?.tenant}</td>
+                <td><code>{e.sha256.slice(0, 10)}…</code></td>
+                <td><span className="pill ok">signed</span></td>
+              </tr>
+            ))}</tbody>
+          </table>
         </div>
       )}
       <SecurityPanel me={me} />
@@ -889,6 +934,9 @@ function NotFound({ route }: { route: string }) {
 export default function App() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
+  const [showBoot, setShowBoot] = useState(() => {
+    try { return sessionStorage.getItem(BOOT_KEY) !== "1"; } catch { return false; }
+  });
   const route = useHashRoute();
 
   useEffect(() => {
@@ -903,5 +951,6 @@ export default function App() {
 
   if (!ready) return <div className="boot">Loading…</div>;
   if (!me) return <Login onLogin={setMe} />;
+  if (showBoot) return <BootOverlay onDone={() => setShowBoot(false)} />;
   return <Shell me={me} route={route} onLogout={logout} />;
 }

@@ -226,3 +226,27 @@ a { color: #22d3ee; }
 .agentsec-workspace textarea { width: 100%; min-height: 150px; font-family: ui-monospace, monospace; line-height: 1.5; }
 .agentsec-workspace .field { margin: 8px 0; }
 .agentsec-workspace .item-head { align-items: center; }
+
+/* Boot overlay (from the Bugython Boot template; lines come from real API checks) */
+.bootx { position: fixed; inset: 0; z-index: 60; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.bootx-panel { width: min(720px, 100%); border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px; }
+.bootx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.bootx-word { font-weight: 800; letter-spacing: .18em; color: var(--emerald); }
+.bootx-log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6; max-height: 50vh; overflow-y: auto; }
+.bootx-line { display: flex; gap: 8px; overflow-wrap: anywhere; }
+.bootx-t { color: var(--muted); flex: none; }
+.bootx-tag { flex: none; font-weight: 700; }
+.bootx-tag.ok { color: var(--emerald); }
+.bootx-tag.warn { color: var(--warn); }
+.bootx-tag.sys { color: var(--cyan); }
+.bootx-foot { margin-top: 10px; display: flex; justify-content: flex-end; }
+
+/* Dashboard layout from the Bugython Boot template (figures come from the API) */
+.dashgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.statcard { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 12px; }
+.statcard .k { font-size: 10px; letter-spacing: .22em; color: var(--muted); }
+.statcard .v { font-size: 26px; font-weight: 800; color: var(--emerald); line-height: 1.2; }
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.lanecard { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 12px; }
+.lanecard .k { font-size: 11px; letter-spacing: .14em; color: var(--cyan); font-weight: 700; }
+.lanecard .v { font-size: 20px; font-weight: 800; color: var(--emerald); }
