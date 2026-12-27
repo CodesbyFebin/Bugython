@@ -192,7 +192,7 @@ def main():
         page.get_by_role("button", name="BRANCHES").click()
         page.get_by_label("New branch").fill("feature-e2e")
         page.get_by_role("button", name="Create branch").click()
-        expect(page.locator(".notice")).to_contain_text("Branch created")
+        expect(page.locator(".notice")).to_contain_text("branch created")
         page.get_by_role("button", name="FILES").click()
         page.get_by_label("Relative path").fill("src/e2e.txt")
         page.get_by_label("Commit message").fill("Add E2E file")
