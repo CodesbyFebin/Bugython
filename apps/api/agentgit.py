@@ -90,7 +90,9 @@ def _create_branch(store,user,repo,d):
  with store.db:_event(store,user,repo["id"],"BRANCH_CREATED",name+" from "+base)
  return 201,{"name":name,"from":base}
 def _write_file(store,user,repo,d):
- branch=_safe_branch(d.get("branch") or repo["default_branch"]);path=_safe_path(d.get("path"));content=d.get("content")
+ branch=_safe_branch(d.get("branch") or repo["default_branch"])
+ if branch==repo["default_branch"]:raise PermissionError("default branch is protected; create a feature branch and use a reviewed pull request")
+ path=_safe_path(d.get("path"));content=d.get("content")
  if not isinstance(content,str) or len(content.encode())>500000: raise ValueError("file content must be text up to 500 KB")
  msg=str(d.get("message") or ("Update "+path))[:160]
  work=_clone(repo)
@@ -184,3 +186,4 @@ def dispatch(method,path,user,d=None):
   return 404,{"error":"not found"}
  except PermissionError as e:return 403,{"error":str(e)}
  except (ValueError,TypeError) as e:return 400,{"error":str(e)}
+ except (OSError,subprocess.TimeoutExpired) as e:return 503,{"error":"local Git service unavailable: "+str(e)[:300]}
