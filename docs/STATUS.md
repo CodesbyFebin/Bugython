@@ -1,3 +1,30 @@
+# Bugython — status and qualification record
+
+## Unified integration branch status — 2026-12-27
+
+Branch: `feat/unified-blackboard-agentgit` · Draft PR #4 · unmerged and undeployed.
+
+The product now declares 60 unique module routes across 12 suites and seven pillars. The original 40 Bugython modules remain. The 20 added modules are partial integrations backed by the following actual services:
+
+- **Blackboard:** tenant boards, membership roles, region ACLs, contributions/quarantine, human decisions, tasks with fenced leases, ACL-filtered search, immutable SHA-256 snapshots and per-board event chains.
+- **AgentGit:** local bare Git repositories, branches, commits, file reads/writes, protected default branch, pull requests/diffs, independent reviews and owner-gated Git merges. Merge evidence is appended to the signed Bugython event chain.
+- **LAB:** tenant notebooks and Jupyter import/export; Kaggle/Colab preparation. Bugython execution remains simulated.
+- **KALI:** tool catalogue, guarded install-review templates and acknowledgement receipts; no binary probe, scan or install is executed.
+- **COMPETE:** official competition links, training/submission templates and `SUBMIT=False` API guard; no fabricated scores or actual Kaggle submission.
+- **SECURE:** static MCP/tool-description heuristic scanner; it does not intercept live tool calls or enforce D4.
+
+OpenAPI is updated to 164 paths / 184 operations. Static inventory and module reconciliation are regenerated for 60 unique routes.
+
+**Qualification is pending:** latest exact-head CI is queued. Do not claim green CI, cross-browser qualification, accessibility sign-off, PostgreSQL backup/restore or production readiness until fresh runs on the exact PR head pass. Manual Kaggle/Colab import and persistent Git-volume recovery checks also remain.
+
+### Explicit integration boundaries
+
+- AgentGit is local Git hosting inside Bugython, not GitHub.com; external GitHub OAuth, remote sync, smart HTTP, hosted CI and full upstream AgentGit SDK/multi-agent lease parity remain open.
+- Blackboard agent/model orchestration, external MCP invocation, A2A and autonomous supervisor remain open; the current task queue is persistent and lease-governed but does not execute agents.
+- No arbitrary code execution, Kali scanning/installation, Kaggle upload, production deployment, release, database migration or execution enablement is authorized by this PR.
+
+---
+
 # Status, scorecard and blockers
 
 Date: 2026-12-26. This is a self-assessment from evidence in this repo, not an
