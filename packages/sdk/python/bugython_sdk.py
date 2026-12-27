@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 9d33e1b150d2f375db39abc0bc9a651b8094aadec22f972a9ed1cba1b30fe5dd).
+Generated from docs/openapi.json (spec sha256: 7f1c257fd18e89c5ca87978e068457523701b84d849ec593a0b4b09312bba1d8).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "9d33e1b150d2f375db39abc0bc9a651b8094aadec22f972a9ed1cba1b30fe5dd"
+SPEC_SHA256 = "7f1c257fd18e89c5ca87978e068457523701b84d849ec593a0b4b09312bba1d8"
 
 
 class ApiError(Exception):
@@ -786,6 +786,16 @@ class BugythonClient:
     def post_notebooks_id_run(self, score=None):
         """Run every code cell (simulated kernel) (POST /notebooks/{id}/run)"""
         out = self._request("POST", "/notebooks/{id}/run", {"score": score})
+        return out
+
+    def get_notebooks_id_export(self):
+        """Export the notebook as nbformat 4.5 (.ipynb) (GET /notebooks/{id}/export)"""
+        out = self._request("GET", "/notebooks/{id}/export")
+        return out
+
+    def post_notebooks_id_restart(self):
+        """Restart the simulated kernel (clears outputs) (POST /notebooks/{id}/restart)"""
+        out = self._request("POST", "/notebooks/{id}/restart", {})
         return out
 
 

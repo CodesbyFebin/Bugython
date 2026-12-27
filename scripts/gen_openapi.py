@@ -274,6 +274,8 @@ op("post", "/notebooks/{id}/cells/{cid}", "learning", "Edit a cell's source", "a
 op("post", "/notebooks/{id}/cells/{cid}/delete", "learning", "Delete a cell", "auth")
 op("post", "/notebooks/{id}/cells/{cid}/run", "learning", "Run one code cell (simulated kernel)", "auth", {"score": (S, False)})
 op("post", "/notebooks/{id}/run", "learning", "Run every code cell (simulated kernel)", "auth", {"score": (S, False)})
+op("get", "/notebooks/{id}/export", "learning", "Export the notebook as nbformat 4.5 (.ipynb)", "auth")
+op("post", "/notebooks/{id}/restart", "learning", "Restart the simulated kernel (clears outputs)", "auth")
 
 
 def build():

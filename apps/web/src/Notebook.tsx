@@ -66,6 +66,19 @@ export function Notebook({ me }: { me: Me }) {
 
   const cur = nb.data;
 
+  async function downloadIpynb(id: number, title: string) {
+    setErr(null);
+    try {
+      const doc = await api<any>("/notebooks/" + id + "/export");
+      const url = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 1)], { type: "application/x-ipynb+json" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (title || "notebook").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".ipynb";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e: any) { setErr(e?.message || "export failed"); }
+  }
+
   return (
     <section>
       <h2>Notebook</h2>
@@ -128,7 +141,9 @@ export function Notebook({ me }: { me: Me }) {
           <div className="item">
             <button disabled={busy} onClick={() => act(() => api("/notebooks/" + cur.id + "/cells", { kind: "code", source: "" }))}>+ code cell</button>{" "}
             <button disabled={busy} onClick={() => act(() => api("/notebooks/" + cur.id + "/cells", { kind: "markdown", source: "" }))}>+ markdown cell</button>{" "}
-            <button disabled={busy} onClick={() => act(async () => { await api("/notebooks/" + cur.id + "/run", {}); })}>Run all</button>
+            <button disabled={busy} onClick={() => act(async () => { await api("/notebooks/" + cur.id + "/run", {}); })}>Run all</button>{" "}
+            <button disabled={busy} onClick={() => act(() => api("/notebooks/" + cur.id + "/restart", {}))}>Restart kernel</button>{" "}
+            <button disabled={busy} onClick={() => downloadIpynb(cur.id, cur.title)}>Download .ipynb</button>
           </div>
           {vars.length > 0 && (
             <div className="item">

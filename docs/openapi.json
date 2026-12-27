@@ -6344,6 +6344,77 @@
      }
     }
    }
+  },
+  "/notebooks/{id}/export": {
+   "get": {
+    "summary": "Export the notebook as nbformat 4.5 (.ipynb)",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "get_notebooks_id_export",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/notebooks/{id}/restart": {
+   "post": {
+    "summary": "Restart the simulated kernel (clears outputs)",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "post_notebooks_id_restart",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {

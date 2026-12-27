@@ -21,6 +21,8 @@ result carries `simulated: true`, and the page says so in its heading and its ba
 | `POST /notebooks/<id>/cells/<cid>/delete` | delete |
 | `POST /notebooks/<id>/cells/<cid>/run` | run one code cell (simulated) |
 | `POST /notebooks/<id>/run` | run every code cell in order (simulated) |
+| `GET /notebooks/<id>/export` | nbformat 4.5 `.ipynb` export; outputs marked `bugython.simulated_kernel: true` |
+| `POST /notebooks/<id>/restart` | restart the simulated kernel — clears every stored output and run count |
 
 ## SPA
 
@@ -32,3 +34,10 @@ the four output kinds, a variables table, add code/markdown cell and Run all.
 A real kernel. Executing notebook code would be an execution path and stays disabled with
 the rest of the runtime (`POST /exec/jobs` is 403). If a real kernel is ever qualified it
 must go through the same signed preflight → admission → lease path.
+
+## From the built artifact (2026-12-27)
+
+The compiled single-file HTML of the HuntStrong Notebook (`huntstrong_notebook` records
+collection) adds two things the React source did not show, both now implemented here:
+`.ipynb` export (nbformat 4.5, `Download .ipynb` in the page) and a kernel restart that
+clears outputs.

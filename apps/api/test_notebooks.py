@@ -68,6 +68,33 @@ class Notebooks(base.Sec):
         self.assertEqual(md["kind"], "markdown")
         self.assertEqual(self.q("/notebooks/%d/cells/%d/run" % (nb["id"], md["id"]), {}, self.h)[0], 400)
 
+    def test_ipynb_export_carries_the_cells_and_marks_the_kernel_simulated(self):
+        nb = self.make()
+        c = self.add(nb["id"], "df.describe()")
+        self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c["id"]), {}, self.h)
+        st, nb_json = self.q("/notebooks/%d/export" % nb["id"], t=self.h)
+        self.assertEqual(st, 200)
+        self.assertEqual(nb_json["nbformat"], 4)
+        self.assertEqual(nb_json["nbformat_minor"], 5)
+        self.assertTrue(nb_json["metadata"]["bugython"]["simulated_kernel"])
+        kinds = [c["cell_type"] for c in nb_json["cells"]]
+        self.assertEqual(kinds, ["markdown", "code"])
+        code = nb_json["cells"][1]
+        self.assertEqual(code["execution_count"], 1)
+        self.assertEqual(code["outputs"][0]["output_type"], "display_data")
+
+    def test_restart_clears_outputs_and_run_counts(self):
+        nb = self.make()
+        c = self.add(nb["id"], "print('hi')")
+        self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c["id"]), {}, self.h)
+        st, res = self.q("/notebooks/%d/restart" % nb["id"], {}, self.h)
+        self.assertEqual(st, 200)
+        self.assertTrue(res["simulated_kernel"])
+        _, again = self.q("/notebooks/%d" % nb["id"], t=self.h)
+        cell = [x for x in again["cells"] if x["id"] == c["id"]][0]
+        self.assertIsNone(cell["output"])
+        self.assertEqual(cell["runs"], 0)
+
     def test_tenant_isolation_and_auth(self):
         nb = self.make()
         self.s.create_user("o@x.io", base.PW, "sponsor")

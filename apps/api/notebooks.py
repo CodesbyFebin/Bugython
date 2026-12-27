@@ -11,11 +11,13 @@ Endpoints (prefix `/notebooks`, any signed-in user, tenant-scoped):
     POST /notebooks            {title}    create (a starter markdown cell is added)
     GET  /notebooks/catalog               runtimes, datasets, models (educational samples)
     GET  /notebooks/<id>                  one notebook with its cells
+    GET  /notebooks/<id>/export           nbformat 4.5 (.ipynb), outputs marked simulated
     POST /notebooks/<id>/cells {kind, source}
     POST /notebooks/<id>/cells/<cid>      {source}  edit a cell (clears its output)
     POST /notebooks/<id>/cells/<cid>/delete
     POST /notebooks/<id>/cells/<cid>/run  run one code cell (simulated)
     POST /notebooks/<id>/run              run every code cell in order (simulated)
+    POST /notebooks/<id>/restart          clear every stored output and run count
 """
 import json, time
 
@@ -155,6 +157,46 @@ def _run_one(store, cell, score):
     return {"cell_id": cell["id"], **res}
 
 
+def export_ipynb(store, user, nid):
+    """nbformat 4.5 export. Outputs are the simulated ones; the metadata says so."""
+    _ready(store)
+    nb = _nb(store, user, nid)
+    cells = []
+    for c in _cells(store, nid):
+        src = c["source"].splitlines(keepends=True) or [""]
+        if c["kind"] == "markdown":
+            cells.append({"cell_type": "markdown", "metadata": {}, "source": src})
+            continue
+        outs = []
+        if c["output"]:
+            o = c["output"]["output"]
+            if o.get("kind") == "text":
+                outs.append({"output_type": "stream", "name": "stdout",
+                             "text": (o.get("text") or "").splitlines(keepends=True) or [""]})
+            else:
+                outs.append({"output_type": "display_data", "metadata": {},
+                             "data": {"application/json": json.dumps(o)}})
+        cells.append({"cell_type": "code", "execution_count": c["runs"] or None, "metadata": {},
+                      "outputs": outs, "source": src})
+    return 200, {
+        "nbformat": 4, "nbformat_minor": 5,
+        "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
+                     "language_info": {"name": "python"},
+                     "bugython": {"simulated_kernel": True, "note": kernel.SIMULATED}},
+        "cells": cells,
+    }
+
+
+def restart(store, user, nid, d):
+    """Kernel restart: clear every stored output and run count (the kernel is a rule table)."""
+    _ready(store)
+    _nb(store, user, nid)
+    with store.db:
+        store.db.execute("UPDATE notebook_cells SET output=NULL, runs=0 WHERE notebook_id=?", (nid,))
+        _touch(store, nid)
+    return 200, {"restarted": nid, "simulated_kernel": True}
+
+
 def run_cell(store, user, nid, cid, d):
     _ready(store)
     _nb(store, user, nid)
@@ -192,6 +234,8 @@ def dispatch(method, path, user, data=None):
                 return catalog(store, user)
             if len(parts) == 2 and parts[0] == "notebooks":
                 return get_notebook(store, user, int(parts[1]))
+            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "export":
+                return export_ipynb(store, user, int(parts[1]))
         if method == "POST":
             if path == "/notebooks":
                 return create_notebook(store, user, data or {})
@@ -199,6 +243,8 @@ def dispatch(method, path, user, data=None):
                 return add_cell(store, user, int(parts[1]), data or {})
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "run":
                 return run_all(store, user, int(parts[1]), data or {})
+            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "restart":
+                return restart(store, user, int(parts[1]), data or {})
             if len(parts) == 4 and parts[0] == "notebooks" and parts[2] == "cells":
                 return edit_cell(store, user, int(parts[1]), int(parts[3]), data or {})
             if len(parts) == 5 and parts[0] == "notebooks" and parts[2] == "cells":

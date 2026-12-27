@@ -390,3 +390,11 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   `POST /checkpoints/<id>/verify` for PROOF. Agent roster / ASI table / role bundles are the
   reference's static taxonomy, labelled as a catalogue.
 - `tests/a11y_audit.py` walks the six views in every role: 240 pages, 0 violations; e2e SPA passes.
+
+## RC28 slice — Notebook export (.ipynb) and restart
+
+- `GET /notebooks/<id>/export` — nbformat 4.5 export, outputs marked simulated;
+  `POST /notebooks/<id>/restart` clears outputs and run counts.
+- SPA: **Download .ipynb** and **Restart kernel** buttons.
+- From the compiled HuntStrong artifact (it showed both; the React source did not).
+- 8 notebook tests; OpenAPI 139 paths / 150 operations.
