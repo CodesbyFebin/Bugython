@@ -1,4 +1,4 @@
-# 40-module wiring matrix
+# 60-module wiring matrix
 
 Legend: **wired** = a real server-side workflow exists and is exercised by a test.
 **partial** = real data, but a read-only or narrow slice of the module.
@@ -136,49 +136,46 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 41 | Live Forge | `#/agentgit-repositories` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 42 | Evidence | `#/agentgit-evidence` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 43 | Merkle | `#/agentgit-merkle` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 44 | Registry | `#/agentgit-registry` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 45 | Keys / CLI | `#/agentgit-keys-cli` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 41 | Live Forge | `#/agentgit-repositories` | `GET/POST /agentgit/repos`, `GET/POST /agentgit/repos/{id}/branches`, `POST /agentgit/repos/{id}/files` | ag_repos, bare Git | tenant owner | partial — real local Git service; external GitHub sync pending | `test_agentgit` |
+| 42 | Evidence | `GET/POST /agentgit/repos/{id}/pulls`, `POST /agentgit/repos/{id}/pulls/{id}/review`, `/merge` | ag_pulls, ag_reviews, events | same-tenant reviewer; owner merges | partial — review-gated local merges | `test_agentgit` |
+| 43 | Merkle | `GET /agentgit/repos/{id}/commits`, `/file/{branch}/{path}`, `/pulls/{id}/diff` | bare Git objects, ag_events | tenant member | partial — Git objects and diff; independent AgentGit Merkle adapter pending | `test_agentgit` |
+| 44 | Registry | `GET /agentgit/repos`, `/branches`, `/commits` | ag_repos, bare Git | tenant member | partial — local repo registry; model/snippet registry pending | `test_agentgit` |
+| 45 | Keys / CLI | `GET /agentgit/repos`, `POST /agentgit/repos/{id}/files` | ag_repos, local Git storage | repository owner | partial — server-side local Git; scoped AgentGit keys/CLI pending | `test_agentgit` |
 
 ## Bugython Boards — collaborative blackboard (partial)
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 46 | Board | `#/blackboard-boards` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 47 | Control Shell | `#/blackboard-control` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 48 | MCP Playground | `#/blackboard-mcp` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 49 | Memory Plane | `#/blackboard-memory` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 50 | Xray Audit | `#/blackboard-audit` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 46 | Board | `GET/POST /blackboard/boards`, `/regions`, `/members` | bb_boards, bb_members, bb_regions | tenant owner/editor/viewer | partial — persistent multi-board CRUD and membership | `test_blackboard` |
+| 47 | Control Shell | `GET/POST /blackboard/boards/{id}/tasks`, `/claim`, `/renew`, `/complete` | bb_tasks, bb_task_leases, bb_events | tenant editor; fenced lease owner completes | partial — deterministic task orchestration; autonomous supervisor pending | `test_blackboard` |
+| 48 | MCP Playground | `POST /blackboard/boards/{id}/search`, `GET /blackboard/boards/{id}/events` | bb_contributions, bb_events | region ACL | partial — safe internal search; external MCP tool invocation pending | `test_blackboard` |
+| 49 | Memory Plane | `POST /blackboard/boards/{id}/contributions`, `/search` | bb_regions, bb_contributions | tenant editor; region ACL | partial — persistent attributed knowledge and retrieval; memory tiering pending | `test_blackboard` |
+| 50 | Xray Audit | `GET/POST /blackboard/boards/{id}/snapshots`, `/events` | bb_snapshots, bb_events | tenant member; owner creates snapshots | partial — append-only events and digest-verified snapshots | `test_blackboard` |
 
 ## Bugython Kali — tool readiness catalogue (partial)
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 51 | Kali Readiness | `#/kali-readiness` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 52 | Install Guard | `#/kali-install-guard` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 53 | Tool Checks | `#/kali-tool-checks` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 54 | Scope Lock | `#/kali-scope-lock` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 55 | Kali Log | `#/kali-audit-log` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 51 | Kali Readiness | `GET/POST /notebooks`, `/notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant user | partial — tool catalogue acknowledgements, not binary probes | `test_notebooks` |
+| 52 | Install Guard | `POST /notebooks/{id}/cells`, `/notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant user | partial — commented install-review template; no shell execution | `test_notebooks` |
+| 53 | Tool Checks | `POST /notebooks/{id}/receipts` | notebook_receipts | tenant user | partial — acknowledged catalogue entries; not verified installations | `test_notebooks` |
+| 54 | Scope Lock | `POST /notebooks/{id}/cells`, `/notebooks/{id}/receipts` | notebook_cells, notebook_receipts | tenant user | partial — loopback-only guidance; no live scanner | `test_notebooks` |
+| 55 | Kali Log | `GET /notebooks/{id}/receipts` | notebook_receipts | tenant user | partial — hash-chained checklist history | `test_notebooks` |
 
 ## Bugython Compete — competition workspaces (partial)
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 56 | Leaderboards | `#/compete-leaderboards` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 57 | Train | `#/compete-training` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 58 | Submission Writer | `#/compete-submission` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 59 | API Submit Guard | `#/compete-api-guard` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 60 | Competition Log | `#/compete-audit-log` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 56 | Leaderboards | official Kaggle competition links (external); `GET /notebooks` | notebooks | user hosted Kaggle account | partial — no fabricated rankings; live Kaggle leaderboard connector pending | `test_notebooks` |
+| 57 | Train | `POST /notebooks/{id}/cells`, `/export` | notebooks, notebook_cells | tenant user; hosted runtime runs exported code | partial — real training templates; Bugython kernel remains simulated | `test_notebooks` |
+| 58 | Submission Writer | `POST /notebooks/{id}/cells`, `GET /notebooks/{id}/export` | notebooks, notebook_cells | tenant user | partial — CSV writer template; external submission not performed | `test_notebooks` |
+| 59 | API Submit Guard | `POST /notebooks/{id}/cells` | notebooks, notebook_cells | tenant user | partial — SUBMIT=False guard; Kaggle API call not performed | `test_notebooks` |
+| 60 | Competition Log | `POST /notebooks/{id}/receipts`, `GET /notebooks/{id}/receipts` | notebook_receipts | tenant user | partial — template intent receipts; no external submission attestation | `test_notebooks` |
 
 
 Every one of the 60 has a route in `apps/web/src/modules.ts`.
 
-The 20 modules of the four Agentsec suites (Forge, Boards, Kali, Compete) are **partial**: each workspace
-view is a real page over the notebook and audit-receipt APIs, but the full multi-board persistence,
-AgentGit Git hosting, tool execution and Kaggle submission remain outstanding. Nothing in them executes a
-command or submits to Kaggle. The sidebar marks each
+The 20 added modules of the four Agentsec suites (Forge, Boards, Kali, Compete) have distinct routes and real workspace backing. Blackboard now has persistent boards, regions, members, contributions, tasks, leases, search, snapshots and event history. AgentGit now uses real local bare Git repositories with branches, commits, file browsing, pull requests, independent reviews and owner-gated merges. External GitHub sync, autonomous multi-agent/MCP execution, full model registry, live Kaggle leaderboards and actual Kaggle submissions remain outstanding. KALI actions are acknowledgements and templates, not binary installation tests; no Kali commands execute in Bugython. The sidebar marks each
 with a dot: emerald = wired, amber = partial, grey = not implemented.
 
 
