@@ -2431,6 +2431,16 @@
      "type": "distribution",
      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13717/llama-b13717-bin-ubuntu-x64.tar.gz"
     }
+   ],
+   "properties": [
+    {
+     "name": "bugython:identity-kind",
+     "value": "source-pinned-download-sha256"
+    },
+    {
+     "name": "bugython:qualification-run",
+     "value": "https://github.com/CodesbyFebin/HackAsandboX/actions/runs/52101667468"
+    }
    ]
   },
   {
@@ -2450,6 +2460,70 @@
     {
      "type": "distribution",
      "url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bugython:identity-kind",
+     "value": "source-pinned-download-sha256"
+    },
+    {
+     "name": "bugython:qualification-run",
+     "value": "https://github.com/CodesbyFebin/HackAsandboX/actions/runs/52101667468"
+    }
+   ]
+  },
+  {
+   "type": "container",
+   "name": "node",
+   "version": "24-bookworm-slim",
+   "bom-ref": "external:node",
+   "purl": "pkg:docker/node@24-bookworm-slim",
+   "scope": "excluded",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://hub.docker.com/_/node"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bugython:identity-kind",
+     "value": "ci-observed-oci-manifest-digest-not-deployment-pin"
+    },
+    {
+     "name": "bugython:qualification-run",
+     "value": "https://github.com/CodesbyFebin/HackAsandboX/actions/runs/52101667468"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "name": "HackaSandbox standalone qualification",
+   "version": "d6abe60fb33ea04444db72a2fdac29ae2fa36f19",
+   "bom-ref": "external:hackasandbox-qualification",
+   "purl": "pkg:github/CodesbyFebin/HackAsandboX@d6abe60fb33ea04444db72a2fdac29ae2fa36f19",
+   "scope": "excluded",
+   "externalReferences": [
+    {
+     "type": "vcs",
+     "url": "https://github.com/CodesbyFebin/HackAsandboX/blob/d6abe60fb33ea04444db72a2fdac29ae2fa36f19/.github/workflows/qualification.yml"
+    },
+    {
+     "type": "build-system",
+     "url": "https://github.com/CodesbyFebin/HackAsandboX/actions/runs/52101667468"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "external CI evidence only; not a shipped or enabled runtime"
     }
    ]
   },
@@ -14868,6 +14942,18 @@
    "dependsOn": []
   },
   {
+   "ref": "external:node",
+   "dependsOn": []
+  },
+  {
+   "ref": "external:hackasandbox-qualification",
+   "dependsOn": [
+    "external:bartowski/SmolLM2-135M-Instruct-GGUF",
+    "external:llama.cpp",
+    "external:node"
+   ]
+  },
+  {
    "ref": "python:cffi@2.1.1",
    "dependsOn": [
     "python:pycparser@3.12"
@@ -21848,5 +21934,5 @@
    "dependsOn": []
   }
  ],
- "serialNumber": "urn:uuid:e0efb800-832b-5e63-81da-40554437fc58"
+ "serialNumber": "urn:uuid:ddcced56-861a-5740-97c6-8e26d7c7e2ed"
 }

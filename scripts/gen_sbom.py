@@ -165,21 +165,39 @@ def external_components():
             if digest:
                 item["hashes"] = [{"alg": "SHA-256", "content": digest}]
             out.append(item)
-    for a in json.loads((ROOT / "docs/external-artifacts.json").read_text())["artifacts"]:
+    manifest = json.loads((ROOT / "docs/external-artifacts.json").read_text())
+    qualification = manifest["qualification"]
+    if not re.fullmatch(r"[0-9a-f]{40}", qualification["commit"]):
+        raise ValueError("invalid qualification commit")
+    qual_ref = "external:hackasandbox-qualification"
+    workflow = {"type": "application", "name": "HackaSandbox standalone qualification",
+                "version": qualification["commit"], "bom-ref": qual_ref,
+                "purl": "pkg:github/CodesbyFebin/HackAsandboX@" + qualification["commit"],
+                "scope": "excluded",
+                "externalReferences": [{"type": "vcs", "url": qualification["workflow"]},
+                                       {"type": "build-system", "url": qualification["run"]}],
+                "properties": [{"name": "bugython:role", "value": "external CI evidence only; not a shipped or enabled runtime"}]}
+    artifact_refs = []
+    for a in manifest["artifacts"]:
         if not re.fullmatch(r"[0-9a-f]{64}", a["sha256"]):
             raise ValueError("unpinned external artifact: " + a["name"])
+        artifact_refs.append("external:" + a["name"])
         out.append({"type": a["type"], "name": a["name"], "version": a["version"], "bom-ref": "external:" + a["name"],
                     "purl": a.get("purl", ""),
                     "scope": "excluded", "hashes": [{"alg": "SHA-256", "content": a["sha256"]}],
-                    "externalReferences": [{"type": "distribution", "url": a["url"]}]})
-    return out
+                    "externalReferences": [{"type": "distribution", "url": a["url"]}],
+                    "properties": [{"name": "bugython:identity-kind", "value": a["identity_kind"]},
+                                   {"name": "bugython:qualification-run", "value": qualification["run"]}]})
+    out.append(workflow)
+    return out, [{"ref": c["bom-ref"], "dependsOn": sorted(artifact_refs) if c["bom-ref"] == qual_ref else []}
+                 for c in out]
 
 
 def generate():
     vendor, dependencies = vendor_inventory()
     python = python_components()
     web, web_direct, web_edges = npm_components()
-    external = external_components()
+    external, external_edges = external_components()
     local = python + web + external
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.6", "version": 1,
            "metadata": {"timestamp": "1970-01-01T00:00:00Z",
@@ -193,13 +211,21 @@ def generate():
            "dependencies": [{"ref": APP_REF, "dependsOn": sorted([VENDOR_REF] + web_direct +
                              [c["bom-ref"] for c in python] +
                              [c["bom-ref"] for c in external if c.get("scope") == "required"])}] +
-                           [{"ref": c["bom-ref"], "dependsOn": []} for c in external] +
+                           external_edges +
                            [{"ref": c["bom-ref"], "dependsOn": [
                                other["bom-ref"] for other in python
                                if other["name"] in {"cryptography": {"cffi"}, "cffi": {"pycparser"},
                                                    "psycopg": {"psycopg-binary", "typing-extensions", "tzdata"}}
                                .get(c["name"], set())]} for c in python] +
                            web_edges + dependencies}
+    # Every inventoried component has a graph record, and no edge is dangling.
+    refs = [APP_REF] + [c["bom-ref"] for c in bom["components"]] + [
+        c["bom-ref"] for c in vendor["components"]]
+    graph = [d["ref"] for d in bom["dependencies"]]
+    if len(set(refs)) != len(refs) or len(set(graph)) != len(graph) or set(refs) != set(graph):
+        raise ValueError("incomplete or duplicate SBOM dependency graph")
+    if any(set(d["dependsOn"]) - set(refs) for d in bom["dependencies"]):
+        raise ValueError("dangling SBOM dependency reference")
     bom["serialNumber"] = "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, sha(json.dumps(bom, sort_keys=True).encode())))
     validate(bom)
     return json.dumps(bom, indent=1, ensure_ascii=False) + "\n"

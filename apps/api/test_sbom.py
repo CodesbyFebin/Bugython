@@ -41,6 +41,35 @@ class Sbom(unittest.TestCase):
         self.assertIn("hackasandbox-sovereign-os", refs)
         self.assertTrue(all("hackasandbox:" + c["bom-ref"] in refs for c in source["components"]))
 
+    def test_external_qualification_artifacts_are_linked_without_enabling_runtime(self):
+        with open(os.path.join(ROOT, "docs", "external-artifacts.json"), encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        components = {c["bom-ref"]: c for c in self.bom["components"]}
+        graph = {d["ref"]: set(d["dependsOn"]) for d in self.bom["dependencies"]}
+        qual = "external:hackasandbox-qualification"
+        expected = {"external:" + a["name"] for a in manifest["artifacts"]}
+        self.assertEqual(graph[qual], expected)
+        self.assertTrue({qual, *expected}.isdisjoint(graph["bugython-ultimate"]))
+        for a in manifest["artifacts"]:
+            c = components["external:" + a["name"]]
+            self.assertEqual(c["scope"], "excluded")
+            self.assertEqual(c["hashes"], [{"alg": "SHA-256", "content": a["sha256"]}])
+            properties = {x["name"]: x["value"] for x in c["properties"]}
+            self.assertEqual(properties["bugython:identity-kind"], a["identity_kind"])
+        self.assertEqual(components[qual]["version"], manifest["qualification"]["commit"])
+        for ref in ("container:node:20-slim", "container:python:3.12-slim"):
+            self.assertIn(ref, graph["bugython-ultimate"])
+
+    def test_dependency_graph_is_complete_and_has_no_dangling_edges(self):
+        vendor = next(c for c in self.bom["components"] if c["bom-ref"] == "hackasandbox-sovereign-os")
+        refs = [self.bom["metadata"]["component"]["bom-ref"]] + [
+            c["bom-ref"] for c in self.bom["components"] + vendor["components"]]
+        graph = {d["ref"]: set(d["dependsOn"]) for d in self.bom["dependencies"]}
+        self.assertEqual(len(refs), len(set(refs)))
+        self.assertEqual(len(graph), len(self.bom["dependencies"]))
+        self.assertEqual(set(refs), set(graph))
+        self.assertTrue(all(edges <= set(refs) for edges in graph.values()))
+
     def test_validates_against_the_official_schema(self):
         from cyclonedx.validation.json import JsonStrictValidator
         from cyclonedx.schema import SchemaVersion
