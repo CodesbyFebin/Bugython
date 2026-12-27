@@ -176,3 +176,14 @@ with every figure and line taken from the API:
 `fmtNum`); the earlier per-module row helpers (`bootModuleStart`, `bootModuleDone`,
 `bootRowHTML`, `bootRowNode`, `bootPhaseFor`) were replaced. Still a simulated timeline —
 the SPA keeps the real-check boot overlay (`apps/web/src/Boot.tsx`).
+
+
+## Duplicate standalone design uploads reviewed 2026-12-28
+
+Two separately uploaded files, `bugython-standalone.html` and `bugython-standalone(1).html`, are byte-identical (325,831 bytes each; SHA-256 `e58271fb883c32a5364d38383b154a8a4d7540b6bea732168caa263491a98eb6`). They are not competing revisions and are not stored twice.
+
+The file contains the same 13-view unified-platform design family (174 named functions). It is a standalone browser prototype, not a REST-connected app: records are persisted in `localStorage`, there is no `fetch()` or XMLHttpRequest API adapter, JavaScript notebook execution uses `new Function`, Python/Bash kernels are simulated, and some hunt/boot behavior is demonstration-only.
+
+**Adoption decision:** retain it as a visual and information-architecture reference. The existing React SPA already uses the terminal-green visual language in `apps/web/src/styles.css` and implements the 13 workspace routes in `apps/web/src/Unified.tsx`. The authenticated REST application remains authoritative. Do not embed the HTML, import its localStorage data layer, or port dynamic code execution, simulated boot telemetry, or unsafe HTML insertion into the production shell.
+
+Detailed inventory and security rationale: `docs/STANDALONE-HTML-DESIGN-REVIEW.md`.
