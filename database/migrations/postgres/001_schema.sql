@@ -224,3 +224,13 @@ CREATE INDEX IF NOT EXISTS bb_regions_board ON bb_regions(board_id,id);
 CREATE INDEX IF NOT EXISTS bb_contribs_region ON bb_contributions(board_id,region_id,created);
 CREATE INDEX IF NOT EXISTS bb_tasks_board ON bb_tasks(board_id,created);
 CREATE INDEX IF NOT EXISTS bb_events_board ON bb_events(board_id,seq);
+
+
+-- AgentGit local bare repositories, pull requests, reviews and audit chain.
+CREATE TABLE IF NOT EXISTS ag_repos(id TEXT PRIMARY KEY,tenant TEXT NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,owner_id INTEGER NOT NULL,path TEXT NOT NULL,default_branch TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(tenant,name));
+CREATE TABLE IF NOT EXISTS ag_pulls(id TEXT PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,title TEXT NOT NULL,source_branch TEXT NOT NULL,target_branch TEXT NOT NULL,state TEXT NOT NULL,created_by INTEGER NOT NULL,created DOUBLE PRECISION NOT NULL,merged_commit TEXT);
+CREATE TABLE IF NOT EXISTS ag_reviews(id BIGSERIAL PRIMARY KEY,pull_id TEXT NOT NULL,tenant TEXT NOT NULL,reviewer_id INTEGER NOT NULL,decision TEXT NOT NULL,comment TEXT NOT NULL,created DOUBLE PRECISION NOT NULL);
+CREATE TABLE IF NOT EXISTS ag_events(id BIGSERIAL PRIMARY KEY,repo_id TEXT NOT NULL,tenant TEXT NOT NULL,seq INTEGER NOT NULL,prev_hash TEXT NOT NULL,hash TEXT NOT NULL,actor_id INTEGER NOT NULL,event TEXT NOT NULL,detail TEXT NOT NULL,created DOUBLE PRECISION NOT NULL,UNIQUE(repo_id,seq));
+CREATE INDEX IF NOT EXISTS ag_repos_tenant ON ag_repos(tenant,created);
+CREATE INDEX IF NOT EXISTS ag_pulls_repo ON ag_pulls(repo_id,created);
+CREATE INDEX IF NOT EXISTS ag_events_repo ON ag_events(repo_id,seq);
