@@ -1,38 +1,46 @@
 # Continuous integration
 
-`.github/workflows/ci.yml` runs three jobs on every push to `main` and on every
-pull request (and can be started by hand with `workflow_dispatch`):
+The [draft PR #3](https://github.com/CodesbyFebin/Bugython/pull/3) runs the
+seven-job workflow in `.github/workflows/ci.yml`. Each job checks out the
+exact SHA-256 source commit; a PR's synthetic merge commit is not used as
+test evidence. The workflow also supports branch pushes and manual dispatch.
 
-| job | what it runs |
+| Job | Checks |
 | --- | --- |
-| `api-sqlite` | `python3 -m unittest discover -s apps/api` (144 tests), the OpenAPI in-sync check, the SDK in-sync check, `packages/osrp` (15), `apps/verifier` (15), `tests/integration_smoke.py` (77), `tests/sdk_smoke.py` (19), `tests/crash_recovery.py` (15) |
-| `postgres` | `tests/pg_suite.py` — the same 144 tests on PostgreSQL 16 (bundled via pip `pgserver`) — and `tests/backup_restore.py` (51 checks, SQLite + PostgreSQL) |
-| `web` | `npm ci && npm run build`, then `tests/e2e_spa.py` (Chromium) and `tests/a11y_audit.py` (axe-core, 207 page audits) |
+| `api-sqlite` | Locked SPA build, high/critical web advisory gate, API SQLite unit and HTTP tests, SBOM/OpenAPI/feature-inventory/SDK drift gates, protocol and verifier tests, integration and SDK smoke, crash recovery |
+| `postgres` | Locked SPA build, API PostgreSQL 16 tests, encrypted backup/restore |
+| `web` (three jobs) | Locked SPA build, Chromium / Firefox / WebKit E2E and automated axe accessibility checks |
+| `hackasandbox-source` | Pinned source integrity and control-plane tests (no live workload) |
+| `hackasandbox-contract` | Pinned upstream read-only contract and separate preflight verifier |
 
-Two drift gates fail the build if anything is stale:
+See [Actions](https://github.com/CodesbyFebin/Bugython/actions) for exact-head
+results and counts. [Run 52097885193](https://github.com/CodesbyFebin/Bugython/actions/runs/52097885193)
+passed on the preceding commit `aede08e`; subsequent commits need their own runs.
 
-```bash
-python3 scripts/gen_openapi.py && git diff --exit-code docs/openapi.json
-python3 scripts/gen_sdk.py     && git diff --exit-code packages/sdk
-```
+## Local verification
 
-## Run the same thing locally
-
-```bash
-bash scripts/verify_all.sh --full     # everything above except npm ci / playwright install
-```
-
-or the fast subset (no PostgreSQL, no browser):
+Install Python requirements and the optional browser, PostgreSQL and other
+test dependencies described in the README and workflow.
 
 ```bash
 bash scripts/verify_all.sh
 ```
 
-## Honest state
+The local runner builds the SPA **every time**, using `npm ci` from the
+committed lockfile before any API, smoke or browser checks. A pre-existing
+`dist/index.html` is not accepted in lieu of a fresh build. An installation or
+build failure stops the runner before tests. The default runner includes
+Chromium E2E when Playwright is installed.
 
-- The workflow was validated by parsing the YAML and by running every command it
-  contains locally, in this environment (see the results in `docs/STATUS.md`).
-- It has **not** run on GitHub: there is no remote repository to push to
-  (`CodesbyFebin/Bugython` does not resolve), so no CI run URL exists.
-- The repository is a local git repo; the final commit is the one reported in the
-  chat and in `release/VERIFICATION.txt`.
+```bash
+HACKASANDBOX_CHECKOUT=/path/to/exact-pinned-checkout bash scripts/verify_all.sh --full
+```
+
+The full runner also performs PostgreSQL, backup/restore, accessibility and
+read-only cross-repository contract checks. CI additionally runs Firefox,
+WebKit, drift checks and separate pinned source/verifier jobs. Automated
+accessibility and local cryptographic evidence do not establish manual
+assistive-technology review or external production signer custody.
+
+No workflow outcome is a release authorization. See `docs/STATUS.md` and
+`docs/RC22-RC30-QUALIFICATION-LEDGER.md` for remaining gates.

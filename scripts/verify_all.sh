@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Run every test suite in this repo.
+# Run the core verification suites; --full adds the additional checks.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export BUGYTHON_KEY_PASS="${BUGYTHON_KEY_PASS:-verify-pass}"
+# Always build from the locked source: an existing index could be stale.
+# Stop before the API, smoke and browser checks if the build fails.
+echo "== build SPA from locked dependencies"
+bash "$ROOT/scripts/build_web.sh"
+
 echo "== apps/api unit + HTTP tests"
 (cd "$ROOT/apps/api" && python3 -m unittest discover -s . 2>&1 | tail -3)
 echo "== packages/osrp protocol tests"

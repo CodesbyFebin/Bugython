@@ -1,3 +1,9 @@
+USER-SUPPLIED LOCAL RE-RUN NOTE (2026-12-27, extracted RC25 PREVIEW,
+commit 98153da; unsigned, original run not independently reproduced)
+  Reported SQLite 218 run, OK, 1 skipped (after building the web app).
+  Reported PostgreSQL 218 run, OK, 13 skipped. Reported backup/restore 59/59.
+  The 205 figures below are preserved from an earlier slice.
+
 Bugython Ultimate 4.0 MAX PRO - verification record
 Updated: 2026-12-27 (RC24.3 / RC25 / RC29 / RC30 slice)
 

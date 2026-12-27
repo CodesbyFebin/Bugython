@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: "20"
       - name: Build SPA for full-stack smoke test
-        run: cd apps/web && npm ci && npm run build
+        run: bash scripts/build_web.sh
       - name: Web dependency advisories (fail on high or critical)
         run: cd apps/web && npm audit --audit-level=high
       - name: api tests (SQLite, includes the OpenAPI, SDK and SBOM tests)
@@ -88,7 +88,7 @@ jobs:
         with:
           node-version: "20"
       - name: Build SPA for full-stack smoke test
-        run: cd apps/web && npm ci && npm run build
+        run: bash scripts/build_web.sh
       - name: api tests on PostgreSQL 16
         run: python3 tests/pg_suite.py
       - name: backup and restore (SQLite + PostgreSQL)
@@ -125,7 +125,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: build the SPA
-        run: cd apps/web && npm ci && npm run build
+        run: bash scripts/build_web.sh
       - name: python deps
         run: pip install -r requirements.txt playwright==1.66.1
       - name: install browser
