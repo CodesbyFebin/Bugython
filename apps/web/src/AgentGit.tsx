@@ -4,9 +4,9 @@ import { useLoad,fmtTime } from "./hooks";
 type Repo={id:string;name:string;description:string;default_branch:string;created:number};
 type Commit={sha:string;author:string;date:string;message:string};
 type Pull={id:string;title:string;source_branch:string;target_branch:string;state:string;merged_commit?:string;reviews:{reviewer_id:number;decision:string;comment:string;created:number}[]};
-export function AgentGitWorkspace({me}:{me:Me}){
+export function AgentGitWorkspace({me,initialTab="commits"}:{me:Me;initialTab?:"commits"|"branches"|"files"|"pulls"}){
  const repos=useLoad<{repositories:Repo[]}>(()=>api("/agentgit/repos"),[]);
- const [rid,setRid]=useState<string|null>(null),[tab,setTab]=useState("commits"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ const [rid,setRid]=useState<string|null>(null),[tab,setTab]=useState(initialTab),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const path=rid?"/agentgit/repos/"+rid:null;
  const repoPath=path||"";
  const [fileForm,setFileForm]=useState({branch:"feature-new-work",path:"src/README.md",content:"# Bugython repository\\n\\nTenant-scoped Git repository.\\n",message:"Update README"});
