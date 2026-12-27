@@ -1,19 +1,23 @@
 import { useMemo, useState } from "react";
-import { api, type Me, type Challenge } from "./api";
+import { api, type Me, type Challenge, type Submission } from "./api";
+import { Notebook } from "./Notebook";
 import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
 
 /* The Unified layout (design reference `variants/bugython-unified`): six views —
    COMMAND, ATTACK, DEFEND, SECURE, PROOF, MODULES — over the same 40 modules. */
 
-export type UnifiedView = "command" | "attack" | "defend" | "secure" | "proof" | "modules";
+export type UnifiedView = "command" | "attack" | "defend" | "secure" | "bounty" | "proof" | "lab" | "platform" | "modules";
 
 export const UNIFIED_VIEWS: { id: UnifiedView; label: string; blurb: string }[] = [
   { id: "command", label: "COMMAND", blurb: "Live counts, the agent roster and the ASI case map" },
   { id: "attack", label: "ATTACK", blurb: "Arena and Academy — hunt within an authorized scope" },
   { id: "defend", label: "DEFEND", blurb: "Remediate and Guard — triage, fix and lock scope" },
   { id: "secure", label: "SECURE", blurb: "Proof and Rewards — receipts, replay and the ledger" },
+  { id: "bounty", label: "BOUNTY", blurb: "Findings and their status, from live submissions" },
   { id: "proof", label: "PROOF", blurb: "Signed checkpoints and rollback detection" },
+  { id: "lab", label: "LAB", blurb: "The notebook — simulated kernel, no code executed" },
+  { id: "platform", label: "PLATFORM", blurb: "Health, version and what this build does not do yet" },
   { id: "modules", label: "MODULES", blurb: "All 40 modules, 8 suites, 4 pillars" },
 ];
 
@@ -218,6 +222,67 @@ function Attack() {
   );
 }
 
+function Bounty() {
+  const { data, err, loading } = useLoad<Submission[]>(() => api("/submissions"), []);
+  const counts: Record<string, number> = {};
+  (data || []).forEach((s) => { counts[s.status] = (counts[s.status] || 0) + 1; });
+  return (
+    <div>
+      <h2>BOUNTY</h2>
+      <p className="muted small">From <code>GET /submissions</code>. Status moves in TriageCenter; severity is priced in CVSS Studio.</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      {loading && <p className="muted">Loading…</p>}
+      <div className="cards">
+        {Object.entries(counts).map(([st, n]) => (
+          <div className="card" key={st}><div className="k">{st}</div><div className="v">{n}</div></div>
+        ))}
+      </div>
+      <div style={{ overflowX: "auto" }}>
+        <table>
+          <thead><tr><th>#</th><th>Title</th><th>Type</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody>{(data || []).map((s) => (
+            <tr key={s.id}><td>{s.id}</td><td>{s.title}</td><td>{s.vtype}</td><td>{s.score}</td><td>{s.status}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div className="row" style={{ marginTop: 10 }}>
+        <a href="#/triage">TriageCenter</a>
+        <a href="#/cvssstudio">CVSS Studio</a>
+        <a href="#/rewardledger">RewardLedger</a>
+      </div>
+    </div>
+  );
+}
+
+function Platform() {
+  const health = useLoad<{ ok: boolean; version: string }>(() => api("/health"), []);
+  const stats = useLoad<Stats>(() => api("/stats"), []);
+  const wl = useLoad<{ execution_enabled: boolean; catalog_sha256: string }>(() => api("/workloads"), []);
+  return (
+    <div>
+      <h2>PLATFORM</h2>
+      <div className="cards">
+        <div className="card"><div className="k">API health</div><div className="v">{health.data?.ok ? "ok" : "…"}</div></div>
+        <div className="card"><div className="k">Version</div><div className="v">{health.data?.version || "…"}</div></div>
+        <div className="card"><div className="k">Challenges</div><div className="v">{stats.data?.challenges ?? "…"}</div></div>
+        <div className="card"><div className="k">Submissions</div><div className="v">{stats.data?.total_submissions ?? "…"}</div></div>
+        <div className="card"><div className="k">Execution</div><div className="v">{wl.data ? (wl.data.execution_enabled ? "enabled" : "disabled") : "…"}</div></div>
+      </div>
+      <p className="muted small">
+        Workload catalog <code>{(wl.data?.catalog_sha256 || "").slice(0, 16)}…</code> — execution is off until the runtime
+        isolation is qualified; <code>POST /exec/jobs</code> answers 403.
+      </p>
+      <h3>Where things are</h3>
+      <div className="chips">
+        <a className="chip" href="#/modules">40 modules</a>
+        <a className="chip" href="#/notebook">Notebook (LAB)</a>
+        <a className="chip" href="#/execution">Execution center</a>
+        <a className="chip" href="#/proof">Proof</a>
+      </div>
+    </div>
+  );
+}
+
 function ModulesView() {
   const [q, setQ] = useState("");
   const list = useMemo(() => MODULES.filter((m) => (m.name + " " + m.suite + " " + m.what).toLowerCase().includes(q.toLowerCase())), [q]);
@@ -253,7 +318,10 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
       {view === "attack" && <Attack />}
       {view === "defend" && <><h2>DEFEND</h2><SuiteBlocks pillar="DEFEND" /></>}
       {view === "secure" && <><h2>SECURE</h2><SuiteBlocks pillar="SECURE" /></>}
+      {view === "bounty" && <Bounty />}
       {view === "proof" && <Proof />}
+      {view === "lab" && <Notebook me={me} />}
+      {view === "platform" && <Platform />}
       {view === "modules" && <ModulesView />}
     </section>
   );

@@ -398,3 +398,10 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
 - SPA: **Download .ipynb** and **Restart kernel** buttons.
 - From the compiled HuntStrong artifact (it showed both; the React source did not).
 - 8 notebook tests; OpenAPI 139 paths / 150 operations.
+
+## RC28 slice — Unified views completed (BOUNTY, LAB, PLATFORM)
+
+- The merged prototype `variants/unified-platform/bugython-unified-platform.html` has nine views;
+  the SPA now has all nine. BOUNTY ← `GET /submissions`, LAB = the Notebook page,
+  PLATFORM ← `GET /health` + `GET /stats` + `GET /workloads` (execution disabled shown live).
+- a11y audit walks nine views × five roles: 255 pages, 0 violations.

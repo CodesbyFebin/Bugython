@@ -27,3 +27,16 @@ Notebook links.
 
 The accessibility audit (`tests/a11y_audit.py`) now walks the six views in every role
 (210 → 240 audited pages, 0 violations).
+
+## The merged prototype (2026-12-27)
+
+`variants/unified-platform/bugython-unified-platform.html` (142 KB, localStorage, pure-JS
+SHA-256) merges four builds — Bugython Unified, Agentsec Hacker Green, HuntStrong Notebook
+and the Bugython 4.0 shell — into **nine** views: COMMAND, ATTACK, DEFEND, SECURE, BOUNTY,
+PROOF, LAB, PLATFORM, MODULES. The SPA now carries all nine:
+
+| View | Route | Data |
+| --- | --- | --- |
+| BOUNTY | `#/bounty` | `GET /submissions` — status counts and a findings table, links to TriageCenter, CVSS Studio, RewardLedger |
+| LAB | `#/lab` | the Notebook page (`/notebooks`) — simulated kernel |
+| PLATFORM | `#/platform` | `GET /health`, `GET /stats`, `GET /workloads` — version, counts, `execution_enabled` |

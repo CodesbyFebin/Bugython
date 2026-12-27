@@ -238,7 +238,8 @@ function Shell({ me, route, onLogout }: { me: Me; route: string; onLogout: () =>
   const unified = UNIFIED_VIEWS.find((v) => v.id === route);
   switch (route) {
     case "dashboard": page = <Dashboard me={me} />; break;
-    case "command": case "attack": case "defend": case "secure": case "proof": case "modules":
+    case "command": case "attack": case "defend": case "secure": case "bounty":
+    case "proof": case "lab": case "platform": case "modules":
       page = <Unified view={route as UnifiedView} me={me} />; break;
     case "execution": page = <ExecutionCenter me={me} />; break;
     case "notebook": page = <Notebook me={me} />; break;
