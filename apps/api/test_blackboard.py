@@ -50,6 +50,8 @@ class Blackboard(base.Sec):
   self.assertEqual(st,201)
   st,_=self.q("/blackboard/boards/%d/contributions"%b["id"],{"region_id":r["id"],"content":"editor contribution"},editor)
   self.assertEqual(st,403)
+  _,contrib=self.q("/blackboard/boards/%d/contributions"%b["id"],{"region_id":r["id"],"content":"owner contribution"},self.h)
+  self.assertEqual(self.q("/blackboard/boards/%d/contributions/%s/decision"%(b["id"],contrib["id"]),{"state":"accepted"},editor)[0],403)
 
  def test_search_snapshot_and_fenced_task_lease_lifecycle(self):
   b=self.create_board()
