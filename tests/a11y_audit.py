@@ -33,12 +33,12 @@ def _axe_path():
 AXE = _axe_path()
 
 
-UNIFIED_VIEWS = ["command", "attack", "defend", "secure", "bounty", "proof", "lab", "platform", "forge", "board", "modules"]
+UNIFIED_VIEWS = ["command", "attack", "defend", "secure", "bounty", "proof", "lab", "kali", "compete", "platform", "forge", "board", "modules"]
 
 
 def routes():
     src = open(os.path.join(ROOT, "apps", "web", "src", "modules.ts"), encoding="utf-8").read()
-    return re.findall(r'route: "([a-z]+)"', src) + UNIFIED_VIEWS
+    return re.findall(r'route: "([a-z-]+)"', src) + UNIFIED_VIEWS
 
 
 def main():
