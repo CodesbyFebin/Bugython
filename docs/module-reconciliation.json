@@ -16,7 +16,7 @@
  },
  "product": {
   "file": "apps/web/src/modules.ts",
-  "modules": 60,
+  "modules": 62,
   "suites": 12,
   "pillars": [
    "Bugython AI",
@@ -695,11 +695,14 @@
    "suite_matches": true
   }
  ],
- "missing_from_reference": [],
+ "missing_from_reference": [
+  "Agent Registry",
+  "A2A Handoffs"
+ ],
  "suite_mismatches": [],
  "reference_only": [],
  "notes": [
-  "Every product module name appears in the reference registry (60 of 60) with the same suite.",
+  "Product modules missing from the reference registry: Agent Registry, A2A Handoffs",
   "The reference adds nothing the product does not declare: the registries match module for module.",
   "The product inventory is what apps/web/src/modules.ts declares; this file is regenerated whenever either side changes (scripts/gen_module_reconciliation.py --check fails CI when stale)."
  ]
