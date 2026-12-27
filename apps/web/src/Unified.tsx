@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { api, type Me } from "./api";
-import { useLoad, fmtTime } from "./hooks";
+import { api, type Me, type Challenge } from "./api";
+import { useLoad, fmtTime, fmtMoney } from "./hooks";
 import { MODULES, PILLARS } from "./modules";
 
 /* The Unified layout (design reference `variants/bugython-unified`): six views —
@@ -178,6 +178,46 @@ function Proof() {
   );
 }
 
+function Attack() {
+  const { data, err, loading, reload } = useLoad<Challenge[]>(() => api("/challenges"), []);
+  const [msg, setMsg] = useState<string | null>(null);
+  async function join(id: string) {
+    setMsg(null);
+    try { await api("/join", { challenge_id: id }); setMsg("Joined " + id); reload(); }
+    catch (e: any) { setMsg("Error: " + (e?.message || "failed")); }
+  }
+  return (
+    <div>
+      <h2>ATTACK</h2>
+      <h3>Live challenges</h3>
+      <p className="muted small">From <code>GET /challenges</code>. The server enforces scope, deadline and authorization on join.</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      {loading && <p className="muted">Loading…</p>}
+      {msg && <p className="notice" role="status">{msg}</p>}
+      {data && data.length === 0 && <p className="muted">No challenges in this tenant yet — a sponsor or judge creates them in <a href="#/challengehub">ChallengeHub</a>.</p>}
+      <div className="cards">
+        {data?.map((c) => (
+          <div className="card" key={c.id}>
+            <div className="k">{c.track} · {c.status}</div>
+            <div><b>{c.title}</b></div>
+            <div className="muted small">scope <code>{c.scope}</code></div>
+            <div className="muted small">{fmtMoney(c.pool_inr)} pool · deadline {fmtTime(c.deadline)}</div>
+            <div className="muted small">
+              {c.authorized ? "authorized" : "not authorized"}
+              {c.joined ? " · joined" : ""}
+            </div>
+            {!c.joined && c.authorized && (
+              <button onClick={() => join(c.id)}>Join</button>
+            )}
+            <a href="#/arena" style={{ marginLeft: 8 }}>Open Arena</a>
+          </div>
+        ))}
+      </div>
+      <SuiteBlocks pillar="ATTACK" />
+    </div>
+  );
+}
+
 function ModulesView() {
   const [q, setQ] = useState("");
   const list = useMemo(() => MODULES.filter((m) => (m.name + " " + m.suite + " " + m.what).toLowerCase().includes(q.toLowerCase())), [q]);
@@ -210,7 +250,7 @@ export function Unified({ view, me }: { view: UnifiedView; me: Me }) {
     <section>
       <p className="muted small">{meta.blurb}</p>
       {view === "command" && <Command me={me} />}
-      {view === "attack" && <><h2>ATTACK</h2><SuiteBlocks pillar="ATTACK" /></>}
+      {view === "attack" && <Attack />}
       {view === "defend" && <><h2>DEFEND</h2><SuiteBlocks pillar="DEFEND" /></>}
       {view === "secure" && <><h2>SECURE</h2><SuiteBlocks pillar="SECURE" /></>}
       {view === "proof" && <Proof />}

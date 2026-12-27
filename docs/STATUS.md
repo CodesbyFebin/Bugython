@@ -386,7 +386,7 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
 - `apps/web/src/Unified.tsx`: the six views COMMAND · ATTACK · DEFEND · SECURE · PROOF · MODULES
   from the `variants/bugython-unified` reference, over the same 40 modules
   (`docs/UNIFIED-LAYOUT.md`).
-- Wired to the REST API: `GET /stats` for the COMMAND counts, `GET /checkpoints` and
+- Wired to the REST API: `GET /stats` for the COMMAND counts, `GET /challenges` + `POST /join` for ATTACK, `GET /checkpoints` and
   `POST /checkpoints/<id>/verify` for PROOF. Agent roster / ASI table / role bundles are the
   reference's static taxonomy, labelled as a catalogue.
 - `tests/a11y_audit.py` walks the six views in every role: 240 pages, 0 violations; e2e SPA passes.
