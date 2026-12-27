@@ -38,6 +38,8 @@ jobs:
           node-version: "20"
       - name: Build SPA for full-stack smoke test
         run: cd apps/web && npm ci && npm run build
+      - name: Web dependency advisories (fail on high or critical)
+        run: cd apps/web && npm audit --audit-level=high
       - name: api tests (SQLite, includes the OpenAPI, SDK and SBOM tests)
         run: python3 -m unittest discover -s apps/api -v
       - name: Combined source SBOM schema and inventory are in sync

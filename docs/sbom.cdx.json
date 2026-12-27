@@ -464,13 +464,13 @@
   {
    "type": "library",
    "name": "@esbuild/aix-ppc64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/aix-ppc64",
-   "purl": "pkg:npm/%40esbuild/aix-ppc64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/aix-ppc64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1e19b077a0889d9dddc29b864c5f1f246eb2a169ac4e813ebd8803e27cad655c5cbb5ba51e9510440075509f3e375026dcccf8fb1381ca84284997f80fe0a990"
+     "content": "5c4c5c3be76f2cabd5b4d4e26d24c17a3d4d0806da1a15a7f56c3564fc7cd2ab1a8613c57bff238163f421c84d7b41771f0914ee7f1e8e11fc6e3a27aa1b7c99"
     }
    ],
    "scope": "optional",
@@ -483,13 +483,13 @@
   {
    "type": "library",
    "name": "@esbuild/android-arm",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/android-arm",
-   "purl": "pkg:npm/%40esbuild/android-arm@0.25.12",
+   "purl": "pkg:npm/%40esbuild/android-arm@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "549fac2af340fc613b09c69c73d0a16bb6e94bc9f2cd5bf48dd560c0d0da478803302ff64d345cdf7229f2aacd61472990e1d44f9399d1b51c34d55943d44b96"
+     "content": "9175e888f55519072721818e79aa2fc0e511a678830694aae00d37aa443e04c42ab461ba1d86a9df19def42d4ed72a384d1deac65097e48aaa997e9f168d8baa"
     }
    ],
    "scope": "optional",
@@ -502,13 +502,13 @@
   {
    "type": "library",
    "name": "@esbuild/android-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/android-arm64",
-   "purl": "pkg:npm/%40esbuild/android-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/android-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "e800262c6ef3c03d59d79f6308a3ef03165de32fd54ced15929ad8cbedcdd85b49f3e0505855d4f8ec40448c00e3a739b5d0fd4ac28667fd6872a052fe000a1e"
+     "content": "e587ca79e23ca967c16485febb6c590b76656f73acfe02d2dac6c428cf88e1939cb169874b658bcac09c4190c0151b250d45393a2ab8e207fa3d8375bc6c06e4"
     }
    ],
    "scope": "optional",
@@ -521,13 +521,13 @@
   {
    "type": "library",
    "name": "@esbuild/android-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/android-x64",
-   "purl": "pkg:npm/%40esbuild/android-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/android-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "e636dbfb68610c7c79a61611d81cbc193584ce7e88f54a91d752b07f6da229b36962bb26441d7c697ffd8af73971a6dc522013ff033e60867a486f503ba6bc92"
+     "content": "3b7f3b8ad7bb4b353209ccb72505f83f86cbb4403b6cb2e4c7e7acbdee491e7c987cd4f1715a57668f6385d07495328de38833b442d3754ee74bc36bd7a16cd5"
     }
    ],
    "scope": "optional",
@@ -540,13 +540,13 @@
   {
    "type": "library",
    "name": "@esbuild/darwin-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/darwin-arm64",
-   "purl": "pkg:npm/%40esbuild/darwin-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/darwin-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "377ce5fa5c470a27e022570c50fe74d7a11291e4232e3ffde7d471c4d608b61220f82407227ba316e5de59b58c8274e8e1ca795d51ea14f9a9caef49eb90b562"
+     "content": "9f82aa90e42badac4725c82333546fc1b8a07d028828956933bc69f8ab318b2512ad17485e7b7bdd586b3c0c747d5e388607e62152a3c4c37d275b798f249593"
     }
    ],
    "scope": "optional",
@@ -559,13 +559,13 @@
   {
    "type": "library",
    "name": "@esbuild/darwin-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/darwin-x64",
-   "purl": "pkg:npm/%40esbuild/darwin-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/darwin-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1d0f646b82b1db5a875f0b654d455b2893809e61b58a95e17564e635788fccf7d62a95ea01255c59d9dfd9b9cbef7c208cdac55c06b7c98bc149df69cdf108a4"
+     "content": "baaeacb885983f7eeacc675d04a3f0e501103e2e8788b1ac3bb5269297f2698350dc3fab37ac3a59fc07fa7baa7065d6bdac06c31384ae83b86069c587de5acf"
     }
    ],
    "scope": "optional",
@@ -578,13 +578,13 @@
   {
    "type": "library",
    "name": "@esbuild/freebsd-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/freebsd-arm64",
-   "purl": "pkg:npm/%40esbuild/freebsd-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/freebsd-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "800d01c7be7dfbb26f7b4dcad52d2f90ebb92e0ffce5da2edc4b1e38651eb3c7e554e1b16e10c387f8996a87a4d7563c9adc8a3c6177bcff178679031009b37a"
+     "content": "9fe234053491228cbe77a44f2a7115c2a979530049a25cadbd8e2600e204268aca96a80f208f22c7ab25555adf6794e78fb825219be5a3295b07f1093cc5845f"
     }
    ],
    "scope": "optional",
@@ -597,13 +597,13 @@
   {
    "type": "library",
    "name": "@esbuild/freebsd-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/freebsd-x64",
-   "purl": "pkg:npm/%40esbuild/freebsd-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/freebsd-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "4c66cedba630db1b07cf1b5b5451845c1147d054403fb82d70f13b3f9c8fef01b2edc5cada83bb4723a12f934b8aa4e5061e3b5e1988517b867225c4a9815f05"
+     "content": "efc5c94c992f3ecd24cf6c3ad77d353c98d797883bab726a898319fccff2548ef710706b0914e0921bbda2a1bbbcfaaaf9aff269d116f1a0fe6a02a5939c6b9a"
     }
    ],
    "scope": "optional",
@@ -616,13 +616,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-arm",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-arm",
-   "purl": "pkg:npm/%40esbuild/linux-arm@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-arm@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "94f0c6c82d493c3a2ef2419ccb06346082f35a58619d18dda1fdd495ca2a6264bd125f35f0b2df2497373d75e0647ac70802acfd9d92799b4326be4cae4c6d3b"
+     "content": "5e50e7bb6ab9ca8a9e9acfb16b2eb0480720f430c3ecaf512ca64404e3199b7724369241bce5f6d2d49f6f2f0a7ebae120d0f2bfd57661564a63f4a9a06248f3"
     }
    ],
    "scope": "optional",
@@ -635,13 +635,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-arm64",
-   "purl": "pkg:npm/%40esbuild/linux-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "f1bc17edaf05821220aeea5cc5be1a5266032e9f295f4eab1a1e47a834fb6c1fbc45d7a596cea61efac51c75b624038f6546e78d4a4a4cb83a102cb3bdab3601"
+     "content": "a56e000b43f78adf1cedda3d315338a79d45cc7cdd33f4d9adeaeeae045c1c9d964dad55435088ab5f319dc7e9049c38a23922659aca5b6c8805604ff768fa52"
     }
    ],
    "scope": "optional",
@@ -654,13 +654,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-ia32",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-ia32",
-   "purl": "pkg:npm/%40esbuild/linux-ia32@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-ia32@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "d32f4aadd5676cc336fef1bc29f5346f285437e1050a7cbdfbc836d36818a924953289dbb027cb8d43beac2722ee933458112dcfea0afcf2301e4cf193285aac"
+     "content": "0986e78fbf07b08780f8386050a80509fbcdb131c584c32b8a752b319a435c95ca37c4f75d589367ffb0b47795c44598f1ec12cd314dfa74664b03b6b5968b51"
     }
    ],
    "scope": "optional",
@@ -673,13 +673,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-loong64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-loong64",
-   "purl": "pkg:npm/%40esbuild/linux-loong64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-loong64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "87ffff2ebe5af6b89bfefd461aa5d51b38cbe1332f553bfeb350cfa3141dcfb97f018bfa2c34b1748c33c64acf5b8dfca145e20edc0cd74a3d3e6c12ffa67436"
+     "content": "6eec2477c9eca61e11f9a8d1bf0d2a3391e36bf4d7428c37a6dcd63b611b1bf72a70890796846b76506d425b21c98193345bdf91f279b693cb5646380edb0f7d"
     }
    ],
    "scope": "optional",
@@ -692,13 +692,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-mips64el",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-mips64el",
-   "purl": "pkg:npm/%40esbuild/linux-mips64el@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-mips64el@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "8b246b3353f3cbd1853032ec5e7d621d49b5f2784a9cd316b1c8e6a78fa1a5a7dc663aebd966d3fff776d316869635c30581ea45c97c1e7c5b5fab9a03f78657"
+     "content": "655ca46c3ca4ef9d7d57088d6fd2dc8fd9bc5cceafe55f6e28fbeb10c92411e7557b07fed22b6485a869e070e98044578702d1a56172a6c19b1bf27cb3442324"
     }
    ],
    "scope": "optional",
@@ -711,13 +711,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-ppc64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-ppc64",
-   "purl": "pkg:npm/%40esbuild/linux-ppc64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-ppc64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "f6678cfe5457c4c8b93d252a117442b558c46411b007b3ff0f8c93f141bf9b021dcded9a578568e94e600f7f91b281d72a41c27d2c592b3983b2c565463d5040"
+     "content": "0805e5f83b5df5452e25df2928a77087a30b9b7314322a8c3e6859ded4d25cfa9fc90def0e5e91e6165d67f918a232b8a1f5ed75f4afd6d16af17cd6c7785e35"
     }
    ],
    "scope": "optional",
@@ -730,13 +730,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-riscv64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-riscv64",
-   "purl": "pkg:npm/%40esbuild/linux-riscv64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-riscv64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "66beca478860294a560306f57f7a39ca04f4e0ccea56b18419718b9e3d796100c912b62efc11a0fb09859480ce749a743e607494bbf1148397660151add8d1d3"
+     "content": "19e5c27a3e0842d53507e4250d5f16fd146f6f32373bf4adb2cfbf6c25efe25665b3958646dbb66bedc9900de2e2a21494c5e970779b5a917c024261013a30b8"
     }
    ],
    "scope": "optional",
@@ -749,13 +749,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-s390x",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-s390x",
-   "purl": "pkg:npm/%40esbuild/linux-s390x@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-s390x@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "32c2a770e7204cdbddb6221273f8d9b3f65ff1dd1c97fb77818597f09f6e6c19d53b0964eb9508104be004e4538a58e5a085a70732ece2a8733e425c8ad23322"
+     "content": "dc7d707936193f1b7f58e841caccd06726d2f70e652b3527d450ccb2010285b1d64301d841045f071802719bcf8631df2b22632227afbcc98451ac09add63d0e"
     }
    ],
    "scope": "optional",
@@ -768,13 +768,13 @@
   {
    "type": "library",
    "name": "@esbuild/linux-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/linux-x64",
-   "purl": "pkg:npm/%40esbuild/linux-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/linux-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "baa64c4cbaffcd1fde7788c81a7c122e468798f8ce8c9be79ba4d5562b406b4f122d2f59d1533cc08471ee059b241e7f279e18b883089c3aae5b262f40b66483"
+     "content": "e314d9af5154992a105b85c85a68addedcd0ad44d933e3773f45d5f3144e298179d177c8ef178ef74fb56d9bcdc3122e7d0f610d0551247e588603d517c03f1d"
     }
    ],
    "scope": "optional",
@@ -787,13 +787,13 @@
   {
    "type": "library",
    "name": "@esbuild/netbsd-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/netbsd-arm64",
-   "purl": "pkg:npm/%40esbuild/netbsd-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/netbsd-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "c57c1c4eae0685133b27d03c1afe5ba1a9c78516bf43d28b5667325c709368ce3029f2295a475788ca20fcab27c73274035fa70fece879cbb3a8f9824720468e"
+     "content": "b120134633de0c1837a5d807a107e8601a1bd752a4d4519af65ba2e51207642a029096bd40a96f977fef2b3daeb02998623b3bca6251ff6367b2a7be1e3b799f"
     }
    ],
    "scope": "optional",
@@ -806,13 +806,13 @@
   {
    "type": "library",
    "name": "@esbuild/netbsd-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/netbsd-x64",
-   "purl": "pkg:npm/%40esbuild/netbsd-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/netbsd-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "2dde694e5ccfcb763019e7383ae1e1d5a095091bce5dd1fc0e04637c3cbfa2e995a2f9ae4b359f9d2260f95b5a901f429b483134ef41cd6923ea6b4ed4531791"
+     "content": "96a9f3095fa633480800368a8a188283a89f81f5362f7879137deb35004dd58e0c6951a7cebcb39afbdfed41f1a6ba50744f21a6a2e8949f5197e4a42110e9cb"
     }
    ],
    "scope": "optional",
@@ -825,13 +825,13 @@
   {
    "type": "library",
    "name": "@esbuild/openbsd-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/openbsd-arm64",
-   "purl": "pkg:npm/%40esbuild/openbsd-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/openbsd-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "7c5f7a4fa2ac068fe991023de74140454f5aa463534a5646b2fd6364102570b2f530b8cb34858f0648f93654b3f1a03360a83e78daa49eb509db8401c9b791e4"
+     "content": "00bdaa2482c7ee5363ac3982403bddc4c7c0508bfc28c3593afaf0010f22f3ffe7b4bf457e584ec8c27c39948c05bf3f0165dedffe6fe52db4cb7cc2a1958aa1"
     }
    ],
    "scope": "optional",
@@ -844,13 +844,13 @@
   {
    "type": "library",
    "name": "@esbuild/openbsd-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/openbsd-x64",
-   "purl": "pkg:npm/%40esbuild/openbsd-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/openbsd-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "319c975246478d0c54bf32bbacdf032774919ab56b91ef19c91bac1e53fe92ec2a4dc7d62f2a8c384dec49c3cfc9e21737f9832487c65ef70ca8281829e92843"
+     "content": "42d8ae3f2b5c851c82e2bc142a17b125d40abc3b99ea15a5a22de282a3d03542424b5feff4488edd44ce5d1e80dc5a0ca387e700a6d625da9a23084ece1f2a13"
     }
    ],
    "scope": "optional",
@@ -863,13 +863,13 @@
   {
    "type": "library",
    "name": "@esbuild/openharmony-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/openharmony-arm64",
-   "purl": "pkg:npm/%40esbuild/openharmony-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/openharmony-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "ae6d185aca94491ae39dc497180ed9bfbf0d6e7c385cbebf773af6d1ccab41fed999172ca2fa5c4417610f8dcdba4df2ed72285b63b1315bf0b91be4f577404a"
+     "content": "5a48580e6a538cbbc6952700d6bc234549a197893ca174777086eda969842e053f7457871e51259710ef75670d255f6b6f309ec41e6fcfc82d35ec162e0093ed"
     }
    ],
    "scope": "optional",
@@ -882,13 +882,13 @@
   {
    "type": "library",
    "name": "@esbuild/sunos-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/sunos-x64",
-   "purl": "pkg:npm/%40esbuild/sunos-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/sunos-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "df0192083cae4c7414cedd2757b6e8703cbbdabda5237dd02f78240cd1a4a1ddb612c625d38b0c7f4a8b6fc96e34a4ce9a017f7831033f9045370a01287e38d7"
+     "content": "18f3129133ad327bf653617c8317b8228eaa995b3e60aca9f37d84b6aab1af48459e0997437af3c32b5e966dc6227ed3e15be245495fdec3a004e89376f69fee"
     }
    ],
    "scope": "optional",
@@ -901,13 +901,13 @@
   {
    "type": "library",
    "name": "@esbuild/win32-arm64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/win32-arm64",
-   "purl": "pkg:npm/%40esbuild/win32-arm64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/win32-arm64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "acc98baeeafae00efe0ca9674aec2a51d44ac9ddd413ba0f2599a7963a84a6d7ac28cf30c7d27c831e6ed3ef4fab47d0416f2fa9e29e6f035775f3b23fef01b2"
+     "content": "3c886112413db8f06579106b404269527ecc06789b6736c6cd858f998df1f98a1583ff79cdb8c1e02c4f3ce43c979b5860ce2631a0ad845f3fd4321f05043259"
     }
    ],
    "scope": "optional",
@@ -920,13 +920,13 @@
   {
    "type": "library",
    "name": "@esbuild/win32-ia32",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/win32-ia32",
-   "purl": "pkg:npm/%40esbuild/win32-ia32@0.25.12",
+   "purl": "pkg:npm/%40esbuild/win32-ia32@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "1e4aa79a606809b0b0c5428a34f062c62583182a50195b2b41f26854660b3d3e355d617c947b84e4de9685589ada7e28e502b9338b58af6d7cdbb7cd862e1bc9"
+     "content": "62625b7d396f53b49d9fd041fb83d1112e2807aa71812dfb30038d8fe841aff7295d2d5a04f297c4d9c36eef900963e3d28f5d832c5eabbf60e9ce4ff0a7ae60"
     }
    ],
    "scope": "optional",
@@ -939,13 +939,13 @@
   {
    "type": "library",
    "name": "@esbuild/win32-x64",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/@esbuild/win32-x64",
-   "purl": "pkg:npm/%40esbuild/win32-x64@0.25.12",
+   "purl": "pkg:npm/%40esbuild/win32-x64@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "6a5242d2e099a5316b48bd020838dc8257815cf9c2ac40214c120ba5e029eccfce160a2ab407ad7c1cd7d31334d0c52c5553e956394fb8c6d112a9d90976939c"
+     "content": "e5e6e9c6bde758cceb2ffae7508ef9e4992e79ed1b1cbfc6ab459317d96f729bfbdf0029e5ebbc31f0548162bd6e15af6638fbc97f1eb5fffcb48f0d7b2ebde6"
     }
    ],
    "scope": "optional",
@@ -1870,13 +1870,13 @@
   {
    "type": "library",
    "name": "esbuild",
-   "version": "0.25.12",
+   "version": "0.28.2",
    "bom-ref": "web:node_modules/esbuild",
-   "purl": "pkg:npm/esbuild@0.25.12",
+   "purl": "pkg:npm/esbuild@0.28.2",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "6db3c1618aed65b92de8eb3a1624cb093171beae2db7724a6a5975bd1c2c840ddf755cedb0b01ab45699a1b864042f3f06b3deb686b4a24b18a0a5e81b8af226"
+     "content": "1ca54b4bc76f208fb1a0a5bd926ab16d12ab9d61177c926bfc56618499a2a880747b4e7740d605a8e068b9330efe4e6c203e0cbc28940afbfc6fd338877db020"
     }
    ],
    "scope": "optional",
@@ -2342,13 +2342,13 @@
   {
    "type": "library",
    "name": "vite",
-   "version": "7.0.0",
+   "version": "7.3.8",
    "bom-ref": "web:node_modules/vite",
-   "purl": "pkg:npm/vite@7.0.0",
+   "purl": "pkg:npm/vite@7.3.8",
    "hashes": [
     {
      "alg": "SHA-512",
-     "content": "8b15c9075611803230d8eb332904bd5b11872b02dd0ac6d0364a49375ef5b9d97ab338bfac8c921cbebf3acdecdbea04e0ffc52c3e1dc60e260fb5aeb2dfaee6"
+     "content": "ded4e2efc3002a1564f61f986555cc43c3ce9a7789b84f7b4143c05ad260847ce11fb040ca2a90382d8a661d4358eb2efd4481d9c4578739cf07269a6ef6177f"
     }
    ],
    "scope": "optional",
@@ -21754,5 +21754,5 @@
    "dependsOn": []
   }
  ],
- "serialNumber": "urn:uuid:bc773473-ead0-5a75-bd0f-d0909e9b50f7"
+ "serialNumber": "urn:uuid:ae200441-9218-596c-a28d-65f1aa0bce1c"
 }
