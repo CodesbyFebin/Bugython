@@ -1,9 +1,9 @@
 {
  "payload": {
   "catalog_digest": "ad3f1816f27debd6a882e80f57d65cad9c1d6342ac1d98089a05c517b720939b",
-  "commit": "019ccfab88f2d53cc9ef03ce71cc941fb108c15d6793730974f01b4a6c885375",
-  "created": "2026-12-27T10:28:50+00:00",
-  "file_count": 481,
+  "commit": "98153dabad1b006df52d5aef1b1c1fc682a4fcaa91a69ed9bd6304f248f9412b",
+  "created": "2026-12-27T10:34:40+00:00",
+  "file_count": 483,
   "files": [
    {
     "bytes": 1210,
@@ -181,9 +181,9 @@
     "sha256": "ab06f885e3d0238e9a4b3f2f67e8a983971169b5ca2787d88dd64434462f45a7"
    },
    {
-    "bytes": 8660,
+    "bytes": 9069,
     "path": "apps/api/test_execution_admission.py",
-    "sha256": "90b1d3464af05c74f48f2fba28f291a37797d34a9d450bb14779245d48526f13"
+    "sha256": "15bd37e5bf469255779b6bc2a634044b56b47001cc53daacd446ea050e817378"
    },
    {
     "bytes": 13185,
@@ -279,6 +279,11 @@
     "bytes": 2074,
     "path": "apps/api/test_recovery_i.py",
     "sha256": "ff7f2c7fa8f36d8706a48b60adc3da2b7e4b8b8947bb8cfa8e7690760296356d"
+   },
+   {
+    "bytes": 5400,
+    "path": "apps/api/test_release_archive.py",
+    "sha256": "c83e16eb992e474a9b2a0ba4608959661cd5f1d4360849bfab9bffdf9986f6d0"
    },
    {
     "bytes": 2118,
@@ -2346,6 +2351,11 @@
     "sha256": "78e2f74cd3ced40e007e8c5434e8cef5c0feefd65ec43caf822d2dee470817f3"
    },
    {
+    "bytes": 7886,
+    "path": "scripts/verify_release_archive.py",
+    "sha256": "aa061bd0e293b3ac655a9ac5a5de248751758baa9bf61c6fb07bc13d5a9ef78a"
+   },
+   {
     "bytes": 7040,
     "path": "tests/a11y_audit.py",
     "sha256": "dfc3daa622b567af66dbf01762762577a08bca63a7cfaa7cb5bc67ebd312d2b6"
@@ -2411,7 +2421,7 @@
     "sha256": "619155b9ac65c6414327b953c6682cdbd3688b56db8f18abd482d4d8b9259069"
    }
   ],
-  "files_digest": "8c496e679218487ea2f8f1dc223332cbf4fd5582801b2b979f61afc432cb6582",
+  "files_digest": "dbebb4288b8e8371de7aff68e930ea142b85d156d9936a7eb1e33e1736f4335b",
   "kid": "ffb9fa7d91f4e188",
   "product": "Bugython Ultimate 4.0 MAX PRO",
   "sbom_sha256": "cd4c61d1659f6c8be1827b1a377d302e441e66b97de223dffb456f334448080a",
@@ -2420,7 +2430,7 @@
   "version": "4.0.0-maxpro"
  },
  "public_key": "ffb9fa7d91f4e188392bad2a2e297433401deb5aae02f7e0c2080bfb508eba5a",
- "sha256": "7585451a8ff1532b5f1e5f00341d6beb2b401bacabf87a548ffec5ab35ed6e71",
- "signature": "5914cef87e90ecb38ccb6ab4ce1a40d93afc6962d3cd4a780705df4352fa6fcfdcf21bde8f2399477d526294197ce3004b2d9457f857b96303576926e2f59608",
+ "sha256": "dbd392232a2e6b918f282e9f3b22718616a4f43b641599d885e01d5123d6fa7c",
+ "signature": "dce5daaade9f7e419ffc824fd7a5de05ec8075084a00f1d64448ca313161569558827616af499e4b89af41b2b9e0ec244a06d2d09982b93a3a07ae3070f7ad05",
  "signing": "Ed25519"
 }

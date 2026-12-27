@@ -58,6 +58,31 @@ def main():
             "licenses": [{"license": {"id": "MIT"}}],
         })
 
+    # HackaSandbox (vendored source) dependencies from its pnpm lockfile
+    hsx_lock = os.path.join(ROOT, "integrations", "hackasandbox", "source", "pnpm-lock.yaml")
+    if os.path.exists(hsx_lock):
+        try:
+            import yaml
+            doc = yaml.safe_load(open(hsx_lock, encoding="utf-8")) or {}
+            seen_purls = {(c.get("purl") or "") for c in comps}    # the npm SBOM spells scoped names differently
+            for key in sorted((doc.get("packages") or {}).keys()):
+                base = str(key).split("(")[0]                      # drop the peer suffix
+                at = base.find("@", 1) if base.startswith("@") else base.find("@")
+                if at <= 0:
+                    continue
+                name, version = base[:at], base[at + 1:]
+                purl = "pkg:npm/" + name.replace("@", "%40") + "@" + version
+                if purl in seen_purls:
+                    continue
+                seen_purls.add(purl)
+                comps.append({"type": "library", "bom-ref": "hackasandbox-vendored|%s@%s" % (name, version),
+                              "name": name, "version": version, "purl": purl,
+                              "properties": [{"name": "bugython:component-source",
+                                              "value": "hackasandbox-vendored pnpm-lock.yaml"}]})
+            print("HackaSandbox lockfile packages added:", len(doc.get("packages") or {}))
+        except Exception as e:                                  # the SBOM must still build without PyYAML
+            print("skipping the HackaSandbox lockfile:", e)
+
     bom = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",

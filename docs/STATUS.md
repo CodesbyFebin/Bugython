@@ -341,3 +341,9 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   Python + npm dependencies plus the vendored HackaSandbox source
   (`pkg:github/CodesbyFebin/HackAsandboX@5719add…`, manifest hash pinned).
 - `scripts/gen_sbom.py` adds that component; `test_sbom` still passes.
+
+## RC29 slice — SBOM covers the HackaSandbox dependency inventory
+
+- `scripts/gen_sbom.py` now parses the vendored `integrations/hackasandbox/source/pnpm-lock.yaml`
+  and adds its packages (deduped by purl against Bugython's own npm SBOM).
+- `docs/sbom.cdx.json`: **975 components**, all unique purls, validated against the CycloneDX 1.6 schema.
