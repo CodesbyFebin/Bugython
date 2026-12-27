@@ -154,6 +154,8 @@ def _refresh_pull(store,user,repo,pid):
  pull=store.db.execute("SELECT * FROM ag_pulls WHERE id=? AND repo_id=? AND tenant=?"+store.fu(),(pid,repo["id"],user["tenant"])).fetchone()
  if not pull:raise ValueError("unknown pull request")
  if pull["state"]!="open":raise ValueError("only an open pull request can be refreshed")
+ if user["role"]!="admin" and int(repo["owner_id"])!=int(user["id"]) and int(pull["created_by"])!=int(user["id"]):
+  raise PermissionError("repository owner or pull request author permission required to refresh")
  source_sha=_branch_sha(repo,pull["source_branch"]);target_sha=_branch_sha(repo,pull["target_branch"])
  with store.db:
   store.db.execute("UPDATE ag_pulls SET source_sha=?,target_sha=? WHERE id=?",(source_sha,target_sha,pid))
