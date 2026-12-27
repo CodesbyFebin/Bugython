@@ -39,7 +39,7 @@ export type ModuleDef = {
   what: string;
 };
 
-/** The 60 modules of the combined Bugython Unified + Agentsec reference catalog. */
+/** The 62 modules of the combined Bugython Unified + Agentsec reference catalog. */
 export const MODULES: ModuleDef[] = [
   { id: "arena", name: "Arena", suite: "Bugython Arena", route: "arena", status: "wired", what: "Live challenges a hunter can join" },
   { id: "challengehub", name: "ChallengeHub", suite: "Bugython Arena", route: "challengehub", status: "wired", what: "Sponsor creates a challenge; it stays pending until operator approval" },
