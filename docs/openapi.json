@@ -7780,6 +7780,930 @@
     }
    }
   },
+  "/receipts/types": {
+   "get": {
+    "summary": "Receipt event types of protocol v1",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_receipts_types",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/receipts": {
+   "get": {
+    "summary": "Recent receipts of my tenant (index)",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_receipts",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/receipts/{id}": {
+   "get": {
+    "summary": "One receipt with its signed payload",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_receipts_id",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/receipts/export": {
+   "get": {
+    "summary": "Export my tenant's receipts as a verifiable bundle",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_receipts_export",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/receipts/verify": {
+   "post": {
+    "summary": "Verify a receipt bundle offline-style (signatures + links)",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_receipts_verify",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "bundle": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "bundle"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/receipts/anchor": {
+   "post": {
+    "summary": "Compute and store a Merkle anchor over my receipts",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "post_receipts_anchor",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/receipts/anchors": {
+   "get": {
+    "summary": "Merkle anchors of my tenant",
+    "tags": [
+     "evidence"
+    ],
+    "operationId": "get_receipts_anchors",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/identity/agents": {
+   "post": {
+    "summary": "Issue an agent identity",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_identity_agents",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "model": {
+          "type": "string"
+         },
+         "tools": {
+          "type": "object"
+         },
+         "expires_in_seconds": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Agent identities of my tenant",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_identity_agents",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/identity/agents/{id}": {
+   "get": {
+    "summary": "One agent identity",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_identity_agents_id",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/identity/agents/{id}/delegate": {
+   "post": {
+    "summary": "Delegate a child agent identity",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_identity_agents_id_delegate",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "tools": {
+          "type": "object"
+         },
+         "expires_in_seconds": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/identity/agents/{id}/revoke": {
+   "post": {
+    "summary": "Revoke an agent identity",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_identity_agents_id_revoke",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/scope/tokens": {
+   "post": {
+    "summary": "Issue a signed scope token",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_scope_tokens",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "targets": {
+          "type": "object"
+         },
+         "tool_classes": {
+          "type": "object"
+         },
+         "budget_cap": {
+          "type": "number"
+         },
+         "expires_in_seconds": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "targets"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Scope tokens of my tenant",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_scope_tokens",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/scope/tokens/{id}": {
+   "get": {
+    "summary": "One scope token",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_scope_tokens_id",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/scope/authorize": {
+   "post": {
+    "summary": "Authorize a tool call against a scope token",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_scope_authorize",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token_id": {
+          "type": "string"
+         },
+         "target": {
+          "type": "string"
+         },
+         "tool": {
+          "type": "string"
+         },
+         "cost": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "token_id",
+         "target",
+         "tool"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mcp/servers": {
+   "post": {
+    "summary": "Register an MCP server with pinned tool descriptions",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_mcp_servers",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "tools": {
+          "type": "object"
+         },
+         "url": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "tools"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mcp/tools": {
+   "get": {
+    "summary": "Registered MCP tools",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_mcp_tools",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/mcp/tools/{id}/check": {
+   "post": {
+    "summary": "Check a tool description against its pinned hash",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_mcp_tools_id_check",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "description": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "description"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/imports/sarif": {
+   "post": {
+    "summary": "Import SARIF findings as receipts",
+    "tags": [
+     "remediation"
+    ],
+    "operationId": "post_imports_sarif",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "sarif": {
+          "type": "object"
+         }
+        },
+        "required": [
+         "sarif"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/asi/pack": {
+   "get": {
+    "summary": "OWASP ASI01-ASI10 test pack",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_asi_pack",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/asi/evaluate": {
+   "post": {
+    "summary": "Record an ASI test result and score",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_asi_evaluate",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "agent_ref": {
+          "type": "string"
+         },
+         "test_id": {
+          "type": "string"
+         },
+         "passed": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "agent_ref",
+         "test_id",
+         "passed"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/compliance/pack": {
+   "get": {
+    "summary": "Compliance evidence pack (dpdp, certin, eu-ai-act)",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_compliance_pack",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
   "/notebooks/{id}/receipts": {
    "get": {
     "summary": "Hash-chained receipts of the notebook",

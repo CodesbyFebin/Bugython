@@ -7,7 +7,7 @@ Serves the built React SPA (apps/web/dist) and the JSON API on one origin.
 import getpass, os, sys, threading
 from http.server import ThreadingHTTPServer
 import re
-import app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission, checkpoints, notebooks, blackboard, agentgit
+import protocol, app, extensions, extensions2, extensions3, extensions4, authx, emailverify, oidc, hacksandbox, sandbox_bridge, execution_authorization, workloads, execution_admission, checkpoints, notebooks, blackboard, agentgit
 
 LOCK = threading.Lock()
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,6 +81,10 @@ class Web(app.Handler):
                 return self.send_json(*execution_admission.dispatch("GET", p, u))
             if p.startswith("/checkpoints"):                # RC25/RC27 signed rollback-detection checkpoints
                 return self.send_json(*checkpoints.dispatch("GET", p, u))
+            if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/")) or p.startswith("/compliance/pack"):
+                from urllib.parse import parse_qs
+                qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} if "?" in self.path else {}
+                return self.send_json(*protocol.dispatch("GET", p, u, qs))
             if p.startswith("/notebooks"):                  # RC28 educational notebooks (simulated kernel)
                 return self.send_json(*notebooks.dispatch("GET", p, u))
             if p.startswith("/blackboard/"):
@@ -219,6 +223,16 @@ class Web(app.Handler):
                     if not user:
                         return self.send_json(401, {"error": "authentication required"})
                     return self.send_json(*checkpoints.dispatch("POST", p, user, data))
+                except ValueError as e:
+                    return self.send_json(400, {"error": str(e)})
+        if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/")):
+            with LOCK:
+                try:
+                    data = self.body()
+                    user = self.auth()
+                    if not user:
+                        return self.send_json(401, {"error": "authentication required"})
+                    return self.send_json(*protocol.dispatch("POST", p, user, data))
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
         if p.startswith("/execution-admission"):            # RC25 single-use leased admission

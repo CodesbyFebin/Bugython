@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2).
+ * Generated from docs/openapi.json (spec sha256: 7d4cff0ae210eb257fcd533ebd11a54588d6fd62556ca82a9ecf8b0aefb09224).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2";
+export const SPEC_SHA256 = "7d4cff0ae210eb257fcd533ebd11a54588d6fd62556ca82a9ecf8b0aefb09224";
 
 export class ApiError extends Error {
   status: number;
@@ -944,6 +944,121 @@ export class BugythonClient {
   /** Restart the simulated kernel (clears outputs) (POST /notebooks/{id}/restart) */
   async postNotebooksIdRestart(): Promise<any> {
     const out = await this.request("POST", "/notebooks/{id}/restart", {});
+    return out;
+  }
+  /** Receipt event types of protocol v1 (GET /receipts/types) */
+  async getReceiptsTypes(): Promise<any> {
+    const out = await this.request("GET", "/receipts/types");
+    return out;
+  }
+  /** Recent receipts of my tenant (index) (GET /receipts) */
+  async getReceipts(): Promise<any> {
+    const out = await this.request("GET", "/receipts");
+    return out;
+  }
+  /** One receipt with its signed payload (GET /receipts/{id}) */
+  async getReceiptsId(): Promise<any> {
+    const out = await this.request("GET", "/receipts/{id}");
+    return out;
+  }
+  /** Export my tenant's receipts as a verifiable bundle (GET /receipts/export) */
+  async getReceiptsExport(): Promise<any> {
+    const out = await this.request("GET", "/receipts/export");
+    return out;
+  }
+  /** Verify a receipt bundle offline-style (signatures + links) (POST /receipts/verify) */
+  async postReceiptsVerify(bundle): Promise<any> {
+    const out = await this.request("POST", "/receipts/verify", { bundle });
+    return out;
+  }
+  /** Compute and store a Merkle anchor over my receipts (POST /receipts/anchor) */
+  async postReceiptsAnchor(): Promise<any> {
+    const out = await this.request("POST", "/receipts/anchor", {});
+    return out;
+  }
+  /** Merkle anchors of my tenant (GET /receipts/anchors) */
+  async getReceiptsAnchors(): Promise<any> {
+    const out = await this.request("GET", "/receipts/anchors");
+    return out;
+  }
+  /** Agent identities of my tenant (GET /identity/agents) */
+  async getIdentityAgents(): Promise<any> {
+    const out = await this.request("GET", "/identity/agents");
+    return out;
+  }
+  /** Issue an agent identity (POST /identity/agents) */
+  async postIdentityAgents(name, model?: any, tools?: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/identity/agents", { name, model, tools, expires_in_seconds });
+    return out;
+  }
+  /** One agent identity (GET /identity/agents/{id}) */
+  async getIdentityAgentsId(): Promise<any> {
+    const out = await this.request("GET", "/identity/agents/{id}");
+    return out;
+  }
+  /** Delegate a child agent identity (POST /identity/agents/{id}/delegate) */
+  async postIdentityAgentsIdDelegate(name, tools?: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/identity/agents/{id}/delegate", { name, tools, expires_in_seconds });
+    return out;
+  }
+  /** Revoke an agent identity (POST /identity/agents/{id}/revoke) */
+  async postIdentityAgentsIdRevoke(reason?: any): Promise<any> {
+    const out = await this.request("POST", "/identity/agents/{id}/revoke", { reason });
+    return out;
+  }
+  /** Scope tokens of my tenant (GET /scope/tokens) */
+  async getScopeTokens(): Promise<any> {
+    const out = await this.request("GET", "/scope/tokens");
+    return out;
+  }
+  /** Issue a signed scope token (POST /scope/tokens) */
+  async postScopeTokens(targets, tool_classes?: any, budget_cap?: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/scope/tokens", { targets, tool_classes, budget_cap, expires_in_seconds });
+    return out;
+  }
+  /** One scope token (GET /scope/tokens/{id}) */
+  async getScopeTokensId(): Promise<any> {
+    const out = await this.request("GET", "/scope/tokens/{id}");
+    return out;
+  }
+  /** Authorize a tool call against a scope token (POST /scope/authorize) */
+  async postScopeAuthorize(token_id, target, tool, cost?: any): Promise<any> {
+    const out = await this.request("POST", "/scope/authorize", { token_id, target, tool, cost });
+    return out;
+  }
+  /** Register an MCP server with pinned tool descriptions (POST /mcp/servers) */
+  async postMcpServers(name, tools, url?: any): Promise<any> {
+    const out = await this.request("POST", "/mcp/servers", { name, tools, url });
+    return out;
+  }
+  /** Registered MCP tools (GET /mcp/tools) */
+  async getMcpTools(): Promise<any> {
+    const out = await this.request("GET", "/mcp/tools");
+    return out;
+  }
+  /** Check a tool description against its pinned hash (POST /mcp/tools/{id}/check) */
+  async postMcpToolsIdCheck(description): Promise<any> {
+    const out = await this.request("POST", "/mcp/tools/{id}/check", { description });
+    return out;
+  }
+  /** Import SARIF findings as receipts (POST /imports/sarif) */
+  async postImportsSarif(sarif): Promise<any> {
+    const out = await this.request("POST", "/imports/sarif", { sarif });
+    return out;
+  }
+  /** OWASP ASI01-ASI10 test pack (GET /asi/pack) */
+  async getAsiPack(): Promise<any> {
+    const out = await this.request("GET", "/asi/pack");
+    return out;
+  }
+  /** Record an ASI test result and score (POST /asi/evaluate) */
+  async postAsiEvaluate(agent_ref, test_id, passed): Promise<any> {
+    const out = await this.request("POST", "/asi/evaluate", { agent_ref, test_id, passed });
+    return out;
+  }
+  /** Compliance evidence pack (dpdp, certin, eu-ai-act) (GET /compliance/pack) */
+  async getCompliancePack(): Promise<any> {
+    const out = await this.request("GET", "/compliance/pack");
     return out;
   }
   /** Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts) */

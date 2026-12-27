@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2).
+Generated from docs/openapi.json (spec sha256: 7d4cff0ae210eb257fcd533ebd11a54588d6fd62556ca82a9ecf8b0aefb09224).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "4c36068ec16986956271c8568102b51862d427d56df4225303e119892bcc06c2"
+SPEC_SHA256 = "7d4cff0ae210eb257fcd533ebd11a54588d6fd62556ca82a9ecf8b0aefb09224"
 
 
 class ApiError(Exception):
@@ -961,6 +961,121 @@ class BugythonClient:
     def post_notebooks_id_restart(self):
         """Restart the simulated kernel (clears outputs) (POST /notebooks/{id}/restart)"""
         out = self._request("POST", "/notebooks/{id}/restart", {})
+        return out
+
+    def get_receipts_types(self):
+        """Receipt event types of protocol v1 (GET /receipts/types)"""
+        out = self._request("GET", "/receipts/types")
+        return out
+
+    def get_receipts(self):
+        """Recent receipts of my tenant (index) (GET /receipts)"""
+        out = self._request("GET", "/receipts")
+        return out
+
+    def get_receipts_id(self):
+        """One receipt with its signed payload (GET /receipts/{id})"""
+        out = self._request("GET", "/receipts/{id}")
+        return out
+
+    def get_receipts_export(self):
+        """Export my tenant's receipts as a verifiable bundle (GET /receipts/export)"""
+        out = self._request("GET", "/receipts/export")
+        return out
+
+    def post_receipts_verify(self, bundle):
+        """Verify a receipt bundle offline-style (signatures + links) (POST /receipts/verify)"""
+        out = self._request("POST", "/receipts/verify", {"bundle": bundle})
+        return out
+
+    def post_receipts_anchor(self):
+        """Compute and store a Merkle anchor over my receipts (POST /receipts/anchor)"""
+        out = self._request("POST", "/receipts/anchor", {})
+        return out
+
+    def get_receipts_anchors(self):
+        """Merkle anchors of my tenant (GET /receipts/anchors)"""
+        out = self._request("GET", "/receipts/anchors")
+        return out
+
+    def get_identity_agents(self):
+        """Agent identities of my tenant (GET /identity/agents)"""
+        out = self._request("GET", "/identity/agents")
+        return out
+
+    def post_identity_agents(self, name, model=None, tools=None, expires_in_seconds=None):
+        """Issue an agent identity (POST /identity/agents)"""
+        out = self._request("POST", "/identity/agents", {"name": name, "model": model, "tools": tools, "expires_in_seconds": expires_in_seconds})
+        return out
+
+    def get_identity_agents_id(self):
+        """One agent identity (GET /identity/agents/{id})"""
+        out = self._request("GET", "/identity/agents/{id}")
+        return out
+
+    def post_identity_agents_id_delegate(self, name, tools=None, expires_in_seconds=None):
+        """Delegate a child agent identity (POST /identity/agents/{id}/delegate)"""
+        out = self._request("POST", "/identity/agents/{id}/delegate", {"name": name, "tools": tools, "expires_in_seconds": expires_in_seconds})
+        return out
+
+    def post_identity_agents_id_revoke(self, reason=None):
+        """Revoke an agent identity (POST /identity/agents/{id}/revoke)"""
+        out = self._request("POST", "/identity/agents/{id}/revoke", {"reason": reason})
+        return out
+
+    def get_scope_tokens(self):
+        """Scope tokens of my tenant (GET /scope/tokens)"""
+        out = self._request("GET", "/scope/tokens")
+        return out
+
+    def post_scope_tokens(self, targets, tool_classes=None, budget_cap=None, expires_in_seconds=None):
+        """Issue a signed scope token (POST /scope/tokens)"""
+        out = self._request("POST", "/scope/tokens", {"targets": targets, "tool_classes": tool_classes, "budget_cap": budget_cap, "expires_in_seconds": expires_in_seconds})
+        return out
+
+    def get_scope_tokens_id(self):
+        """One scope token (GET /scope/tokens/{id})"""
+        out = self._request("GET", "/scope/tokens/{id}")
+        return out
+
+    def post_scope_authorize(self, token_id, target, tool, cost=None):
+        """Authorize a tool call against a scope token (POST /scope/authorize)"""
+        out = self._request("POST", "/scope/authorize", {"token_id": token_id, "target": target, "tool": tool, "cost": cost})
+        return out
+
+    def post_mcp_servers(self, name, tools, url=None):
+        """Register an MCP server with pinned tool descriptions (POST /mcp/servers)"""
+        out = self._request("POST", "/mcp/servers", {"name": name, "tools": tools, "url": url})
+        return out
+
+    def get_mcp_tools(self):
+        """Registered MCP tools (GET /mcp/tools)"""
+        out = self._request("GET", "/mcp/tools")
+        return out
+
+    def post_mcp_tools_id_check(self, description):
+        """Check a tool description against its pinned hash (POST /mcp/tools/{id}/check)"""
+        out = self._request("POST", "/mcp/tools/{id}/check", {"description": description})
+        return out
+
+    def post_imports_sarif(self, sarif):
+        """Import SARIF findings as receipts (POST /imports/sarif)"""
+        out = self._request("POST", "/imports/sarif", {"sarif": sarif})
+        return out
+
+    def get_asi_pack(self):
+        """OWASP ASI01-ASI10 test pack (GET /asi/pack)"""
+        out = self._request("GET", "/asi/pack")
+        return out
+
+    def post_asi_evaluate(self, agent_ref, test_id, passed):
+        """Record an ASI test result and score (POST /asi/evaluate)"""
+        out = self._request("POST", "/asi/evaluate", {"agent_ref": agent_ref, "test_id": test_id, "passed": passed})
+        return out
+
+    def get_compliance_pack(self):
+        """Compliance evidence pack (dpdp, certin, eu-ai-act) (GET /compliance/pack)"""
+        out = self._request("GET", "/compliance/pack")
         return out
 
     def get_notebooks_id_receipts(self):

@@ -330,6 +330,39 @@ op("post", "/notebooks/{id}/cells/{cid}/run", "learning", "Run one code cell (si
 op("post", "/notebooks/{id}/run", "learning", "Run every code cell (simulated kernel)", "auth", {"score": (S, False)})
 op("get", "/notebooks/{id}/export", "learning", "Export the notebook as nbformat 4.5 (.ipynb)", "auth")
 op("post", "/notebooks/{id}/restart", "learning", "Restart the simulated kernel (clears outputs)", "auth")
+
+# ---------------------------------------------------------------- receipt protocol v1 (blueprint prompts 1-10)
+op("get", "/receipts/types", "evidence", "Receipt event types of protocol v1", "auth")
+op("get", "/receipts", "evidence", "Recent receipts of my tenant (index)", "auth")
+op("get", "/receipts/{id}", "evidence", "One receipt with its signed payload", "auth")
+op("get", "/receipts/export", "evidence", "Export my tenant's receipts as a verifiable bundle", "auth")
+op("post", "/receipts/verify", "evidence", "Verify a receipt bundle offline-style (signatures + links)", "auth",
+   {"bundle": (O, True)})
+op("post", "/receipts/anchor", "evidence", "Compute and store a Merkle anchor over my receipts", "auth")
+op("get", "/receipts/anchors", "evidence", "Merkle anchors of my tenant", "auth")
+op("post", "/identity/agents", "governance", "Issue an agent identity", "auth",
+   {"name": (S, True), "model": (S, False), "tools": (O, False), "expires_in_seconds": (I, False)})
+op("get", "/identity/agents", "governance", "Agent identities of my tenant", "auth")
+op("get", "/identity/agents/{id}", "governance", "One agent identity", "auth")
+op("post", "/identity/agents/{id}/delegate", "governance", "Delegate a child agent identity", "auth",
+   {"name": (S, True), "tools": (O, False), "expires_in_seconds": (I, False)})
+op("post", "/identity/agents/{id}/revoke", "governance", "Revoke an agent identity", "auth", {"reason": (S, False)})
+op("post", "/scope/tokens", "governance", "Issue a signed scope token", "auth",
+   {"targets": (O, True), "tool_classes": (O, False), "budget_cap": (N, False), "expires_in_seconds": (I, False)})
+op("get", "/scope/tokens", "governance", "Scope tokens of my tenant", "auth")
+op("get", "/scope/tokens/{id}", "governance", "One scope token", "auth")
+op("post", "/scope/authorize", "governance", "Authorize a tool call against a scope token", "auth",
+   {"token_id": (S, True), "target": (S, True), "tool": (S, True), "cost": (N, False)})
+op("post", "/mcp/servers", "ai", "Register an MCP server with pinned tool descriptions", "auth",
+   {"name": (S, True), "tools": (O, True), "url": (S, False)})
+op("get", "/mcp/tools", "ai", "Registered MCP tools", "auth")
+op("post", "/mcp/tools/{id}/check", "ai", "Check a tool description against its pinned hash", "auth",
+   {"description": (S, True)})
+op("post", "/imports/sarif", "remediation", "Import SARIF findings as receipts", "auth", {"sarif": (O, True)})
+op("get", "/asi/pack", "ai", "OWASP ASI01-ASI10 test pack", "auth")
+op("post", "/asi/evaluate", "ai", "Record an ASI test result and score", "auth",
+   {"agent_ref": (S, True), "test_id": (S, True), "passed": (B, True)})
+op("get", "/compliance/pack", "governance", "Compliance evidence pack (dpdp, certin, eu-ai-act)", "auth")
 op("get", "/notebooks/{id}/receipts", "learning", "Hash-chained receipts of the notebook", "auth")
 
 
