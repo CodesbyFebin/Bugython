@@ -477,7 +477,7 @@
   {
    "name": "Live Forge",
    "suite": "Bugython Forge",
-   "route": "forge",
+   "route": "agentgit-repositories",
    "status": "partial",
    "product_says": "Agentic Git workspace; real Git hosting integration remains outstanding",
    "reference_suite": "Bugython Forge",
@@ -488,7 +488,7 @@
   {
    "name": "Evidence",
    "suite": "Bugython Forge",
-   "route": "forge",
+   "route": "agentgit-evidence",
    "status": "partial",
    "product_says": "Commit and agent evidence views; native AgentGit receipt adapter pending",
    "reference_suite": "Bugython Forge",
@@ -499,7 +499,7 @@
   {
    "name": "Merkle",
    "suite": "Bugython Forge",
-   "route": "proof",
+   "route": "agentgit-merkle",
    "status": "partial",
    "product_says": "Bugython checkpoint verification; AgentGit Merkle receipt compatibility pending",
    "reference_suite": "Bugython Forge",
@@ -510,7 +510,7 @@
   {
    "name": "Registry",
    "suite": "Bugython Forge",
-   "route": "forge",
+   "route": "agentgit-registry",
    "status": "partial",
    "product_says": "Model and snippet registry reference; live artifact registry pending",
    "reference_suite": "Bugython Forge",
@@ -521,7 +521,7 @@
   {
    "name": "Keys / CLI",
    "suite": "Bugython Forge",
-   "route": "forge",
+   "route": "agentgit-keys-cli",
    "status": "partial",
    "product_says": "Scoped key and CLI integration; AgentGit key management pending",
    "reference_suite": "Bugython Forge",
@@ -532,7 +532,7 @@
   {
    "name": "Board",
    "suite": "Bugython Boards",
-   "route": "board",
+   "route": "blackboard-boards",
    "status": "partial",
    "product_says": "Tenant agent-action log; full multi-board persistence pending",
    "reference_suite": "Bugython Boards",
@@ -543,7 +543,7 @@
   {
    "name": "Control Shell",
    "suite": "Bugython Boards",
-   "route": "board",
+   "route": "blackboard-control",
    "status": "partial",
    "product_says": "Governed supervisor orchestration workspace pending",
    "reference_suite": "Bugython Boards",
@@ -554,7 +554,7 @@
   {
    "name": "MCP Playground",
    "suite": "Bugython Boards",
-   "route": "board",
+   "route": "blackboard-mcp",
    "status": "partial",
    "product_says": "MCP catalog and safe tool contract testing; live invocation integration pending",
    "reference_suite": "Bugython Boards",
@@ -565,7 +565,7 @@
   {
    "name": "Memory Plane",
    "suite": "Bugython Boards",
-   "route": "board",
+   "route": "blackboard-memory",
    "status": "partial",
    "product_says": "Working, episodic, semantic and parametric memory workspace pending",
    "reference_suite": "Bugython Boards",
@@ -576,7 +576,7 @@
   {
    "name": "Xray Audit",
    "suite": "Bugython Boards",
-   "route": "board",
+   "route": "blackboard-audit",
    "status": "partial",
    "product_says": "Tenant audit receipts; quarantine and snapshot views pending",
    "reference_suite": "Bugython Boards",
@@ -587,7 +587,7 @@
   {
    "name": "Kali Readiness",
    "suite": "Bugython Kali",
-   "route": "kali",
+   "route": "kali-readiness",
    "status": "partial",
    "product_says": "Authenticated checklist of local security tooling; not an installation probe",
    "reference_suite": "Bugython Kali",
@@ -598,7 +598,7 @@
   {
    "name": "Install Guard",
    "suite": "Bugython Kali",
-   "route": "kali",
+   "route": "kali-install-guard",
    "status": "partial",
    "product_says": "Commented install-review notebook; no command executes in Bugython",
    "reference_suite": "Bugython Kali",
@@ -609,7 +609,7 @@
   {
    "name": "Tool Checks",
    "suite": "Bugython Kali",
-   "route": "kali",
+   "route": "kali-tool-checks",
    "status": "partial",
    "product_says": "Tenant audit receipts for catalogue acknowledgements",
    "reference_suite": "Bugython Kali",
@@ -620,7 +620,7 @@
   {
    "name": "Scope Lock",
    "suite": "Bugython Kali",
-   "route": "kali",
+   "route": "kali-scope-lock",
    "status": "partial",
    "product_says": "Localhost-only scope guidance; no network scanner is invoked",
    "reference_suite": "Bugython Kali",
@@ -631,7 +631,7 @@
   {
    "name": "Kali Log",
    "suite": "Bugython Kali",
-   "route": "kali",
+   "route": "kali-audit-log",
    "status": "partial",
    "product_says": "Hash-chained notebook receipt history for checklist actions",
    "reference_suite": "Bugython Kali",
@@ -642,7 +642,7 @@
   {
    "name": "Leaderboards",
    "suite": "Bugython Compete",
-   "route": "compete",
+   "route": "compete-leaderboards",
    "status": "partial",
    "product_says": "Official Kaggle competition links; no fabricated local rankings",
    "reference_suite": "Bugython Compete",
@@ -653,7 +653,7 @@
   {
    "name": "Train",
    "suite": "Bugython Compete",
-   "route": "compete",
+   "route": "compete-training",
    "status": "partial",
    "product_says": "Training and validation templates for hosted Kaggle/Colab runtimes",
    "reference_suite": "Bugython Compete",
@@ -664,7 +664,7 @@
   {
    "name": "Submission Writer",
    "suite": "Bugython Compete",
-   "route": "compete",
+   "route": "compete-submission",
    "status": "partial",
    "product_says": "Notebook CSV writer template; requires real model predictions",
    "reference_suite": "Bugython Compete",
@@ -675,7 +675,7 @@
   {
    "name": "API Submit Guard",
    "suite": "Bugython Compete",
-   "route": "compete",
+   "route": "compete-api-guard",
    "status": "partial",
    "product_says": "Kaggle CLI submission template defaults to SUBMIT=False",
    "reference_suite": "Bugython Compete",
@@ -686,7 +686,7 @@
   {
    "name": "Competition Log",
    "suite": "Bugython Compete",
-   "route": "compete",
+   "route": "compete-audit-log",
    "status": "partial",
    "product_says": "Tenant audit receipts for template creation, not proof of external submission",
    "reference_suite": "Bugython Compete",

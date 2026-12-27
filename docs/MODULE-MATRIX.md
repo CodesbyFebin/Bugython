@@ -136,41 +136,41 @@ Database tables: `users`, `sessions`, `challenges`, `joins`, `submissions`, `led
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 41 | Live Forge | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 42 | Evidence | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 43 | Merkle | `#/proof` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 44 | Registry | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
-| 45 | Keys / CLI | `#/forge` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 41 | Live Forge | `#/agentgit-repositories` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 42 | Evidence | `#/agentgit-evidence` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 43 | Merkle | `#/agentgit-merkle` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 44 | Registry | `#/agentgit-registry` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
+| 45 | Keys / CLI | `#/agentgit-keys-cli` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts`, `GET /checkpoints` | notebooks, notebook_cells, notebook_receipts, checkpoints | tenant, signed in | partial | `test_notebooks` |
 
 ## Bugython Boards — collaborative blackboard (partial)
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 46 | Board | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 47 | Control Shell | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 48 | MCP Playground | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 49 | Memory Plane | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 50 | Xray Audit | `#/board` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 46 | Board | `#/blackboard-boards` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 47 | Control Shell | `#/blackboard-control` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 48 | MCP Playground | `#/blackboard-mcp` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 49 | Memory Plane | `#/blackboard-memory` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 50 | Xray Audit | `#/blackboard-audit` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
 
 ## Bugython Kali — tool readiness catalogue (partial)
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 51 | Kali Readiness | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 52 | Install Guard | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 53 | Tool Checks | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 54 | Scope Lock | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 55 | Kali Log | `#/kali` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 51 | Kali Readiness | `#/kali-readiness` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 52 | Install Guard | `#/kali-install-guard` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 53 | Tool Checks | `#/kali-tool-checks` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 54 | Scope Lock | `#/kali-scope-lock` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 55 | Kali Log | `#/kali-audit-log` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
 
 ## Bugython Compete — competition workspaces (partial)
 
 | # | Module | Route | API | Tables | Access | Status | Test |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 56 | Leaderboards | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 57 | Train | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 58 | Submission Writer | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 59 | API Submit Guard | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
-| 60 | Competition Log | `#/compete` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 56 | Leaderboards | `#/compete-leaderboards` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 57 | Train | `#/compete-training` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 58 | Submission Writer | `#/compete-submission` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 59 | API Submit Guard | `#/compete-api-guard` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
+| 60 | Competition Log | `#/compete-audit-log` | `GET /notebooks`, `POST /notebooks/{id}/cells`, `POST /notebooks/{id}/receipts` | notebooks, notebook_cells, notebook_receipts | tenant, signed in | partial | `test_notebooks` |
 
 
 Every one of the 60 has a route in `apps/web/src/modules.ts`.

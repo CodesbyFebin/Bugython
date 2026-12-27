@@ -24,6 +24,9 @@ def parse_routes(app):
 
 
 routes = parse_routes(app)
+# modules without a `case` fall through to the default page expression (the workspace shell)
+_default = re.search(r'default: page = mod \? <([A-Za-z0-9_]+)', app)
+DEFAULT_COMPONENT = _default.group(1) if _default else None
 pillars = {suite: pillar for pillar, group in re.findall(r'\{ name: "(AGENT|ATTACK|DEFEND|SECURE|FORGE|COLLAB|TOOLING)", suites: \[([^\]]+)\]', src)
            for suite in re.findall(r'"([^"]+)"', group)}
 rows = {}
@@ -40,7 +43,7 @@ for ident, name, suite, route, status in re.findall(module_re, src):
     # strings only; a missing exact match can be a parameterized or historic path.
     mentioned = sorted(set(re.findall(r'(?<=[\s`])/[a-z][A-Za-z0-9_/-]*', fields[3])))
     modules.append({"id": ident, "name": name, "suite": suite, "pillar": pillars[suite],
-                    "route": "#/" + route, "component": routes[route],
+                    "route": "#/" + route, "component": routes.get(route) or DEFAULT_COMPONENT,
                     "declared_ui_status": status, "documented_api": fields[3].replace('`', ""),
                     "documented_api_paths": mentioned,
                     "exact_openapi_path_matches": [p for p in mentioned if p in spec["paths"]],
@@ -50,7 +53,7 @@ for ident, name, suite, route, status in re.findall(module_re, src):
                     "end_to_end_qualified": False})
 assert len(modules) == len(rows) == 60
 assert len({m["id"] for m in modules}) == 60
-assert len({m["route"] for m in modules}) == 45          # 40 unique + 4 Agentsec workspaces + proof (shared by Merkle)
+assert len({m["route"] for m in modules}) == 60          # every module has its own route
 assert len(pillars) == 12 and len(set(pillars.values())) == 7
 result = {"schema": "bugython.feature-inventory.v1",
           "assurance": "static declarations and documented mappings only; no functional gate awarded",
