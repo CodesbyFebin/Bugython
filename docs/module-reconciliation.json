@@ -703,7 +703,7 @@
  "reference_only": [],
  "notes": [
   "Product modules missing from the reference registry: Agent Registry, A2A Handoffs",
-  "The reference adds nothing the product does not declare: the registries match module for module.",
+  "The reference has no reference-only modules; the product adds 2 modules beyond the reference.",
   "The product inventory is what apps/web/src/modules.ts declares; this file is regenerated whenever either side changes (scripts/gen_module_reconciliation.py --check fails CI when stale)."
  ]
 }
