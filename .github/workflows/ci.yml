@@ -50,6 +50,8 @@ jobs:
         run: python3 scripts/gen_openapi.py && git diff --exit-code docs/openapi.json
       - name: Static module inventory is in sync
         run: python3 scripts/gen_feature_inventory.py && git diff --exit-code docs/feature-inventory.json
+      - name: Module reconciliation with the design reference is in sync
+        run: python3 scripts/gen_module_reconciliation.py --check
       - name: generated SDK is in sync with the spec
         run: python3 scripts/gen_sdk.py && git diff --exit-code packages/sdk
       - name: osrp protocol tests
