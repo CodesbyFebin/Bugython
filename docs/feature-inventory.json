@@ -6,7 +6,7 @@
     "suites": 12,
     "pillars": 7,
     "engines_qualified": 0,
-    "openapi_paths": 140
+    "openapi_paths": 164
   },
   "modules": [
     {
@@ -897,19 +897,17 @@
       "route": "#/agentgit-repositories",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api": "GET/POST /agentgit/repos, GET/POST /agentgit/repos/{id}/branches, POST /agentgit/repos/{id}/files",
       "documented_api_paths": [
-        "/checkpoints",
-        "/notebooks",
-        "/notebooks/"
+        "/agentgit/repos",
+        "/agentgit/repos/"
       ],
       "exact_openapi_path_matches": [
-        "/checkpoints",
-        "/notebooks"
+        "/agentgit/repos"
       ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "documented_tables": "ag_repos, bare Git",
+      "documented_access": "tenant owner",
+      "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
     {
@@ -920,19 +918,15 @@
       "route": "#/agentgit-evidence",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api": "GET/POST /agentgit/repos/{id}/pulls, POST /agentgit/repos/{id}/pulls/{pull_id}/review, /merge",
       "documented_api_paths": [
-        "/checkpoints",
-        "/notebooks",
-        "/notebooks/"
+        "/agentgit/repos/",
+        "/merge"
       ],
-      "exact_openapi_path_matches": [
-        "/checkpoints",
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "ag_pulls, ag_reviews, ag_events",
+      "documented_access": "same-tenant reviewer; owner merges",
+      "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
     {
@@ -943,19 +937,16 @@
       "route": "#/agentgit-merkle",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api": "GET /agentgit/repos/{id}/commits, /file/{branch}/{path}, /pulls/{pull_id}/diff",
       "documented_api_paths": [
-        "/checkpoints",
-        "/notebooks",
-        "/notebooks/"
+        "/agentgit/repos/",
+        "/file/",
+        "/pulls/"
       ],
-      "exact_openapi_path_matches": [
-        "/checkpoints",
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bare Git objects, ag_events",
+      "documented_access": "tenant member",
+      "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
     {
@@ -966,19 +957,18 @@
       "route": "#/agentgit-registry",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api": "GET /agentgit/repos, /branches, /commits",
       "documented_api_paths": [
-        "/checkpoints",
-        "/notebooks",
-        "/notebooks/"
+        "/agentgit/repos",
+        "/branches",
+        "/commits"
       ],
       "exact_openapi_path_matches": [
-        "/checkpoints",
-        "/notebooks"
+        "/agentgit/repos"
       ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "documented_tables": "ag_repos, bare Git",
+      "documented_access": "tenant member",
+      "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
     {
@@ -989,19 +979,17 @@
       "route": "#/agentgit-keys-cli",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts, GET /checkpoints",
+      "documented_api": "GET /agentgit/repos, POST /agentgit/repos/{id}/files",
       "documented_api_paths": [
-        "/checkpoints",
-        "/notebooks",
-        "/notebooks/"
+        "/agentgit/repos",
+        "/agentgit/repos/"
       ],
       "exact_openapi_path_matches": [
-        "/checkpoints",
-        "/notebooks"
+        "/agentgit/repos"
       ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts, checkpoints",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "documented_tables": "ag_repos, local Git storage",
+      "documented_access": "repository owner",
+      "documented_test_refs": "test_agentgit",
       "end_to_end_qualified": false
     },
     {
@@ -1012,17 +1000,18 @@
       "route": "#/blackboard-boards",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "GET/POST /blackboard/boards, /members, /regions",
       "documented_api_paths": [
-        "/notebooks",
-        "/notebooks/"
+        "/blackboard/boards",
+        "/members",
+        "/regions"
       ],
       "exact_openapi_path_matches": [
-        "/notebooks"
+        "/blackboard/boards"
       ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "documented_tables": "bb_boards, bb_members, bb_regions",
+      "documented_access": "tenant owner/editor/viewer",
+      "documented_test_refs": "test_blackboard",
       "end_to_end_qualified": false
     },
     {
@@ -1033,17 +1022,17 @@
       "route": "#/blackboard-control",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "GET/POST /blackboard/boards/{id}/tasks, /claim, /renew, /complete",
       "documented_api_paths": [
-        "/notebooks",
-        "/notebooks/"
+        "/blackboard/boards/",
+        "/claim",
+        "/complete",
+        "/renew"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_tasks, bb_task_leases, bb_events",
+      "documented_access": "tenant editor; lease owner completes",
+      "documented_test_refs": "test_blackboard",
       "end_to_end_qualified": false
     },
     {
@@ -1054,17 +1043,17 @@
       "route": "#/blackboard-mcp",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /blackboard/boards/{id}/search, GET /events",
       "documented_api_paths": [
-        "/notebooks",
-        "/notebooks/"
+        "/blackboard/boards/",
+        "/events"
       ],
       "exact_openapi_path_matches": [
-        "/notebooks"
+        "/events"
       ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "documented_tables": "bb_contributions, bb_events",
+      "documented_access": "region ACL",
+      "documented_test_refs": "test_blackboard",
       "end_to_end_qualified": false
     },
     {
@@ -1075,17 +1064,15 @@
       "route": "#/blackboard-memory",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /blackboard/boards/{id}/contributions, /search",
       "documented_api_paths": [
-        "/notebooks",
-        "/notebooks/"
+        "/blackboard/boards/",
+        "/search"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "bb_regions, bb_contributions",
+      "documented_access": "tenant editor; region ACL",
+      "documented_test_refs": "test_blackboard",
       "end_to_end_qualified": false
     },
     {
@@ -1096,17 +1083,17 @@
       "route": "#/blackboard-audit",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "GET/POST /blackboard/boards/{id}/snapshots, /events",
       "documented_api_paths": [
-        "/notebooks",
-        "/notebooks/"
+        "/blackboard/boards/",
+        "/events"
       ],
       "exact_openapi_path_matches": [
-        "/notebooks"
+        "/events"
       ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
-      "documented_test_refs": "test_notebooks",
+      "documented_tables": "bb_snapshots, bb_events",
+      "documented_access": "tenant member; owner creates snapshots",
+      "documented_test_refs": "test_blackboard",
       "end_to_end_qualified": false
     },
     {
@@ -1117,16 +1104,17 @@
       "route": "#/kali-readiness",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "GET/POST /notebooks, /notebooks/{id}/cells, /receipts",
       "documented_api_paths": [
         "/notebooks",
-        "/notebooks/"
+        "/notebooks/",
+        "/receipts"
       ],
       "exact_openapi_path_matches": [
         "/notebooks"
       ],
       "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1138,16 +1126,13 @@
       "route": "#/kali-install-guard",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /notebooks/{id}/cells, /notebooks/{id}/receipts",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
+      "exact_openapi_path_matches": [],
       "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1159,16 +1144,13 @@
       "route": "#/kali-tool-checks",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /notebooks/{id}/receipts",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebook_receipts",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1180,16 +1162,13 @@
       "route": "#/kali-scope-lock",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /notebooks/{id}/cells, /notebooks/{id}/receipts",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
+      "exact_openapi_path_matches": [],
       "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1201,16 +1180,13 @@
       "route": "#/kali-audit-log",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "GET /notebooks/{id}/receipts",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebook_receipts",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1222,16 +1198,15 @@
       "route": "#/compete-leaderboards",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "GET /notebooks, external official Kaggle links",
       "documented_api_paths": [
-        "/notebooks",
-        "/notebooks/"
+        "/notebooks"
       ],
       "exact_openapi_path_matches": [
         "/notebooks"
       ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "documented_tables": "notebooks",
+      "documented_access": "user's hosted Kaggle account",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1243,16 +1218,13 @@
       "route": "#/compete-training",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells",
+      "documented_access": "tenant user; hosted runtime runs exported code",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1264,16 +1236,13 @@
       "route": "#/compete-submission",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /notebooks/{id}/cells, GET /notebooks/{id}/export",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1285,16 +1254,13 @@
       "route": "#/compete-api-guard",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /notebooks/{id}/cells",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebooks, notebook_cells",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     },
@@ -1306,16 +1272,13 @@
       "route": "#/compete-audit-log",
       "component": "UnifiedModuleWorkspace",
       "declared_ui_status": "partial",
-      "documented_api": "GET /notebooks, POST /notebooks/{id}/cells, POST /notebooks/{id}/receipts",
+      "documented_api": "POST /notebooks/{id}/receipts, GET /notebooks/{id}/receipts",
       "documented_api_paths": [
-        "/notebooks",
         "/notebooks/"
       ],
-      "exact_openapi_path_matches": [
-        "/notebooks"
-      ],
-      "documented_tables": "notebooks, notebook_cells, notebook_receipts",
-      "documented_access": "tenant, signed in",
+      "exact_openapi_path_matches": [],
+      "documented_tables": "notebook_receipts",
+      "documented_access": "tenant user",
       "documented_test_refs": "test_notebooks",
       "end_to_end_qualified": false
     }
