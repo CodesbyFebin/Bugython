@@ -225,6 +225,7 @@ def update_task(store,user,bid,tid,d):
     if state not in ("open","blocked","cancelled"): raise ValueError("in_progress and done transitions require an active task lease")
     row=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?",(tid,bid,user["tenant"])).fetchone()
     if not row: raise ValueError("unknown task")
+    if row["state"]=="done" and state!="done" and user["role"]!="admin": raise PermissionError("only an admin may reopen a completed task")
     with store.db:
         store.db.execute("UPDATE bb_tasks SET state=?,updated=? WHERE id=?",(state,time.time(),tid))
         _event(store,user,bid,"TASK_"+state.upper(),tid)
@@ -275,6 +276,7 @@ def claim_task(store,user,bid,tid,d):
     _board(store,user,bid,True)
     task=store.db.execute("SELECT * FROM bb_tasks WHERE id=? AND board_id=? AND tenant=?"+store.fu(),(tid,bid,user["tenant"])).fetchone()
     if not task:raise ValueError("unknown task")
+    if task["state"] in ("done","cancelled"): raise ValueError("completed or cancelled tasks cannot be claimed")
     seconds=max(30,min(int(d.get("lease_seconds") or 300),3600));now=time.time()
     token=uuid.uuid4().hex+uuid.uuid4().hex;token_hash=hashlib.sha256(token.encode()).hexdigest()
     current=store.db.execute("SELECT * FROM bb_task_leases WHERE task_id=?",(tid,)).fetchone()
