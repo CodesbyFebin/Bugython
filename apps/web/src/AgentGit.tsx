@@ -9,6 +9,7 @@ export function AgentGitWorkspace({me}:{me:Me}){
  const [rid,setRid]=useState<string|null>(null),[tab,setTab]=useState("commits"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const path=rid?"/agentgit/repos/"+rid:null;
  const repoPath=path||"";
+ const [fileForm,setFileForm]=useState({branch:"feature/new-work",path:"src/README.md",content:"# Bugython repository\\n\\nTenant-scoped Git repository.\\n",message:"Update README"});
  const branches=useLoad<{branches:string[]}>(()=>path?api(repoPath+"/branches"):Promise.resolve({branches:[]}),[path]);
  const commits=useLoad<{commits:Commit[]}>(()=>path?api(repoPath+"/commits"):Promise.resolve({commits:[]}),[path]);
  const pulls=useLoad<{pulls:Pull[]}>(()=>path?api(repoPath+"/pulls"):Promise.resolve({pulls:[]}),[path]);
