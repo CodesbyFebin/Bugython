@@ -412,3 +412,10 @@ see docs/RC24-WORKLOADS.md for the remaining containment gates.
   plus the reference's 4-model registry (static catalogue).
 - `#/board` — `GET /agents` agent actions (agent, action, subject, state, time).
 - a11y audit walks 11 views × 5 roles: 265 pages, 0 violations.
+
+## RC28 slice — Notebook languages (python/js/bash) and hash-chained receipts
+
+- Cells carry a `lang` (python | javascript | bash); `notebook_kernel.run` dispatches to a
+  simulator per language. A scan to anything but 127.0.0.1 is refused.
+- Every run/restart appends a receipt to a hash chain; `GET /notebooks/<id>/receipts`.
+- 11 notebook tests; 258 tests total on SQLite and PostgreSQL; OpenAPI 140 paths / 151 ops.

@@ -95,3 +95,10 @@ Still a reference: the records contract is not the Bugython REST API, and the im
   and modes Notebook · Server · Swarm · Cluster. Records API collection `blackboard`.
 
 Both were merged into the Unified SPA as two more views — see `docs/UNIFIED-LAYOUT.md`.
+
+## Variant received 2026-12-27 — `variants/colab-notebook/`
+
+`Bugython+Kaggle+Colab+Notebook.tar.gz` (1,043 lines) — a Colab-style notebook: cells in
+Python / JavaScript / Bash, ATTACK / DEFEND / SECURE sandbox consoles, datasets, models, a
+secrets panel and a hash-chained receipt ledger. Merged into the Notebook feature: languages
+and receipts (see `docs/NOTEBOOK.md`); the sandbox consoles were not ported.

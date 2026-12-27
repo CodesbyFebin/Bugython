@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 7f1c257fd18e89c5ca87978e068457523701b84d849ec593a0b4b09312bba1d8).
+ * Generated from docs/openapi.json (spec sha256: b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "7f1c257fd18e89c5ca87978e068457523701b84d849ec593a0b4b09312bba1d8";
+export const SPEC_SHA256 = "b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30";
 
 export class ApiError extends Error {
   status: number;
@@ -779,6 +779,11 @@ export class BugythonClient {
   /** Restart the simulated kernel (clears outputs) (POST /notebooks/{id}/restart) */
   async postNotebooksIdRestart(): Promise<any> {
     const out = await this.request("POST", "/notebooks/{id}/restart", {});
+    return out;
+  }
+  /** Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts) */
+  async getNotebooksIdReceipts(): Promise<any> {
+    const out = await this.request("GET", "/notebooks/{id}/receipts");
     return out;
   }
 }

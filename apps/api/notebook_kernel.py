@@ -134,3 +134,83 @@ MODELS = [
     {"id": "resnet", "name": "microsoft / resnet-50", "task": "Vision · classification"},
     {"id": "lgbm", "name": "microsoft / lightgbm", "task": "Tabular · gradient boosting"},
 ]
+
+
+# ------------------------------------------------------------------ bash / js simulators
+# Ported from the Bugython Kaggle Colab Notebook prototype. Canned answers only: nothing runs.
+
+def run_bash(source):
+    out = []
+    for raw in (source or "").split("\n"):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        cmd = line[2:].strip() if line.startswith("$ ") else line
+        low = cmd.lower()
+        if cmd == "pwd":
+            out.append("/kaggle/working")
+        elif cmd == "whoami":
+            out.append("bugython")
+        elif cmd.startswith("ls"):
+            out.append("bugython_report.json  proof_ledger.jsonl  input/  output/  bugython-unified.ipynb")
+        elif cmd.startswith("echo"):
+            out.append(cmd[4:].strip().strip("'\""))
+        elif low.startswith("nmap") or low.startswith("scan"):
+            target = (cmd.split() + ["127.0.0.1"])[1]
+            if target not in ("127.0.0.1", "localhost"):
+                out.append("⛔ target %s outside the authorized scope (127.0.0.1 only)" % target)
+            else:
+                out.append("Starting Nmap 7.94 ( authorized · 127.0.0.1 )")
+                out.append("PORT     STATE  SERVICE")
+                out.append("8888/tcp open   jupyter")
+                out.append("22/tcp   closed ssh")
+                out.append("Nmap done: 1 host up, scanned in 0.42s")
+        elif low.startswith("cat proof") or (low.startswith("cat ") and "ledger" in low):
+            out.append('{"actor":"runtime","action":"runtime_boot","hash":"9f2ac41b…"}')
+        elif low.startswith("cat"):
+            out.append('{ "notebook": "bugython-unified.ipynb", "principle": "Proof over Promises" }')
+        elif low.startswith("pip install") or low.startswith("pip3"):
+            out.append("Collecting %s…" % (" ".join(cmd.split()[2:]) or "package"))
+            out.append("Successfully installed ✓ (simulated)")
+        elif low.startswith("nvidia-smi"):
+            out.append("Tesla T4 · 15360 MiB · util 9%")
+        elif low.startswith("sha256sum") or low.startswith("hash"):
+            out.append("9f2ac41bd807e3f5a1c6d20847be93f0c5d7a1b2e40938f6c5d1a7b8e2f3041526  -")
+        elif cmd == "date":
+            out.append("simulated clock — not a trusted timestamp")
+        elif cmd == "help":
+            out.append("try: pwd · whoami · ls · scan 127.0.0.1 · sha256sum · nvidia-smi · cat proof_ledger.jsonl")
+        else:
+            out.append("$ " + cmd)
+            out.append("✓ done (bash simulator) · exit 0")
+    return {"output": {"kind": "text", "text": "\n".join(out) or "✓ done · exit 0"}, "vars": [], "simulated": True}
+
+
+def run_js(source):
+    s = source or ""
+    lines = []
+    import re
+    for m in re.finditer(r"console\.log\(([^)]*)\)", s):
+        arg = m.group(1).strip()
+        q = re.fullmatch(r"""['"`](.*)['"`]""", arg)
+        lines.append(q.group(1) if q else arg)
+    if lines:
+        return {"output": {"kind": "text", "text": "\n".join(lines)}, "vars": [], "simulated": True}
+    if "JSON.stringify" in s:
+        return {"output": {"kind": "text", "text": "{\"ok\":true,\"simulated\":true}"}, "vars": [], "simulated": True}
+    if "Date.now" in s or "new Date" in s:
+        return {"output": {"kind": "text", "text": "simulated clock — not a trusted timestamp"}, "vars": [], "simulated": True}
+    if not s.strip():
+        return {"output": {"kind": "text", "text": ""}, "vars": [], "simulated": True}
+    return {"output": {"kind": "text", "text": "✓ done (js simulator) · exit 0"}, "vars": [], "simulated": True}
+
+
+LANGS = ("python", "javascript", "bash")
+
+
+def run(source, score=0.8124, lang="python"):
+    if lang == "bash":
+        return run_bash(source)
+    if lang == "javascript":
+        return run_js(source)
+    return run_cell(source, score)

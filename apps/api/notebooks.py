@@ -31,7 +31,9 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS notebooks(id INTEGER PRIMARY KEY, tenant TEXT, owner INTEGER, title TEXT,
     created REAL, updated REAL);
 CREATE TABLE IF NOT EXISTS notebook_cells(id INTEGER PRIMARY KEY, notebook_id INTEGER, pos INTEGER,
-    kind TEXT, source TEXT, output TEXT, runs INTEGER DEFAULT 0);
+    kind TEXT, source TEXT, output TEXT, runs INTEGER DEFAULT 0, lang TEXT DEFAULT 'python');
+CREATE TABLE IF NOT EXISTS notebook_receipts(id INTEGER PRIMARY KEY, notebook_id INTEGER, seq INTEGER,
+    hash TEXT, prev TEXT, actor TEXT, action TEXT, detail TEXT, ts REAL);
 CREATE INDEX IF NOT EXISTS notebook_cells_nb ON notebook_cells(notebook_id, pos);
 """
 
@@ -44,6 +46,10 @@ def _ready(store):
         return
     if not getattr(store, "is_pg", False):
         store.db.executescript(TABLES)
+        try:                                   # older databases: add the language column
+            store.db.execute("ALTER TABLE notebook_cells ADD COLUMN lang TEXT DEFAULT 'python'")
+        except Exception:
+            pass
         store.db.commit()
     store._nb_ready = True
 
@@ -65,6 +71,7 @@ def _cell(store, nid, cid):
 def _cells(store, nid):
     rows = store.db.execute("SELECT * FROM notebook_cells WHERE notebook_id=? ORDER BY pos, id", (nid,)).fetchall()
     return [{"id": r["id"], "pos": r["pos"], "kind": r["kind"], "source": r["source"],
+             "lang": (r["lang"] or "python") if "lang" in r.keys() else "python",
              "output": json.loads(r["output"]) if r["output"] else None, "runs": r["runs"]} for r in rows]
 
 
@@ -119,22 +126,34 @@ def add_cell(store, user, nid, d):
         raise ValueError("kind must be code or markdown")
     pos = store.db.execute("SELECT COALESCE(MAX(pos), -1) + 1 FROM notebook_cells WHERE notebook_id=?",
                            (nid,)).fetchone()[0]
+    lang = str(d.get("lang") or "python")
+    if lang not in kernel.LANGS:
+        raise ValueError("lang must be one of " + ", ".join(kernel.LANGS))
     with store.db:
-        cur = store.db.execute("INSERT INTO notebook_cells(notebook_id,pos,kind,source) VALUES(?,?,?,?)",
-                               (nid, pos, kind, str(d.get("source") or "")))
+        cur = store.db.execute("INSERT INTO notebook_cells(notebook_id,pos,kind,source,lang) VALUES(?,?,?,?,?)",
+                               (nid, pos, kind, str(d.get("source") or ""), lang))
         _touch(store, nid)
         cid = cur.lastrowid
-    return 201, {"id": cid, "pos": pos, "kind": kind, "source": str(d.get("source") or ""), "output": None, "runs": 0}
+    return 201, {"id": cid, "pos": pos, "kind": kind, "source": str(d.get("source") or ""), "lang": lang,
+                 "output": None, "runs": 0}
 
 
 def edit_cell(store, user, nid, cid, d):
     _ready(store)
     _nb(store, user, nid)
     _cell(store, nid, cid)
+    lang = d.get("lang")
+    if lang is not None and lang not in kernel.LANGS:
+        raise ValueError("lang must be one of " + ", ".join(kernel.LANGS))
     with store.db:
-        store.db.execute("UPDATE notebook_cells SET source=?, output=NULL WHERE id=?", (str(d.get("source") or ""), cid))
+        if lang is None:
+            store.db.execute("UPDATE notebook_cells SET source=?, output=NULL WHERE id=?",
+                             (str(d.get("source") or ""), cid))
+        else:
+            store.db.execute("UPDATE notebook_cells SET source=?, output=NULL, lang=? WHERE id=?",
+                             (str(d.get("source") or ""), lang, cid))
         _touch(store, nid)
-    return 200, {"id": cid, "source": str(d.get("source") or ""), "output": None}
+    return 200, {"id": cid, "source": str(d.get("source") or ""), "output": None, "lang": lang or "python"}
 
 
 def delete_cell(store, user, nid, cid, d):
@@ -147,14 +166,40 @@ def delete_cell(store, user, nid, cid, d):
     return 200, {"deleted": cid}
 
 
-def _run_one(store, cell, score):
+def _receipt(store, nid, actor, action, detail):
+    """Append one hash-chained receipt: hash = sha256(prev + action + detail + seq)."""
+    import hashlib
+    last = store.db.execute("SELECT seq, hash FROM notebook_receipts WHERE notebook_id=? ORDER BY seq DESC LIMIT 1",
+                            (nid,)).fetchone()
+    seq = (last["seq"] + 1) if last else 1
+    prev = last["hash"] if last else "GENESIS"
+    h = hashlib.sha256(("%s|%s|%s|%d" % (prev, action, detail, seq)).encode()).hexdigest()
+    store.db.execute("INSERT INTO notebook_receipts(notebook_id,seq,hash,prev,actor,action,detail,ts) VALUES(?,?,?,?,?,?,?,?)",
+                     (nid, seq, h, prev, actor, action, detail, time.time()))
+    return h
+
+
+def _run_one(store, cell, score, actor="user", nid=None):
     if cell["kind"] != "code":
         return None
-    res = kernel.run_cell(cell["source"], score)
+    lang = cell.get("lang") or "python"
+    res = kernel.run(cell["source"], score, lang)
     with store.db:
         store.db.execute("UPDATE notebook_cells SET output=?, runs=runs+1 WHERE id=?",
                          (json.dumps(res), cell["id"]))
+        _receipt(store, nid or cell["notebook_id"], actor, "run",
+                 "cell %d (%s) %s" % (cell["id"], lang, res["output"]["kind"]))
     return {"cell_id": cell["id"], **res}
+
+
+def list_receipts(store, user, nid):
+    _ready(store)
+    _nb(store, user, nid)
+    rows = store.db.execute("SELECT * FROM notebook_receipts WHERE notebook_id=? ORDER BY seq DESC LIMIT 200",
+                            (nid,)).fetchall()
+    return 200, {"receipts": [{"seq": r["seq"], "hash": r["hash"], "prev": r["prev"], "actor": r["actor"],
+                               "action": r["action"], "detail": r["detail"], "ts": r["ts"]} for r in rows],
+                 "simulated_kernel": True}
 
 
 def export_ipynb(store, user, nid):
@@ -193,6 +238,7 @@ def restart(store, user, nid, d):
     _nb(store, user, nid)
     with store.db:
         store.db.execute("UPDATE notebook_cells SET output=NULL, runs=0 WHERE notebook_id=?", (nid,))
+        _receipt(store, nid, "user", "restart", "kernel restart")
         _touch(store, nid)
     return 200, {"restarted": nid, "simulated_kernel": True}
 
@@ -215,7 +261,7 @@ def run_all(store, user, nid, d):
     results = []
     for c in _cells(store, nid):
         if c["kind"] == "code":
-            results.append(_run_one(store, c, score))
+            results.append(_run_one(store, c, score, nid=nid))
     _touch(store, nid)
     return 200, {"results": results, "simulated_kernel": True}
 
@@ -236,6 +282,8 @@ def dispatch(method, path, user, data=None):
                 return get_notebook(store, user, int(parts[1]))
             if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "export":
                 return export_ipynb(store, user, int(parts[1]))
+            if len(parts) == 3 and parts[0] == "notebooks" and parts[2] == "receipts":
+                return list_receipts(store, user, int(parts[1]))
         if method == "POST":
             if path == "/notebooks":
                 return create_notebook(store, user, data or {})

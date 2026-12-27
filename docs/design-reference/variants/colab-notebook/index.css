@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --bg:#020402;
+  --surface:#061006;
+  --surface2:#0a1a0a;
+  --panel:#041004;
+  --line:#14532d;
+  --line-dim:#0d3319;
+  --green:#00ff41;
+  --green-dim:#00cc33;
+  --green-soft:#7dff9a;
+  --muted:#4d9a5f;
+  --faint:#2f6b3e;
+  --red:#ff3355;
+  --blue:#33aaff;
+  --orange:#ff8c1a;
+  --text:#c8ffd4;
+}
+html{background:var(--bg);}
+body{background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;}
+*{scrollbar-width:thin;scrollbar-color:#14532d #020402;}
+*::-webkit-scrollbar{width:8px;height:8px;}
+*::-webkit-scrollbar-thumb{background:#14532d;border-radius:4px;}
+*::-webkit-scrollbar-track{background:#020402;}
+.scanlines::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+  background:repeating-linear-gradient(0deg,rgba(0,255,65,.028) 0 1px,transparent 1px 3px);
+  mix-blend-mode:screen;
+}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.cursor-blink{animation:blink 1s step-end infinite;}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(0,255,65,.55)}50%{box-shadow:0 0 0 6px rgba(0,255,65,0)}}
+.dot-live{animation:pulse-dot 1.6s ease-in-out infinite;}
+@keyframes flicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.55}94%{opacity:1}97%{opacity:.75}98%{opacity:1}}
+.flicker{animation:flicker 7s linear infinite;}
+textarea,input,select{outline:none;}
+textarea:focus,input:focus,select:focus{border-color:var(--green-dim)!important;box-shadow:0 0 0 1px rgba(0,255,65,.35);}
+::selection{background:rgba(0,255,65,.35);color:#eaffef;}

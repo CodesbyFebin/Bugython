@@ -5,7 +5,7 @@ import { useLoad, fmtTime } from "./hooks";
 type Out = { kind: string; text?: string; columns?: string[]; rows?: string[][]; caption?: string;
   title?: string; labels?: string[]; values?: number[]; unit?: string;
   items?: { label: string; value: string }[]; loss?: number[]; note?: string };
-type Cell = { id: number; pos: number; kind: string; source: string; output: { output: Out; vars: { name: string; type: string; value: string }[]; simulated: boolean } | null; runs: number };
+type Cell = { id: number; pos: number; kind: string; source: string; lang?: string; output: { output: Out; vars: { name: string; type: string; value: string }[]; simulated: boolean } | null; runs: number };
 type Notebook = { id: number; title: string; cells: Cell[]; simulated_kernel: boolean };
 
 function Output({ out }: { out: Out }) {
@@ -46,6 +46,8 @@ export function Notebook({ me }: { me: Me }) {
   const list = useLoad<{ notebooks: { id: number; title: string; cells: number; updated: number }[] }>(() => api("/notebooks"), []);
   const [openId, setOpenId] = useState<number | null>(null);
   const nb = useLoad<Notebook>(() => (openId ? api<Notebook>("/notebooks/" + openId) : Promise.resolve(null as any)), [openId]);
+  const receipts = useLoad<{ receipts: { seq: number; hash: string; prev: string; actor: string; action: string; detail: string; ts: number }[] }>(
+    () => (openId ? api("/notebooks/" + openId + "/receipts") : Promise.resolve(null as any)), [openId]);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [newTitle, setNewTitle] = useState("");
@@ -112,6 +114,14 @@ export function Notebook({ me }: { me: Me }) {
               <div className="item-head">
                 <span className="pill">{c.kind}{c.runs ? " · ran " + c.runs + "×" : ""}</span>
                 {c.kind === "code" && (
+                  <select aria-label="Cell language" value={c.lang || "python"}
+                    onChange={(e) => act(() => api("/notebooks/" + cur.id + "/cells/" + c.id, { source: c.source, lang: e.target.value }))}>
+                    <option value="python">python</option>
+                    <option value="javascript">javascript</option>
+                    <option value="bash">bash</option>
+                  </select>
+                )}
+                {c.kind === "code" && (
                   <button disabled={busy} onClick={() => act(async () => {
                     const r = await api<any>("/notebooks/" + cur.id + "/cells/" + c.id + "/run", {});
                     setVars(r.vars || []);
@@ -145,6 +155,15 @@ export function Notebook({ me }: { me: Me }) {
             <button disabled={busy} onClick={() => act(() => api("/notebooks/" + cur.id + "/restart", {}))}>Restart kernel</button>{" "}
             <button disabled={busy} onClick={() => downloadIpynb(cur.id, cur.title)}>Download .ipynb</button>
           </div>
+          {receipts.data?.receipts && receipts.data.receipts.length > 0 && (
+            <div className="item">
+              <h3>Receipts <span className="muted small">(hash-chained, newest first)</span></h3>
+              <table><thead><tr><th>Seq</th><th>Action</th><th>Detail</th><th>Hash</th></tr></thead>
+                <tbody>{receipts.data.receipts.slice(0, 12).map((r) => (
+                  <tr key={r.seq}><td>{r.seq}</td><td>{r.action}</td><td>{r.detail}</td><td><code>{r.hash.slice(0, 12)}…</code></td></tr>
+                ))}</tbody></table>
+            </div>
+          )}
           {vars.length > 0 && (
             <div className="item">
               <h3>Variables</h3>

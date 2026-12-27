@@ -1,13 +1,13 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 7f1c257fd18e89c5ca87978e068457523701b84d849ec593a0b4b09312bba1d8).
+Generated from docs/openapi.json (spec sha256: b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
 import urllib.error
 import urllib.request
 
-SPEC_SHA256 = "7f1c257fd18e89c5ca87978e068457523701b84d849ec593a0b4b09312bba1d8"
+SPEC_SHA256 = "b416e8ad6a96892d1c1e816a733c89bfa7c4bed858861ff2978a981dbfda9b30"
 
 
 class ApiError(Exception):
@@ -796,6 +796,11 @@ class BugythonClient:
     def post_notebooks_id_restart(self):
         """Restart the simulated kernel (clears outputs) (POST /notebooks/{id}/restart)"""
         out = self._request("POST", "/notebooks/{id}/restart", {})
+        return out
+
+    def get_notebooks_id_receipts(self):
+        """Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts)"""
+        out = self._request("GET", "/notebooks/{id}/receipts")
         return out
 
 

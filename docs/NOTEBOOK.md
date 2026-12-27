@@ -23,6 +23,7 @@ result carries `simulated: true`, and the page says so in its heading and its ba
 | `POST /notebooks/<id>/run` | run every code cell in order (simulated) |
 | `GET /notebooks/<id>/export` | nbformat 4.5 `.ipynb` export; outputs marked `bugython.simulated_kernel: true` |
 | `POST /notebooks/<id>/restart` | restart the simulated kernel — clears every stored output and run count |
+| `GET /notebooks/<id>/receipts` | hash-chained receipts of the notebook (one per run / restart) |
 
 ## SPA
 
@@ -41,3 +42,15 @@ The compiled single-file HTML of the HuntStrong Notebook (`huntstrong_notebook` 
 collection) adds two things the React source did not show, both now implemented here:
 `.ipynb` export (nbformat 4.5, `Download .ipynb` in the page) and a kernel restart that
 clears outputs.
+
+## From the Bugython Kaggle Colab Notebook prototype (2026-12-27)
+
+- **Cell languages** — `python`, `javascript`, `bash` (`lang` on a cell; the kernel dispatches to a
+  rule table per language). The bash simulator answers `pwd`, `whoami`, `ls`, `echo`, `pip install`,
+  `nvidia-smi`, `sha256sum`, `cat proof_ledger.jsonl`, `scan 127.0.0.1`; any other scan target is
+  refused with "outside the authorized scope (127.0.0.1 only)" — canned text, nothing runs.
+- **Receipts** — every run and every restart appends one receipt to a hash chain
+  (`hash = sha256(prev|action|detail|seq)`, first `prev = GENESIS`), shown in the page
+  (newest first) and readable at `GET /notebooks/<id>/receipts`.
+- Not ported: the prototype's ATTACK / DEFEND / SECURE sandbox consoles and its secrets panel —
+  a console that looks like a live sandbox is exactly what the execution boundary keeps disabled.

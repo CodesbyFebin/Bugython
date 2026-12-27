@@ -6415,6 +6415,36 @@
      }
     }
    }
+  },
+  "/notebooks/{id}/receipts": {
+   "get": {
+    "summary": "Hash-chained receipts of the notebook",
+    "tags": [
+     "learning"
+    ],
+    "operationId": "get_notebooks_id_receipts",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
   }
  },
  "components": {

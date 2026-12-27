@@ -188,3 +188,8 @@ CREATE TABLE IF NOT EXISTS notebooks(id SERIAL PRIMARY KEY, tenant TEXT, owner I
 CREATE TABLE IF NOT EXISTS notebook_cells(id SERIAL PRIMARY KEY, notebook_id INTEGER, pos INTEGER,
     kind TEXT, source TEXT, output TEXT, runs INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS notebook_cells_nb ON notebook_cells(notebook_id, pos);
+
+-- RC28 notebooks: cell language + hash-chained receipts
+ALTER TABLE notebook_cells ADD COLUMN IF NOT EXISTS lang TEXT DEFAULT 'python';
+CREATE TABLE IF NOT EXISTS notebook_receipts(id SERIAL PRIMARY KEY, notebook_id INTEGER, seq INTEGER,
+    hash TEXT, prev TEXT, actor TEXT, action TEXT, detail TEXT, ts DOUBLE PRECISION);

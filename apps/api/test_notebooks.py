@@ -8,8 +8,11 @@ class Notebooks(base.Sec):
         self.assertEqual(st, 201)
         return nb
 
-    def add(self, nid, source, kind="code", token=None):
-        st, c = self.q("/notebooks/%d/cells" % nid, {"kind": kind, "source": source}, token or self.h)
+    def add(self, nid, source, kind="code", token=None, lang=None):
+        body = {"kind": kind, "source": source}
+        if lang:
+            body["lang"] = lang
+        st, c = self.q("/notebooks/%d/cells" % nid, body, token or self.h)
         self.assertEqual(st, 201)
         return c
 
@@ -94,6 +97,39 @@ class Notebooks(base.Sec):
         cell = [x for x in again["cells"] if x["id"] == c["id"]][0]
         self.assertIsNone(cell["output"])
         self.assertEqual(cell["runs"], 0)
+
+    def test_bash_and_javascript_cells_use_their_own_simulators(self):
+        nb = self.make()
+        b = self.add(nb["id"], "pwd\nwhoami\nls", lang="bash")
+        st, res = self.q("/notebooks/%d/cells/%d/run" % (nb["id"], b["id"]), {}, self.h)
+        self.assertEqual(st, 200)
+        self.assertIn("/kaggle/working", res["output"]["text"])
+        self.assertIn("bugython", res["output"]["text"])
+        j = self.add(nb["id"], "console.log('hello from js')", lang="javascript")
+        _, res2 = self.q("/notebooks/%d/cells/%d/run" % (nb["id"], j["id"]), {}, self.h)
+        self.assertEqual(res2["output"]["text"], "hello from js")
+        self.assertTrue(res2["simulated"])
+        bad = self.q("/notebooks/%d/cells" % nb["id"], {"kind": "code", "source": "x", "lang": "rust"}, self.h)
+        self.assertEqual(bad[0], 400)
+
+    def test_a_bash_scan_outside_localhost_is_refused(self):
+        nb = self.make()
+        b = self.add(nb["id"], "scan 10.0.0.5", lang="bash")
+        _, res = self.q("/notebooks/%d/cells/%d/run" % (nb["id"], b["id"]), {}, self.h)
+        self.assertIn("outside the authorized scope", res["output"]["text"])
+
+    def test_each_run_appends_a_hash_chained_receipt(self):
+        nb = self.make()
+        c = self.add(nb["id"], "print('one')")
+        self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c["id"]), {}, self.h)
+        self.q("/notebooks/%d/cells/%d/run" % (nb["id"], c["id"]), {}, self.h)
+        st, rec = self.q("/notebooks/%d/receipts" % nb["id"], t=self.h)
+        self.assertEqual(st, 200)
+        rows = rec["receipts"]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["seq"], 2)                 # newest first
+        self.assertEqual(rows[0]["prev"], rows[1]["hash"])   # chained
+        self.assertEqual(rows[1]["prev"], "GENESIS")
 
     def test_tenant_isolation_and_auth(self):
         nb = self.make()
