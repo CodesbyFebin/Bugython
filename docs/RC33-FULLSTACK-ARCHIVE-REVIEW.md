@@ -83,3 +83,32 @@ HackaSandbox PR #17 remains OPEN / DRAFT / UNMERGED at `6d574139d457c846df17f1ae
 **NO-GO for RC33 final/runtime replacement.** The archive's ZIP, checksums and embedded signature validate, and it excludes the prior AgentGit runtime-data packaging defect. However, the source commit is not on GitHub, release metadata is stale RC32, independent signer custody is absent, full API/AgentGit/frontend/browser qualification is incomplete, and exact-head CI is pending.
 
 No merge, tag, deployment, production release or execution enablement. Preserve RC31 as fallback. Generate both final runtime packages only from verified exact pushed commits after all mandatory tests pass.
+
+
+## Follow-up verification run — 28 December 2026
+
+The extracted RC33 package was re-tested in a longer local execution window. Completed focused suites:
+
+| Suite | Result |
+|---|---:|
+| Release archive verifier | 16/16 passed |
+| Runtime bundle | 5/5 passed |
+| Provenance | 8/8 passed |
+| Blackboard | 10/10 passed |
+| AgentGit | 10/10 passed |
+| Security headers + public manifest regression | 4/4 passed after applying the PR #4 source fix to the extracted copy |
+| MFA/session lifecycle | 7/7 passed |
+| Password reset/session revocation | 3/3 passed |
+| Signed execution authorization | 11/11 passed |
+| Execution admission/lease fencing | 15/15 passed when run as an isolated suite with `PYTHONPATH=apps/api` |
+| HackaSandbox source integrity | 5/5 passed |
+| RC23 fail-closed boundary | 3/3 passed |
+| **Completed focused checks** | **97 passed** |
+
+A complete `unittest discover -p test_*.py` run was attempted with a 240-second bound. It did not complete; the captured log stopped at `test_checkpoints.Checkpoints.test_tenant_isolation`. No full API pass is claimed. The execution-admission suite also stalled once when run as part of a longer multi-suite shell sequence, but passed 15/15 when rerun independently. The extracted archive itself still has the original manifest access defect; the four manifest/header tests passed only after applying the exact PR #4 patch locally.
+
+Frontend dependency installation was attempted with `npm ci --ignore-scripts --offline` and failed because the required `yallist@3.1.1` tarball is not present in the local npm cache. Therefore no fresh TypeScript/Vite build or Playwright browser test is claimed. The browser workflow remains the authoritative pending gate.
+
+The PWA fix is committed in PR #4: `a65215a` (public manifest route/MIME) and `9e198b9` (regression test). Latest exact PR #4 head after the archive review is `fc9a93a713ac1e0fcf04a995540c4cf86fc366e0942a6ebf9950bb5ad9410fc4`.
+
+Exact-head GitHub Actions on that head remain queued: CI `52182467044`, offline runtime `52182466844`, installed image `52182466847`. No pass is established.
