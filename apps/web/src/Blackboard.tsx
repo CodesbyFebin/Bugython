@@ -7,9 +7,9 @@ type Member={user_id:number;email:string;role:string;created:number};
 type Contribution={id:string;region_id:number;agent:string;content:string;source:string;state:string;reason?:string;created:number};
 type Task={id:string;title:string;description:string;assignee:string;state:string;created:number};
 type Ev={seq:number;prev_hash:string;hash:string;event:string;detail:string;created:number};
-export function BlackboardWorkspace({me}:{me:Me}){
+export function BlackboardWorkspace({me,initialTab="regions"}:{me:Me;initialTab?:"regions"|"members"|"contributions"|"tasks"|"memory"|"snapshots"|"audit"}){
  const boards=useLoad<{boards:Board[]}>(()=>api("/blackboard/boards"),[]);
- const [bid,setBid]=useState<number|null>(null),[tab,setTab]=useState("regions"),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
+ const [bid,setBid]=useState<number|null>(null),[tab,setTab]=useState(initialTab),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
  const path=bid?"/blackboard/boards/"+bid:null;
  const boardPath=path||"";
  const regions=useLoad<{regions:Region[]}>(()=>path?api(boardPath+"/regions"):Promise.resolve({regions:[]}),[path]);
