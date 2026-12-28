@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import sqlite3
@@ -32,6 +33,16 @@ POST_PATCH = {
     "fts5_expr.c": "daa359f6b9e37d65f747b05b6ee3d658268b996b81c2d1aed08c89867bba06f1",
     "fts5_index.c": "e4bc633ad6b07894487c33bcbf2695bf3b6faf77466f6cb59bb4109a25c6415f",
 }
+# Exact upstream test additions, independent of unrelated trunk context.
+REGRESSIONS = (
+    ("CVE-2026-154740", "fts5corruptD.test", "rc38-corruptD.test",
+     "298c512cca306fb8c6b269f8a6a3f6413902be3a6b0677d62dbf13f42df85051", True),
+    ("CVE-2026-154740", "fts5secure.test", "rc38-secure.test",
+     "44632e10d503751c6ced9f7a753941faec8c5febe941de65454edf8996b5c8d3", False),
+    ("CVE-2026-154739", "fts5misc.test", "rc38-misc.test",
+     "aa9382db072c7d0e4d59ef728ae1b78abf65ac6a259a6c19c0a24aa11d78986c", False),
+)
+REGRESSION_COUNTS = {"rc38-corruptD.test": 4, "rc38-secure.test": 10, "rc38-misc.test": 170}
 FLAGS = ("-O2 -DSQLITE_ENABLE_FTS3_PARENTHESIS -DSQLITE_ENABLE_COLUMN_METADATA "
          "-DSQLITE_SECURE_DELETE -DSQLITE_ENABLE_UNLOCK_NOTIFY -DSQLITE_ENABLE_RTREE "
          "-DSQLITE_ENABLE_GEOPOLY -DSQLITE_USE_URI -DSQLITE_ENABLE_DBSTAT_VTAB "
@@ -62,6 +73,54 @@ def stable_context(data):
     return data.replace(old, b"       *pbBadkey = 1;\n")
 
 
+def regression_additions(patch, name, expected):
+    path = ("ext/fts5/test/" + name).encode()
+    marker = b"diff --git a/" + path + b" b/" + path + b"\n"
+    if patch.count(marker) != 1:
+        raise ValueError("missing or ambiguous upstream regression diff")
+    section = patch.split(marker)[1].split(b"\ndiff --git ")[0]
+    lines = section.splitlines(keepends=True)
+    if any(line.startswith(b"-") and not line.startswith(b"---") for line in lines):
+        raise ValueError("regression block is not add-only")
+    body = b"".join(line[1:] for line in lines if line.startswith(b"+") and not line.startswith(b"+++"))
+    if sha(body) != expected:
+        raise ValueError("upstream regression block digest mismatch")
+    return body
+
+
+def prepare_regressions(source, work):
+    for cve, original, filename, expected, standalone in REGRESSIONS:
+        body = regression_additions((work / (cve + ".patch")).read_bytes(), original, expected)
+        if not standalone:
+            # The additions are self-contained reset_db scenarios. Use fresh
+            # test files rather than silently changing older expected results.
+            prefix = (b"source [file join [file dirname [info script]] fts5_common.tcl]\n"
+                      b"ifcapable !fts5 { error {FTS5 required} }\n"
+                      b"set testprefix " + filename.encode() + b"\n")
+            body = prefix + body + b"\nfinish_test\n"
+        (source / "ext/fts5/test" / filename).write_bytes(body)
+
+
+def run_regressions(source, log_path):
+    results = []
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with log_path.open("wb") as log:
+        for cve, original, filename, expected, _ in REGRESSIONS:
+            script = source / "ext/fts5/test" / filename
+            proc = subprocess.run([str((source / "testfixture").resolve()), str(script.resolve())],
+                                  cwd=source, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  timeout=180, check=False)
+            log.write(f"=== {cve} {filename} ===\n".encode() + proc.stdout + b"\n")
+            log.flush()
+            match = re.findall(rb"(\d+) errors out of (\d+) tests", proc.stdout)
+            if proc.returncode or len(match) != 1 or int(match[0][0]) != 0 or int(match[0][1]) != REGRESSION_COUNTS[filename]:
+                raise RuntimeError("upstream regression failed or did not execute: " + filename)
+            results.append({"cve": cve, "upstream_test": original, "test": filename,
+                            "upstream_additions_sha256": expected, "executed": int(match[0][1]),
+                            "errors": 0})
+    return results
+
+
 def prepare(work):
     archive = work / "source.zip"
     archive.write_bytes(load(*SOURCE, 32 * 1024 * 1024))
@@ -81,14 +140,15 @@ def prepare(work):
             patch = stable_context(patch)
         path = work / (cve + ".patch")
         path.write_bytes(patch)
-        # Apply all upstream production C and header changes. Regression tests
-        # from the newer trunk differ in context and are not passed off as run.
+        # Apply all upstream production C and header changes; separate exact
+        # regression additions from unrelated newer-trunk context.
         cmd = ["git", "apply", "--include=ext/fts5/*.c", "--include=ext/fts5/*.h"]
         subprocess.run([*cmd, "--check", str(path)], cwd=source, check=True)
         subprocess.run([*cmd, str(path)], cwd=source, check=True)
     for name, digest in POST_PATCH.items():
         if sha((source / "ext/fts5" / name).read_bytes()) != digest:
             raise ValueError("backport source mismatch: " + name)
+    prepare_regressions(source, work)
     return source
 
 
@@ -96,6 +156,15 @@ def verify(library, receipt):
     meta = json.loads(receipt.read_text())
     if sqlite3.sqlite_version != VERSION or meta["library_sha256"] != sha(library.read_bytes()):
         raise ValueError("SQLite version or installed binary mismatch")
+    if meta.get("schema") != "bugython.sqlite-backport.v2":
+        raise ValueError("missing regression-qualified backport receipt")
+    regressions = meta.get("regression_tests")
+    expected = {(cve, filename, digest) for cve, _, filename, digest, _ in REGRESSIONS}
+    if (not isinstance(regressions, list) or len(regressions) != len(expected)
+        or {(r["cve"], r["test"], r["upstream_additions_sha256"]) for r in regressions} != expected
+        or any(r.get("errors") != 0 or type(r.get("executed")) is not int or r["executed"] != REGRESSION_COUNTS[r["test"]] for r in regressions)
+        or sha(receipt.with_name("sqlite-backport-regression.log").read_bytes()) != meta.get("regression_log_sha256")):
+        raise ValueError("missing or inconsistent upstream regression proof")
     maps = Path("/proc/self/maps").read_text().splitlines()
     mapped = {Path(line.split()[-1]).resolve() for line in maps
               if "libsqlite3.so" in line and line.split()[-1].startswith("/")}
@@ -119,7 +188,7 @@ def verify(library, receipt):
         source_id = db.execute("SELECT sqlite_source_id()").fetchone()[0]
     return {"loaded_library": str(library.resolve()), "sha256": meta["library_sha256"],
             "version": VERSION, "source_id": source_id, "functional_fts5": True,
-            "required_compile_options": sorted(REQUIRED), "independent_review": False}
+            "required_compile_options": sorted(REQUIRED), "regression_tests": regressions, "independent_review": False}
 
 
 def build(destination, receipt):
@@ -130,7 +199,9 @@ def build(destination, receipt):
         subprocess.run(["./configure", "--fts3", "--fts4", "--fts5", "--session",
                         "--soname=legacy", "--disable-readline"], cwd=src,
                        env={**os.environ, "CFLAGS": FLAGS}, check=True)
-        subprocess.run(["make", "-j2", "libsqlite3.so"], cwd=src, check=True)
+        subprocess.run(["make", "-j2", "libsqlite3.so", "testfixture"], cwd=src, check=True)
+        log_path = receipt.with_name("sqlite-backport-regression.log")
+        regressions = run_regressions(src, log_path)
         built = src / "libsqlite3.so"
         # Replace the real shared object rather than adding a second vulnerable
         # library. Preserve the APK identity and disclose the byte override.
@@ -143,14 +214,15 @@ def build(destination, receipt):
         os.replace(target.with_name(target.name + ".rc38-tmp"), target)
         receipt.parent.mkdir(parents=True, exist_ok=True)
         receipt.write_text(json.dumps({
-            "schema": "bugython.sqlite-backport.v1", "base_version": VERSION,
+            "schema": "bugython.sqlite-backport.v2", "base_version": VERSION,
             "source_url": SOURCE[0], "source_sha256": SOURCE[1],
             "upstream_fixes": [{"cve": c, "commit": s, "patch_sha256": h} for c, s, h in PATCHES],
             "patched_source_sha256": POST_PATCH, "original_library_sha256": original_sha,
             "library_sha256": sha(target.read_bytes()), "library": str(target),
             "package_metadata": "Alpine sqlite-libs 3.54.1-r1 retained; shared object locally rebuilt",
             "scanner_policy": "unchanged; no CVE exception; not release approval",
-            "regression_scope": "newer upstream regression test patches not applied; functional smoke only"
+            "regression_scope": "three exact upstream regression additions, testfixture built from same patched source; not full upstream test suite",
+            "regression_tests": regressions, "regression_log_sha256": sha(log_path.read_bytes())
         }, indent=2, sort_keys=True) + "\n")
 
 

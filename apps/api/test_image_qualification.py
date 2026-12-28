@@ -36,9 +36,13 @@ class ImagePins(unittest.TestCase):
         self.assertTrue(all("image-apk:" + name in refs for name in tools["alpineCorrections"]))
 
     def test_sqlite_backport_is_explicit_and_gate_unchanged(self):
-        from sqlite_backport import PATCHES, POST_PATCH, SOURCE, stable_context
+        from sqlite_backport import PATCHES, POST_PATCH, SOURCE, stable_context, REGRESSIONS, REGRESSION_COUNTS
         self.assertEqual({row[0] for row in PATCHES}, {"CVE-2026-154739", "CVE-2026-154740"})
         self.assertEqual(len(POST_PATCH), 5)
+        self.assertEqual(len(REGRESSIONS), 3)
+        self.assertEqual(sum(REGRESSION_COUNTS.values()), 184)
+        self.assertIn("tcl-dev", self.dockerfile)
+        self.assertIn("sqlite-backport-regression.log", (ROOT / "scripts/qualify_images.sh").read_text())
         fixture = b"       bBadkey = 1;\n+      new code;\n-      old code;\n"
         adapted = stable_context(fixture)
         self.assertEqual(adapted, b"       *pbBadkey = 1;\n+      new code;\n-      old code;\n")

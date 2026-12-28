@@ -56,6 +56,7 @@ else:
     raise SystemExit("anonymous protected request unexpectedly succeeded")'
 docker exec "$container" python /usr/local/share/bugython/sqlite_backport.py verify --library /usr/lib/libsqlite3.so.0 --receipt /usr/local/share/bugython/sqlite-backport.json > "$out/sqlite-backport-runtime-verification.json"
 docker exec "$container" cat /usr/local/share/bugython/sqlite-backport.json > "$out/sqlite-backport.json"
+docker exec "$container" cat /usr/local/share/bugython/sqlite-backport-regression.log > "$out/sqlite-backport-regression.log"
 docker exec "$container" python apps/api/hackasandbox.py > "$out/frozen-source-verification.json"
 docker exec "$container" test -s /app/database/migrations/postgres/001_schema.sql
 printf '%s\n' 'network none; /health 200; / 200; anonymous /exec/runtime 401; frozen historical source verified; PostgreSQL migration present' > "$out/startup.txt"

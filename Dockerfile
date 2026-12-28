@@ -15,7 +15,7 @@ RUN apk add --no-cache --upgrade busybox=1.38.0-r13 busybox-binsh=1.38.0-r13 ssl
 # Explicit source backport, preserving the Alpine package record and unmodified
 # installed vulnerability gate. Build inputs are hash-pinned; no toolchain ships.
 COPY scripts/sqlite_backport.py /usr/local/share/bugython/sqlite_backport.py
-RUN apk add --no-cache --virtual .sqlite-backport-build build-base git zlib-dev \
+RUN apk add --no-cache --virtual .sqlite-backport-build build-base git zlib-dev tcl-dev \
     && python /usr/local/share/bugython/sqlite_backport.py build --library /usr/lib/libsqlite3.so.0 --receipt /usr/local/share/bugython/sqlite-backport.json \
     && apk del .sqlite-backport-build \
     && python /usr/local/share/bugython/sqlite_backport.py verify --library /usr/lib/libsqlite3.so.0 --receipt /usr/local/share/bugython/sqlite-backport.json
