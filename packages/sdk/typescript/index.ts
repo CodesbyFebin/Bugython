@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7).
+ * Generated from docs/openapi.json (spec sha256: 0c74c5f68348583c3a193b6269f0b14b9b42de22be461f15f243b8b1e0cec094).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7";
+export const SPEC_SHA256 = "0c74c5f68348583c3a193b6269f0b14b9b42de22be461f15f243b8b1e0cec094";
 
 export class ApiError extends Error {
   status: number;
@@ -1229,6 +1229,31 @@ export class BugythonClient {
   /** Route a task to a model by configuration (frontier, open, local) (POST /models/routing) */
   async postModelsRouting(task: any, model: any, provider: any): Promise<any> {
     const out = await this.request("POST", "/models/routing", { "task": task, "model": model, "provider": provider });
+    return out;
+  }
+  /** Secret handles of my tenant (no values) (GET /secrets/broker) */
+  async getSecretsBroker(): Promise<any> {
+    const out = await this.request("GET", "/secrets/broker");
+    return out;
+  }
+  /** Broker a secret: encrypted at rest, the value is never returned (POST /secrets/broker) */
+  async postSecretsBroker(name: any, value: any, expires_in_seconds?: any): Promise<any> {
+    const out = await this.request("POST", "/secrets/broker", { "name": name, "value": value, "expires_in_seconds": expires_in_seconds });
+    return out;
+  }
+  /** Inject a brokered secret into a sandbox target (POST /secrets/broker/{id}/inject) */
+  async postSecretsBrokerIdInject(path_id: string | number, target: any): Promise<any> {
+    const out = await this.request("POST", "/secrets/broker/{id}/inject".replace("{id}", encodeURIComponent(String(path_id))), { "target": target });
+    return out;
+  }
+  /** Revoke a secret handle (POST /secrets/broker/{id}/revoke) */
+  async postSecretsBrokerIdRevoke(path_id: string | number, reason?: any): Promise<any> {
+    const out = await this.request("POST", "/secrets/broker/{id}/revoke".replace("{id}", encodeURIComponent(String(path_id))), { "reason": reason });
+    return out;
+  }
+  /** Deployment facts: region label, storage, execution state, version (GET /deployment) */
+  async getDeployment(): Promise<any> {
+    const out = await this.request("GET", "/deployment");
     return out;
   }
   /** Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts) */

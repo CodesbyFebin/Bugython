@@ -1,6 +1,6 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7).
+Generated from docs/openapi.json (spec sha256: 0c74c5f68348583c3a193b6269f0b14b9b42de22be461f15f243b8b1e0cec094).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote
 
-SPEC_SHA256 = "49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7"
+SPEC_SHA256 = "0c74c5f68348583c3a193b6269f0b14b9b42de22be461f15f243b8b1e0cec094"
 
 
 class ApiError(Exception):
@@ -1247,6 +1247,31 @@ class BugythonClient:
     def post_models_routing(self, task, model, provider):
         """Route a task to a model by configuration (frontier, open, local) (POST /models/routing)"""
         out = self._request("POST", '/models/routing', {'task': task, 'model': model, 'provider': provider})
+        return out
+
+    def get_secrets_broker(self):
+        """Secret handles of my tenant (no values) (GET /secrets/broker)"""
+        out = self._request("GET", '/secrets/broker')
+        return out
+
+    def post_secrets_broker(self, name, value, expires_in_seconds=None):
+        """Broker a secret: encrypted at rest, the value is never returned (POST /secrets/broker)"""
+        out = self._request("POST", '/secrets/broker', {'name': name, 'value': value, 'expires_in_seconds': expires_in_seconds})
+        return out
+
+    def post_secrets_broker_id_inject(self, path_id, target):
+        """Inject a brokered secret into a sandbox target (POST /secrets/broker/{id}/inject)"""
+        out = self._request("POST", '/secrets/broker/{id}/inject'.replace('{id}', quote(str(path_id), safe='')), {'target': target})
+        return out
+
+    def post_secrets_broker_id_revoke(self, path_id, reason=None):
+        """Revoke a secret handle (POST /secrets/broker/{id}/revoke)"""
+        out = self._request("POST", '/secrets/broker/{id}/revoke'.replace('{id}', quote(str(path_id), safe='')), {'reason': reason})
+        return out
+
+    def get_deployment(self):
+        """Deployment facts: region label, storage, execution state, version (GET /deployment)"""
+        out = self._request("GET", '/deployment')
         return out
 
     def get_notebooks_id_receipts(self, path_id):

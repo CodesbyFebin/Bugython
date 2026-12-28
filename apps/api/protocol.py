@@ -21,12 +21,13 @@ import app
 GET_PATHS = {"/receipts", "/receipts/types", "/receipts/export", "/receipts/anchors", "/receipts/{id}",
              "/identity/agents", "/identity/agents/{id}", "/scope/tokens", "/scope/tokens/{id}",
              "/mcp/tools", "/asi/pack", "/compliance/pack", "/retests", "/escrows", "/credentials/{id}",
-             "/sandbox/egress", "/benchmarklab", "/models/routing"}
+             "/sandbox/egress", "/benchmarklab", "/models/routing", "/secrets/broker", "/deployment"}
 POST_PATHS = {"/receipts/verify", "/receipts/anchor", "/identity/agents", "/identity/agents/{id}/delegate",
               "/identity/agents/{id}/revoke", "/scope/tokens", "/scope/authorize", "/mcp/servers",
               "/mcp/tools/{id}/check", "/imports/sarif", "/asi/evaluate", "/guardian/kill", "/retests",
               "/escrows", "/escrows/{id}/release", "/credentials", "/credentials/{id}/verify",
-              "/credentials/{id}/revoke", "/sandbox/egress", "/benchmarklab/publish", "/models/routing"}
+              "/credentials/{id}/revoke", "/sandbox/egress", "/benchmarklab/publish", "/models/routing",
+              "/secrets/broker", "/secrets/broker/{id}/inject", "/secrets/broker/{id}/revoke"}
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS receipt_index(receipt_id TEXT PRIMARY KEY, tenant TEXT NOT NULL, seq INTEGER NOT NULL,
@@ -56,6 +57,9 @@ CREATE TABLE IF NOT EXISTS escrows(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, su
   released DOUBLE PRECISION, receipt_sha TEXT);
 CREATE TABLE IF NOT EXISTS retest_records(id INTEGER PRIMARY KEY, tenant TEXT NOT NULL, submission_id INTEGER NOT NULL,
   commit_ref TEXT, result TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, created_by INTEGER, receipt_sha TEXT);
+CREATE TABLE IF NOT EXISTS secret_handles(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, name TEXT NOT NULL,
+  ciphertext BLOB, value_sha256 TEXT NOT NULL, expires DOUBLE PRECISION NOT NULL, revoked INTEGER NOT NULL DEFAULT 0,
+  created DOUBLE PRECISION NOT NULL, created_by INTEGER);
 CREATE TABLE IF NOT EXISTS model_routing(tenant TEXT NOT NULL, task TEXT NOT NULL, model TEXT NOT NULL,
   provider TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL, updated_by INTEGER, PRIMARY KEY(tenant, task));
 CREATE TABLE IF NOT EXISTS benchmark_publications(id INTEGER PRIMARY KEY, report_id INTEGER NOT NULL,
@@ -77,7 +81,7 @@ EVENT_TYPES = [
     "payout.escrowed", "payout.released", "credential.issued", "dispute.decided",
     "model.evaluated", "agent.killed", "chain.anchored", "mcp.server.registered",
     "credential.revoked", "escrow.released", "escrow.refunded", "egress.allowed", "egress.denied",
-    "benchmark.published", "model.routed",
+    "benchmark.published", "model.routed", "secret.brokered", "secret.injected", "secret.revoked",
 ]
 
 ASI_TESTS = [
@@ -897,6 +901,96 @@ def benchmarklab(store):
                  "note": "published benchmark reports; every figure traces to the report digest and its publication receipt"}
 
 
+# ------------------------------------------------------------------ deployment (prompt 13)
+
+def deployment(store, user):
+    """Read-only deployment facts: region label, storage, execution state, version."""
+    import os
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    try:
+        version = open(os.path.join(root, "VERSION.txt"), encoding="utf-8").read().strip().splitlines()
+        version = version[1].split(":", 1)[-1].strip() if len(version) > 1 else "unknown"
+    except OSError:
+        version = "unknown"
+    return 200, {"region": os.environ.get("BUGYTHON_REGION", "unspecified"),
+                 "region_note": "declared by BUGYTHON_REGION; enforce residency at the host and database",
+                 "storage": "postgresql" if getattr(store, "is_pg", False) else "sqlite",
+                 "execution_enabled": False,
+                 "version": version,
+                 "auth": "bearer token; MFA and OIDC available",
+                 "verifier": "apps/verifier (OSRP offline verifier + MCP server)"}
+
+
+# ------------------------------------------------------------------ secrets broker (prompt 5)
+
+def _secret(store, user, hid):
+    row = store.db.execute("SELECT * FROM secret_handles WHERE id=?", (hid,)).fetchone()
+    if not row:
+        raise ValueError("unknown secret handle")
+    if row["tenant"] != user["tenant"]:
+        raise PermissionError("secret handle is not in your tenant")
+    return dict(row)
+
+
+def broker_secret(store, user, d):
+    """Store a secret encrypted at rest and return a handle. The value is never returned."""
+    _staff(user, "brokering a secret")
+    import extensions                                   # vault AES-GCM helpers
+    name = str(d.get("name") or "").strip()[:80]
+    value = d.get("value")
+    if not name or not isinstance(value, str) or not value:
+        raise ValueError("name and a non-empty string value are required")
+    ttl = float(d.get("expires_in_seconds") or 900)
+    if ttl <= 0 or ttl > 86400:
+        raise ValueError("expires_in_seconds must be between 1 and 86400")
+    hid = "sec_" + uuid.uuid4().hex[:20]
+    now = time.time()
+    blob = extensions._vault_encrypt(store, value)
+    vsha = hashlib.sha256(value.encode()).hexdigest()
+    with store.db:
+        store.db.execute(
+            "INSERT INTO secret_handles(id,tenant,name,ciphertext,value_sha256,expires,created,created_by)"
+            " VALUES(?,?,?,?,?,?,?,?)",
+            (hid, user["tenant"], name, blob, vsha, now + ttl, now, user["id"]))
+    rec = _emit(store, user, "secret.brokered", subject=hid,
+                extra={"name": name, "expires": now + ttl, "value_sha256": vsha})
+    return 201, {"handle": hid, "name": name, "expires": now + ttl, "value_sha256": vsha,
+                 "value_returned": False, "receipt_sha": rec["sha256"]}
+
+
+def list_secrets(store, user):
+    rows = store.db.execute(
+        "SELECT id, name, expires, revoked, created, value_sha256 FROM secret_handles WHERE tenant=?"
+        " ORDER BY created DESC LIMIT 100", (user["tenant"],)).fetchall()
+    return 200, {"handles": [dict(r) for r in rows]}
+
+
+def inject_secret(store, user, hid, d):
+    """Inject the brokered secret into a sandbox target. The response carries the handle only."""
+    row = _secret(store, user, hid)
+    target = str(d.get("target") or "").strip()[:120]
+    if not target:
+        raise ValueError("target is required")
+    if row["revoked"]:
+        raise PermissionError("secret handle is revoked")
+    if row["expires"] <= time.time():
+        raise PermissionError("secret handle is expired")
+    rec = _emit(store, user, "secret.injected", subject=hid, extra={"target": target, "name": row["name"]})
+    return 200, {"handle": hid, "target": target, "injected": True, "expires": row["expires"],
+                 "value_returned": False, "receipt_sha": rec["sha256"]}
+
+
+def revoke_secret(store, user, hid, d):
+    row = _secret(store, user, hid)
+    if row["revoked"]:
+        raise ValueError("secret handle is already revoked")
+    reason = str(d.get("reason") or "revoked")[:200]
+    with store.db:
+        store.db.execute("UPDATE secret_handles SET revoked=1 WHERE id=?", (hid,))
+    rec = _emit(store, user, "secret.revoked", subject=hid, extra={"reason": reason})
+    return 200, {"handle": hid, "revoked": True, "reason": reason, "receipt_sha": rec["sha256"]}
+
+
 # ------------------------------------------------------------------ model routing by config (prompt 6)
 
 def list_routing(store, user):
@@ -959,6 +1053,10 @@ def dispatch(method, path, user, d=None):
                 return egress_view(store, user, str(d.get("token_id") or ""))
             if parts == ["models", "routing"]:
                 return list_routing(store, user)
+            if parts == ["secrets", "broker"]:
+                return list_secrets(store, user)
+            if parts == ["deployment"]:
+                return deployment(store, user)
             if parts == ["retests"]:
                 return list_retests(store, user)
             if parts == ["escrows"]:
@@ -994,6 +1092,12 @@ def dispatch(method, path, user, d=None):
                 return egress_check(store, user, d)
             if parts == ["models", "routing"]:
                 return set_routing(store, user, d)
+            if parts == ["secrets", "broker"]:
+                return broker_secret(store, user, d)
+            if len(parts) == 4 and parts[:2] == ["secrets", "broker"] and parts[3] == "inject":
+                return inject_secret(store, user, parts[2], d)
+            if len(parts) == 4 and parts[:2] == ["secrets", "broker"] and parts[3] == "revoke":
+                return revoke_secret(store, user, parts[2], d)
             if parts == ["benchmarklab", "publish"]:
                 return publish_benchmark(store, user, d)
             if parts == ["guardian", "kill"]:

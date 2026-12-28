@@ -10987,6 +10987,232 @@
     }
    }
   },
+  "/secrets/broker": {
+   "post": {
+    "summary": "Broker a secret: encrypted at rest, the value is never returned",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_secrets_broker",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "value": {
+          "type": "string"
+         },
+         "expires_in_seconds": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "name",
+         "value"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Secret handles of my tenant (no values)",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_secrets_broker",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
+  "/secrets/broker/{id}/inject": {
+   "post": {
+    "summary": "Inject a brokered secret into a sandbox target",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_secrets_broker_id_inject",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "target": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "target"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/secrets/broker/{id}/revoke": {
+   "post": {
+    "summary": "Revoke a secret handle",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_secrets_broker_id_revoke",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/deployment": {
+   "get": {
+    "summary": "Deployment facts: region label, storage, execution state, version",
+    "tags": [
+     "system"
+    ],
+    "operationId": "get_deployment",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   }
+  },
   "/notebooks/{id}/receipts": {
    "get": {
     "summary": "Hash-chained receipts of the notebook",

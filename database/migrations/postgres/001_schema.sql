@@ -307,3 +307,6 @@ CREATE TABLE IF NOT EXISTS benchmark_publications(id SERIAL PRIMARY KEY, report_
   created DOUBLE PRECISION NOT NULL, receipt_sha TEXT);
 CREATE TABLE IF NOT EXISTS model_routing(tenant TEXT NOT NULL, task TEXT NOT NULL, model TEXT NOT NULL,
   provider TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL, updated_by INTEGER, PRIMARY KEY(tenant, task));
+CREATE TABLE IF NOT EXISTS secret_handles(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, name TEXT NOT NULL,
+  ciphertext BYTEA, value_sha256 TEXT NOT NULL, expires DOUBLE PRECISION NOT NULL, revoked INTEGER NOT NULL DEFAULT 0,
+  created DOUBLE PRECISION NOT NULL, created_by INTEGER);

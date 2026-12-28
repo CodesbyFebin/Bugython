@@ -82,7 +82,7 @@ class Web(app.Handler):
                 return self.send_json(*execution_admission.dispatch("GET", p, u))
             if p.startswith("/checkpoints"):                # RC25/RC27 signed rollback-detection checkpoints
                 return self.send_json(*checkpoints.dispatch("GET", p, u))
-            if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials", "/sandbox/", "/benchmarklab/", "/models/")) or p.startswith("/compliance/pack"):
+            if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials", "/sandbox/", "/benchmarklab/", "/models/", "/secrets/", "/deployment")) or p.startswith("/compliance/pack"):
                 from urllib.parse import parse_qs
                 qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} if "?" in self.path else {}
                 return self.send_json(*protocol.dispatch("GET", p, u, qs))
@@ -231,7 +231,7 @@ class Web(app.Handler):
                     return self.send_json(*checkpoints.dispatch("POST", p, user, data))
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
-        if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials", "/sandbox/", "/benchmarklab/", "/models/")):
+        if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials", "/sandbox/", "/benchmarklab/", "/models/", "/secrets/", "/deployment")):
             with LOCK:
                 try:
                     data = self.body()

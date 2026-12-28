@@ -316,6 +316,26 @@ class Protocol(base.Sec):
         st, denied = self.q("/models/routing", {"task": "recon", "model": "m", "provider": "local"}, self.h)
         self.assertEqual(st, 403)
 
+    def test_secrets_broker_never_returns_the_value(self):
+        st, b = self.q("/secrets/broker", {"name": "kaggle-token", "value": "super-secret-value"}, self.sp)
+        self.assertEqual(st, 201)
+        self.assertNotIn("value", b)
+        self.assertFalse(b["value_returned"])
+        self.assertEqual(len(b["value_sha256"]), 64)
+        st, lst = self.q("/secrets/broker", t=self.sp)
+        self.assertEqual(st, 200)
+        self.assertTrue(all("ciphertext" not in h and "value" not in h for h in lst["handles"]))
+        st, inj = self.q("/secrets/broker/%s/inject" % b["handle"], {"target": "sandbox-1"}, self.sp)
+        self.assertEqual(st, 200)
+        self.assertTrue(inj["injected"])
+        self.assertNotIn("value", inj)
+        st, rv = self.q("/secrets/broker/%s/revoke" % b["handle"], {"reason": "done"}, self.sp)
+        self.assertEqual(st, 200)
+        st, dead = self.q("/secrets/broker/%s/inject" % b["handle"], {"target": "sandbox-1"}, self.sp)
+        self.assertEqual(st, 403)
+        st, denied = self.q("/secrets/broker", {"name": "x", "value": "y"}, self.h)
+        self.assertEqual(st, 403)
+
     def test_protocol_endpoints_require_auth(self):
         for path in ("/receipts", "/identity/agents", "/scope/tokens", "/mcp/tools", "/asi/pack"):
             self.assertEqual(self.q(path)[0], 401, path)

@@ -406,6 +406,13 @@ op("post", "/benchmarklab/publish", "intelligence", "Publish a benchmark report 
 op("get", "/models/routing", "ai", "Model routing per task for my tenant", "auth")
 op("post", "/models/routing", "ai", "Route a task to a model by configuration (frontier, open, local)", "auth",
    {"task": (S, True), "model": (S, True), "provider": (S, True)})
+op("post", "/secrets/broker", "governance", "Broker a secret: encrypted at rest, the value is never returned", "auth",
+   {"name": (S, True), "value": (S, True), "expires_in_seconds": (I, False)})
+op("get", "/secrets/broker", "governance", "Secret handles of my tenant (no values)", "auth")
+op("post", "/secrets/broker/{id}/inject", "governance", "Inject a brokered secret into a sandbox target", "auth",
+   {"target": (S, True)})
+op("post", "/secrets/broker/{id}/revoke", "governance", "Revoke a secret handle", "auth", {"reason": (S, False)})
+op("get", "/deployment", "system", "Deployment facts: region label, storage, execution state, version", "auth")
 op("get", "/notebooks/{id}/receipts", "learning", "Hash-chained receipts of the notebook", "auth")
 
 
