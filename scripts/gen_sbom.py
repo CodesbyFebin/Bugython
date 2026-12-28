@@ -19,6 +19,7 @@ from cyclonedx.schema import SchemaVersion
 from cyclonedx.validation.json import JsonStrictValidator
 from packaging.requirements import Requirement
 from verify_container_pins import validate_pins
+from sqlite_backport import SOURCE as SQLITE_SOURCE, PATCHES as SQLITE_FIXES, VERSION as SQLITE_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/sbom.cdx.json"
@@ -197,6 +198,17 @@ def external_components():
         out.append({"type": "library", "name": name, "version": version,
                     "bom-ref": "image-apk:" + name, "purl": "pkg:apk/alpine/" + name + "@" + version,
                     "scope": "required", "properties": [{"name": "bugython:role", "value": "declared exact Alpine image correction; installed scan required"}]})
+    # Record source and patch inputs separately from installed APK metadata.
+    out.append({"type": "library", "name": "sqlite-backport-source", "version": SQLITE_VERSION,
+                "bom-ref": "image-source:sqlite-backport", "scope": "required",
+                "purl": "pkg:generic/sqlite@" + SQLITE_VERSION,
+                "hashes": [{"alg": "SHA-256", "content": SQLITE_SOURCE[1]}],
+                "externalReferences": [{"type": "distribution", "url": SQLITE_SOURCE[0]}] +
+                    [{"type": "vcs", "url": "https://github.com/sqlite/sqlite/commit/" + commit}
+                     for _, commit, _ in SQLITE_FIXES],
+                "properties": [{"name": "bugython:role", "value": "source archive hash; installed binary hash retained separately; no scanner exception"}] +
+                    [{"name": "bugython:upstream-patch-sha256:" + cve, "value": digest}
+                     for cve, _, digest in SQLITE_FIXES]})
     manifest = json.loads((ROOT / "docs/external-artifacts.json").read_text())
     qualification = manifest["qualification"]
     if not re.fullmatch(r"[0-9a-f]{40}", qualification["commit"]):

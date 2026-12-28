@@ -12,6 +12,13 @@ RUN pnpm run build
 
 FROM python:3.12-alpine@sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc
 RUN apk add --no-cache --upgrade busybox=1.38.0-r13 busybox-binsh=1.38.0-r13 ssl_client=1.38.0-r13 krb5-libs=1.22.5-r0 sqlite-libs=3.54.1-r1
+# Explicit source backport, preserving the Alpine package record and unmodified
+# installed vulnerability gate. Build inputs are hash-pinned; no toolchain ships.
+COPY scripts/sqlite_backport.py /usr/local/share/bugython/sqlite_backport.py
+RUN apk add --no-cache --virtual .sqlite-backport-build build-base git zlib-dev \
+    && python /usr/local/share/bugython/sqlite_backport.py build --library /usr/lib/libsqlite3.so.0 --receipt /usr/local/share/bugython/sqlite-backport.json \
+    && apk del .sqlite-backport-build \
+    && python /usr/local/share/bugython/sqlite_backport.py verify --library /usr/lib/libsqlite3.so.0 --receipt /usr/local/share/bugython/sqlite-backport.json
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt

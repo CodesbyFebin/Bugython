@@ -35,6 +35,25 @@ class ImagePins(unittest.TestCase):
         self.assertIn("build-tool:pnpm:linux-arm64-musl", refs)
         self.assertTrue(all("image-apk:" + name in refs for name in tools["alpineCorrections"]))
 
+    def test_sqlite_backport_is_explicit_and_gate_unchanged(self):
+        from sqlite_backport import PATCHES, POST_PATCH, SOURCE, stable_context
+        self.assertEqual({row[0] for row in PATCHES}, {"CVE-2026-154739", "CVE-2026-154740"})
+        self.assertEqual(len(POST_PATCH), 5)
+        fixture = b"       bBadkey = 1;\n+      new code;\n-      old code;\n"
+        adapted = stable_context(fixture)
+        self.assertEqual(adapted, b"       *pbBadkey = 1;\n+      new code;\n-      old code;\n")
+        with self.assertRaises(ValueError):
+            stable_context(b"unexpected context")
+        self.assertIn("sqlite-libs=3.54.1-r1", self.dockerfile)
+        self.assertIn("sqlite_backport.py verify", self.dockerfile)
+        script = (ROOT / "scripts/qualify_images.sh").read_text()
+        self.assertIn("--fail-on high", script)
+        self.assertIn("sqlite-backport-runtime-verification.json", script)
+        bom = json.loads((ROOT / "docs/sbom.cdx.json").read_text())
+        source = next(c for c in bom["components"] if c["bom-ref"] == "image-source:sqlite-backport")
+        self.assertEqual(source["hashes"][0]["content"], SOURCE[1])
+        self.assertEqual(source["scope"], "required")
+
     def test_mutable_tag_or_wrong_digest_rejected(self):
         for image in self.pins["images"][:2]:
             for replacement in ("", "@sha256:" + "0" * 64):
