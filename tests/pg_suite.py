@@ -11,13 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "apps", "api"))
 os.environ.setdefault("BUGYTHON_KEY_PASS", "pg-test-pass")
 
-import pgserver  # bundled PostgreSQL binaries
-
-import tempfile
-# fresh data dir per run: a stale postmaster.pid from a killed server would otherwise block start
-_DATA = os.environ.get("BB_PGDATA") or os.path.join(tempfile.mkdtemp(), "pgdata")
-server = pgserver.get_server(_DATA)
-URL = server.get_uri()
+import pg_fixture  # pinned local PostgreSQL 16, disposable by default
+URL = pg_fixture.start()
 
 import app, pgdb  # noqa: E402
 
@@ -37,9 +32,9 @@ app.Store = PgStore
 
 
 def main():
-    print("PostgreSQL:", URL)
+    print("PostgreSQL API suite: isolated test database", flush=True)
     suite = unittest.defaultTestLoader.discover(os.path.join(ROOT, "apps", "api"), pattern="test_*.py")
-    res = unittest.TextTestRunner(verbosity=1).run(suite)
+    res = unittest.TextTestRunner(verbosity=2).run(suite)
     print("tests:", res.testsRun, "failures:", len(res.failures), "errors:", len(res.errors))
     # These tests exercise the SQLite file format / file rename protocol.
     # PostgreSQL's separate encrypted dump/restore and crash drills are mandatory.
@@ -56,6 +51,9 @@ def main():
         "test_recovery_i.Interrupted." + name for name in (
             "test_every_tenant_needs_a_checkpoint", "test_killed_between_renames")
     }
+    # Encrypted SQLite file exercise; the real PostgreSQL encrypted-dump
+    # counterpart is mandatory in tests/backup_restore.py.
+    expected_sqlite_only.add("test_blackboard.Blackboard.test_encrypted_sqlite_restore_blocks_old_collaboration_lease")
     observed = {test.id() for test, _ in res.skipped}
     for test, reason in res.skipped:
         print("SKIP", test.id(), ":", reason)

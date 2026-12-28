@@ -42,6 +42,38 @@ class ReceiptEvents(base.Sec):
             self.assertEqual(run.returncode,0,run.stdout+run.stderr)
             self.assertTrue(json.loads(run.stdout)["merkle_bound"])
 
+    def test_v1_human_intake_and_decision_are_bound_to_scope_and_subject(self):
+        with patch.dict(os.environ, {"BUGYTHON_RECEIPT_EVENTS_V1": "1"}):
+            report=self.report("v1 harmless report")
+            st, decision=self.decide(report["id"],0)
+            self.assertEqual(st,200,decision)
+        ev=self.s.export("sp@x.io")["events"]
+        submission, verdict=ev[-2:]
+        a,b=submission["payload"],verdict["payload"]
+        self.assertEqual(a["event_schema"],"bugython.event.v1")
+        self.assertEqual(b["event_schema"],"bugython.event.v1")
+        self.assertEqual(a["scope_token_hash"],a["authorization_sha256"])
+        self.assertEqual(b["scope_token_hash"],a["scope_token_hash"])
+        self.assertEqual(b["evidence_refs"],[submission["sha256"]])
+        self.assertEqual(b["policy_decision"],"human_validated")
+        self.assertNotEqual(a["receipt_id"],b["receipt_id"])
+        self.assertTrue(app.verify_events(ev,None,len(ev),ev[-1]["sha256"]))
+        cp=self.checkpoint()
+        pins=[k["pub"] for k in app.keys.load(app.KEY_PATH)["keys"].values() if not k["revoked"]]
+        with tempfile.TemporaryDirectory() as d:
+            d=pathlib.Path(d)
+            for name,value in (("export",{"events":ev}),("checkpoint",cp["receipt"]),("keys",pins)):
+                (d/name).write_text(json.dumps(value))
+            cli=pathlib.Path(__file__).resolve().parents[1]/"verifier"/"osrp"/"cli.py"
+            run=subprocess.run([sys.executable,str(cli),"verify-platform-export",str(d/"export"),str(d/"checkpoint"),
+                                str(d/"keys"),"--tenant","sp@x.io"],capture_output=True,text=True)
+            self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+        # Re-sign a wrong decision scope: signature validity is not enough.
+        bad=dict(b,scope_token_hash="f"*64)
+        dig,sig=app.sign(bad)
+        self.assertFalse(app.verify_events(ev[:-1]+[{"payload":bad,"sha256":dig,"signature":sig,"signing":"Ed25519"}],
+                                          None,len(ev),dig))
+
     def test_checkpoint_rejects_earlier_corruption_even_if_head_unchanged(self):
         self.report("test fixture")
         cp=self.checkpoint()

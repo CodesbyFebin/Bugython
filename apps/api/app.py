@@ -70,16 +70,59 @@ def verify_chain(chain, pubkey=None, head=None):
         if i and (r["payload"]["tenant"]!=chain[0]["payload"]["tenant"] or (r["payload"].get("chain")=="tenant" and r["payload"]["prev_hash"]!=chain[i-1]["sha256"])): return False
     return head is None or chain[-1]["sha256"]==head
 LEGACY_EVENT_TYPES = frozenset(("authorization","enrollment","submission","decision","remediation","regression","credential_issued","agentgit_merge"))
+def _event_digest(value):
+    return hashlib.sha256(canonical(value).encode()).hexdigest()
+
+def v1_metadata(kind, actor_id, subject, scope_token_hash, evidence_refs, decision):
+    """Signed additive human-action metadata; no agent authority is created."""
+    return {"event_schema":"bugython.event.v1","receipt_id":secrets.token_hex(16),
+            "actor_id":actor_id,"actor_type":"human","delegation_chain":[],
+            "subject_sha256":_event_digest(subject),"scope_token_hash":scope_token_hash,
+            "evidence_refs":evidence_refs,"policy_decision":decision,
+            "timestamp":int(time.time()),"hash_alg":"sha256"}
+
 def valid_event_type(payload):
     """Versioned extension: legacy signed bytes retain their exact semantics."""
     schema = payload.get("event_schema")
+    kind = payload.get("type")
     if schema is None:
-        return payload.get("type") in LEGACY_EVENT_TYPES
-    return (schema == "bugython.event.v1" and payload.get("type") == "program_created"
-            and type(payload.get("actor_id")) is int and payload["actor_id"] > 0
-            and isinstance(payload.get("challenge"), str) and bool(payload["challenge"])
-            and isinstance(payload.get("subject_sha256"), str)
-            and re.fullmatch(r"[0-9a-f]{64}", payload["subject_sha256"]) is not None)
+        return kind in LEGACY_EVENT_TYPES
+    digest = lambda x: isinstance(x,str) and re.fullmatch(r"[0-9a-f]{64}",x) is not None
+    if (schema != "bugython.event.v1" or type(payload.get("actor_id")) is not int
+        or payload["actor_id"] <= 0 or not digest(payload.get("subject_sha256"))):
+        return False
+    # RC35 program_created receipts remain valid without the expanded metadata.
+    if kind == "program_created" and "receipt_id" not in payload:
+        return isinstance(payload.get("challenge"),str) and bool(payload["challenge"])
+    if (not isinstance(payload.get("receipt_id"),str) or re.fullmatch(r"[0-9a-f]{32}",payload["receipt_id"]) is None
+        or payload.get("actor_type") != "human" or payload.get("delegation_chain") != []
+        or type(payload.get("timestamp")) is not int or payload["timestamp"] <= 0
+        or payload.get("hash_alg") != "sha256" or not isinstance(payload.get("evidence_refs"),list)):
+        return False
+    if kind == "program_created":
+        return (isinstance(payload.get("challenge"),str) and bool(payload["challenge"])
+                and payload.get("scope_token_hash") is None and payload["evidence_refs"] == []
+                and payload.get("policy_decision") == "pending_scope_review")
+    if kind == "submission":
+        fields=("challenge","hunter_id","title","endpoint","target","cvss","vector","authorization_sha256")
+        if any(k not in payload for k in fields): return False
+        subject={k:payload[k] for k in fields}
+        return (payload["actor_id"] == payload["hunter_id"] and digest(payload["authorization_sha256"])
+                and payload.get("scope_token_hash") == payload["authorization_sha256"]
+                and payload["evidence_refs"] == [payload["authorization_sha256"]]
+                and payload.get("policy_decision") == "authorized_report_intake"
+                and payload["subject_sha256"] == _event_digest(subject))
+    if kind == "decision":
+        fields=("submission_id","submission_sha256","decision","amount_inr","judge_id")
+        if any(k not in payload for k in fields): return False
+        subject={k:payload[k] for k in fields}
+        return (payload["actor_id"] == payload["judge_id"] and digest(payload["submission_sha256"])
+                and (payload.get("scope_token_hash") is None or digest(payload["scope_token_hash"]))
+                and payload["evidence_refs"] == [payload["submission_sha256"]]
+                and payload.get("policy_decision") == "human_"+payload["decision"]
+                and payload["decision"] in ("validated","duplicate","rejected","informative")
+                and payload["subject_sha256"] == _event_digest(subject))
+    return False
 
 def verify_events(events, pubkey, count, head):
     """Retain the legacy public verifier contract; use the same streaming validator."""
@@ -90,13 +133,19 @@ def verify_events_iter(events, pubkey, count, head, expected_tenant=None):
     try:
         if type(count) is not int or count < 1: return False
         prev="GENESIS"; seen={"authorization":set(),"submission":set()}
-        n=0; tenant=expected_tenant; last=None
+        n=0; tenant=expected_tenant; last=None; receipt_ids=set(); submissions={}
         for r in events:
             n+=1; p=r["payload"]
             if n > count or type(p.get("seq")) is not int or not isinstance(p.get("tenant"), str) or not p["tenant"]: return False
             if tenant is None: tenant=p["tenant"]
             if not verify_receipt(r,pubkey) or p.get("v")!=2 or p["seq"]!=n or p["prev_event"]!=prev or p["tenant"]!=tenant: return False
             if not valid_event_type(p): return False
+            if p.get("event_schema") == "bugython.event.v1" and "receipt_id" in p:
+                if p["receipt_id"] in receipt_ids: return False
+                receipt_ids.add(p["receipt_id"])
+                if p["type"] == "decision" and not p.get("before_event_log"):
+                    if p["scope_token_hash"] != submissions.get(p["submission_sha256"]): return False
+            if p["type"] == "submission": submissions[r["sha256"]] = p.get("authorization_sha256")
             if p["type"]=="submission" and p["authorization_sha256"] not in seen["authorization"]: return False
             if p["type"]=="decision" and not p.get("before_event_log") and p["submission_sha256"] not in seen["submission"]: return False
             for field,kind in (("decision_sha256","decision"),("remediation_sha256","remediation")):
@@ -329,8 +378,8 @@ class Store:
             self.db.execute("INSERT INTO audit(actor,action,detail,created) VALUES(?,?,?,?)",(str(user["id"]),"challenge_created",cid,time.time()))
             if env("RECEIPT_EVENTS_V1", "0") == "1":
                 subject={"challenge":cid,"title":title,"track":track,"scope":scope,"pool_inr":pool_inr,"hours":hours}
-                self.emit(user["tenant"], {"type":"program_created","event_schema":"bugython.event.v1",
-                    "challenge":cid,"actor_id":user["id"],"subject_sha256":hashlib.sha256(canonical(subject).encode()).hexdigest()})
+                self.emit(user["tenant"], {"type":"program_created","challenge":cid,
+                    **v1_metadata("program_created",user["id"],subject,None,[],"pending_scope_review")})
         return cid
     def join(self, user, cid):
         ch=self.db.execute("SELECT * FROM challenges WHERE id=? AND status='live' AND deadline>?",(cid,time.time())).fetchone()
@@ -374,6 +423,9 @@ class Store:
                  "endpoint":endpoint,"target":tgt,"cvss":score,"vector":vec,
                  "server_timestamp":int(time.time()),"prev_hash":prev_hash,"policy_version":"1.0"}
         payload["type"]="submission"
+        if env("RECEIPT_EVENTS_V1", "0") == "1":
+            subject={k:payload[k] for k in ("challenge","hunter_id","title","endpoint","target","cvss","vector","authorization_sha256")}
+            payload.update(v1_metadata("submission",user["id"],subject,auth["sha256"],[auth["sha256"]],"authorized_report_intake"))
         receipt=self.emit(ch["tenant"],payload)
         cur=self.db.execute("INSERT INTO submissions(challenge_id,tenant,hunter_id,title,vtype,endpoint,target,score,vector,status,receipt,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
             (cid,ch["tenant"],user["id"],title,vtype,endpoint,tgt,score,vec,"pending",canonical(receipt),time.time()))
@@ -405,6 +457,10 @@ class Store:
               "decision":decision,"amount_inr":amount_inr if decision=="validated" else 0,"judge_id":judge["id"],
               "server_timestamp":int(time.time())}
         if not self.logged(body["submission_sha256"]): body["before_event_log"]=True
+        if env("RECEIPT_EVENTS_V1", "0") == "1":
+            subject={k:body[k] for k in ("submission_id","submission_sha256","decision","amount_inr","judge_id")}
+            scope_hash=json.loads(sub["receipt"])["payload"].get("authorization_sha256")
+            body.update(v1_metadata("decision",judge["id"],subject,scope_hash,[body["submission_sha256"]],"human_"+decision))
         self.db.execute("INSERT INTO decisions VALUES(?,?)",(submission_id,canonical(self.emit(sub["tenant"],body))))
         self.db.execute("INSERT INTO audit(actor,action,detail,created) VALUES(?,?,?,?)",(str(judge["id"]),"triage:"+decision,str(submission_id),time.time()))
         return {"id":submission_id,"status":decision,"points":points}

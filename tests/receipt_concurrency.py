@@ -23,13 +23,9 @@ def run(count, workers, postgres=False):
         app.KEY_PATH = str(pathlib.Path(tmp) / "receipt.key")
         os.environ["BUGYTHON_KEY_PASS"] = "disposable-drill-key-passphrase"
         backend = "postgresql" if postgres else "sqlite"
-        server = None
         if postgres:
-            import pgserver
-            # pgserver manages its own lifecycle at process exit; keep the
-            # disposable data directory outside our temporary key directory.
-            server = pgserver.get_server(tempfile.mkdtemp(prefix="bugython-receipt-pg-"))
-            target = server.get_uri()
+            import pg_fixture
+            target = pg_fixture.start()
         else:
             target = str(pathlib.Path(tmp) / "drill.db")
         initial = app.Store(target)
@@ -53,7 +49,10 @@ def run(count, workers, postgres=False):
                 with db.db:
                     db.db.execute("BEGIN IMMEDIATE")
                     db.emit(tenant, {"type":"program_created","event_schema":"bugython.event.v1",
-                        "challenge":"fixture-%d"%n,"actor_id":1,"subject_sha256":app.hashlib.sha256(str(n).encode()).hexdigest()})
+                        "challenge":"fixture-%d"%n,"actor_id":1,"subject_sha256":app.hashlib.sha256(str(n).encode()).hexdigest(),
+                        "receipt_id":f"{n:032x}", "actor_type":"human", "delegation_chain":[],
+                        "timestamp":int(time.time()), "hash_alg":"sha256", "evidence_refs":[],
+                        "scope_token_hash":None, "policy_decision":"pending_scope_review"})
                 written += 1
             return written
         start = time.perf_counter()

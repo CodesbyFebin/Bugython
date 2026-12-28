@@ -134,9 +134,8 @@ def sqlite_mid_backup():
 # ------------------------------------------------------------------ C. PostgreSQL backend terminated
 
 def postgres_backend_killed():
-    import pgserver, pgdb, psycopg
-    data = os.environ.get("BB_PGDATA") or os.path.join(tempfile.mkdtemp(), "pgdata")
-    url = pgserver.get_server(data).get_uri()
+    import pg_fixture, pgdb, psycopg
+    url = pg_fixture.start()
     pgdb.reset_schema(url)
     app.KEY_PATH = os.path.join(tempfile.mkdtemp(), "k")
     s = app.Store(url)

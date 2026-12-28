@@ -7,6 +7,7 @@ An independently retained checkpoint anchors only the exported prefix it names.
 import hashlib
 import json
 import re
+from datetime import datetime, timezone
 from .receipt import canonical, ed25519_verify
 from .trust import merkle_root
 
@@ -41,14 +42,61 @@ def verify_platform_receipt(receipt, trusted_keys):
     except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
         return False
 
-def _event_type(p):
-    schema = p.get("event_schema")
+def _event_type(payload):
+    """Versioned extension: legacy signed bytes retain their exact semantics."""
+    schema = payload.get("event_schema")
+    kind = payload.get("type")
     if schema is None:
-        return p.get("type") in LEGACY
-    return (schema == "bugython.event.v1" and p.get("type") == "program_created"
-            and type(p.get("actor_id")) is int and p["actor_id"] > 0
-            and isinstance(p.get("challenge"), str) and bool(p["challenge"])
-            and _digest(p.get("subject_sha256")))
+        return kind in LEGACY
+    digest = lambda x: isinstance(x,str) and re.fullmatch(r"[0-9a-f]{64}",x) is not None
+    if (schema != "bugython.event.v1" or type(payload.get("actor_id")) is not int
+        or payload["actor_id"] <= 0 or not digest(payload.get("subject_sha256"))):
+        return False
+    # RC35 program_created receipts remain valid without the expanded metadata.
+    if kind == "program_created" and "receipt_id" not in payload:
+        return isinstance(payload.get("challenge"),str) and bool(payload["challenge"])
+    if (not isinstance(payload.get("receipt_id"),str) or re.fullmatch(r"[0-9a-f]{32}",payload["receipt_id"]) is None
+        or payload.get("actor_type") != "human" or payload.get("delegation_chain") != []
+        or type(payload.get("timestamp")) is not int or payload["timestamp"] <= 0
+        or payload.get("hash_alg") != "sha256" or not isinstance(payload.get("evidence_refs"),list)):
+        return False
+    if kind == "program_created":
+        return (isinstance(payload.get("challenge"),str) and bool(payload["challenge"])
+                and payload.get("scope_token_hash") is None and payload["evidence_refs"] == []
+                and payload.get("policy_decision") == "pending_scope_review")
+    if kind == "submission":
+        fields=("challenge","hunter_id","title","endpoint","target","cvss","vector","authorization_sha256")
+        if any(k not in payload for k in fields): return False
+        subject={k:payload[k] for k in fields}
+        return (payload["actor_id"] == payload["hunter_id"] and digest(payload["authorization_sha256"])
+                and payload.get("scope_token_hash") == payload["authorization_sha256"]
+                and payload["evidence_refs"] == [payload["authorization_sha256"]]
+                and payload.get("policy_decision") == "authorized_report_intake"
+                and payload["subject_sha256"] == hashlib.sha256(canonical(subject)).hexdigest())
+    if kind == "decision":
+        fields=("submission_id","submission_sha256","decision","amount_inr","judge_id")
+        if any(k not in payload for k in fields): return False
+        subject={k:payload[k] for k in fields}
+        return (payload["actor_id"] == payload["judge_id"] and digest(payload["submission_sha256"])
+                and (payload.get("scope_token_hash") is None or digest(payload["scope_token_hash"]))
+                and payload["evidence_refs"] == [payload["submission_sha256"]]
+                and payload.get("policy_decision") == "human_"+payload["decision"]
+                and payload["decision"] in ("validated","duplicate","rejected","informative")
+                and payload["subject_sha256"] == hashlib.sha256(canonical(subject)).hexdigest())
+    return False
+
+def anchor_metadata_valid(payload):
+    """Root-only historical checkpoints remain valid; new anchors bind UTC day and algorithm."""
+    if not any(k in payload for k in ("anchor_day","merkle_alg")):
+        return True
+    try:
+        return (type(payload.get("created")) is int and payload["created"] >= 0
+                and payload["anchor_day"] == datetime.fromtimestamp(payload["created"], timezone.utc).date().isoformat()
+                and payload["merkle_alg"] == "sha256-pair-duplicate-last-v1"
+                and isinstance(payload.get("merkle_root"),str) and len(payload["merkle_root"]) == 64)
+    except (KeyError, ValueError, TypeError, OverflowError, OSError):
+        return False
+
 
 def verify_export(export, checkpoint, public_keys, tenant):
     """Verify the full snapshot against independently retained checkpoint bytes.
@@ -77,6 +125,7 @@ def verify_export(export, checkpoint, public_keys, tenant):
             return result(False, "snapshot count differs from checkpoint")
         seen = {"authorization": set(), "submission": set()}
         prev = "GENESIS"
+        receipt_ids, submissions = set(), {}
         for n, r in enumerate(events, 1):
             if not verify_platform_receipt(r, keys):
                 return result(False, "event signature invalid or untrusted", sequence=n)
@@ -85,6 +134,14 @@ def verify_export(export, checkpoint, public_keys, tenant):
                 or p.get("tenant") != tenant or p.get("prev_event") != prev):
                 return result(False, "event type, tenant or chain link invalid", sequence=n)
             kind = p["type"]
+            if p.get("event_schema") == "bugython.event.v1" and "receipt_id" in p:
+                if p["receipt_id"] in receipt_ids:
+                    return result(False, "duplicate receipt id", sequence=n)
+                receipt_ids.add(p["receipt_id"])
+                if kind == "decision" and not p.get("before_event_log") and p["scope_token_hash"] != submissions.get(p["submission_sha256"]):
+                    return result(False, "decision scope binding differs from submission", sequence=n)
+            if kind == "submission":
+                submissions[r["sha256"]] = p.get("authorization_sha256")
             if kind == "submission" and p.get("authorization_sha256") not in seen["authorization"]:
                 return result(False, "missing authorization link", sequence=n)
             if kind == "decision" and not p.get("before_event_log") and p.get("submission_sha256") not in seen["submission"]:
@@ -96,6 +153,8 @@ def verify_export(export, checkpoint, public_keys, tenant):
             seen.setdefault(kind, set()).add(prev)
         if prev != head:
             return result(False, "snapshot head differs from checkpoint")
+        if not anchor_metadata_valid(cp):
+            return result(False, "invalid signed anchor day or algorithm")
         merkle_bound = "merkle_root" in cp
         if merkle_bound and (not _digest(cp["merkle_root"]) or merkle_root([r["sha256"] for r in events]) != cp["merkle_root"]):
             return result(False, "snapshot Merkle root differs from checkpoint")

@@ -19,7 +19,7 @@ jobs:
       attestations: write
     env:
       SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      ARCHIVE: Bugython-Ultimate-4.0-MAX-PRO-RC30.5-RUNTIME-CANDIDATE-linux-x86_64.zip
+      ARCHIVE: Bugython-Ultimate-4.0-MAX-PRO-RC38-RUNTIME-CANDIDATE-linux-x86_64.zip
     steps:
       - name: Checkout exact SHA-256 commit
         run: |
@@ -61,6 +61,8 @@ jobs:
           candidate="$RUNNER_TEMP/verified/$ARCHIVE"
           hash="$(sha256sum "$candidate" | cut -d' ' -f1)"
           python3 scripts/runtime_bundle.py verify "$candidate" --sha256 "$hash" --commit "$SOURCE_SHA" --extract "$RUNNER_TEMP/extracted" | tee "$RUNNER_TEMP/verified/verification.json"
+          tree="$(git rev-parse HEAD^{tree})"
+          python3 scripts/verify_runtime_source_tree.py "$candidate" --kind bugython --commit "$SOURCE_SHA" --archive-sha256 "$hash" --tree "$tree" | tee "$RUNNER_TEMP/verified/source-tree-verification.json"
           cd "$RUNNER_TEMP/extracted"
           export BUGYTHON_KEY_PASS="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
           bash scripts/start-runtime.sh > "$RUNNER_TEMP/startup.log" 2>&1 &
