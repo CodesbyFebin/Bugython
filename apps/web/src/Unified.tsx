@@ -143,10 +143,10 @@ function Command({ me }: { me: Me }) {
         {Object.entries(ROLE_BUNDLES).map(([role, names]) => (
           <div className="card" key={role}>
             <div className="k">{role}</div>
-            <div className="small">
+            <div className="small role-bundle-links">
               {names.map((n) => {
                 const m = MODULES.find((x) => x.name === n);
-                return m ? <a key={n} href={`#/${m.route}`} style={{ marginRight: 6 }}>{n}</a> : <span key={n}>{n} </span>;
+                return m ? <a key={n} href={`#/${m.route}`}>{n}</a> : <span key={n}>{n} </span>;
               })}
             </div>
           </div>

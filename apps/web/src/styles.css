@@ -258,3 +258,7 @@ select { max-width: 100%; }
 .workspace-group > .suite-name { margin: .2rem .7rem .35rem; letter-spacing: .1em; }
 .workspace-group .nav-link { border-radius: 0; }
 .boot-notice:empty { padding: 0; border: 0; }
+
+/* Role-bundle shortcuts are standalone controls, not inline prose links. */
+.role-bundle-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.role-bundle-links > a { display: inline-flex; align-items: center; min-width: 24px; min-height: 32px; padding: 3px 6px; overflow-wrap: anywhere; }
