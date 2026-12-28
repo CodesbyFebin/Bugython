@@ -336,6 +336,14 @@ class Protocol(base.Sec):
         st, denied = self.q("/secrets/broker", {"name": "x", "value": "y"}, self.h)
         self.assertEqual(st, 403)
 
+    def test_deployment_facts(self):
+        st, d = self.q("/deployment", t=self.h)
+        self.assertEqual(st, 200)
+        self.assertIn("region", d)
+        self.assertFalse(d["execution_enabled"])
+        self.assertIn(d["storage"], ("sqlite", "postgresql"))
+        self.assertEqual(self.q("/deployment")[0], 401)
+
     def test_protocol_endpoints_require_auth(self):
         for path in ("/receipts", "/identity/agents", "/scope/tokens", "/mcp/tools", "/asi/pack"):
             self.assertEqual(self.q(path)[0], 401, path)
