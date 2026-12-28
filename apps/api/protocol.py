@@ -20,12 +20,13 @@ import app
 
 GET_PATHS = {"/receipts", "/receipts/types", "/receipts/export", "/receipts/anchors", "/receipts/{id}",
              "/identity/agents", "/identity/agents/{id}", "/scope/tokens", "/scope/tokens/{id}",
-             "/mcp/tools", "/asi/pack", "/compliance/pack", "/retests", "/escrows", "/credentials/{id}"}
+             "/mcp/tools", "/asi/pack", "/compliance/pack", "/retests", "/escrows", "/credentials/{id}",
+             "/sandbox/egress", "/benchmarklab", "/models/routing"}
 POST_PATHS = {"/receipts/verify", "/receipts/anchor", "/identity/agents", "/identity/agents/{id}/delegate",
               "/identity/agents/{id}/revoke", "/scope/tokens", "/scope/authorize", "/mcp/servers",
               "/mcp/tools/{id}/check", "/imports/sarif", "/asi/evaluate", "/guardian/kill", "/retests",
               "/escrows", "/escrows/{id}/release", "/credentials", "/credentials/{id}/verify",
-              "/credentials/{id}/revoke"}
+              "/credentials/{id}/revoke", "/sandbox/egress", "/benchmarklab/publish", "/models/routing"}
 
 TABLES = """
 CREATE TABLE IF NOT EXISTS receipt_index(receipt_id TEXT PRIMARY KEY, tenant TEXT NOT NULL, seq INTEGER NOT NULL,
@@ -55,6 +56,11 @@ CREATE TABLE IF NOT EXISTS escrows(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, su
   released DOUBLE PRECISION, receipt_sha TEXT);
 CREATE TABLE IF NOT EXISTS retest_records(id INTEGER PRIMARY KEY, tenant TEXT NOT NULL, submission_id INTEGER NOT NULL,
   commit_ref TEXT, result TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, created_by INTEGER, receipt_sha TEXT);
+CREATE TABLE IF NOT EXISTS model_routing(tenant TEXT NOT NULL, task TEXT NOT NULL, model TEXT NOT NULL,
+  provider TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL, updated_by INTEGER, PRIMARY KEY(tenant, task));
+CREATE TABLE IF NOT EXISTS benchmark_publications(id INTEGER PRIMARY KEY, report_id INTEGER NOT NULL,
+  tenant TEXT NOT NULL, title TEXT NOT NULL, dataset TEXT NOT NULL, metrics TEXT NOT NULL, digest TEXT NOT NULL,
+  created DOUBLE PRECISION NOT NULL, receipt_sha TEXT);
 CREATE TABLE IF NOT EXISTS credentials(id TEXT PRIMARY KEY, tenant TEXT NOT NULL, subject TEXT NOT NULL,
   claims TEXT NOT NULL, expires DOUBLE PRECISION NOT NULL, revoked INTEGER NOT NULL DEFAULT 0,
   created DOUBLE PRECISION NOT NULL, receipt_sha TEXT);
@@ -70,7 +76,8 @@ EVENT_TYPES = [
     "fix.committed", "retest.passed", "retest.failed",
     "payout.escrowed", "payout.released", "credential.issued", "dispute.decided",
     "model.evaluated", "agent.killed", "chain.anchored", "mcp.server.registered",
-    "credential.revoked", "escrow.released", "escrow.refunded",
+    "credential.revoked", "escrow.released", "escrow.refunded", "egress.allowed", "egress.denied",
+    "benchmark.published", "model.routed",
 ]
 
 ASI_TESTS = [
@@ -821,6 +828,102 @@ def revoke_credential(store, user, cid, d):
     return 200, {"id": cid, "revoked": True, "reason": reason, "receipt_sha": rec["sha256"]}
 
 
+# ------------------------------------------------------------------ sandbox egress (prompt 5)
+
+def egress_view(store, user, tid):
+    row = _token(store, user, tid)
+    return 200, {"token_id": row["id"], "allowed_hosts": json.loads(row["targets"] or "[]"),
+                 "revoked": bool(row["revoked"]), "expires": row["expires"]}
+
+
+def egress_check(store, user, d):
+    """A sandbox host may be reached only when it matches the scope token's targets."""
+    row = _token(store, user, str(d.get("token_id") or ""))
+    host = str(d.get("host") or "").strip().lower()
+    if not host:
+        raise ValueError("host is required")
+    allowed = (not row["revoked"] and row["expires"] > time.time()
+               and _target_allowed(host, json.loads(row["targets"] or "[]")))
+    rec = _emit(store, user, "egress.allowed" if allowed else "egress.denied",
+                subject=_sha({"host": host}), scope_token=_sha({"id": row["id"]}),
+                policy={"engine": "sandbox-egress", "result": "allow" if allowed else "deny",
+                        "policy_version": str(row["version"])}, extra={"host": host})
+    return (200 if allowed else 403), {"allowed": allowed, "host": host, "receipt_sha": rec["sha256"]}
+
+
+# ------------------------------------------------------------------ public BenchmarkLab (prompt 14)
+
+def publish_benchmark(store, user, d):
+    _staff(user, "publishing a benchmark report")
+    try:
+        rid = int(d.get("report_id") or 0)
+    except (TypeError, ValueError):
+        raise ValueError("report_id must be an integer")
+    if not rid:
+        raise ValueError("report_id is required")
+    rep = store.db.execute("SELECT * FROM benchmark_reports WHERE id=? AND tenant=?",
+                           (rid, user["tenant"])).fetchone()
+    if not rep:
+        raise ValueError("unknown benchmark report")
+    rec = _emit(store, user, "benchmark.published", subject=rep["digest"],
+                extra={"report_id": rid, "title": rep["title"], "dataset": rep["dataset"]})
+    with store.db:
+        cur = store.db.execute(
+            "INSERT INTO benchmark_publications(report_id,tenant,title,dataset,metrics,digest,created,receipt_sha)"
+            " VALUES(?,?,?,?,?,?,?,?)",
+            (rid, user["tenant"], rep["title"], rep["dataset"], rep["metrics"], rep["digest"],
+             time.time(), rec["sha256"]))
+        pid = cur.lastrowid
+    return 201, {"id": pid, "report_id": rid, "title": rep["title"], "digest": rep["digest"],
+                 "receipt_sha": rec["sha256"]}
+
+
+def benchmarklab(store):
+    """Public page data: published benchmark reports, each linked to its digest and receipt."""
+    _ready(store)
+    rows = store.db.execute(
+        "SELECT id, report_id, title, dataset, metrics, digest, created, receipt_sha FROM benchmark_publications"
+        " ORDER BY id DESC LIMIT 50").fetchall()
+    out = []
+    for r in rows:
+        m = json.loads(r["metrics"] or "{}")
+        tp, fp = m.get("tp", 0), m.get("fp", 0)
+        out.append({"id": r["id"], "report_id": r["report_id"], "title": r["title"], "dataset": r["dataset"],
+                    "n": m.get("n"), "validated_findings": tp,
+                    "false_positive_rate": round(fp / (tp + fp), 3) if (tp + fp) else None,
+                    "accuracy": m.get("accuracy"), "precision": m.get("precision"), "recall": m.get("recall"),
+                    "digest": r["digest"], "created": r["created"], "receipt_sha": r["receipt_sha"]})
+    return 200, {"schema": "bugython.benchmarklab.v1", "count": len(out), "reports": out,
+                 "note": "published benchmark reports; every figure traces to the report digest and its publication receipt"}
+
+
+# ------------------------------------------------------------------ model routing by config (prompt 6)
+
+def list_routing(store, user):
+    rows = store.db.execute("SELECT task, model, provider, updated FROM model_routing WHERE tenant=? ORDER BY task",
+                            (user["tenant"],)).fetchall()
+    return 200, {"routing": [dict(r) for r in rows]}
+
+
+def set_routing(store, user, d):
+    """Route a task to a model by configuration only — workflows never change."""
+    _staff(user, "changing model routing")
+    task = str(d.get("task") or "").strip().lower()[:40]
+    model = str(d.get("model") or "").strip()[:80]
+    provider = str(d.get("provider") or "").strip().lower()[:40]
+    if not task or not model or provider not in ("frontier", "open", "local"):
+        raise ValueError("task, model and provider (frontier, open or local) are required")
+    with store.db:
+        store.db.execute("INSERT INTO model_routing(tenant,task,model,provider,updated,updated_by)"
+                         " VALUES(?,?,?,?,?,?) ON CONFLICT(tenant,task) DO UPDATE SET"
+                         " model=excluded.model, provider=excluded.provider, updated=excluded.updated,"
+                         " updated_by=excluded.updated_by",
+                         (user["tenant"], task, model, provider, time.time(), user["id"]))
+    rec = _emit(store, user, "model.routed", subject=_sha({"task": task}),
+                extra={"task": task, "model": model, "provider": provider})
+    return 201, {"task": task, "model": model, "provider": provider, "receipt_sha": rec["sha256"]}
+
+
 # ------------------------------------------------------------------ dispatch
 
 def dispatch(method, path, user, d=None):
@@ -852,6 +955,10 @@ def dispatch(method, path, user, d=None):
                 return list_mcp_tools(store, user)
             if parts == ["asi", "pack"]:
                 return asi_pack(store, user)
+            if parts == ["sandbox", "egress"]:
+                return egress_view(store, user, str(d.get("token_id") or ""))
+            if parts == ["models", "routing"]:
+                return list_routing(store, user)
             if parts == ["retests"]:
                 return list_retests(store, user)
             if parts == ["escrows"]:
@@ -883,6 +990,12 @@ def dispatch(method, path, user, d=None):
                 return import_sarif(store, user, d)
             if parts == ["asi", "evaluate"]:
                 return asi_evaluate(store, user, d)
+            if parts == ["sandbox", "egress"]:
+                return egress_check(store, user, d)
+            if parts == ["models", "routing"]:
+                return set_routing(store, user, d)
+            if parts == ["benchmarklab", "publish"]:
+                return publish_benchmark(store, user, d)
             if parts == ["guardian", "kill"]:
                 return guardian_kill(store, user, d)
             if parts == ["retests"]:

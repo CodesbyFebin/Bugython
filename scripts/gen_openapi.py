@@ -397,6 +397,15 @@ op("post", "/credentials", "talent", "Issue a signed credential (SkillPassport)"
 op("get", "/credentials/{id}", "talent", "One credential with its signed receipt", "auth")
 op("post", "/credentials/{id}/verify", "talent", "Verify a credential signature, expiry and revocation", "auth")
 op("post", "/credentials/{id}/revoke", "talent", "Revoke a credential", "auth", {"reason": (S, False)})
+op("get", "/sandbox/egress", "governance", "Egress allowlist derived from a scope token", "auth")
+op("post", "/sandbox/egress", "governance", "Check whether a sandbox host is inside the scope token's allowlist", "auth",
+   {"token_id": (S, True), "host": (S, True)})
+op("get", "/benchmarklab", "intelligence", "Public BenchmarkLab: published benchmark reports with receipts", None)
+op("post", "/benchmarklab/publish", "intelligence", "Publish a benchmark report to the public BenchmarkLab", "auth",
+   {"report_id": (I, True)})
+op("get", "/models/routing", "ai", "Model routing per task for my tenant", "auth")
+op("post", "/models/routing", "ai", "Route a task to a model by configuration (frontier, open, local)", "auth",
+   {"task": (S, True), "model": (S, True), "provider": (S, True)})
 op("get", "/notebooks/{id}/receipts", "learning", "Hash-chained receipts of the notebook", "auth")
 
 

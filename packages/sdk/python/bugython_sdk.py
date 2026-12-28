@@ -1,6 +1,6 @@
 """Bugython Ultimate 4.0 MAX PRO - Python client.
 
-Generated from docs/openapi.json (spec sha256: 66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee).
+Generated from docs/openapi.json (spec sha256: 49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7).
 Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
 """
 import json
@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import quote
 
-SPEC_SHA256 = "66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee"
+SPEC_SHA256 = "49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7"
 
 
 class ApiError(Exception):
@@ -1217,6 +1217,36 @@ class BugythonClient:
     def post_credentials_id_revoke(self, path_id, reason=None):
         """Revoke a credential (POST /credentials/{id}/revoke)"""
         out = self._request("POST", '/credentials/{id}/revoke'.replace('{id}', quote(str(path_id), safe='')), {'reason': reason})
+        return out
+
+    def get_sandbox_egress(self):
+        """Egress allowlist derived from a scope token (GET /sandbox/egress)"""
+        out = self._request("GET", '/sandbox/egress')
+        return out
+
+    def post_sandbox_egress(self, token_id, host):
+        """Check whether a sandbox host is inside the scope token's allowlist (POST /sandbox/egress)"""
+        out = self._request("POST", '/sandbox/egress', {'token_id': token_id, 'host': host})
+        return out
+
+    def get_benchmarklab(self):
+        """Public BenchmarkLab: published benchmark reports with receipts (GET /benchmarklab)"""
+        out = self._request("GET", '/benchmarklab')
+        return out
+
+    def post_benchmarklab_publish(self, report_id):
+        """Publish a benchmark report to the public BenchmarkLab (POST /benchmarklab/publish)"""
+        out = self._request("POST", '/benchmarklab/publish', {'report_id': report_id})
+        return out
+
+    def get_models_routing(self):
+        """Model routing per task for my tenant (GET /models/routing)"""
+        out = self._request("GET", '/models/routing')
+        return out
+
+    def post_models_routing(self, task, model, provider):
+        """Route a task to a model by configuration (frontier, open, local) (POST /models/routing)"""
+        out = self._request("POST", '/models/routing', {'task': task, 'model': model, 'provider': provider})
         return out
 
     def get_notebooks_id_receipts(self, path_id):

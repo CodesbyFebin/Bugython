@@ -1,8 +1,8 @@
 /* Bugython Ultimate 4.0 MAX PRO - TypeScript client.
- * Generated from docs/openapi.json (spec sha256: 66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee).
+ * Generated from docs/openapi.json (spec sha256: 49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7).
  * Do not edit by hand: python3 scripts/gen_sdk.py regenerates this file.
  */
-export const SPEC_SHA256 = "66090082eecaf4dbd0ede4df51220b57301748390d07351f454d19e49b2589ee";
+export const SPEC_SHA256 = "49ce2d63217c07516ec5d6c060d10c71e3dbb592baa1162c2873ad8a89a5f3d7";
 
 export class ApiError extends Error {
   status: number;
@@ -1199,6 +1199,36 @@ export class BugythonClient {
   /** Revoke a credential (POST /credentials/{id}/revoke) */
   async postCredentialsIdRevoke(path_id: string | number, reason?: any): Promise<any> {
     const out = await this.request("POST", "/credentials/{id}/revoke".replace("{id}", encodeURIComponent(String(path_id))), { "reason": reason });
+    return out;
+  }
+  /** Egress allowlist derived from a scope token (GET /sandbox/egress) */
+  async getSandboxEgress(): Promise<any> {
+    const out = await this.request("GET", "/sandbox/egress");
+    return out;
+  }
+  /** Check whether a sandbox host is inside the scope token's allowlist (POST /sandbox/egress) */
+  async postSandboxEgress(token_id: any, host: any): Promise<any> {
+    const out = await this.request("POST", "/sandbox/egress", { "token_id": token_id, "host": host });
+    return out;
+  }
+  /** Public BenchmarkLab: published benchmark reports with receipts (GET /benchmarklab) */
+  async getBenchmarklab(): Promise<any> {
+    const out = await this.request("GET", "/benchmarklab");
+    return out;
+  }
+  /** Publish a benchmark report to the public BenchmarkLab (POST /benchmarklab/publish) */
+  async postBenchmarklabPublish(report_id: any): Promise<any> {
+    const out = await this.request("POST", "/benchmarklab/publish", { "report_id": report_id });
+    return out;
+  }
+  /** Model routing per task for my tenant (GET /models/routing) */
+  async getModelsRouting(): Promise<any> {
+    const out = await this.request("GET", "/models/routing");
+    return out;
+  }
+  /** Route a task to a model by configuration (frontier, open, local) (POST /models/routing) */
+  async postModelsRouting(task: any, model: any, provider: any): Promise<any> {
+    const out = await this.request("POST", "/models/routing", { "task": task, "model": model, "provider": provider });
     return out;
   }
   /** Hash-chained receipts of the notebook (GET /notebooks/{id}/receipts) */

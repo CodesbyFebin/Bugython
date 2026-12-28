@@ -269,6 +269,53 @@ class Protocol(base.Sec):
         st, _ = self.q("/credentials/%s" % c["id"], t=other)
         self.assertEqual(st, 403)
 
+    def test_sandbox_egress_allowlist_follows_the_scope_token(self):
+        st, t = self.q("/scope/tokens", {"targets": ["*.lab.test"], "tool_classes": ["scan.http"]}, self.h)
+        self.assertEqual(st, 201)
+        st, v = self.q("/sandbox/egress?token_id=%s" % t["id"], t=self.h)
+        self.assertEqual(st, 200)
+        self.assertEqual(v["allowed_hosts"], ["*.lab.test"])
+        st, ok = self.q("/sandbox/egress", {"token_id": t["id"], "host": "api.lab.test"}, self.h)
+        self.assertEqual(st, 200)
+        self.assertTrue(ok["allowed"])
+        st, no = self.q("/sandbox/egress", {"token_id": t["id"], "host": "evil.example"}, self.h)
+        self.assertEqual(st, 403)
+        self.assertFalse(no["allowed"])
+        st, r = self.q("/receipts", t=self.h)
+        self.assertTrue(any(x["event_type"] == "egress.denied" for x in r["receipts"]))
+
+    def test_benchmarklab_publish_and_public_read(self):
+        st, run = self.q("/bench/run", {}, self.sp)
+        self.assertEqual(st, 201)
+        st, rep = self.q("/benchmarkhub", {"title": "E2E benchmark", "run_id": run["id"]}, self.sp)
+        self.assertEqual(st, 201)
+        st, pub = self.q("/benchmarklab/publish", {"report_id": rep["id"]}, self.sp)
+        self.assertEqual(st, 201)
+        st, page = self.q("/benchmarklab")                      # public, no token
+        self.assertEqual(st, 200)
+        self.assertEqual(page["schema"], "bugython.benchmarklab.v1")
+        mine = [r for r in page["reports"] if r["id"] == pub["id"]]
+        self.assertEqual(len(mine), 1)
+        self.assertIn("false_positive_rate", mine[0])
+        self.assertEqual(mine[0]["digest"], pub["digest"])
+        self.assertTrue(mine[0]["receipt_sha"])
+        st, denied = self.q("/benchmarklab/publish", {"report_id": rep["id"]}, self.h)
+        self.assertEqual(st, 403)
+
+    def test_model_routing_by_configuration(self):
+        st, r = self.q("/models/routing", {"task": "recon", "model": "local-small", "provider": "local"}, self.sp)
+        self.assertEqual(st, 201)
+        self.assertEqual(r["task"], "recon")
+        st, r2 = self.q("/models/routing", {"task": "recon", "model": "frontier-x", "provider": "frontier"}, self.sp)
+        self.assertEqual(st, 201)
+        st, l = self.q("/models/routing", t=self.sp)
+        self.assertEqual(st, 200)
+        self.assertEqual([x["model"] for x in l["routing"] if x["task"] == "recon"], ["frontier-x"])
+        st, bad = self.q("/models/routing", {"task": "recon", "model": "m", "provider": "cloud"}, self.sp)
+        self.assertEqual(st, 400)
+        st, denied = self.q("/models/routing", {"task": "recon", "model": "m", "provider": "local"}, self.h)
+        self.assertEqual(st, 403)
+
     def test_protocol_endpoints_require_auth(self):
         for path in ("/receipts", "/identity/agents", "/scope/tokens", "/mcp/tools", "/asi/pack"):
             self.assertEqual(self.q(path)[0], 401, path)

@@ -53,3 +53,15 @@ Module `apps/api/protocol.py` (new tables only; receipts append to the existing 
 | P6-04 | a child identity cannot hold tools its parent lacks, inherits the parent's grants when it names none, and delegation fails when any ancestor is revoked or expired (`_ancestors_valid`) |
 | P6-05 | `POST /receipts/verify` accepts `expected: {count, head}` and rejects a bundle whose length or head does not match that checkpoint; the branch CLI change was dropped in favour of `apps/verifier/osrp/platform_chain.py::verify_export` |
 | P6-06 | every protocol write is one transaction (`with store.db:`); the receipt index row and the `events` append happen together |
+
+## Added after the RC36 fixes (prompts 5, 6, 14)
+
+| Prompt | What shipped | Endpoints |
+| --- | --- | --- |
+| 5 sandbox egress | the egress allowlist is the scope token's targets; a sandbox host is reachable only when it matches, and every check is receipted (`egress.allowed` / `egress.denied`) | `GET /sandbox/egress?token_id=`, `POST /sandbox/egress` |
+| 6 model routing | a task is routed to a model by configuration only (provider `frontier`, `open` or `local`); staff-only, receipted as `model.routed` | `GET /models/routing`, `POST /models/routing` |
+| 14 BenchmarkLab | a **public** page (no account) lists published benchmark reports: validated findings, false-positive rate, accuracy, digest and the publication receipt; a staff account publishes a report from BenchmarkHub | `GET /benchmarklab` (public), `POST /benchmarklab/publish`; the BenchmarkHub SPA page renders the list and a "Publish to BenchmarkLab" button |
+
+Still not built: the secrets broker (prompt 5) and prompt 13 sovereign packaging (the
+Dockerfile, compose file and `scripts/start.sh` exist; India-region config and a
+single-command installer do not).

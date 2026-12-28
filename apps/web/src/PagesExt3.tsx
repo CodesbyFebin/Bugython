@@ -150,6 +150,7 @@ export function ThreatIntel({ me }: { me: Me }) {
 
 export function BenchmarkHub({ me }: { me: Me }) {
   const { data, err, loading, reload } = useLoad<any>(() => api("/benchmarkhub"), []);
+  const lab = useLoad<any>(() => api("/benchmarklab"), []);
   const [title, setTitle] = useState("");
   const [runId, setRunId] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
@@ -196,11 +197,32 @@ export function BenchmarkHub({ me }: { me: Me }) {
             <p className="muted small mono">digest {String(r.digest).slice(0, 24)}…</p>
             <div className="row">
               <button onClick={() => act("/benchmarkhub/verify", { id: r.id }, "Reproduction checked")}>Reproduce</button>
+              <button onClick={() => act("/benchmarklab/publish", { report_id: r.id }, "Published to BenchmarkLab")}>Publish to BenchmarkLab</button>
               <span className="muted small">{fmtTime(r.created)}</span>
             </div>
           </article>
         ))}
       </div>
+      <h3>BenchmarkLab — public page</h3>
+      <p className="muted small">
+        Published reports are readable without an account. Every figure traces to the report digest and its
+        publication receipt.
+      </p>
+      {lab.err && <p className="error" role="alert">{lab.err}</p>}
+      {lab.data?.reports?.length ? (
+        <div className="list">
+          {lab.data.reports.map((r: any) => (
+            <article key={r.id} className="item">
+              <div className="item-head"><h3>{r.title}</h3><span className="pill">{r.dataset}</span></div>
+              <p className="small">
+                validated findings {r.validated_findings} · false-positive rate {r.false_positive_rate ?? "n/a"} ·
+                accuracy {r.accuracy} · n={r.n}
+              </p>
+              <p className="muted small mono">digest {String(r.digest).slice(0, 24)}… · receipt {String(r.receipt_sha).slice(0, 16)}…</p>
+            </article>
+          ))}
+        </div>
+      ) : <p className="muted small">Nothing published to the BenchmarkLab yet.</p>}
       <p className="muted small">Signed in as {me.role}.</p>
     </section>
   );

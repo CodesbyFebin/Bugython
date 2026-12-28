@@ -10744,6 +10744,249 @@
     }
    }
   },
+  "/sandbox/egress": {
+   "get": {
+    "summary": "Egress allowlist derived from a scope token",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "get_sandbox_egress",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "Check whether a sandbox host is inside the scope token's allowlist",
+    "tags": [
+     "governance"
+    ],
+    "operationId": "post_sandbox_egress",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token_id": {
+          "type": "string"
+         },
+         "host": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "token_id",
+         "host"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/benchmarklab": {
+   "get": {
+    "summary": "Public BenchmarkLab: published benchmark reports with receipts",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "get_benchmarklab",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "security": []
+   }
+  },
+  "/benchmarklab/publish": {
+   "post": {
+    "summary": "Publish a benchmark report to the public BenchmarkLab",
+    "tags": [
+     "intelligence"
+    ],
+    "operationId": "post_benchmarklab_publish",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "report_id": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "report_id"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "/models/routing": {
+   "get": {
+    "summary": "Model routing per task for my tenant",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "get_models_routing",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    }
+   },
+   "post": {
+    "summary": "Route a task to a model by configuration (frontier, open, local)",
+    "tags": [
+     "ai"
+    ],
+    "operationId": "post_models_routing",
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     }
+    },
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "task": {
+          "type": "string"
+         },
+         "model": {
+          "type": "string"
+         },
+         "provider": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "task",
+         "model",
+         "provider"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
   "/notebooks/{id}/receipts": {
    "get": {
     "summary": "Hash-chained receipts of the notebook",

@@ -57,6 +57,8 @@ class Web(app.Handler):
             if p == "/leaderboard":
                 return self.send_json(200, [dict(r, email=app.STORE.alias(rows("SELECT id FROM users WHERE email=?", r["email"])[0]["id"]))
                                             for r in app.STORE.leaderboard() if r["validated"]])
+            if p == "/benchmarklab":
+                return self.send_json(*protocol.benchmarklab(app.STORE))
             if p == "/health":
                 return super().do_GET()
             if p in oidc.PUBLIC_GET:
@@ -80,7 +82,7 @@ class Web(app.Handler):
                 return self.send_json(*execution_admission.dispatch("GET", p, u))
             if p.startswith("/checkpoints"):                # RC25/RC27 signed rollback-detection checkpoints
                 return self.send_json(*checkpoints.dispatch("GET", p, u))
-            if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials")) or p.startswith("/compliance/pack"):
+            if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials", "/sandbox/", "/benchmarklab/", "/models/")) or p.startswith("/compliance/pack"):
                 from urllib.parse import parse_qs
                 qs = {k: v[0] for k, v in parse_qs(self.path.split("?", 1)[1]).items()} if "?" in self.path else {}
                 return self.send_json(*protocol.dispatch("GET", p, u, qs))
@@ -229,7 +231,7 @@ class Web(app.Handler):
                     return self.send_json(*checkpoints.dispatch("POST", p, user, data))
                 except ValueError as e:
                     return self.send_json(400, {"error": str(e)})
-        if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials")):
+        if p.startswith(("/receipts", "/identity/", "/scope/", "/mcp/", "/imports/", "/asi/", "/guardian/", "/retests", "/escrows", "/credentials", "/sandbox/", "/benchmarklab/", "/models/")):
             with LOCK:
                 try:
                     data = self.body()
