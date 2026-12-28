@@ -53,7 +53,10 @@ def run(count, workers, postgres=False):
                 with db.db:
                     db.db.execute("BEGIN IMMEDIATE")
                     db.emit(tenant, {"type":"program_created","event_schema":"bugython.event.v1",
-                        "challenge":"fixture-%d"%n,"actor_id":1,"subject_sha256":app.hashlib.sha256(str(n).encode()).hexdigest()})
+                        "challenge":"fixture-%d"%n,"actor_id":1,"subject_sha256":app.hashlib.sha256(str(n).encode()).hexdigest(),
+                        "receipt_id":f"{n:032x}", "actor_type":"human", "delegation_chain":[],
+                        "timestamp":int(time.time()), "hash_alg":"sha256", "evidence_refs":[],
+                        "scope_token_hash":None, "policy_decision":"pending_scope_review"})
                 written += 1
             return written
         start = time.perf_counter()

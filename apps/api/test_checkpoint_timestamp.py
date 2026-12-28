@@ -1,6 +1,8 @@
 """Actual RFC3161 verification with a disposable local test TSA (not external trust)."""
 import hashlib
 import json
+import os
+from unittest.mock import patch
 import time
 from datetime import datetime, timezone
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -14,6 +16,9 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from verify_checkpoint_timestamp import verify
 from verify_retained_trust import verify_retained
+from verify_anchored_history import verify_history
+import app
+import checkpoints
 from osrp.platform_chain import canonical
 
 
@@ -98,3 +103,50 @@ ess_cert_id_chain=no
                            {"as_of":now+3600}, {"as_of":now-1}):
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     verify_retained(**{**args, **change})
+
+            # Real signed checkpoint receipts and real timestamp tokens from the
+            # same disposable TSA, never presented as independently held evidence.
+            tenant = "fixture.invalid"
+            with patch.object(app, "KEY_PATH", str(d/"platform.key")), patch.dict(os.environ, {"BUGYTHON_KEY_PASS":"fixture-only"}):
+                store = app.Store(str(d/"platform.db"))
+                try:
+                    def append(n):
+                        with store.db:
+                            store.db.execute("BEGIN IMMEDIATE")
+                            store.emit(tenant, {"type":"authorization", "challenge":str(n)})
+                    def save_checkpoint(name):
+                        cp = checkpoints.create(store, {"id":1,"tenant":tenant,"role":"sponsor"}, {})[1]["receipt"]
+                        (d/name).write_text(json.dumps(cp))
+                        run("ts","-query","-data",name,"-sha256","-cert","-out",name+".tsq")
+                        run("ts","-reply","-config","tsa.cnf","-queryfile",name+".tsq","-out",name+".tsr")
+                        return cp
+                    append(1)
+                    previous = save_checkpoint("previous")
+                    app.rotate_key()
+                    append(2)
+                    current = save_checkpoint("current")
+                    (d/"export").write_text(json.dumps({"events":list(store.iter_events(tenant))}))
+                    (d/"keys").write_text(json.dumps([k["pub"] for k in app.keys.load(app.KEY_PATH)["keys"].values()]))
+                    sha = lambda name: hashlib.sha256((d/name).read_bytes()).hexdigest()
+                    opts = dict(export=d/"export", previous=d/"previous", previous_token=d/"previous.tsr",
+                                current=d/"current", current_token=d/"current.tsr", keys=d/"keys", ca=d/"root.pem",
+                                tenant=tenant, previous_sha256=sha("previous"), keys_sha256=sha("keys"), ca_sha256=pin)
+                    outcome = verify_history(**opts)
+                    self.assertEqual((outcome["previous_count"], outcome["current_count"]), (1,2))
+                    self.assertTrue(outcome["valid"])
+                    self.assertFalse(outcome["independent_custody_verified"])
+                    self.assertFalse(outcome["execution_authorized"])
+                    for change, reason in (({"previous_sha256":"0"*64}, "pin mismatch"),
+                                           ({"keys_sha256":"0"*64}, "pin mismatch"),
+                                           ({"current_token":d/"previous.tsr"}, "imprint"),
+                                           ({"tenant":"wrong.invalid"}, "latest signed Merkle"),
+                                           ({"previous":d/"current","previous_sha256":sha("current")}, "replay")):
+                        with self.subTest(change=change), self.assertRaisesRegex(ValueError, reason):
+                            verify_history(**dict(opts, **change))
+                    # Current snapshot genuinely truncated to the old signed head.
+                    (d/"export").write_text(json.dumps({"events":list(store.iter_events(tenant))[:1]}))
+                    with self.assertRaisesRegex(ValueError, "rollback"):
+                        verify_history(**dict(opts, previous=d/"current", previous_sha256=sha("current"),
+                            previous_token=d/"current.tsr", current=d/"previous", current_token=d/"previous.tsr"))
+                finally:
+                    store.db.close()
