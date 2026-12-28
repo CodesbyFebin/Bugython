@@ -74,6 +74,7 @@ jobs:
   postgres:
     name: PostgreSQL 16 + backup/restore
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       # This repository uses SHA-256 Git objects. Test the exact source head,
       # rather than the provider's synthetic PR merge commit. No write token.
@@ -100,7 +101,8 @@ jobs:
       - name: Build SPA for full-stack smoke test
         run: bash scripts/build_web.sh
       - name: api tests on PostgreSQL 16
-        run: python3 tests/pg_suite.py
+        timeout-minutes: 20
+        run: python3 -u tests/pg_suite.py
       - name: Concurrent receipt chain (1,000 events, eight independent PostgreSQL connections)
         run: python3 tests/receipt_concurrency.py --events 1000 --workers 8 --postgres
       - name: backup and restore (SQLite + PostgreSQL)

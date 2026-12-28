@@ -23,13 +23,9 @@ def run(count, workers, postgres=False):
         app.KEY_PATH = str(pathlib.Path(tmp) / "receipt.key")
         os.environ["BUGYTHON_KEY_PASS"] = "disposable-drill-key-passphrase"
         backend = "postgresql" if postgres else "sqlite"
-        server = None
         if postgres:
-            import pgserver
-            # pgserver manages its own lifecycle at process exit; keep the
-            # disposable data directory outside our temporary key directory.
-            server = pgserver.get_server(tempfile.mkdtemp(prefix="bugython-receipt-pg-"))
-            target = server.get_uri()
+            import pg_fixture
+            target = pg_fixture.start()
         else:
             target = str(pathlib.Path(tmp) / "drill.db")
         initial = app.Store(target)

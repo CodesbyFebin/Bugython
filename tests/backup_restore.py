@@ -336,10 +336,8 @@ def multi_tenant_scenario():
 # ------------------------------------------------------------------ PostgreSQL
 
 def postgres_scenario():
-    import pgserver, pgdb, psycopg
-    data = os.environ.get("BB_PGDATA") or os.path.join(tempfile.mkdtemp(), "pgdata")
-    srv = pgserver.get_server(data)
-    url = srv.get_uri()
+    import pg_fixture, pgdb, psycopg
+    url = pg_fixture.start()
     pgdb.reset_schema(url)
     d = tempfile.mkdtemp()
     app.KEY_PATH = os.path.join(d, "k")
