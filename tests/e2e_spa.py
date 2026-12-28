@@ -135,12 +135,17 @@ def main():
         expect(page.locator(".notice")).to_contain_text("pending")
         signout()
 
-        # --- operator approves (CLI-equivalent)
-        s.approve("E1")
+        # The service holds server.LOCK for database access. Direct fixture
+        # actions share this connection and must take the same lock even if
+        # signout has already updated the UI but its HTTP request is in flight.
+        # A normal CLI runs in another process with its own DB connection.
+        with server.LOCK:
+            s.approve("E1")
 
         # --- hunter registers (unverified), verifies the email, joins, submits
         login("h@x.io", register=True)
-        vtok = emailverify.latest_token(s, "h@x.io")
+        with server.LOCK:
+            vtok = emailverify.latest_token(s, "h@x.io")
         vstat = page.evaluate("""async (t) => (await fetch('/verify-email', {method:'POST',
             headers:{'content-type':'application/json'}, body: JSON.stringify({token: t})})).status""", vtok)
         assert vstat == 200, vstat
@@ -382,7 +387,7 @@ def main():
         signout()
         # Independent scenario starts with a fresh rate-window in this disposable test DB.
         # The production limiter remains unchanged; the preceding workflows exhaust its login budget.
-        with s.db:
+        with server.LOCK, s.db:
             s.db.execute("DELETE FROM rate")
         import execution_authorization as ea, extensions4
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -392,18 +397,19 @@ def main():
             f.write(Ed25519PrivateKey.generate().public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
         os.environ.update(BUGYTHON_SANDBOX_TENANT="preflight@x.io",
                           BUGYTHON_SANDBOX_PROJECT="bugython-preflight", BUGYTHON_SANDBOX_PUBLIC_KEY=pin)
-        sponsor_id = s.create_user("preflight@x.io", PW, "sponsor")
-        judge_id = s.create_user("review@x.io", PW, "judge", "preflight@x.io")
-        sp = s.user_for_token(s.login("preflight@x.io", PW))
-        admin = s.user_for_token(s.login("a@x.io", PW))
-        s.create_challenge(sp, "RC23", "Educational fixture", "Web", ea.SCOPE, 0)
-        extensions4._ready(s)
-        extensions4.post_scopeguard_policy(s, sp, {"challenge_id":"RC23","scope":ea.SCOPE})
-        extensions4.post_scopeguard_approve(s, admin, {"challenge_id":"RC23"})
-        with s.db:
-            for uid in (sponsor_id, judge_id):
-                s.db.execute("INSERT INTO mfa(user_id,secret,active,last_step,created) VALUES(?,?,1,0,?)",
-                             (uid, secret, app.time.time()))
+        with server.LOCK:
+            sponsor_id = s.create_user("preflight@x.io", PW, "sponsor")
+            judge_id = s.create_user("review@x.io", PW, "judge", "preflight@x.io")
+            sp = s.user_for_token(s.login("preflight@x.io", PW))
+            admin = s.user_for_token(s.login("a@x.io", PW))
+            s.create_challenge(sp, "RC23", "Educational fixture", "Web", ea.SCOPE, 0)
+            extensions4._ready(s)
+            extensions4.post_scopeguard_policy(s, sp, {"challenge_id":"RC23","scope":ea.SCOPE})
+            extensions4.post_scopeguard_approve(s, admin, {"challenge_id":"RC23"})
+            with s.db:
+                for uid in (sponsor_id, judge_id):
+                    s.db.execute("INSERT INTO mfa(user_id,secret,active,last_step,created) VALUES(?,?,1,0,?)",
+                                 (uid, secret, app.time.time()))
         # A controlled test-only TOTP clock avoids sleeping for successive 30-second steps.
         from unittest.mock import patch
         clock = [int(app.time.time() // 30) * 30]
@@ -427,7 +433,8 @@ def main():
             page.get_by_label("Fresh authenticator code").fill(authx.totp_at(secret, int(clock[0] // 30)))
             page.get_by_role("button", name="Request signed preflight approval").click()
             expect(page.get_by_text("Signed request recorded; awaiting a judge.", exact=True)).to_be_visible()
-            row = s.db.execute("SELECT request_json FROM execution_approvals WHERE tenant=?", ("preflight@x.io",)).fetchone()
+            with server.LOCK:
+                row = s.db.execute("SELECT request_json FROM execution_approvals WHERE tenant=?", ("preflight@x.io",)).fetchone()
             request = json.loads(row["request_json"])
             import workloads
             assert request["payload"]["binding"]["workload_id"] == "idor-invoice"
