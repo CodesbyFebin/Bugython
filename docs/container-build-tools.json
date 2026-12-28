@@ -1,0 +1,21 @@
+{
+  "schema": "bugython.container-build-tools.v1",
+  "pnpm": {
+    "version": "12.31.0",
+    "linux-x64-musl": {
+      "url": "https://registry.npmjs.org/@pnpm/exe.linux-x64-musl/-/exe.linux-x64-musl-12.31.0.tgz",
+      "integrity": "sha512-50WiKd0HLE2qx21OzK+l1WBGOxJJlyE7d/Cg++UH6WLxIxptK7RNbHbF7pgz0qXtOtZP5pUKLf/W1CpK3iRlMg=="
+    },
+    "linux-arm64-musl": {
+      "url": "https://registry.npmjs.org/@pnpm/exe.linux-arm64-musl/-/exe.linux-arm64-musl-12.31.0.tgz",
+      "integrity": "sha512-LNjpKM5x3Nu2LqIHfn1QBD6CssAPcpUeOlnwPW8+hTEl9SXm+X0GIm749YiI4e8ZEKCvUgnkJCtNjA3CRCMAlg=="
+    }
+  },
+  "alpineCorrections": {
+    "busybox": "1.38.0-r13",
+    "busybox-binsh": "1.38.0-r13",
+    "ssl_client": "1.38.0-r13",
+    "krb5-libs": "1.22.5-r0",
+    "sqlite-libs": "3.54.1-r1"
+  }
+}

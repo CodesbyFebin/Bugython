@@ -56,6 +56,9 @@ def main():
         "test_recovery_i.Interrupted." + name for name in (
             "test_every_tenant_needs_a_checkpoint", "test_killed_between_renames")
     }
+    # Encrypted SQLite file exercise; the real PostgreSQL encrypted-dump
+    # counterpart is mandatory in tests/backup_restore.py.
+    expected_sqlite_only.add("test_blackboard.Blackboard.test_encrypted_sqlite_restore_blocks_old_collaboration_lease")
     observed = {test.id() for test, _ in res.skipped}
     for test, reason in res.skipped:
         print("SKIP", test.id(), ":", reason)

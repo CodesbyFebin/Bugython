@@ -22,6 +22,19 @@ class ImagePins(unittest.TestCase):
         self.assertEqual(len(roles), 4)
         self.assertIn("COPY database/migrations ./database/migrations", self.dockerfile)
 
+    def test_exact_apk_corrections_and_standalone_pnpm(self):
+        tools = json.loads((ROOT / "docs/container-build-tools.json").read_text())
+        for name, version in tools["alpineCorrections"].items():
+            self.assertIn(name + "=" + version, self.dockerfile)
+        self.assertIn("rm -rf /usr/local/lib/node_modules/npm", self.dockerfile)
+        self.assertNotIn("RUN npm ", self.dockerfile)
+        self.assertIn("pnpm install --frozen-lockfile", self.dockerfile)
+        bom = json.loads((ROOT / "docs/sbom.cdx.json").read_text())
+        refs = {c["bom-ref"] for c in bom["components"]}
+        self.assertIn("build-tool:pnpm:linux-x64-musl", refs)
+        self.assertIn("build-tool:pnpm:linux-arm64-musl", refs)
+        self.assertTrue(all("image-apk:" + name in refs for name in tools["alpineCorrections"]))
+
     def test_mutable_tag_or_wrong_digest_rejected(self):
         for image in self.pins["images"][:2]:
             for replacement in ("", "@sha256:" + "0" * 64):

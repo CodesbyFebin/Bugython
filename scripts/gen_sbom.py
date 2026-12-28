@@ -175,6 +175,28 @@ def external_components():
             if digest:
                 item["hashes"] = [{"alg": "SHA-256", "content": digest}]
             out.append(item)
+    build_tools = json.loads((ROOT / "docs/container-build-tools.json").read_text())
+    if build_tools["schema"] != "bugython.container-build-tools.v1":
+        raise ValueError("invalid build tool pins")
+    for platform in ("linux-x64-musl", "linux-arm64-musl"):
+        tool = build_tools["pnpm"][platform]
+        integrity = tool["integrity"]
+        if not integrity.startswith("sha512-"):
+            raise ValueError("invalid build tool integrity")
+        digest = base64.b64decode(integrity.removeprefix("sha512-"), validate=True)
+        if len(digest) != 64:
+            raise ValueError("invalid build tool digest")
+        version = build_tools["pnpm"]["version"]
+        out.append({"type": "application", "name": "@pnpm/exe." + platform,
+                    "version": version, "bom-ref": "build-tool:pnpm:" + platform,
+                    "purl": "pkg:npm/%40pnpm/exe." + platform + "@" + version,
+                    "scope": "required", "hashes": [{"alg": "SHA-512", "content": digest.hex()}],
+                    "externalReferences": [{"type": "distribution", "url": tool["url"]}],
+                    "properties": [{"name": "bugython:role", "value": "web image build only; not shipped in application runtime"}]})
+    for name, version in sorted(build_tools["alpineCorrections"].items()):
+        out.append({"type": "library", "name": name, "version": version,
+                    "bom-ref": "image-apk:" + name, "purl": "pkg:apk/alpine/" + name + "@" + version,
+                    "scope": "required", "properties": [{"name": "bugython:role", "value": "declared exact Alpine image correction; installed scan required"}]})
     manifest = json.loads((ROOT / "docs/external-artifacts.json").read_text())
     qualification = manifest["qualification"]
     if not re.fullmatch(r"[0-9a-f]{40}", qualification["commit"]):

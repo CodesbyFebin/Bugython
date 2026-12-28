@@ -2451,6 +2451,128 @@
   },
   {
    "type": "application",
+   "name": "@pnpm/exe.linux-x64-musl",
+   "version": "12.31.0",
+   "bom-ref": "build-tool:pnpm:linux-x64-musl",
+   "purl": "pkg:npm/%40pnpm/exe.linux-x64-musl@12.31.0",
+   "scope": "required",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "e745a229dd072c4daac76d4eccafa5d560463b124997213b77f0a0fbe507e962f1231a6d2bb44d6c76c5ee9833d2a5ed3ad64fe6950a2dffd6d42a4ade246532"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@pnpm/exe.linux-x64-musl/-/exe.linux-x64-musl-12.31.0.tgz"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "web image build only; not shipped in application runtime"
+    }
+   ]
+  },
+  {
+   "type": "application",
+   "name": "@pnpm/exe.linux-arm64-musl",
+   "version": "12.31.0",
+   "bom-ref": "build-tool:pnpm:linux-arm64-musl",
+   "purl": "pkg:npm/%40pnpm/exe.linux-arm64-musl@12.31.0",
+   "scope": "required",
+   "hashes": [
+    {
+     "alg": "SHA-512",
+     "content": "2cd8e928ce71dcdbb62ea2077e7d50043e82b2c00f72951e3a59f03d6f3e853125f525e6f97d06226ef8f58888e1ef1910a0af5209e4242b4d8c0dc244230096"
+    }
+   ],
+   "externalReferences": [
+    {
+     "type": "distribution",
+     "url": "https://registry.npmjs.org/@pnpm/exe.linux-arm64-musl/-/exe.linux-arm64-musl-12.31.0.tgz"
+    }
+   ],
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "web image build only; not shipped in application runtime"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "busybox",
+   "version": "1.38.0-r13",
+   "bom-ref": "image-apk:busybox",
+   "purl": "pkg:apk/alpine/busybox@1.38.0-r13",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "declared exact Alpine image correction; installed scan required"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "busybox-binsh",
+   "version": "1.38.0-r13",
+   "bom-ref": "image-apk:busybox-binsh",
+   "purl": "pkg:apk/alpine/busybox-binsh@1.38.0-r13",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "declared exact Alpine image correction; installed scan required"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "krb5-libs",
+   "version": "1.22.5-r0",
+   "bom-ref": "image-apk:krb5-libs",
+   "purl": "pkg:apk/alpine/krb5-libs@1.22.5-r0",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "declared exact Alpine image correction; installed scan required"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "sqlite-libs",
+   "version": "3.54.1-r1",
+   "bom-ref": "image-apk:sqlite-libs",
+   "purl": "pkg:apk/alpine/sqlite-libs@3.54.1-r1",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "declared exact Alpine image correction; installed scan required"
+    }
+   ]
+  },
+  {
+   "type": "library",
+   "name": "ssl_client",
+   "version": "1.38.0-r13",
+   "bom-ref": "image-apk:ssl_client",
+   "purl": "pkg:apk/alpine/ssl_client@1.38.0-r13",
+   "scope": "required",
+   "properties": [
+    {
+     "name": "bugython:role",
+     "value": "declared exact Alpine image correction; installed scan required"
+    }
+   ]
+  },
+  {
+   "type": "application",
    "name": "llama.cpp",
    "version": "b13717",
    "bom-ref": "external:llama.cpp",
@@ -15003,9 +15125,16 @@
   {
    "ref": "bugython-ultimate",
    "dependsOn": [
+    "build-tool:pnpm:linux-arm64-musl",
+    "build-tool:pnpm:linux-x64-musl",
     "container:node:24-alpine",
     "container:python:3.12-alpine",
     "hackasandbox-sovereign-os",
+    "image-apk:busybox",
+    "image-apk:busybox-binsh",
+    "image-apk:krb5-libs",
+    "image-apk:sqlite-libs",
+    "image-apk:ssl_client",
     "python:cffi@2.1.1",
     "python:cryptography@50.0.2",
     "python:psycopg-binary@3.3.11",
@@ -15029,6 +15158,34 @@
   },
   {
    "ref": "container:python:3.12-alpine",
+   "dependsOn": []
+  },
+  {
+   "ref": "build-tool:pnpm:linux-x64-musl",
+   "dependsOn": []
+  },
+  {
+   "ref": "build-tool:pnpm:linux-arm64-musl",
+   "dependsOn": []
+  },
+  {
+   "ref": "image-apk:busybox",
+   "dependsOn": []
+  },
+  {
+   "ref": "image-apk:busybox-binsh",
+   "dependsOn": []
+  },
+  {
+   "ref": "image-apk:krb5-libs",
+   "dependsOn": []
+  },
+  {
+   "ref": "image-apk:sqlite-libs",
+   "dependsOn": []
+  },
+  {
+   "ref": "image-apk:ssl_client",
    "dependsOn": []
   },
   {
@@ -22047,5 +22204,5 @@
    "dependsOn": []
   }
  ],
- "serialNumber": "urn:uuid:54047434-00c4-5d95-9f9a-39ecc237c64f"
+ "serialNumber": "urn:uuid:4a498825-3a21-53e5-99ad-f872fc682286"
 }

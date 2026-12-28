@@ -346,6 +346,14 @@ def postgres_scenario():
     s = app.Store(url)
     evidence = build_state(s)
     preflight = create_preflight(s, d)
+    import blackboard
+    owner = preflight["sponsor"]
+    status, board = blackboard.create_board(s, owner, {"name": "Encrypted PostgreSQL restore"})
+    assert status == 201
+    status, task = blackboard.create_task(s, owner, board["id"], {"title": "Restore lease fencing"})
+    assert status == 201
+    status, lease = blackboard.claim_task(s, owner, board["id"], task["id"], {})
+    assert status == 201
     ev = record(s, evidence)
 
     out = os.path.join(d, "backup")
@@ -404,6 +412,14 @@ def postgres_scenario():
     s2 = app.Store(backup._with_db(url, "bb_restore"))
     app.KEY_PATH = rkey
     verify_quarantined(s2, preflight, rep, "postgres")
+    row = s2.db.execute("SELECT state FROM bb_tasks WHERE id=?", (task["id"],)).fetchone()
+    fence = s2.db.execute("SELECT token_hash,expires,epoch FROM bb_task_leases WHERE task_id=?", (task["id"],)).fetchone()
+    check("postgres: encrypted restore quarantines old collaboration lease and retains epoch",
+          rep["collaboration_recovery_revoked"] == 1 and row["state"] == "blocked"
+          and fence["token_hash"] == "" and fence["expires"] == 0 and fence["epoch"] == lease["lease_epoch"])
+    check("postgres: old collaboration lease token cannot complete restored task",
+          _expect_raises(lambda: blackboard.transition_lease(s2, owner, board["id"], task["id"],
+                         {"lease_token": lease["lease_token"]}, "complete"), PermissionError))
     verify_restored(s2, ev, "postgres")
     before_overwrite = s2.export("sp@x.io")["events"]
     check("postgres: restore refuses to replace an existing database",

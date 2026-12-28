@@ -60,3 +60,27 @@ artifact checksums is retained in [J08-IMAGE-BASELINE-d2a9a36.json](J08-IMAGE-BA
 No advisories were ignored or reclassified. The Alpine alternative changes the
 OS package ecosystem (apk rather than deb); real built-image scans determine
 whether the candidate reduces risk. No clean scan is claimed in advance.
+
+## RC38 remediation candidate — 28 December 2026
+
+The prior exact-head Alpine scan (GitHub job 161487573822) reported 32 high
+findings in the web build and one critical plus 12 high in the runtime.
+Keep that evidence and the Debian baseline above. The Alpine v3.25 main APK
+indices for x86_64 and aarch64 were retrieved and both list the exact patched
+busybox, busybox-binsh and ssl_client 1.38.0-r13, krb5-libs 1.22.5-r0 and
+sqlite-libs 3.54.1-r1. The Dockerfile requests those exact versions; APK
+repository signature verification remains enabled. The two SQLite advisories
+with no fixed version in the previous report remain subject to fresh scanning.
+
+The build stage removes the unused bundled npm executable and library before
+any application install, replacing it with a separately SHA-512-pinned native
+pnpm 12.31.0 archive per architecture. It retains the package's metadata and
+licenses for inventory. The npm lock is retained; the imported pnpm lock
+contains exactly the same 120 name/version/integrity sets. Only the existing
+esbuild dependency's install script is allowed. Both lockfiles are checked
+before install; the source SBOM explicitly includes the new build tool and
+declared APK corrections. The other build workflows retain their prior npm
+lock and are not reclassified as installed-image evidence.
+
+The local native pnpm frozen-lock build passed. No clean image scan is claimed
+until the hosted Docker build and unsuppressed Syft/Grype scan complete.
