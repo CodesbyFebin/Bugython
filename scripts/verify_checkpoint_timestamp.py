@@ -40,12 +40,12 @@ def verify(checkpoint, response, ca, ca_sha256):
         cmd = ["openssl", "ts", "-verify", "-in", str(root / "response"),
                "-data", str(root / "checkpoint"), "-CAfile", str(root / "ca.pem"),
                "-CApath", str(root / "empty-ca-dir"), "-CAstore", (root / "ca.pem").as_uri()]
-        environment = dict(os.environ, SSL_CERT_FILE=str(root / "ca.pem"), SSL_CERT_DIR=str(root / "empty-ca-dir"))
+        environment = dict(os.environ, LC_ALL="C", SSL_CERT_FILE=str(root / "ca.pem"), SSL_CERT_DIR=str(root / "empty-ca-dir"))
         run = subprocess.run(cmd, capture_output=True, text=True, timeout=30, env=environment)
         if run.returncode:
             raise ValueError("RFC3161 imprint or certificate verification failed")
         details = subprocess.run(["openssl", "ts", "-reply", "-in", str(root / "response"), "-text"],
-                                 capture_output=True, text=True, timeout=10, check=True).stdout
+                                 capture_output=True, text=True, timeout=10, check=True, env=environment).stdout
         timestamp = next((line.partition(":")[2].strip() for line in details.splitlines()
                           if line.startswith("Time stamp:")), None)
         if not timestamp:
